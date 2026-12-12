@@ -88,7 +88,26 @@ td.n,th.n{text-align:right}
 
 <style>
 .yard{background:#2a2e34;border-radius:14px;padding:14px 12px 10px;position:relative;overflow:hidden;color:#fff}
-.yard::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 calc(25% - 2px),rgba(255,255,255,.55) calc(25% - 2px) 25%);opacity:.18;pointer-events:none}
+.yard::before{content:none}
+.yard.p0,.yard.p1{background:radial-gradient(rgba(255,255,255,.035) 1px,transparent 1.5px) 0 0/7px 7px,radial-gradient(rgba(0,0,0,.18) 1px,transparent 1.5px) 3px 4px/9px 9px,#34383d}
+.yard.p0 .bay,.yard.p1 .bay{border-bottom:3px solid rgba(255,255,255,.75);background:linear-gradient(90deg,rgba(255,255,255,.75) 0 2px,transparent 2px calc(100% - 2px),rgba(255,255,255,.75) calc(100% - 2px)) bottom/100% 55% no-repeat}
+.yard.p0 .bay.e,.yard.p1 .bay.e{opacity:.6}
+.yard.p1 .bays::before{content:"";position:absolute;left:-12px;right:-12px;top:-6px;height:4px;background:repeating-linear-gradient(90deg,#f5c518 0 14px,#141414 14px 28px);opacity:.8}
+.yard.p2{background:linear-gradient(180deg,#3a4047,#2c3137 40%,#262a2f);}
+.yard.p2 .bays{background:repeating-linear-gradient(90deg,rgba(255,255,255,.05) 0 1px,transparent 1px 60px),repeating-linear-gradient(0deg,rgba(255,255,255,.05) 0 1px,transparent 1px 60px);border-radius:8px;padding:6px 4px}
+.yard.p2 .bay,.yard.p3 .bay{border-bottom:0;background:radial-gradient(ellipse 60% 45% at 50% 30%,rgba(255,244,214,.16),transparent 70%)}
+.yard.p2 .bay>svg,.yard.p3 .bay>svg{-webkit-box-reflect:below -4px linear-gradient(transparent 55%,rgba(255,255,255,.22));margin-bottom:12px}
+.yard.p3{background:radial-gradient(ellipse at 30% 20%,rgba(255,255,255,.06),transparent 40%),radial-gradient(ellipse at 80% 70%,rgba(255,255,255,.04),transparent 40%),linear-gradient(180deg,#14171c,#0d1014)}
+.yard.p3 .bays{border-top:1px solid #a7834a;border-bottom:1px solid #a7834a;padding:8px 4px}
+.yard.p3 .sign h1{background:linear-gradient(90deg,#c9a868,#f1d79a,#c9a868);-webkit-background-clip:text;background-clip:text;color:transparent}
+.yard.p3 .bay .pr{background:#111;color:#f1d79a;border:1px solid #a7834a}
+.yard.p2 .bay.e,.yard.p3 .bay.e{opacity:.5}
+.bay.cotw::before{content:"";position:absolute;left:8%;right:8%;bottom:8px;height:18px;border-radius:50%;border:2px solid rgba(245,197,24,.7);background:radial-gradient(ellipse,rgba(245,197,24,.35),transparent 70%);animation:pulse 2.2s ease-in-out infinite;pointer-events:none}
+@keyframes pulse{50%{opacity:.45}}
+.cshow{position:relative;margin:0 -4px 10px;padding:8px 6px 4px;border-radius:10px;background:linear-gradient(180deg,rgba(201,168,104,.18),rgba(0,0,0,.25));border:1px solid rgba(201,168,104,.6);text-align:center}.plinth{display:flex;flex-direction:column;align-items:center;padding-bottom:4px;background:radial-gradient(ellipse 70% 30% at 50% 82%,rgba(255,236,190,.35),transparent 70%)}.plinth small{font-size:11px;color:#e8d2a0}
+.twk{animation:twk 1.6s ease-in-out infinite alternate}@keyframes twk{to{opacity:.35}}
+.yard.led .bay{background:radial-gradient(ellipse 60% 55% at 50% 35%,rgba(255,244,214,.28),transparent 72%)!important}
+.bay>svg{position:relative;z-index:1}.bay.cotw.tt::before{bottom:24px;border:2px solid #c8cdd3;background:conic-gradient(#9aa1a9,#eef1f3,#9aa1a9,#6b7178,#9aa1a9);opacity:.85;animation:none;height:14px}
 .sign{display:flex;justify-content:space-between;align-items:end;gap:10px;margin-bottom:8px;position:relative}
 .sign h1{font-size:clamp(30px,6vw,46px);color:var(--y)}
 .bays{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px 8px;position:relative}
@@ -96,7 +115,7 @@ td.n,th.n{text-align:right}
 .bay .pr{background:var(--y);color:#111;font:800 14px/1 'Barlow Condensed',Barlow,sans-serif;padding:3px 6px;border-radius:3px;margin-bottom:-6px;position:relative;z-index:1}
 .bay .pr.n{background:#c8cdd3}
 .bay small{font-size:12px;color:#c6ccd3;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
-.bld{display:block;width:calc(100% + 24px);height:120px;margin:-14px -12px 10px;position:relative}
+.bld{display:block;width:calc(100% + 24px);height:140px;margin:-14px -12px 10px;position:relative}
 .wx{position:absolute;inset:0;pointer-events:none;z-index:2}
 .wx.rain{background:repeating-linear-gradient(105deg,rgba(190,210,230,.0) 0 14px,rgba(190,210,230,.28) 14px 15px);background-size:60px 60px;animation:rain .5s linear infinite}
 .wx.snow{background-image:radial-gradient(#fff 1.4px,transparent 1.6px),radial-gradient(#fff 1px,transparent 1.2px);background-size:46px 46px,29px 29px;opacity:.8;animation:snow 6s linear infinite}
@@ -115,7 +134,7 @@ td.n,th.n{text-align:right}
 @keyframes fall{to{top:105%;transform:rotate(540deg) translateX(40px)}}
 .yard.p3{background:#1a1f26}.yard.p2{background:#262c33}
 .bay{position:relative}.bay.sold{opacity:.85}.bay.sold svg{opacity:.45;filter:grayscale(.6)}.pr.soldb{background:var(--red)!important;color:#fff!important;font-size:16px!important;transform:rotate(-6deg)}
-.stk{position:absolute;top:0;right:2px;font:800 11px/1 'Barlow Condensed',Barlow,sans-serif;padding:3px 5px;border-radius:3px;z-index:2;text-transform:uppercase;letter-spacing:.5px}.stk.new{background:#2f9e5b;color:#fff}.stk.red{background:var(--red);color:#fff}
+.stk{position:absolute;top:0;right:2px;font:800 11px/1 'Barlow Condensed',Barlow,sans-serif;padding:3px 5px;border-radius:3px;z-index:2;text-transform:uppercase;letter-spacing:.5px}.stk.prep{background:#555c63;color:#fff}.stk.new{background:#2f9e5b;color:#fff}.stk.red{background:var(--red);color:#fff}
 .atcar{position:absolute;bottom:8px;z-index:3;transform:scale(.72);transform-origin:bottom left;cursor:pointer;animation:bob 2.4s ease-in-out infinite}
 .cotwt{color:var(--y)!important;font-weight:800;text-transform:uppercase;letter-spacing:.4px}.bay.cotw{background:radial-gradient(ellipse at 50% 0%,rgba(255,230,150,.35),transparent 70%)}.cotwb{position:absolute;top:0;left:2px;font:800 11px/1 'Barlow Condensed',Barlow,sans-serif;background:var(--y);color:#111;padding:3px 5px;border-radius:3px;z-index:2;text-transform:uppercase}
 .bay.shine::after{content:"";position:absolute;width:6px;height:6px;right:22%;top:38%;background:#fff;clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%);animation:twinkle 2.6s ease-in-out infinite;pointer-events:none}
@@ -247,28 +266,28 @@ Volvo|XC60|suv|2|45000|.875|2009|2025|PDH|Momentum,Inscription,R-Design|suv|.9
 Land Rover|Discovery Sport|suv|2|38000|.855|2015|2025|DH|S,SE,HSE|suv|.9
 Range Rover|Evoque|suv|2|42000|.87|2011|2025|PDH|S,SE,HSE|suv|.85
 Jaguar|XE|exec|2|36000|.83|2015|2024|PD|SE,R-Sport,Portfolio|saloon|.9
-Tesla|Model 3|exec|2|42000|.845|2019|2025|E|RWD,Long Range,Performance|saloon|1
+Tesla|Model 3|exec|2|42000|.845|2019|2025|E|Standard,Premium,FSD|saloon|1
 Mercedes-Benz|E-Class|exec|3|50000|.85|2009|2025|PDH|SE,Sport,AMG Line|saloon|1
 BMW|X5|suv|3|65000|.85|2008|2025|DH|SE,xLine,M Sport|suv|1
 Lexus|RX|suv|3|55000|.88|2009|2025|H|Premier,F Sport,Takumi|suv|1
 Volvo|XC90|suv|3|60000|.87|2015|2025|DH|Momentum,Inscription,R-Design|suv|1
 Land Rover|Defender|suv|3|55000|.915|2020|2025|DH|S,SE,X|suv|1
 Volkswagen|Golf GTI|perf|3|34000|.9|2008|2025|P|GTI,Performance,Clubsport|hatch|.5
-Ford|Focus ST|perf|3|31000|.89|2012|2025|P|ST-2,ST-3,Performance Pack|hatch|.1
+Ford|Focus ST|perf|3|31000|0.9|2012|2025|P|ST-2,ST-3,Performance Pack|hatch|.1
 Ford|Focus RS|perf|3|33000|.93|2016|2018|P|RS,RS Mountune,RS Heritage|hatch|0
 Honda|Civic Type R|perf|3|38000|.925|2015|2025|P|Type R,GT,Limited Edition|hatch|0
 Toyota|GR Yaris|perf|3|33000|.95|2021|2025|P|Circuit,Convenience,Track|hatch|0
-Audi|RS3|perf|3|52000|.895|2015|2025|P|Sport,Carbon Black,Vorsprung|hatch|1
+Audi|RS3|perf|3|52000|0.9|2015|2025|P|Sport,Carbon Black,Vorsprung|hatch|1
 Porsche|Macan|suv|4|58000|.885|2014|2025|P|Macan,S,GTS|suv|1
 Range Rover|Sport|lux|4|75000|.855|2008|2025|DH|HSE,Dynamic,Autobiography|suv|1
-BMW|M3|perf|4|70000|.88|2008|2025|P|M3,Competition,CS|saloon|.7
-Mercedes-AMG|C63|perf|4|75000|.85|2008|2023|P|C63,C63 S,Edition 1|saloon|1
+BMW|M3|perf|4|70000|0.91|2008|2025|P|M3,Competition,CS|saloon|.7
+Mercedes-AMG|C63|perf|4|75000|0.91|2008|2023|P|C63,C63 S,Edition 1|saloon|1
 Porsche|Cayman|sports|4|52000|.91|2008|2025|P|Cayman,S,GTS|coupe|.5
 Porsche|911 Carrera|sports|5|95000|.945|2008|2025|P|Carrera,Carrera S,Carrera 4S|coupe|.85
-Aston Martin|Vantage|sports|5|120000|.87|2008|2025|P|V8,V12,AMR|coupe|.7
-Bentley|Continental GT|lux|5|160000|.84|2008|2025|P|V8,W12,Speed|coupe|1
-Range Rover|Autobiography|lux|5|95000|.85|2013|2025|DH|Vogue,Autobiography,SV|suv|1
-Mercedes-Benz|S-Class|lux|5|85000|.82|2008|2025|DH|SE,AMG Line,Maybach|saloon|1
+Aston Martin|Vantage|sports|5|120000|0.91|2008|2025|P|V8,V12,AMR|coupe|.7
+Bentley|Continental GT|lux|5|160000|0.86|2008|2025|P|V8,W12,Speed|coupe|1
+Range Rover|Autobiography|lux|5|95000|0.86|2013|2025|DH|Vogue,Autobiography,SV|suv|1
+Mercedes-Benz|S-Class|lux|5|85000|0.86|2008|2025|DH|SE,AMG Line,Maybach|saloon|1
 Austin|Mini Cooper|classic|2|17000|1.04|1964|1970|P|Cooper,Cooper S,Cooper S Works|hatch|0
 MG|MGB Roadster|classic|2|9000|1.03|1965|1980|P|Roadster,GT,Chrome Bumper|conv|0
 Triumph|Spitfire|classic|2|7500|1.03|1966|1980|P|Mk3,Mk IV,1500|conv|0
@@ -292,9 +311,352 @@ Honda|Integra Type R DC2|classic|3|22000|1.06|1995|2001|P|Type R,98 Spec,Type R 
 Mitsubishi|Lancer Evo VI|classic|3|30000|1.06|1999|2001|P|GSR,RS,Tommi Makinen|saloon|0
 Subaru|Impreza WRX STi|classic|3|20000|1.05|1994|2000|P|WRX,STi,STi Type R|saloon|0
 Toyota|MR2 Mk2|classic|2|9000|1.04|1990|1999|P|GT,GT-T,T-Bar|coupe|0
-Nissan|Figaro|classic|2|12000|1.03|1991|1991|P|Figaro,Topaz Mist,Emerald Green|conv|0`;
+Nissan|Figaro|classic|2|12000|1.03|1991|1991|P|Figaro,Topaz Mist,Emerald Green|conv|0
+Toyota|Aygo|city|1|13000|.88|2008|2022|P|x,x-play,x-trend|hatch|.1
+Citroen|C1|city|1|12000|.87|2008|2022|P|Touch,Feel,Flair|hatch|.05
+Peugeot|108|city|1|12000|.87|2014|2021|P|Access,Active,Allure|hatch|.05
+Renault|Twingo|city|1|12500|.87|2014|2024|PE|Play,Iconic,GT Line|hatch|.1
+Suzuki|Ignis|city|1|14000|.89|2017|2025|PH|SZ3,SZ-T,SZ5|hatch|.1
+SEAT|Mii|city|1|11500|.87|2012|2021|PE|S,SE,FR-Line|hatch|.05
+Skoda|Citigo|city|1|11000|.87|2012|2020|P|S,SE,Monte Carlo|hatch|.05
+Vauxhall|Adam|city|1|13500|.85|2013|2019|P|Jam,Glam,Rocks|hatch|.05
+Ford|Ka|city|1|11000|.86|2009|2020|P|Studio,Zetec,Active|hatch|.05
+Kia|Rio|supermini|1|16500|.88|2011|2023|PD|1,2,GT-Line|hatch|.1
+Hyundai|i20|supermini|1|17500|.88|2009|2025|P|SE,Premium,N Line|hatch|.1
+Suzuki|Swift|supermini|1|15500|.89|2010|2025|PH|SZ-L,SZ-T,SZ5|hatch|.1
+Renault|Zoe|supermini|1|28000|.84|2013|2024|E|Expression,Iconic,GT Line|hatch|1
+Nissan|Note|supermini|1|15500|.86|2009|2020|PD|Visia,Acenta,Tekna|hatch|.2
+Mazda|Mazda2|supermini|1|17000|.88|2015|2025|PH|SE-L,Sport,GT Sport|hatch|.15
+Peugeot|308|family|1|24000|.87|2008|2025|PDH|Active,Allure,GT Line|hatch|.25
+Renault|Megane|family|1|23000|.86|2008|2023|PD|Play,Iconic,GT Line|hatch|.2
+Mazda|Mazda3|family|1|24000|.88|2009|2025|P|SE-L,Sport,GT Sport|hatch|.2
+Skoda|Scala|family|1|21000|.88|2019|2025|P|SE,SE L,Monte Carlo|hatch|.2
+Volkswagen|ID.3|family|2|37000|.84|2020|2025|E|Life,Style,Max|hatch|1
+Ford|C-Max|family|1|22000|.85|2010|2019|PD|Zetec,Titanium,Titanium X|hatch|.2
+Volkswagen|Touran|family|1|28000|.87|2010|2025|PD|S,SE,R-Line|hatch|.4
+Vauxhall|Zafira|family|1|24000|.84|2008|2019|PD|Design,SRi,Elite|hatch|.2
+Kia|Niro|suv|1|29000|.88|2017|2025|HE|2,3,4|suv|1
+Hyundai|Kona|suv|1|24000|.88|2018|2025|PHE|SE,Premium,N Line|suv|.3
+Toyota|C-HR|suv|1|28000|.9|2017|2025|H|Icon,Design,Excel|suv|1
+Skoda|Karoq|suv|1|27000|.88|2018|2025|PD|SE,SE L,Sportline|suv|.3
+Skoda|Kodiaq|suv|2|33000|.88|2017|2025|PD|SE,SE L,vRS|suv|.5
+SEAT|Ateca|suv|1|27000|.87|2016|2025|PD|SE,FR,Xcellence|suv|.3
+Nissan|X-Trail|suv|1|31000|.86|2014|2025|PDH|Acenta,N-Connecta,Tekna|suv|.4
+Ford|Puma|suv|1|24000|.89|2020|2025|PH|Titanium,ST-Line,ST|suv|.3
+Renault|Captur|suv|1|21000|.87|2013|2025|PH|Play,Iconic,S Edition|suv|.3
+Peugeot|2008|suv|1|23000|.87|2013|2025|PE|Active,Allure,GT|suv|.3
+Vauxhall|Mokka|suv|1|23000|.86|2012|2025|PE|SE,SRi,Ultimate|suv|.3
+Volkswagen|T-Roc|suv|1|27000|.89|2017|2025|P|S,SE,R-Line|suv|.3
+Ford|S-Max|family|1|32000|.85|2008|2023|PDH|Zetec,Titanium,Vignale|estate|.5
+Ford|Galaxy|family|1|32000|.84|2008|2023|PD|Zetec,Titanium,Titanium X|estate|.5
+Audi|Q3|suv|2|36000|.88|2012|2025|PD|Sport,S line,Black Edition|suv|.6
+BMW|X1|suv|2|35000|.88|2010|2025|PDH|SE,Sport,M Sport|suv|.7
+BMW|X3|suv|2|47000|.87|2011|2025|PDH|SE,xLine,M Sport|suv|.9
+Mercedes-Benz|GLA|suv|2|35000|.87|2014|2025|PDH|Sport,AMG Line,AMG Line Premium|suv|.8
+Mercedes-Benz|GLC|suv|3|50000|.86|2016|2025|PDH|Sport,AMG Line,AMG Line Premium|suv|1
+Volvo|XC40|suv|2|36000|.88|2018|2025|PHE|Momentum,R-Design,Inscription|suv|.9
+Kia|EV6|suv|2|46000|.84|2021|2025|E|Air,GT-Line,GT-Line S|suv|1
+Hyundai|Ioniq 5|suv|2|45000|.84|2021|2025|E|SE Connect,Premium,Ultimate|suv|1
+Tesla|Model Y|suv|2|50000|.85|2022|2025|E|Standard,Premium,FSD|suv|1
+Polestar|Polestar 2|exec|2|48000|.84|2020|2025|E|Pilot,Plus,Pilot Plus|saloon|1
+Jaguar|F-Pace|suv|3|50000|.84|2016|2025|PDH|Prestige,R-Sport,SVR|suv|1
+Jaguar|XF|exec|2|40000|.83|2008|2024|PD|Prestige,R-Sport,Portfolio|saloon|1
+Audi|A6|exec|3|45000|.85|2008|2025|PDH|Sport,S line,Black Edition|saloon|.9
+BMW|4 Series|exec|2|42000|.87|2014|2025|PD|Sport,M Sport,M Sport Pro|coupe|.8
+Mercedes-Benz|CLA|exec|2|34000|.86|2013|2025|PD|Sport,AMG Line,AMG Line Premium|saloon|.8
+Kia|Stinger|exec|2|42000|.84|2017|2023|PD|GT-Line,GT-Line S,GT S|saloon|1
+Volvo|V90|exec|3|48000|.84|2016|2025|PDH|Momentum,R-Design,Inscription|estate|1
+Audi|TT|sports|2|36000|.88|2008|2023|P|Sport,S line,TTS|coupe|.6
+Nissan|370Z|sports|2|30000|.88|2009|2020|P|370Z,GT,Nismo|coupe|.3
+Toyota|GR86|sports|3|30000|.92|2022|2025|P|GR86,Touring,Track|coupe|.2
+Porsche|Boxster|sports|3|50000|.9|2008|2025|P|Boxster,S,GTS|conv|.5
+Hyundai|i30 N|perf|3|32000|0.9|2018|2025|P|N,N Performance,Fastback N|hatch|.2
+Ford|Fiesta ST|perf|3|23000|0.9|2013|2023|P|ST-1,ST-2,ST-3|hatch|0
+Volkswagen|Golf R|perf|3|40000|0.9|2010|2025|P|R,R Performance,20 Years|hatch|.7
+Mercedes-AMG|A45|perf|4|55000|0.91|2013|2025|P|A45,A45 S,Plus|hatch|1
+Audi|RS6 Avant|perf|4|95000|0.91|2013|2025|P|RS6,Carbon Black,Vorsprung|estate|1
+BMW|M2|perf|4|58000|0.91|2016|2025|P|M2,Competition,CS|coupe|.5
+BMW|M5|perf|5|100000|0.91|2011|2025|P|M5,Competition,CS|saloon|1
+Alpine|A110|sports|4|52000|.92|2018|2025|P|Pure,Légende,S|coupe|1
+Toyota|GR Supra|sports|4|52000|0.91|2019|2025|P|Pro,GT,A91|coupe|.8
+Lotus|Elise|sports|3|40000|.93|2008|2021|P|Sport,Sport 220,Cup 250|conv|0
+Lotus|Exige|sports|4|60000|.94|2012|2021|P|Sport 350,Sport 390,Cup 430|coupe|.1
+Jaguar|F-Type|sports|4|65000|0.91|2013|2025|P|R-Dynamic,P450,R|coupe|.9
+Mercedes-AMG|AMG GT|sports|5|110000|0.9|2015|2025|P|GT,GT C,GT R|coupe|1
+Maserati|Ghibli|lux|4|70000|0.83|2013|2024|PD|GT,GranLusso,GranSport|saloon|1
+Porsche|Cayenne|lux|4|75000|.85|2010|2025|PDH|Cayenne,S,Turbo|suv|1
+Range Rover|Velar|suv|3|55000|.84|2017|2025|PDH|S,SE,HSE|suv|1
+Audi|Q7|suv|3|60000|.84|2009|2025|PDH|Sport,S line,Vorsprung|suv|1
+Mercedes-Benz|GLE|suv|3|65000|.84|2015|2025|PDH|AMG Line,AMG Line Premium,Night Edition|suv|1
+Porsche|Panamera|lux|5|100000|0.86|2010|2025|PH|Panamera,4S,Turbo|saloon|1
+Porsche|Taycan|lux|5|90000|0.86|2020|2025|E|Taycan,4S,Turbo S|saloon|1
+Audi|R8|sports|5|130000|0.9|2008|2024|P|V8,V10,V10 Performance|coupe|.8
+McLaren|570S|sports|5|150000|0.9|2015|2021|P|570S,570GT,Spider|coupe|1
+Ferrari|Portofino|sports|5|170000|0.9|2018|2025|P|Portofino,M,Tailor Made|conv|1
+Lamborghini|Huracan|sports|5|200000|0.93|2014|2025|P|LP610-4,EVO,STO|coupe|1
+Bentley|Bentayga|lux|5|160000|0.85|2016|2025|PH|V8,Azure,Speed|suv|1
+Rolls-Royce|Ghost|lux|5|250000|0.86|2010|2025|P|Ghost,Extended,Black Badge|saloon|1
+Volkswagen|Corrado VR6|classic|2|15000|1.05|1992|1995|P|VR6,Storm,G60|coupe|0
+Renault|Clio Williams|classic|3|25000|1.06|1993|1995|P|Williams 1,Williams 2,Williams 3|hatch|0
+Honda|NSX|classic|5|90000|1.06|1990|2005|P|NSX,NSX-T,Type S|coupe|0
+Porsche|944|classic|2|15000|1.05|1982|1991|P|944,S2,Turbo|coupe|0
+Mercedes-Benz|190E 2.5-16|classic|3|30000|1.05|1988|1993|P|2.3-16,2.5-16,Evo I|saloon|0
+BMW|E36 M3|classic|3|22000|1.06|1993|1999|P|M3,Evolution,GT|saloon|0
+Toyota|Celica GT-Four|classic|3|20000|1.05|1994|1999|P|ST205,WRC,Carlos Sainz|coupe|0
+Nissan|200SX S14|classic|2|12000|1.06|1995|1999|P|200SX,S14a,Touring|coupe|0
+Triumph|TR6|classic|2|22000|1.04|1969|1976|P|PI,CR,CP|conv|0
+MG|Midget|classic|2|8000|1.03|1965|1979|P|Mk III,1500,Chrome Bumper|conv|0
+Ford|Cortina Mk2|classic|2|14000|1.04|1967|1970|P|1600E,GT,Lotus|saloon|0
+Jaguar|XJS|classic|2|14000|1.04|1976|1996|P|V12,3.6,Celebration|coupe|1
+Mercedes-Benz|SL R107|classic|3|25000|1.04|1972|1989|P|350 SL,450 SL,500 SL|conv|1
+Austin-Healey|3000|classic|5|70000|1.04|1959|1967|P|Mk I,Mk II,Mk III|conv|0
+Ford|Escort RS2000 Mk2|classic|3|40000|1.06|1976|1980|P|RS2000,Custom,X-Pack|saloon|0
+Land Rover|Range Rover Classic|classic|3|30000|1.05|1972|1995|PD|2-door,Vogue,CSK|suv|.3
+Porsche|911 (993)|classic|5|110000|1.05|1994|1998|P|Carrera,Carrera 4S,Turbo|coupe|0
+Fiat|500 F|classic|2|12000|1.04|1965|1972|P|F,L,Giardiniera|hatch|0
+Citroen|2CV|classic|2|9000|1.04|1970|1990|P|2CV6,Charleston,Dolly|hatch|0
+Lotus|Esprit|classic|3|35000|1.05|1978|2004|P|S3,Turbo SE,V8|coupe|0
+Datsun|240Z|classic|3|45000|1.06|1970|1973|P|240Z,HLS30,Series 1|coupe|0
+Honda|S2000|classic|3|22000|1.06|1999|2009|P|S2000,GT,Edition 100|conv|0
+Ford|Escort RS Cosworth|classic|4|50000|1.07|1992|1996|P|Big Turbo,Small Turbo,Lux|hatch|0
+Alfa Romeo|Giulietta|family|1|24000|.84|2010|2020|PD|Sprint,Speciale,Veloce|hatch|.4
+Alfa Romeo|Giulia|exec|2|38000|.82|2016|2025|PD|Super,Veloce,Ti|saloon|1
+Alfa Romeo|Stelvio|suv|2|42000|.81|2017|2025|PD|Super,Veloce,Ti|suv|1
+Alfa Romeo|MiTo|supermini|1|17000|.82|2009|2018|PD|Progression,Distinctive,Cloverleaf|hatch|.2
+Abarth|595|perf|2|20000|.87|2012|2024|P|Turismo,Competizione,Esseesse|hatch|.2
+Abarth|124 Spider|sports|2|30000|.88|2016|2019|P|Standard,Turismo,GT|conv|.2
+Cupra|Formentor|suv|2|34000|.87|2020|2025|PH|V1,V2,VZ2|suv|.9
+Cupra|Born|family|2|36000|.84|2021|2025|E|V1,V2,V3|hatch|1
+Cupra|Leon|perf|3|36000|0.9|2020|2025|PH|V1,V2,VZ2|hatch|.8
+DS|DS 3|supermini|1|20000|.82|2010|2019|PD|DStyle,DSport,Prestige|hatch|.2
+DS|DS 7 Crossback|suv|2|38000|.8|2018|2025|PDH|Performance Line,Prestige,Ultra Prestige|suv|1
+Genesis|G70|exec|3|40000|.78|2021|2025|P|Premium,Luxury,Sport|saloon|1
+Genesis|GV70|suv|3|45000|.78|2021|2025|PDE|Premium,Luxury,Sport|suv|1
+Jeep|Renegade|suv|1|24000|.82|2015|2025|PDH|Sport,Longitude,Limited|suv|.4
+Jeep|Compass|suv|1|30000|.82|2017|2025|PDH|Longitude,Limited,Trailhawk|suv|.6
+Jeep|Wrangler|suv|3|48000|.88|2012|2025|PDH|Sahara,Rubicon,Overland|suv|1
+Jeep|Grand Cherokee|suv|3|55000|.8|2011|2025|PDH|Limited,Overland,Summit|suv|1
+Smart|ForTwo|city|1|12000|.82|2008|2024|PE|Pure,Passion,Prime|hatch|1
+Smart|ForFour|city|1|13500|.81|2015|2021|PE|Pure,Passion,Prime|hatch|.4
+SsangYong|Tivoli|suv|1|19000|.78|2015|2025|PD|EX,Ultimate,Ventura|suv|.4
+SsangYong|Rexton|suv|2|35000|.78|2017|2025|D|EX,Ultimate,Ventura|suv|.9
+SsangYong|Musso|suv|1|28000|.82|2018|2025|D|EX,Rebel,Saracen|suv|.6
+Subaru|Outback|suv|2|35000|.86|2010|2025|PD|SE,SE Premium,Touring|estate|1
+Subaru|Forester|suv|2|32000|.86|2008|2025|PDH|X,XC,XT|suv|.9
+Subaru|XV|suv|1|26000|.84|2012|2023|PH|SE,SE Premium,SE Zone|suv|.9
+Subaru|BRZ|sports|2|28000|.9|2012|2025|P|SE,SE Lux,Touring|coupe|.2
+Subaru|WRX STI|perf|3|32000|.9|2008|2018|P|STI,Type UK,Final Edition|saloon|0
+Mitsubishi|Outlander|suv|1|33000|.78|2012|2022|PDH|GX3,GX4,Exceed|suv|.8
+Mitsubishi|ASX|suv|1|21000|.8|2010|2025|PD|2,3,4|suv|.3
+Mitsubishi|L200|suv|2|30000|.86|2008|2024|D|Warrior,Barbarian,Series 6|suv|.5
+Mitsubishi|Lancer Evo X|perf|4|38000|0.91|2008|2014|P|GSR,FQ-330,FQ-400|saloon|.3
+Isuzu|D-Max|suv|2|30000|.86|2012|2025|D|Utility,DL40,V-Cross|suv|.4
+Toyota|Hilux|suv|2|33000|.9|2008|2025|D|Active,Invincible,Invincible X|suv|.5
+Toyota|Land Cruiser|suv|3|50000|.89|2009|2025|D|Active,Icon,Invincible|suv|1
+Toyota|Avensis|exec|1|23000|.84|2009|2018|PD|Active,Business Edition,Excel|saloon|.3
+Toyota|GT86|sports|2|27000|.9|2012|2021|P|GT86,Pro,Blue Edition|coupe|.3
+Toyota|Highlander|suv|3|50000|.86|2021|2025|H|Excel,Excel Premium,GR Sport|suv|1
+Toyota|bZ4X|suv|2|46000|.78|2022|2025|E|Pure,Motion,Vision|suv|1
+Toyota|Proace Verso|family|2|38000|.84|2016|2025|DE|Shuttle,Family,VIP|estate|.6
+Lexus|IS|exec|2|35000|.83|2008|2025|PDH|SE,F Sport,Premier|saloon|1
+Lexus|NX|suv|2|40000|.85|2014|2025|PH|Luxury,F Sport,Takumi|suv|1
+Lexus|UX|suv|2|32000|.85|2019|2025|HE|UX,F Sport,Takumi|suv|1
+Lexus|ES|exec|3|40000|.83|2019|2025|H|ES,F Sport,Takumi|saloon|1
+Lexus|LC|sports|5|90000|0.91|2017|2025|PH|Sport,Sport+,Ultimate Edition|coupe|1
+Infiniti|Q30|family|2|26000|.75|2015|2019|PD|SE,Premium,Sport|hatch|.7
+Chevrolet|Spark|city|1|9000|.78|2010|2015|P|LS,LT,LTZ|hatch|.1
+Chevrolet|Cruze|family|1|17000|.74|2009|2015|PD|LS,LT,LTZ|saloon|.3
+Chevrolet|Camaro|sports|3|40000|0.9|2012|2019|P|2SS,Convertible,ZL1|coupe|.7
+Vauxhall|Viva|city|1|9500|.84|2015|2019|P|SE,SL,Rocks|hatch|.1
+Vauxhall|Meriva|family|1|17000|.82|2010|2017|PD|Life,SE,Tech Line|hatch|.3
+Vauxhall|Crossland|suv|1|20000|.82|2017|2024|PD|SE,SRi,Elite|suv|.3
+Vauxhall|Grandland|suv|1|27000|.8|2018|2025|PDH|SE,SRi,Ultimate|suv|.6
+Vauxhall|Antara|suv|1|24000|.76|2008|2015|PD|Exclusiv,SE,SE Nav|suv|.4
+Vauxhall|Astra VXR|perf|3|28000|0.9|2012|2018|P|VXR,Arctic,Black|hatch|0
+Vauxhall|Corsa VXR|perf|2|20000|.84|2008|2018|P|VXR,Nurburgring,Clubsport|hatch|0
+Citroen|C4|family|1|22000|.82|2008|2025|PDE|Feel,Shine,Shine Plus|hatch|.3
+Citroen|C5 Aircross|suv|1|29000|.8|2019|2025|PDH|Feel,Flair,Shine|suv|.6
+Citroen|Berlingo|family|1|23000|.86|2010|2025|PDE|Feel,Flair,XTR|estate|.3
+Citroen|C4 Picasso|family|1|24000|.8|2008|2018|PD|VTR+,Exclusive,Exclusive+|estate|.4
+Peugeot|5008|suv|2|33000|.82|2017|2025|PDH|Active,Allure,GT|suv|.7
+Peugeot|508|exec|2|32000|.8|2011|2025|PDH|Active,Allure,GT|saloon|.8
+Peugeot|Rifter|family|1|24000|.85|2018|2025|PDE|Active,Allure,GT Line|estate|.3
+Peugeot|RCZ|sports|2|26000|.82|2010|2015|PD|Sport,GT,RCZ R|coupe|.2
+Renault|Kadjar|suv|1|24000|.8|2015|2022|PD|Play,Iconic,S Edition|suv|.4
+Renault|Scenic|family|1|24000|.8|2009|2022|PDE|Play,Iconic,S Edition|hatch|.4
+Renault|Arkana|suv|1|28000|.82|2021|2025|PH|Techno,Esprit Alpine,Engineered|suv|1
+Renault|Austral|suv|2|34000|.82|2023|2025|PH|Techno,Esprit Alpine,Iconic|suv|1
+Renault|Megane RS|perf|3|30000|0.9|2010|2022|P|RS,Cup,Trophy|hatch|.2
+Renault|Clio RS|perf|2|21000|.85|2010|2019|P|RS,Cup,Trophy|hatch|.5
+Dacia|Jogger|family|1|18000|.88|2022|2025|PH|Essential,Expression,Extreme|estate|.2
+Dacia|Logan MCV|family|1|11000|.85|2013|2020|PD|Access,Ambiance,Laureate|estate|.1
+Dacia|Spring|city|1|15000|.78|2022|2025|E|Essential,Expression,Extreme|hatch|1
+Fiat|Panda|city|1|13000|.85|2008|2025|PDH|Pop,Easy,Cross|hatch|.1
+Fiat|Tipo|family|1|18000|.82|2016|2025|PDH|Easy,Lounge,Cross|hatch|.3
+Fiat|500X|suv|1|22000|.82|2015|2025|PDH|Pop Star,Cross,Sport|suv|.4
+Fiat|Doblo|family|1|20000|.82|2010|2022|PD|Easy,Lounge,Trekking|estate|.2
+Kia|Soul|family|1|20000|.8|2009|2025|PDE|1,2,Maxx|hatch|.4
+Kia|XCeed|suv|1|25000|.84|2019|2025|PDH|2,3,First Edition|suv|.5
+Kia|ProCeed|perf|2|30000|.84|2019|2025|P|GT-Line,GT-Line S,GT|estate|.6
+Kia|Sorento|suv|2|40000|.83|2010|2025|DH|2,3,4|suv|1
+Kia|Carens|family|1|21000|.8|2013|2019|PD|1,2,3|estate|.4
+Kia|Optima|exec|1|24000|.78|2012|2019|PDH|2,3,GT|saloon|.6
+Hyundai|Ioniq|family|1|25000|.82|2016|2022|HE|Premium,Premium SE,Ultimate|hatch|1
+Hyundai|i40|exec|1|22000|.78|2011|2019|PD|S,SE,Premium|estate|.4
+Hyundai|Santa Fe|suv|2|40000|.82|2008|2025|DH|Premium,Premium SE,Ultimate|suv|1
+Hyundai|Bayon|suv|1|21000|.84|2021|2025|P|SE Connect,Premium,Ultimate|suv|.4
+Hyundai|ix35|suv|1|21000|.79|2010|2015|PD|S,Style,Premium|suv|.4
+Hyundai|ix20|family|1|16000|.8|2010|2019|PD|S,SE,Premium|hatch|.3
+Hyundai|i20 N|perf|3|25000|.9|2021|2024|P|N|hatch|0
+Honda|HR-V|suv|1|26000|.86|2015|2025|PH|SE,EX,Advance|suv|.6
+Honda|Accord|exec|1|26000|.8|2008|2015|PD|ES,ES GT,EX|saloon|.4
+Honda|Insight|family|1|20000|.78|2009|2014|H|SE,ES,ES-T|hatch|1
+Honda|e|city|2|30000|.82|2020|2023|E|e,Advance,Advance 17|hatch|1
+Mazda|CX-3|suv|1|21000|.85|2015|2021|PD|SE-L,Sport Nav,GT Sport|suv|.3
+Mazda|CX-30|suv|1|26000|.86|2019|2025|P|SE-L,Sport Lux,GT Sport|suv|.4
+Mazda|Mazda6|exec|1|26000|.84|2008|2023|PD|SE-L,Sport Nav,GT Sport|saloon|.4
+Mazda|CX-60|suv|3|45000|.82|2022|2025|PDH|Exclusive-Line,Homura,Takumi|suv|1
+Nissan|Pulsar|family|1|19000|.78|2014|2018|PD|Visia,Acenta,Tekna|hatch|.2
+Nissan|Ariya|suv|2|46000|.78|2022|2025|E|Engage,Evolve,e-4ORCE|suv|1
+Nissan|Navara|suv|2|29000|.84|2008|2021|D|Visia,Acenta,Tekna|suv|.4
+Nissan|GT-R|perf|5|85000|0.91|2009|2022|P|Black Edition,Recaro,Nismo|coupe|1
+MINI|Countryman|suv|1|26000|.86|2010|2025|PDHE|Cooper,Cooper S,JCW|suv|.5
+MINI|Clubman|family|1|25000|.85|2008|2024|PD|Cooper,Cooper S,JCW|estate|.5
+MINI|Convertible|sports|1|24000|.87|2009|2025|P|Cooper,Cooper S,JCW|conv|.4
+MINI|Electric|supermini|2|30000|.82|2020|2025|E|Level 1,Level 2,Level 3|hatch|1
+Volkswagen|Scirocco|sports|2|24000|.86|2008|2017|PD|GT,GTS,R|coupe|.3
+Volkswagen|Arteon|exec|2|40000|.82|2017|2025|PDH|Elegance,R-Line,R|saloon|.9
+Volkswagen|Touareg|suv|3|55000|.82|2010|2025|PDH|SE,Elegance,R-Line|suv|1
+Volkswagen|Sharan|family|1|30000|.82|2010|2021|PD|S,SE,SEL|estate|.5
+Volkswagen|Caddy Life|family|1|24000|.85|2010|2025|PD|Life,C20 Life,Maxi Life|estate|.3
+Volkswagen|ID.4|suv|2|42000|.8|2021|2025|E|Life,Style,GTX|suv|1
+Volkswagen|Polo GTI|perf|3|25000|0.9|2010|2025|P|GTI,GTI+,Edition 25|hatch|.9
+Volkswagen|T-Cross|suv|1|21000|.87|2019|2025|P|S,SE,R-Line|suv|.3
+Volkswagen|Taigo|suv|1|23000|.86|2022|2025|P|Life,Style,R-Line|suv|.4
+Volkswagen|Passat|exec|1|28000|.82|2008|2025|PDH|S,SE Business,R-Line|saloon|.4
+Volkswagen|Golf Estate|family|1|26000|.85|2009|2025|PD|S,SE,Life|estate|.3
+Audi|A1|supermini|2|21000|.87|2010|2025|PD|SE,Sport,S line|hatch|.4
+Audi|A5|exec|2|40000|.85|2008|2025|PD|Sport,S line,Black Edition|coupe|.8
+Audi|A7|exec|4|58000|.82|2011|2025|PDH|Sport,S line,Black Edition|saloon|1
+Audi|A8|lux|4|75000|0.83|2010|2025|PDH|SE,Sport,S line|saloon|1
+Audi|Q2|suv|1|25000|.86|2016|2025|PD|Sport,S line,Black Edition|suv|.4
+Audi|Q8|suv|5|75000|.82|2018|2025|PDH|S line,Black Edition,Vorsprung|suv|1
+Audi|e-tron|suv|4|70000|.74|2019|2023|E|Technik,S line,Black Edition|suv|1
+Audi|S3|perf|3|38000|0.9|2008|2025|P|S3,Black Edition,Vorsprung|hatch|.8
+Audi|RS4 Avant|perf|4|65000|0.91|2012|2025|P|RS4,Carbon Black,Vorsprung|estate|1
+Audi|S4|perf|3|45000|0.9|2009|2025|PD|S4,Black Edition,Vorsprung|saloon|1
+Audi|RS5|perf|4|65000|0.91|2010|2025|P|RS5,Carbon Black,Vorsprung|coupe|1
+BMW|2 Series Active Tourer|family|2|28000|.82|2014|2025|PDH|SE,Sport,M Sport|hatch|.8
+BMW|2 Series Coupe|sports|2|32000|.87|2014|2025|PD|Sport,M Sport,M Sport Pro|coupe|.8
+BMW|6 Series|lux|3|60000|.8|2011|2018|PD|SE,M Sport,M Sport Edition|coupe|1
+BMW|7 Series|lux|4|75000|0.83|2008|2025|PDH|SE,M Sport,Exclusive|saloon|1
+BMW|8 Series|lux|5|80000|0.86|2018|2025|PD|M Sport,M Sport Edition,M Sport Ultimate|coupe|1
+BMW|X2|suv|2|33000|.85|2018|2025|PDH|Sport,M Sport,M Sport X|suv|.8
+BMW|X4|suv|3|48000|.84|2014|2025|PD|M Sport,M Sport X,M Sport Plus|suv|1
+BMW|X6|suv|4|65000|.82|2008|2025|PDH|M Sport,M Sport Edition,M Sport Pro|suv|1
+BMW|Z4|sports|3|42000|0.9|2009|2025|P|Sport,M Sport,Design Pro|conv|.8
+BMW|i3|city|2|33000|.78|2014|2022|EH|i3,i3s,Range Extender|hatch|1
+BMW|iX|suv|5|80000|.75|2021|2025|E|Sport,M Sport,M60|suv|1
+BMW|M4|perf|4|72000|0.91|2014|2025|P|M4,Competition,CS|coupe|.8
+BMW|M135i|perf|3|37000|0.9|2012|2025|P|M135i,M140i,M135i xDrive|hatch|.8
+Mercedes-Benz|B-Class|family|1|28000|.82|2012|2025|PDH|Sport,AMG Line,AMG Line Premium|hatch|1
+Mercedes-Benz|CLS|lux|3|60000|.8|2011|2023|PD|AMG Line,AMG Line Premium,Night Edition|saloon|1
+Mercedes-Benz|GLB|suv|2|38000|.84|2019|2025|PD|AMG Line,AMG Line Premium,AMG Line Premium Plus|suv|1
+Mercedes-Benz|SL|lux|4|85000|0.83|2012|2025|P|SL,AMG Line,Grand Edition|conv|1
+Mercedes-Benz|SLK|sports|2|36000|.84|2011|2020|PD|Sport,AMG Line,RedArt|conv|1
+Mercedes-Benz|G-Class|lux|5|125000|.92|2008|2025|PD|G350d,AMG Line,G63|suv|1
+Mercedes-Benz|EQA|suv|2|45000|.76|2021|2025|E|Sport,AMG Line,AMG Line Premium|suv|1
+Mercedes-Benz|EQC|suv|3|65000|.7|2019|2023|E|Sport,AMG Line,AMG Line Premium Plus|suv|1
+Mercedes-Benz|V-Class|family|3|50000|.84|2014|2025|DE|Sport,AMG Line,Marco Polo|estate|1
+Mercedes-AMG|E63|perf|5|90000|0.91|2011|2023|P|E63,E63 S,Estate|saloon|1
+Mercedes-AMG|C43|perf|4|55000|0.91|2016|2025|P|C43,Night Edition,Premium Plus|saloon|1
+Volvo|V40|family|1|23000|.82|2012|2019|PD|Momentum,R-Design,Inscription|hatch|.4
+Volvo|S60|exec|2|35000|.82|2010|2025|PDH|Momentum,R-Design,Inscription|saloon|1
+Volvo|V70|exec|1|30000|.8|2008|2016|PD|SE,SE Lux,R-Design|estate|.8
+Volvo|XC70|suv|2|36000|.8|2008|2016|PD|SE,SE Lux,Ocean Race|estate|1
+Volvo|EX30|suv|2|35000|.82|2024|2025|E|Plus,Ultra,Twin Motor Performance|suv|1
+Jaguar|XJ|lux|4|70000|0.83|2010|2019|PD|Luxury,Portfolio,Autobiography|saloon|1
+Jaguar|E-Pace|suv|2|36000|.8|2018|2025|PDH|S,SE,R-Dynamic HSE|suv|1
+Jaguar|I-Pace|suv|4|70000|.7|2018|2024|E|S,SE,HSE|suv|1
+Jaguar|XK|sports|3|70000|0.9|2008|2014|P|XK,Portfolio,XKR-S|coupe|1
+Land Rover|Freelander|suv|1|28000|.8|2008|2014|PD|S,GS,HSE|suv|.6
+Land Rover|Discovery|suv|3|55000|.8|2009|2025|DH|S,HSE,Metropolitan Edition|suv|1
+Porsche|911 GT3|sports|5|130000|.98|2008|2025|P|GT3,Touring,RS|coupe|.6
+Porsche|911 Turbo|sports|5|150000|0.91|2008|2025|P|Turbo,Turbo S,Turbo S Cabriolet|coupe|1
+Porsche|Cayman GT4|sports|5|80000|.97|2015|2023|P|GT4,Clubsport,RS|coupe|0
+Bentley|Flying Spur|lux|5|150000|0.86|2013|2025|PH|V8,W12,Mulliner|saloon|1
+Bentley|Mulsanne|lux|5|230000|0.86|2010|2020|P|Mulsanne,Speed,Extended Wheelbase|saloon|1
+Aston Martin|DB9|sports|5|130000|0.91|2008|2016|P|Coupe,Volante,GT|coupe|1
+Aston Martin|DB11|sports|5|150000|0.91|2017|2023|P|V8,V12,AMR|coupe|1
+Aston Martin|DBX|lux|5|160000|0.86|2020|2025|P|DBX,DBX707,Signature|suv|1
+Aston Martin|Rapide|lux|5|140000|0.86|2010|2019|P|Rapide,Rapide S,AMR|saloon|1
+Maserati|Levante|lux|4|75000|0.83|2016|2024|PDH|GT,GranSport,Trofeo|suv|1
+Maserati|GranTurismo|sports|5|100000|0.91|2008|2025|P|GranTurismo,Sport,MC|coupe|1
+Maserati|Quattroporte|lux|5|90000|0.86|2008|2023|PD|GT,GranLusso,GranSport|saloon|1
+Ferrari|458 Italia|sports|5|180000|0.91|2010|2015|P|Italia,Spider,Speciale|coupe|1
+Ferrari|488 GTB|sports|5|190000|0.91|2015|2019|P|GTB,Spider,Pista|coupe|1
+Ferrari|F8 Tributo|sports|5|210000|0.91|2019|2023|P|Tributo,Spider,Assetto Fiorano|coupe|1
+Ferrari|Roma|sports|5|175000|0.91|2020|2025|P|Roma,Spider,Assetto Fiorano|coupe|1
+Ferrari|812 Superfast|sports|5|260000|0.91|2017|2023|P|Superfast,GTS,Competizione|coupe|1
+Ferrari|California|sports|5|160000|0.91|2009|2017|P|California,California 30,California T|conv|1
+Lamborghini|Gallardo|sports|5|140000|0.91|2008|2013|P|LP560-4,Superleggera,LP570-4|coupe|.8
+Lamborghini|Aventador|sports|5|300000|0.91|2011|2022|P|LP700-4,S,SVJ|coupe|1
+Lamborghini|Urus|lux|5|180000|.86|2018|2025|P|Urus,Performante,S|suv|1
+McLaren|720S|sports|5|210000|0.91|2017|2023|P|720S,Performance,Spider|coupe|1
+McLaren|650S|sports|5|200000|0.91|2014|2017|P|650S,Spider,Le Mans|coupe|1
+McLaren|GT|sports|5|165000|0.91|2019|2025|P|Standard,Pioneer,Luxe|coupe|1
+McLaren|Artura|sports|5|190000|0.91|2022|2025|H|Artura,Performance,Spider|coupe|1
+Rolls-Royce|Wraith|lux|5|240000|0.86|2013|2023|P|Wraith,Black Badge,Eagle VIII|coupe|1
+Rolls-Royce|Cullinan|lux|5|280000|.88|2018|2025|P|Cullinan,Black Badge,Shooting Star|suv|1
+Rolls-Royce|Phantom|lux|5|380000|0.86|2008|2025|P|Phantom,Extended,Coupe|saloon|1
+Lotus|Evora|sports|4|70000|0.91|2010|2021|P|S,400,GT410 Sport|coupe|.3
+Lotus|Emira|sports|4|80000|.92|2022|2025|P|First Edition,V6,i4|coupe|.5
+Morgan|Plus Four|sports|3|65000|.95|2008|2025|P|Plus Four,CX-T,4/4|conv|.5
+Caterham|Seven|sports|2|30000|.97|2008|2025|P|160,310,420R|conv|0
+Tesla|Model S|lux|4|80000|0.83|2014|2025|E|Standard,Premium,FSD|saloon|1
+Tesla|Model X|lux|4|90000|0.83|2016|2025|E|Standard,Premium,FSD|suv|1
+Skoda|Yeti|suv|1|22000|.82|2009|2017|PD|S,SE,Outdoor|suv|.3
+Skoda|Kamiq|suv|1|22000|.86|2019|2025|P|SE,SE L,Monte Carlo|suv|.4
+Skoda|Enyaq|suv|2|42000|.82|2021|2025|E|60,80,vRS|suv|1
+Skoda|Rapid|family|1|17000|.8|2013|2019|PD|S,SE,Sport|hatch|.2
+Skoda|Roomster|family|1|16000|.8|2008|2015|PD|S,SE,Scout|hatch|.1
+Skoda|Octavia vRS|perf|2|30000|.86|2008|2025|PDH|vRS,vRS Challenge,vRS 245|hatch|.5
+Skoda|Fabia vRS|perf|2|18000|.84|2010|2014|P|vRS,vRS Black Edition,vRS Monte Carlo|hatch|1
+SEAT|Arona|suv|1|20000|.86|2018|2025|P|SE,FR,Xcellence|suv|.3
+SEAT|Tarraco|suv|2|34000|.82|2019|2025|PDH|SE,FR,Xcellence|suv|.8
+SEAT|Alhambra|family|1|30000|.8|2010|2020|PD|S,SE,Xcellence|estate|.5
+SEAT|Toledo|family|1|17000|.8|2013|2018|PD|S,SE,Style|hatch|.2
+SEAT|Leon Cupra|perf|3|30000|0.9|2009|2020|P|Cupra,Cupra R,Cupra 300|hatch|.6
+Peugeot|208 GTi|perf|2|20000|.84|2013|2019|P|GTi,by Peugeot Sport,30th Anniversary|hatch|0
+Peugeot|308 GTi|perf|3|29000|0.9|2015|2021|P|GTi 250,GTi 270,by Peugeot Sport|hatch|0
+Ford|Mustang|sports|3|42000|0.9|2015|2025|P|EcoBoost,GT,Mach 1|coupe|.5
+Ford|Mustang Mach-E|suv|3|50000|.78|2021|2025|E|Select,Premium,First Edition|suv|1
+Ford|Ranger|suv|2|32000|.86|2012|2025|D|XL,Wildtrak,Raptor|suv|.6
+Ford|Edge|suv|2|36000|.78|2016|2020|D|Titanium,Sport,Vignale|suv|1
+Ford|EcoSport|suv|1|19000|.8|2014|2022|PD|Zetec,Titanium,ST-Line|suv|.2
+Ford|B-Max|family|1|17000|.8|2012|2017|PD|Studio,Zetec,Titanium|hatch|.2
+Ford|Grand C-Max|family|1|24000|.82|2010|2019|PD|Zetec,Titanium,Titanium X|hatch|.3
+Ford|Puma ST|perf|3|32000|0.9|2021|2025|P|ST,ST Performance Pack,ST Gold Edition|suv|.3
+Ford|Fiesta ST150|perf|2|17000|0.93|2008|2008|P|ST,ST Black Edition,ST 500|hatch|0
+Toyota|Verso|family|1|22000|.82|2009|2018|PD|Active,Icon,Excel|hatch|.3
+Lexus|CT|family|2|26000|.82|2011|2020|H|SE,F Sport,Premier|hatch|1
+Lexus|RC|sports|3|45000|0.9|2015|2025|PH|F Sport,Premier,RC F|coupe|1
+Infiniti|Q50|exec|2|33000|.72|2014|2019|PDH|Premium,Sport,Red Sport|saloon|1
+Hyundai|Veloster|sports|1|20000|.78|2012|2015|P|Veloster,Sport,Turbo|coupe|.2
+Kia|ProCeed GT|perf|2|25000|.82|2013|2018|P|GT,GT Tech,GT Limited|coupe|0
+Vauxhall|GT Roadster|sports|2|22000|.82|2008|2009|P|GT,GT Black,GT Limited|conv|0
+Vauxhall|Ampera-e|family|2|33000|.7|2017|2018|E|SE,Elite,Launch Edition|hatch|1
+Nissan|e-NV200|family|1|28000|.74|2014|2022|E|Acenta,Tekna,Combi|estate|1
+Renault|Kangoo|family|1|17000|.8|2010|2025|PDE|Expression,Dynamique,Extreme|estate|.2
+Citroen|DS4|family|2|24000|.8|2011|2018|PD|DStyle,DSport,Prestige|hatch|.4
+Polestar|Polestar 1|sports|5|140000|0.91|2020|2021|H|Polestar 1|coupe|1
+Alpine|A290|supermini|3|35000|.86|2025|2025|E|GT,GT Premium,GTS|hatch|1`;
 const MODELS=MD.split('\n').map(l=>{const a=l.split('|');return{mk:a[0],md:a[1],seg:a[2],tier:+a[3],np:+a[4],dep:+a[5],y0:+a[6],y1:+a[7],fuels:a[8].split(''),trims:a[9].split(','),body:a[10],auto:+a[11]}});
+const ENGRAW={"Ford|Fiesta": "P1.25 Duratec 60;P1.25 Duratec 82;P1.4 Duratec 96;P1.6 Ti-VCT 120;P1.0 EcoBoost 100;P1.0 EcoBoost 125;P1.0 EcoBoost 140;D1.4 TDCi 70;D1.5 TDCi 85;D1.6 TDCi 95", "Ford|Focus": "P1.6 Ti-VCT 105;P1.6 Ti-VCT 125;P1.0 EcoBoost 100;P1.0 EcoBoost 125;P1.5 EcoBoost 150;P1.5 EcoBoost 182;D1.6 TDCi 115;D1.5 TDCi 120;D2.0 TDCi 150;D2.0 EcoBlue 150", "Ford|Kuga": "P1.5 EcoBoost 120;P1.5 EcoBoost 150;P1.5 EcoBoost 182;P2.0 EcoBoost 242;D2.0 TDCi 140;D2.0 TDCi 163;D1.5 EcoBlue 120;D2.0 EcoBlue 190;H2.5 FHEV 190;H2.5 PHEV 225", "Ford|Mondeo": "P1.6 Ti-VCT 125;P2.0 SCTi 203;P1.5 EcoBoost 160;P2.0 EcoBoost 240;D1.6 TDCi 115;D2.0 TDCi 140;D2.0 TDCi 163;D2.2 TDCi 200;H2.0 Hybrid 187", "Vauxhall|Corsa": "P1.0 ecoFLEX 65;P1.2 70;P1.4 90;P1.4 Turbo 100;P1.0 Turbo 115;P1.2 Turbo 100;P1.2 Turbo 130;E50kWh 136", "Vauxhall|Astra": "P1.4 100;P1.6 115;P1.4 Turbo 140;P1.0 Turbo 105;P1.4 Turbo 150;P1.2 Turbo 130;D1.3 CDTi 95;D1.7 CDTi 110;D1.6 CDTi 136;D2.0 CDTi 165", "Vauxhall|Insignia": "P1.8 140;P1.4 Turbo 140;P1.5 Turbo 165;P2.0 Turbo 260;D2.0 CDTi 130;D2.0 CDTi 160;D1.6 CDTi 136;D2.0 BiTurbo 210", "Volkswagen|Up": "P1.0 60;P1.0 75;P1.0 TSI 90;P1.0 TSI 115 GTI", "Volkswagen|Polo": "P1.2 60;P1.2 70;P1.2 TSI 90;P1.0 TSI 95;P1.0 TSI 110;P1.4 TSI 150;D1.2 TDI 75;D1.6 TDI 90;D1.4 TDI 90", "Volkswagen|Golf": "P1.4 80;P1.2 TSI 105;P1.4 TSI 122;P1.4 TSI 150;P1.0 TSI 110;P1.5 TSI 130;P1.5 eTSI 150;D1.6 TDI 105;D2.0 TDI 140;D2.0 TDI 150;H1.4 GTE 204", "Volkswagen|Tiguan": "P1.4 TSI 125;P1.4 TSI 150;P2.0 TSI 180;P1.5 TSI 150;P2.0 TSI 245;D2.0 TDI 110;D2.0 TDI 140;D2.0 TDI 150;D2.0 TDI 190;D2.0 BiTDI 240", "Volkswagen|Passat Estate": "P1.4 TSI 125;P1.4 TSI 150;P1.8 TSI 180;P1.5 TSI 150;D1.6 TDI 105;D2.0 TDI 140;D2.0 TDI 150;D2.0 TDI 190;D2.0 BiTDI 240", "Toyota|Yaris": "P1.0 VVT-i 69;P1.33 Dual VVT-i 99;P1.5 Dual VVT-i 111;P1.5 125;H1.5 Hybrid 100;H1.5 Hybrid 116", "Toyota|Auris": "P1.33 99;P1.6 Valvematic 132;P1.2T 116;H1.8 Hybrid 136", "Toyota|Corolla": "H1.8 Hybrid 122;H1.8 Hybrid 140;H2.0 Hybrid 184;H2.0 Hybrid 196", "Toyota|Prius": "H1.8 Hybrid 122;H1.8 Hybrid 136;H1.8 Plug-in 122;H2.0 Plug-in 223", "Toyota|RAV4": "D2.0 D-4D 124;D2.2 D-4D 150;D2.2 D-CAT 177;H2.5 Hybrid 197;H2.5 Hybrid 218;H2.5 Plug-in 306", "Nissan|Micra": "P1.2 80;P1.2 DIG-S 98;P0.9 IG-T 90;P1.0 IG-T 100;P1.0 IG-T 117", "Nissan|Juke": "P1.6 94;P1.6 117;P1.2 DIG-T 115;P1.6 DIG-T 190;P1.0 DIG-T 114;H1.6 Hybrid 143", "Nissan|Qashqai": "P1.6 117;P2.0 141;P1.2 DIG-T 115;P1.3 DIG-T 140;P1.3 DIG-T 160;D1.5 dCi 110;D1.6 dCi 130;D2.0 dCi 150", "Nissan|Leaf": "E24kWh 109;E30kWh 109;E40kWh 150;Ee+ 62kWh 217", "Kia|Picanto": "P1.0 66;P1.25 85;P1.0 T-GDi 100", "Kia|Ceed": "P1.4 100;P1.6 GDi 135;P1.0 T-GDi 120;P1.4 T-GDi 140;P1.5 T-GDi 160;P1.6 T-GDi 204 GT;D1.6 CRDi 115;D1.6 CRDi 136", "Kia|Sportage": "P1.6 GDi 135;P1.6 T-GDi 177;P2.0 GDi 163;D1.7 CRDi 115;D2.0 CRDi 136;D2.0 CRDi 185;H1.6 T-GDi HEV 230;H1.6 T-GDi PHEV 265", "Hyundai|i10": "P1.0 66;P1.2 87;P1.0 T-GDi 100", "Hyundai|i30": "P1.4 100;P1.6 120;P1.0 T-GDi 120;P1.4 T-GDi 140;P1.5 T-GDi 160;D1.6 CRDi 110;D1.6 CRDi 136", "Hyundai|Tucson": "P1.6 GDi 132;P1.6 T-GDi 177;D1.7 CRDi 115;D2.0 CRDi 136;D2.0 CRDi 185;H1.6 T-GDi HEV 230;H1.6 T-GDi PHEV 265", "Peugeot|208": "P1.0 VTi 68;P1.2 PureTech 82;P1.2 PureTech 100;P1.2 PureTech 130;P1.6 THP 208 GTi;D1.6 BlueHDi 75;D1.5 BlueHDi 100;E50kWh 136", "Peugeot|3008": "P1.2 PureTech 130;P1.6 THP 165;P1.6 PureTech 180;D1.6 HDi 115;D1.5 BlueHDi 130;D2.0 BlueHDi 150;D2.0 BlueHDi 180;H1.6 Hybrid 225;H1.6 Hybrid4 300", "Renault|Clio": "P1.2 75;P0.9 TCe 90;P1.2 TCe 120;P1.0 TCe 100;P1.6 RS 200;D1.5 dCi 90;D1.5 Blue dCi 115;H1.6 E-Tech 140", "Skoda|Fabia": "P1.2 70;P1.2 TSI 90;P1.2 TSI 110;P1.0 MPI 75;P1.0 TSI 95;P1.0 TSI 110;P1.5 TSI 150;D1.4 TDI 90;D1.6 TDI 105", "Skoda|Octavia Estate": "P1.2 TSI 110;P1.4 TSI 150;P1.0 TSI 115;P1.5 TSI 150;P2.0 TSI 245 vRS;D1.6 TDI 105;D2.0 TDI 150;D2.0 TDI 184 vRS", "Skoda|Superb": "P1.4 TSI 150;P1.5 TSI 150;P2.0 TSI 220;P2.0 TSI 280;D1.6 TDI 120;D2.0 TDI 150;D2.0 TDI 190;D2.0 TDI 200", "SEAT|Ibiza": "P1.2 70;P1.4 85;P1.2 TSI 90;P1.0 TSI 95;P1.0 TSI 110;P1.5 TSI 150;P1.4 TSI 180 Cupra", "SEAT|Leon": "P1.2 TSI 110;P1.4 TSI 125;P1.4 TSI 150;P1.0 TSI 110;P1.5 TSI 150;P2.0 TSI 290 Cupra;D1.6 TDI 105;D2.0 TDI 150;D2.0 TDI 184", "MINI|Cooper": "P1.6 One 98;P1.6 Cooper 122;P1.5 Cooper 136;P2.0 Cooper S 192;P2.0 JCW 231;D1.6 Cooper D 112;D1.5 Cooper D 116;D2.0 Cooper SD 170", "Fiat|500": "P1.2 69;P0.9 TwinAir 85;P1.4 100;H1.0 Mild Hybrid 70", "Honda|Jazz": "P1.2 i-VTEC 90;P1.4 i-VTEC 100;P1.3 i-VTEC 102;H1.3 Hybrid 98;H1.5 e:HEV 109", "Honda|Civic": "P1.4 i-VTEC 100;P1.8 i-VTEC 142;P1.0 VTEC Turbo 129;P1.5 VTEC Turbo 182;D2.2 i-DTEC 150;D1.6 i-DTEC 120;H2.0 e:HEV 184", "Honda|CR-V": "P2.0 i-VTEC 155;P1.5 VTEC Turbo 173;P1.5 VTEC Turbo 193;D2.2 i-DTEC 150;D1.6 i-DTEC 160;H2.0 Hybrid 184", "Mazda|MX-5": "P1.8 126;P2.0 160;P1.5 Skyactiv-G 131;P2.0 Skyactiv-G 184", "Mazda|CX-5": "P2.0 Skyactiv-G 165;P2.5 Skyactiv-G 194;D2.2 Skyactiv-D 150;D2.2 Skyactiv-D 175;D2.2 Skyactiv-D 184", "Dacia|Sandero": "P1.2 75;P0.9 TCe 90;P1.0 SCe 73;P1.0 TCe 90;P1.0 Bi-Fuel 100", "Dacia|Duster": "P1.6 105;P1.2 TCe 125;P1.3 TCe 130;P1.3 TCe 150;D1.5 dCi 90;D1.5 dCi 110;D1.5 Blue dCi 115", "Citroen|C3": "P1.1 60;P1.4 75;P1.2 PureTech 82;P1.2 PureTech 110;D1.6 HDi 90;D1.6 BlueHDi 100", "MG|ZS": "P1.5 VTi-Tech 106;P1.0 T-GDi 111;E44.5kWh 143;E72.6kWh 156", "BMW|1 Series": "P116i 136;P118i 136;P120i 177;P125i 218;PM135i 306;PM140i 340;D116d 116;D118d 150;D120d 190;D125d 224", "BMW|3 Series": "P318i 136;P320i 184;P328i 245;P330i 258;P335i 306;PM340i 374;D316d 116;D318d 150;D320d 184;D320d 190;D330d 258;D335d 313;H330e 252;H330e 292", "BMW|5 Series": "P520i 184;P528i 245;P530i 252;P535i 306;P540i 340;D518d 150;D520d 190;D525d 218;D530d 265;D535d 313;H530e 252;H545e 394", "Audi|A3 Sportback": "P1.2 TFSI 105;P1.4 TFSI 125;P1.4 TFSI 150;P1.8 TFSI 180;P30 TFSI 110;P35 TFSI 150;P2.0 TFSI S3 300;D1.6 TDI 105;D2.0 TDI 150;D2.0 TDI 184;H40 TFSI e 204", "Audi|A4": "P1.8 TFSI 120;P1.4 TFSI 150;P2.0 TFSI 190;P2.0 TFSI 252;P35 TFSI 150;P40 TFSI 204;D2.0 TDI 136;D2.0 TDI 150;D2.0 TDI 190;D3.0 TDI 272;D35 TDI 163", "Audi|Q5": "P2.0 TFSI 211;P2.0 TFSI 252;P45 TFSI 265;D2.0 TDI 150;D2.0 TDI 190;D3.0 TDI 258;D40 TDI 204;H50 TFSI e 299;H55 TFSI e 367", "Mercedes-Benz|A-Class": "PA160 102;PA180 122;PA200 156;PA250 211;PA35 AMG 306;DA180d 109;DA200d 136;DA220d 177;HA250e 218", "Mercedes-Benz|C-Class": "PC180 156;PC200 184;PC250 211;PC300 258;PC43 AMG 367;DC200d 136;DC220d 170;DC220d 194;DC250d 204;DC300d 245;HC300e 320;HC350e 279", "Volvo|V60": "PT3 152;PT4 190;PB4 197;PT5 250;DD2 120;DD3 150;DD4 190;DD5 215;HT6 Recharge 340;HT8 Recharge 455", "Volvo|XC60": "PT5 245;PB5 250;PT6 306;DD4 181;DD4 190;DD5 215;DB4 197;HT8 Recharge 455", "Land Rover|Discovery Sport": "DTD4 150;DTD4 180;DSD4 190;DD180 180;DD240 240;HP300e 309", "Range Rover|Evoque": "PSi4 240;PP200 200;PP250 249;DTD4 150;DSD4 190;DeD4 150;DD180 180;DD240 240;HP300e 309", "Jaguar|XE": "P2.0 i4 200;P2.0 i4 250;P3.0 V6 S 380;D2.0 i4 163;D2.0 i4 180;D2.0 i4 240", "Tesla|Model 3": "ESR+ RWD 283;ELong Range 351;EPerformance 460", "Mercedes-Benz|E-Class": "PE200 184;PE300 245;PE400 333;PE53 AMG 435;DE200d 150;DE220d 194;DE300d 265;DE350d 286;HE300e 320;HE300de 306", "BMW|X5": "Dxdrive25d 231;Dxdrive30d 258;Dxdrive30d 265;Dxdrive40d 313;DM50d 381;Hxdrive40e 313;Hxdrive45e 394;Hxdrive50e 489", "Lexus|RX": "H450h 299;H450h 313;H450h+ 309;H500h 371", "Volvo|XC90": "DD4 190;DD5 225;DB5 235;HT8 Twin Engine 407;HT8 Recharge 455", "Land Rover|Defender": "DD200 200;DD250 249;DD300 300;HP400e 404;HP400 400", "Volkswagen|Golf GTI": "P2.0 TSI GTI 220;P2.0 TSI GTI Performance 230;P2.0 TSI GTI Performance 245;P2.0 TSI GTI Clubsport 290", "Ford|Focus ST": "P2.5 T 225;P2.0 EcoBoost 250;P2.3 EcoBoost 280", "Ford|Focus RS": "P2.5 T 305;P2.3 EcoBoost 350;P2.3 EcoBoost 375 Heritage", "Honda|Civic Type R": "P2.0 VTEC Turbo 310;P2.0 VTEC Turbo 320;P2.0 VTEC Turbo 329", "Toyota|GR Yaris": "P1.6 G16E-GTS 261;P1.6 G16E-GTS 280", "Audi|RS3": "P2.5 TFSI 340;P2.5 TFSI 367;P2.5 TFSI 400", "Porsche|Macan": "PMacan 252;PMacan S 340;PMacan GTS 360;PMacan Turbo 400;PMacan Turbo 440", "Range Rover|Sport": "DSDV6 306;DSDV8 339;DD250 249;DD300 300;DD350 350;PP400 400;PSVR 575;HP400e 404;HP510e 510", "BMW|M3": "P4.0 V8 420;P3.0 S55 431;P3.0 S55 Competition 450;P3.0 S58 Competition 510", "Mercedes-AMG|C63": "P6.2 V8 457;P6.2 V8 487;P4.0 V8 476;P4.0 V8 S 510", "Porsche|Cayman": "P2.7 Cayman 265;P3.4 Cayman S 325;P2.0 718 300;P2.5 718 S 350;P4.0 GTS 400;P4.0 GT4 420", "Porsche|911 Carrera": "P3.6 Carrera 345;P3.8 Carrera S 400;P3.4 Carrera 350;P3.0 Carrera 370;P3.0 Carrera S 420;P3.0 Carrera 385;P3.0 Carrera S 450;P3.0 Carrera GTS 480", "Aston Martin|Vantage": "P4.3 V8 380;P4.7 V8 420;P5.9 V12 517;P4.0 V8 503;P4.0 F1 Edition 535", "Bentley|Continental GT": "P6.0 W12 560;P6.0 W12 Speed 610;P4.0 V8 507;P4.0 V8 S 528;P6.0 W12 Speed 659", "Range Rover|Autobiography": "DTDV8 339;DSDV8 339;DD350 350;PP400 400;PP530 530;HP440e 440;HP510e 510", "Mercedes-Benz|S-Class": "DS350d 258;DS350d 286;DS400d 330;HS500e 510;HS560e 476", "Austin|Mini Cooper": "P998 Cooper 55;P1071 Cooper S 70;P1275 Cooper S 76", "MG|MGB Roadster": "P1.8 B-series 95", "Triumph|Spitfire": "P1.3 75;P1.5 71", "Volkswagen|Beetle": "P1.2 34;P1.3 44;P1.6 50", "Mazda|MX-5 Mk1": "P1.6 115;P1.8 131", "Peugeot|205 GTI": "P1.6 105;P1.6 115;P1.9 130", "Land Rover|Series III": "P2.25 Petrol 70;D2.25 Diesel 62;P3.5 V8 91", "Volkswagen|Golf GTI Mk1": "P1.6 GTI 110;P1.8 GTI 112", "Ford|Capri 2.8i": "P2.8 V6 160", "Ford|Escort RS2000 Mk1": "P2.0 Pinto 100", "Ford|Sierra RS Cosworth": "P2.0 YB Cosworth 204", "Lancia|Delta Integrale": "P2.0 8V 185;P2.0 16V 200;P2.0 Evo 210;P2.0 Evo II 215", "BMW|E30 M3": "P2.3 S14 195;P2.3 S14 Evo 220;P2.5 Sport Evo 238", "Porsche|911 (964)": "P3.6 Carrera 250;P3.6 Turbo 360;P3.6 RS 260", "Jaguar|E-Type": "P3.8 XK 265;P4.2 XK 265;P5.3 V12 272", "Mercedes-Benz|280 SL Pagoda": "P2.3 150;P2.5 150;P2.8 170", "Nissan|Skyline GT-R R34": "P2.6 RB26DETT 280", "Toyota|Supra Mk4": "P3.0 2JZ-GE 225;P3.0 2JZ-GTE 330", "Mazda|RX-7 FD": "P1.3 13B-REW 255;P1.3 13B-REW 280", "Honda|Integra Type R DC2": "P1.8 B18C 190;P1.8 B18C 200", "Mitsubishi|Lancer Evo VI": "P2.0 4G63T 276;P2.0 4G63T TME 276", "Subaru|Impreza WRX STi": "P2.0 EJ20 211;P2.0 EJ20 STi 276", "Toyota|MR2 Mk2": "P2.0 3S-GE 156;P2.0 3S-GTE 200", "Nissan|Figaro": "P1.0 Turbo 76", "Toyota|Aygo": "P1.0 VVT-i 68;P1.0 VVT-i 69;P1.0 VVT-i 72", "Citroen|C1": "P1.0 68;P1.0 VTi 68;P1.2 PureTech 82", "Peugeot|108": "P1.0 VTi 68;P1.2 PureTech 82", "Renault|Twingo": "P1.0 SCe 70;P0.9 TCe 90;E22kWh 82", "Suzuki|Ignis": "P1.2 Dualjet 90;H1.2 Mild Hybrid 83", "SEAT|Mii": "P1.0 60;P1.0 75;E36.8kWh 83", "Skoda|Citigo": "P1.0 60;P1.0 75", "Vauxhall|Adam": "P1.2 70;P1.4 87;P1.4 100;P1.0 Turbo 115;P1.4 Turbo 150 S", "Ford|Ka": "P1.2 69;P1.2 Ti-VCT 70;P1.2 Ti-VCT 85", "Kia|Rio": "P1.25 85;P1.4 109;P1.0 T-GDi 100;P1.0 T-GDi 120;D1.1 CRDi 75;D1.4 CRDi 90", "Hyundai|i20": "P1.2 75;P1.2 84;P1.4 100;P1.0 T-GDi 100;P1.0 T-GDi 120;P1.6 T-GDi 204 N", "Suzuki|Swift": "P1.2 Dualjet 90;P1.0 Boosterjet 111;P1.4 Boosterjet 140 Sport;H1.2 Mild Hybrid 83", "Renault|Zoe": "E22kWh 88;E41kWh 92;E41kWh 108;E52kWh 108;E52kWh 135", "Nissan|Note": "P1.4 88;P1.2 80;P1.2 DIG-S 98;D1.5 dCi 90", "Mazda|Mazda2": "P1.5 Skyactiv-G 75;P1.5 Skyactiv-G 90;P1.5 Skyactiv-G 115;H1.5 Hybrid 116", "Peugeot|308": "P1.6 VTi 120;P1.6 THP 156;P1.2 PureTech 110;P1.2 PureTech 130;P1.6 THP 270 GTi;D1.6 HDi 92;D1.6 BlueHDi 120;D2.0 BlueHDi 150;D1.5 BlueHDi 130;H1.6 Hybrid 180;H1.6 Hybrid 225", "Renault|Megane": "P1.6 110;P1.2 TCe 115;P1.2 TCe 130;P1.3 TCe 140;P1.3 TCe 160;P1.8 TCe 280 RS;D1.5 dCi 110;D1.6 dCi 130;D1.5 Blue dCi 115", "Mazda|Mazda3": "P1.6 105;P2.0 Skyactiv-G 120;P2.0 Skyactiv-G 165;P2.0 Skyactiv-X 186", "Skoda|Scala": "P1.0 TSI 95;P1.0 TSI 110;P1.5 TSI 150", "Volkswagen|ID.3": "E45kWh 150;E58kWh 204;E77kWh 204", "Ford|C-Max": "P1.6 Ti-VCT 125;P1.0 EcoBoost 100;P1.0 EcoBoost 125;P1.5 EcoBoost 150;D1.6 TDCi 115;D1.5 TDCi 120;D2.0 TDCi 150", "Volkswagen|Touran": "P1.4 TSI 140;P1.2 TSI 110;P1.5 TSI 150;D1.6 TDI 105;D1.6 TDI 115;D2.0 TDI 150", "Vauxhall|Zafira": "P1.6 115;P1.8 140;P1.4 Turbo 140;D1.7 CDTi 125;D2.0 CDTi 130;D2.0 CDTi 165", "Kia|Niro": "H1.6 GDi HEV 141;H1.6 GDi PHEV 141;H1.6 GDi PHEV 183;E64kWh 204", "Hyundai|Kona": "P1.0 T-GDi 120;P1.6 T-GDi 177;P1.6 T-GDi 198;H1.6 Hybrid 141;E39kWh 136;E64kWh 204", "Toyota|C-HR": "H1.8 Hybrid 122;H2.0 Hybrid 184;H2.0 Plug-in 223", "Skoda|Karoq": "P1.0 TSI 115;P1.5 TSI 150;P2.0 TSI 190;D1.6 TDI 115;D2.0 TDI 150;D2.0 TDI 190", "Skoda|Kodiaq": "P1.4 TSI 125;P1.4 TSI 150;P1.5 TSI 150;P2.0 TSI 190;P2.0 TSI 245 vRS;D2.0 TDI 150;D2.0 TDI 190;D2.0 BiTDI 240 vRS", "SEAT|Ateca": "P1.0 TSI 115;P1.4 TSI 150;P1.5 TSI 150;P2.0 TSI 190;P2.0 TSI 300 Cupra;D1.6 TDI 115;D2.0 TDI 150;D2.0 TDI 190", "Nissan|X-Trail": "P1.6 DIG-T 163;P1.3 DIG-T 160;D1.6 dCi 130;D1.7 dCi 150;D2.0 dCi 177;H1.5 e-Power 204;H1.5 e-4orce 213", "Ford|Puma": "P1.0 EcoBoost 125;P1.0 EcoBoost 155;P1.5 EcoBoost 200 ST;H1.0 mHEV 125;H1.0 mHEV 155", "Renault|Captur": "P0.9 TCe 90;P1.2 TCe 120;P1.3 TCe 130;P1.3 TCe 150;H1.6 E-Tech 145;H1.6 E-Tech Plug-in 160", "Peugeot|2008": "P1.2 VTi 82;P1.2 PureTech 110;P1.2 PureTech 130;P1.2 PureTech 155;E50kWh 136;E54kWh 156", "Vauxhall|Mokka": "P1.6 115;P1.4 Turbo 140;P1.2 Turbo 100;P1.2 Turbo 130;E50kWh 136;E54kWh 156", "Volkswagen|T-Roc": "P1.0 TSI 110;P1.5 TSI 150;P2.0 TSI 190;P2.0 TSI 300 R", "Ford|S-Max": "P2.0 EcoBoost 203;P2.0 EcoBoost 240;D2.0 TDCi 140;D2.0 TDCi 163;D2.0 TDCi 180;D2.0 EcoBlue 190;H2.5 Hybrid 190", "Ford|Galaxy": "P2.0 EcoBoost 240;D2.0 TDCi 140;D2.0 TDCi 150;D2.0 TDCi 180;D2.0 EcoBlue 190", "Audi|Q3": "P1.4 TFSI 150;P2.0 TFSI 180;P35 TFSI 150;P40 TFSI 190;P45 TFSI 230;P2.5 TFSI RS Q3 400;D2.0 TDI 140;D2.0 TDI 150;D2.0 TDI 184", "BMW|X1": "Psdrive18i 136;Psdrive20i 192;Pxdrive25i 231;Dsdrive18d 150;Dxdrive20d 190;Dxdrive25d 231;Hxdrive25e 220;Hxdrive30e 326", "BMW|X3": "Pxdrive20i 184;Pxdrive30i 252;PM40i 360;PX3 M 480;Dxdrive20d 190;Dxdrive30d 258;Dxdrive35d 313;Hxdrive30e 292", "Mercedes-Benz|GLA": "PGLA180 122;PGLA200 156;PGLA250 211;PGLA45 AMG 381;DGLA200d 136;DGLA220d 177;HGLA250e 218", "Mercedes-Benz|GLC": "PGLC250 211;PGLC300 258;PGLC43 AMG 367;PGLC63 AMG 476;DGLC220d 170;DGLC220d 194;DGLC250d 204;DGLC300d 245;HGLC300e 320;HGLC300de 306", "Volvo|XC40": "PT2 129;PT3 156;PT4 190;PB4 197;PT5 247;HT4 Recharge 211;HT5 Recharge 262;ERecharge Single 231;ERecharge Twin 408", "Kia|EV6": "E58kWh 170;E77kWh 229;E77kWh AWD 325;EGT 585", "Hyundai|Ioniq 5": "E58kWh 170;E73kWh 217;E77kWh 229;E77kWh AWD 325;EN 650", "Tesla|Model Y": "ERWD 299;ELong Range 351;EPerformance 534", "Polestar|Polestar 2": "EStandard Range 231;ELong Range 231;ELong Range Dual 408;EPerformance 476", "Jaguar|F-Pace": "P2.0 P250 250;P2.0 P300 300;P3.0 S 380;P5.0 SVR 550;D2.0 D180 180;D2.0 D240 240;D3.0 D300 300;HP400e 404", "Jaguar|XF": "P2.0 i4 200;P2.0 i4 250;P3.0 V6 S 380;P5.0 XFR 510;D2.2 163;D2.2 200;D3.0 V6 240;D3.0 V6 S 275;D2.0 i4 180", "Audi|A6": "P1.8 TFSI 190;P2.0 TFSI 252;P3.0 TFSI 333;P45 TFSI 245;P55 TFSI 340;D2.0 TDI 150;D2.0 TDI 190;D3.0 TDI 218;D3.0 TDI 272;D40 TDI 204;D50 TDI 286;H55 TFSI e 367", "BMW|4 Series": "P420i 184;P428i 245;P430i 252;P435i 306;PM440i 374;D420d 190;D430d 258;D435d 313", "Mercedes-Benz|CLA": "PCLA180 122;PCLA200 156;PCLA250 211;PCLA35 AMG 306;PCLA45 AMG 381;DCLA200d 136;DCLA220d 177;HCLA250e 218", "Kia|Stinger": "P2.0 T-GDi 255;P3.3 T-GDi V6 370;D2.2 CRDi 200", "Volvo|V90": "PT4 190;PT5 254;PB5 250;DD4 190;DD5 235;DB4 197;HT8 Recharge 390;HT8 Recharge 455", "Audi|TT": "P1.8 TFSI 160;P2.0 TFSI 200;P2.0 TFSI 230;P40 TFSI 197;P45 TFSI 245;P2.0 TFSI TTS 310;P2.5 TFSI TT RS 400", "Nissan|370Z": "P3.7 V6 328;P3.7 V6 Nismo 339;P3.7 V6 GT Edition 328", "Toyota|GR86": "P2.4 Boxer 234", "Porsche|Boxster": "P2.9 Boxster 255;P3.4 Boxster S 315;P2.7 Boxster 265;P3.4 Boxster S 315;P2.0 718 300;P2.5 718 S 350;P4.0 718 GTS 400;P4.0 718 Spyder 420", "Hyundai|i30 N": "P2.0 T-GDi 250;P2.0 T-GDi Performance 275;P2.0 T-GDi Performance 280", "Ford|Fiesta ST": "P1.6 EcoBoost 182;P1.6 EcoBoost ST200 200;P1.5 EcoBoost 200", "Volkswagen|Golf R": "P2.0 TSI 270;P2.0 TSI 300;P2.0 TSI 310;P2.0 TSI 320;P2.0 TSI 333 20 Years", "Mercedes-AMG|A45": "P2.0 A45 360;P2.0 A45 381;P2.0 A45 387;P2.0 A45 S 421", "Audi|RS6 Avant": "P4.0 TFSI 560;P4.0 TFSI Performance 605;P4.0 TFSI 600;P4.0 TFSI Performance 630", "BMW|M2": "P3.0 N55 370;P3.0 S55 Competition 410;P3.0 S55 CS 450;P3.0 S58 460", "BMW|M5": "P4.4 V8 560;P4.4 V8 575;P4.4 V8 600;P4.4 V8 Competition 625;P4.4 V8 CS 635", "Alpine|A110": "P1.8 Turbo 252;P1.8 Turbo S 292;P1.8 Turbo R 300", "Toyota|GR Supra": "P2.0 Turbo 258;P3.0 Turbo 340;P3.0 Turbo 387", "Lotus|Elise": "P1.6 136;P1.8 Sport 220;P1.8 Cup 250;P1.8 S 220", "Lotus|Exige": "P1.8 S 220;P3.5 V6 S 350;P3.5 V6 Sport 390;P3.5 V6 Cup 430", "Jaguar|F-Type": "P2.0 P300 300;P3.0 V6 340;P3.0 V6 S 380;P5.0 V8 S 495;P5.0 R 550;P5.0 R 575;P5.0 SVR 575", "Mercedes-AMG|AMG GT": "P4.0 GT 462;P4.0 GT S 522;P4.0 GT C 557;P4.0 GT R 585;P4.0 Black Series 730", "Maserati|Ghibli": "P3.0 V6 350;P3.0 V6 S 410;P3.8 V8 Trofeo 580;D3.0 V6 Diesel 275", "Porsche|Cayenne": "P3.6 V6 300;P4.8 V8 S 420;P3.0 V6 340;P2.9 S 440;P4.0 Turbo 550;D3.0 V6 Diesel 262;H3.0 E-Hybrid 462;H4.0 Turbo S E-Hybrid 680", "Range Rover|Velar": "PP250 250;PP300 300;PP380 380;PSVAutobiography 550;DD180 180;DD240 240;DD300 300;HP400e 404", "Audi|Q7": "P3.0 TFSI 333;P55 TFSI 340;PSQ7 507;D3.0 TDI 218;D3.0 TDI 272;D45 TDI 231;D50 TDI 286;H3.0 TDI e-tron 373", "Mercedes-Benz|GLE": "PGLE450 367;PGLE53 AMG 435;PGLE63 S AMG 612;DGLE300d 245;DGLE350d 272;DGLE400d 330;HGLE350de 320", "Porsche|Panamera": "P3.6 V6 300;P4.8 V8 4S 400;P2.9 4S 440;P4.0 GTS 480;P4.0 Turbo 550;H2.9 4 E-Hybrid 462;H4.0 Turbo S E-Hybrid 680", "Porsche|Taycan": "ETaycan 408;E4S 530;EGTS 598;ETurbo 680;ETurbo S 761", "Audi|R8": "P4.2 V8 420;P5.2 V10 525;P5.2 V10 Plus 610;P5.2 V10 Performance 620;P5.2 GT 620", "McLaren|570S": "P3.8 V8 570;P3.8 V8 570GT 570;P3.8 V8 600LT 600", "Ferrari|Portofino": "P3.9 V8 600;P3.9 V8 M 620", "Lamborghini|Huracan": "P5.2 LP580-2 580;P5.2 LP610-4 610;P5.2 EVO 640;P5.2 Performante 640;P5.2 STO 640;P5.2 Tecnica 640", "Bentley|Bentayga": "P4.0 V8 550;P6.0 W12 608;P6.0 W12 Speed 635;H3.0 Hybrid 449;D4.0 V8 Diesel 435", "Rolls-Royce|Ghost": "P6.6 V12 563;P6.6 V12 Black Badge 600;P6.75 V12 571", "Volkswagen|Corrado VR6": "P2.9 VR6 190;P1.8 G60 160;P2.0 16V 136", "Renault|Clio Williams": "P2.0 16V 150", "Honda|NSX": "P3.0 V6 274;P3.2 V6 280;P3.2 V6 Type R 280", "Porsche|944": "P2.5 163;P2.7 165;P3.0 S2 211;P2.5 Turbo 220;P2.5 Turbo S 250", "Mercedes-Benz|190E 2.5-16": "P2.3-16 Cosworth 185;P2.5-16 Cosworth 204;P2.5-16 Evo 195", "BMW|E36 M3": "P3.0 S50 286;P3.2 S50 Evo 321", "Toyota|Celica GT-Four": "P2.0 3S-GTE 242", "Nissan|200SX S14": "P2.0 SR20DET 200", "Triumph|TR6": "P2.5 PI 150;P2.5 PI 125", "MG|Midget": "P1.3 A-series 65;P1.5 Triumph 66", "Ford|Cortina Mk2": "P1.6 Crossflow 71;P1.6 GT 88;P1.6 Lotus Twin Cam 109", "Jaguar|XJS": "P5.3 V12 295;P3.6 AJ6 225;P4.0 AJ16 241;P6.0 V12 308", "Mercedes-Benz|SL R107": "P3.5 V8 200;P4.5 V8 225;P5.0 V8 240;P2.8 185;P3.0 190", "Austin-Healey|3000": "P2.9 BN7 124;P2.9 BJ7 131;P2.9 BJ8 150", "Ford|Escort RS2000 Mk2": "P2.0 Pinto 110", "Land Rover|Range Rover Classic": "P3.5 V8 132;P3.9 V8 185;P4.2 V8 200;D2.5 Turbo D 119", "Porsche|911 (993)": "P3.6 Carrera 272;P3.6 Carrera 4S 285;P3.6 Turbo 408;P3.8 RS 300", "Fiat|500 F": "P0.5 18;P0.5 L 18", "Citroen|2CV": "P0.6 2CV6 29", "Lotus|Esprit": "P2.2 S3 160;P2.2 Turbo SE 264;P3.5 V8 350", "Datsun|240Z": "P2.4 L24 151", "Honda|S2000": "P2.0 F20C 240;P2.2 F22C 240", "Ford|Escort RS Cosworth": "P2.0 YB Cosworth 227", "Alfa Romeo|Giulietta": "P1.4 TB 120;P1.4 MultiAir 170;P1.75 TBi 240 QV;D1.6 JTDm 120;D2.0 JTDm 150;D2.0 JTDm 175", "Alfa Romeo|Giulia": "P2.0 Turbo 200;P2.0 Turbo 280;P2.9 V6 Quadrifoglio 510;D2.2 136;D2.2 160;D2.2 190;D2.2 210", "Alfa Romeo|Stelvio": "P2.0 Turbo 200;P2.0 Turbo 280;P2.9 V6 Quadrifoglio 510;D2.2 160;D2.2 190;D2.2 210", "Alfa Romeo|MiTo": "P1.4 78;P1.4 TB 120;P1.4 MultiAir 135;P1.4 MultiAir 170 QV;D1.3 JTDm 85;D1.6 JTDm 120", "Abarth|595": "P1.4 T-Jet 145;P1.4 T-Jet 160;P1.4 T-Jet 165;P1.4 T-Jet 180", "Abarth|124 Spider": "P1.4 MultiAir 170", "Cupra|Formentor": "P1.5 TSI 150;P2.0 TSI 190;P2.0 TSI 310 VZ;P2.5 TSI 390 VZ5;H1.4 e-Hybrid 204;H1.4 e-Hybrid 245", "Cupra|Born": "E58kWh 204;E58kWh 231;E77kWh 231", "Cupra|Leon": "P2.0 TSI 245;P2.0 TSI 300;P2.0 TSI 310;H1.4 e-Hybrid 204;H1.4 e-Hybrid 245", "DS|DS 3": "P1.2 PureTech 82;P1.2 PureTech 110;P1.6 THP 165;P1.6 THP 208 Performance;D1.6 BlueHDi 100;D1.6 BlueHDi 120", "DS|DS 7 Crossback": "P1.6 PureTech 180;P1.6 PureTech 225;D1.5 BlueHDi 130;D2.0 BlueHDi 180;H1.6 E-Tense 225;H1.6 E-Tense 300", "Genesis|G70": "P2.0 T-GDi 197;P2.0 T-GDi 245;P2.5 T-GDi 304", "Genesis|GV70": "P2.5 T-GDi 304;P3.5 T-GDi 380;D2.2 CRDi 210;E77kWh 490", "Jeep|Renegade": "P1.4 MultiAir 140;P1.0 T3 120;P1.3 T4 150;D1.6 MultiJet 120;D2.0 MultiJet 140;H1.3 4xe 190;H1.3 4xe 240 Trailhawk", "Jeep|Compass": "P1.4 MultiAir 140;P1.3 T4 150;D1.6 MultiJet 120;D2.0 MultiJet 140;D2.0 MultiJet 170;H1.3 4xe 190;H1.3 4xe 240", "Jeep|Wrangler": "P3.6 V6 284;P2.0 Turbo 272;D2.8 CRD 200;D2.2 MultiJet 200;H2.0 4xe 380", "Jeep|Grand Cherokee": "P5.7 V8 352;P6.4 SRT 468;D3.0 V6 CRD 241;D3.0 V6 CRD 250;H2.0 4xe 380", "Smart|ForTwo": "P1.0 71;P1.0 84;P0.9 Turbo 90;P0.9 Brabus 109;E17.6kWh 82", "Smart|ForFour": "P1.0 71;P0.9 Turbo 90;P0.9 Brabus 109;E17.6kWh 82", "SsangYong|Tivoli": "P1.6 128;P1.5 T-GDi 163;D1.6 115;D1.6 136", "SsangYong|Rexton": "D2.2 e-XDi 181;D2.2 e-XDi 202", "SsangYong|Musso": "D2.2 e-XDi 181;D2.2 e-XDi 202", "Subaru|Outback": "P2.5i 175;P3.6R 260;D2.0D 150", "Subaru|Forester": "P2.0 150;P2.0 XT 240;P2.5 XT 230;D2.0D 147;H2.0 e-Boxer 150", "Subaru|XV": "P1.6i 114;P2.0i 150;D2.0D 147;H2.0 e-Boxer 150", "Subaru|BRZ": "P2.0 Boxer 200;P2.4 Boxer 234", "Subaru|WRX STI": "P2.5 Turbo 300;P2.5 Turbo 330", "Mitsubishi|Outlander": "P2.0 150;P2.4 167;D2.2 DI-D 150;D2.2 DI-D 177;H2.0 PHEV 203;H2.4 PHEV 224", "Mitsubishi|ASX": "P1.6 117;P2.0 150;D1.8 DI-D 116;D1.8 DI-D 150;D2.2 DI-D 150", "Mitsubishi|L200": "D2.5 DI-D 136;D2.5 DI-D 178;D2.4 DI-D 154;D2.4 DI-D 181;D2.2 DI-D 150", "Mitsubishi|Lancer Evo X": "P2.0 4B11T 295;P2.0 4B11T FQ-330 329;P2.0 4B11T FQ-400 403", "Isuzu|D-Max": "D2.5 163;D1.9 164;D1.9 Ddi 164", "Toyota|Hilux": "D2.5 D-4D 144;D3.0 D-4D 171;D2.4 D-4D 150;D2.8 D-4D 204", "Toyota|Land Cruiser": "D3.0 D-4D 190;D2.8 D-4D 177;D2.8 D-4D 204", "Toyota|Avensis": "P1.6 Valvematic 132;P1.8 Valvematic 147;P2.0 Valvematic 152;D2.0 D-4D 126;D2.2 D-4D 150;D1.6 D-4D 112", "Toyota|GT86": "P2.0 Boxer 200", "Toyota|Highlander": "H2.5 Hybrid 248", "Toyota|bZ4X": "E71kWh 204;E72kWh AWD 218", "Toyota|Proace Verso": "D1.5 D 120;D2.0 D 150;D2.0 D 180;E75kWh 136", "Lexus|IS": "P2.5 V6 208;P2.0 Turbo 245;P5.0 V8 IS F 423;D2.2 D 177;H2.5 Hybrid 223", "Lexus|NX": "P2.0 Turbo 238;H2.5 Hybrid 197;H2.5 Hybrid 244;H2.5 Plug-in 309", "Lexus|UX": "H2.0 Hybrid 184;H2.0 Hybrid 199;E54kWh 204", "Lexus|ES": "H2.5 Hybrid 218", "Lexus|LC": "P5.0 V8 477;H3.5 V6 Hybrid 359", "Infiniti|Q30": "P1.6t 122;P2.0t 211;D1.5d 109;D2.2d 170", "Chevrolet|Spark": "P1.0 68;P1.2 81", "Chevrolet|Cruze": "P1.6 113;P1.8 141;P1.4T 140;D2.0 VCDi 163;D1.7 VCDi 130", "Chevrolet|Camaro": "P6.2 V8 432;P6.2 V8 453", "Vauxhall|Viva": "P1.0 75", "Vauxhall|Meriva": "P1.4 100;P1.4 Turbo 120;P1.4 Turbo 140;D1.3 CDTi 95;D1.7 CDTi 110;D1.6 CDTi 136", "Vauxhall|Crossland": "P1.2 83;P1.2 Turbo 110;P1.2 Turbo 130;D1.5 Turbo D 102;D1.5 Turbo D 120", "Vauxhall|Grandland": "P1.2 Turbo 130;P1.6 Turbo 180;D1.5 Turbo D 130;H1.6 Hybrid 225;H1.6 Hybrid4 300", "Vauxhall|Antara": "P2.4 167;D2.0 CDTi 150;D2.2 CDTi 163;D2.2 CDTi 184", "Vauxhall|Astra VXR": "P2.0 Turbo 280", "Vauxhall|Corsa VXR": "P1.6 Turbo 192;P1.6 Turbo 205", "Citroen|C4": "P1.4 VTi 95;P1.6 VTi 120;P1.2 PureTech 130;P1.2 PureTech 155;D1.6 HDi 92;D1.6 BlueHDi 120;D1.5 BlueHDi 130;E50kWh 136", "Citroen|C5 Aircross": "P1.2 PureTech 130;P1.6 PureTech 180;D1.5 BlueHDi 130;D2.0 BlueHDi 180;H1.6 Hybrid 225", "Citroen|Berlingo": "P1.2 PureTech 110;P1.2 PureTech 130;D1.6 HDi 90;D1.6 BlueHDi 100;D1.5 BlueHDi 130;E50kWh 136", "Citroen|C4 Picasso": "P1.6 VTi 120;P1.6 THP 155;P1.2 PureTech 130;D1.6 HDi 110;D1.6 BlueHDi 120;D2.0 BlueHDi 150", "Peugeot|5008": "P1.2 PureTech 130;P1.6 PureTech 180;D1.5 BlueHDi 130;D2.0 BlueHDi 150;D2.0 BlueHDi 180;H1.2 Hybrid 136", "Peugeot|508": "P1.6 THP 156;P1.6 PureTech 180;P1.6 PureTech 225;D1.6 BlueHDi 120;D2.0 BlueHDi 150;D2.0 BlueHDi 180;H1.6 Hybrid 225;H1.6 PSE 360", "Peugeot|Rifter": "P1.2 PureTech 110;P1.2 PureTech 130;D1.5 BlueHDi 100;D1.5 BlueHDi 130;E50kWh 136", "Peugeot|RCZ": "P1.6 THP 156;P1.6 THP 200;P1.6 THP 270 R;D2.0 HDi 163", "Renault|Kadjar": "P1.2 TCe 130;P1.3 TCe 140;P1.3 TCe 160;D1.5 dCi 110;D1.6 dCi 130;D1.7 Blue dCi 150", "Renault|Scenic": "P1.6 110;P1.2 TCe 115;P1.2 TCe 130;P1.3 TCe 140;P1.3 TCe 160;D1.5 dCi 110;D1.6 dCi 130;E87kWh 220", "Renault|Arkana": "P1.3 TCe 140;P1.3 TCe 160;H1.6 E-Tech 145", "Renault|Austral": "P1.2 Mild Hybrid 130;P1.3 Mild Hybrid 160;H1.2 E-Tech 200", "Renault|Megane RS": "P2.0 Turbo 250;P2.0 Turbo 265;P2.0 Turbo 275 Trophy;P1.8 TCe 280;P1.8 TCe 300 Trophy", "Renault|Clio RS": "P2.0 16V 200;P2.0 16V 203;P1.6 Turbo 200;P1.6 Turbo 220 Trophy", "Dacia|Jogger": "P1.0 TCe 110;P1.0 Bi-Fuel 100;H1.6 Hybrid 140", "Dacia|Logan MCV": "P1.2 75;P0.9 TCe 90;D1.5 dCi 90", "Dacia|Spring": "E27kWh 45;E27kWh 65", "Fiat|Panda": "P1.1 54;P1.2 69;P0.9 TwinAir 85;P0.9 TwinAir 4x4 85;D1.3 MultiJet 75;H1.0 Mild Hybrid 70", "Fiat|Tipo": "P1.4 95;P1.4 T-Jet 120;P1.0 T3 100;D1.3 MultiJet 95;D1.6 MultiJet 120;H1.5 Hybrid 130", "Fiat|500X": "P1.4 MultiAir 140;P1.0 T3 120;P1.3 T4 150;D1.6 MultiJet 120;D2.0 MultiJet 140;H1.5 Hybrid 130", "Fiat|Doblo": "P1.4 95;P1.4 T-Jet 120;D1.6 MultiJet 105;D2.0 MultiJet 135", "Kia|Soul": "P1.6 126;P1.6 GDi 132;D1.6 CRDi 128;E30kWh 110;E64kWh 204", "Kia|XCeed": "P1.0 T-GDi 120;P1.4 T-GDi 140;P1.5 T-GDi 160;P1.6 T-GDi 204;D1.6 CRDi 136;H1.6 GDi PHEV 141", "Kia|ProCeed": "P1.0 T-GDi 120;P1.4 T-GDi 140;P1.5 T-GDi 160;P1.6 T-GDi GT 204", "Kia|Sorento": "D2.2 CRDi 197;D2.2 CRDi 200;H1.6 T-GDi HEV 230;H1.6 T-GDi PHEV 265", "Kia|Carens": "P1.6 GDi 135;D1.7 CRDi 115;D1.7 CRDi 141", "Kia|Optima": "P2.0 T-GDi 245 GT;D1.7 CRDi 136;D1.7 CRDi 141;H2.0 GDi PHEV 205", "Hyundai|Ioniq": "H1.6 GDi Hybrid 141;H1.6 GDi Plug-in 141;E28kWh 120;E38kWh 136", "Hyundai|i40": "P1.6 GDi 135;P2.0 GDi 177;D1.7 CRDi 115;D1.7 CRDi 136;D1.7 CRDi 141", "Hyundai|Santa Fe": "D2.2 CRDi 197;D2.2 CRDi 200;H1.6 T-GDi HEV 230;H1.6 T-GDi PHEV 265", "Hyundai|Bayon": "P1.0 T-GDi 100;P1.0 T-GDi 120", "Hyundai|ix35": "P1.6 GDi 135;P2.0 GDi 163;D1.7 CRDi 115;D2.0 CRDi 136;D2.0 CRDi 184", "Hyundai|ix20": "P1.4 90;P1.6 125;D1.4 CRDi 90;D1.6 CRDi 128", "Hyundai|i20 N": "P1.6 T-GDi 204", "Honda|HR-V": "P1.5 i-VTEC 130;P1.5 VTEC Turbo 182;D1.6 i-DTEC 120;H1.5 e:HEV 131", "Honda|Accord": "P2.0 i-VTEC 156;P2.4 i-VTEC 201;D2.2 i-DTEC 150;D2.2 i-DTEC 180", "Honda|Insight": "H1.3 IMA 98", "Honda|e": "E35.5kWh 136;E35.5kWh 154", "Mazda|CX-3": "P2.0 Skyactiv-G 120;P2.0 Skyactiv-G 150;D1.5 Skyactiv-D 105;D1.8 Skyactiv-D 115", "Mazda|CX-30": "P2.0 Skyactiv-G 122;P2.0 Skyactiv-G 150;P2.0 Skyactiv-X 186", "Mazda|Mazda6": "P2.0 Skyactiv-G 145;P2.0 Skyactiv-G 165;P2.5 Skyactiv-G 194;D2.2 Skyactiv-D 150;D2.2 Skyactiv-D 175;D2.2 Skyactiv-D 184", "Mazda|CX-60": "D3.3 e-Skyactiv D 200;D3.3 e-Skyactiv D 254;H2.5 PHEV 327", "Nissan|Pulsar": "P1.2 DIG-T 115;P1.6 DIG-T 190;D1.5 dCi 110", "Nissan|Ariya": "E63kWh 218;E87kWh 242;E87kWh AWD 306", "Nissan|Navara": "D2.5 dCi 171;D2.5 dCi 190;D2.3 dCi 160;D2.3 dCi 190", "Nissan|GT-R": "P3.8 V6 485;P3.8 V6 542;P3.8 V6 562;P3.8 V6 Nismo 592", "MINI|Countryman": "P1.6 One 98;P1.6 Cooper 122;P1.5 Cooper 136;P2.0 Cooper S 178;P2.0 Cooper S 192;P2.0 JCW 306;D2.0 Cooper D 150;D2.0 Cooper SD 190;H1.5 Cooper SE 224;E66kWh 313", "MINI|Clubman": "P1.6 Cooper 122;P1.5 Cooper 136;P2.0 Cooper S 178;P2.0 Cooper S 192;P2.0 JCW 306;D2.0 Cooper D 150;D2.0 Cooper SD 190", "MINI|Convertible": "P1.6 Cooper 122;P1.5 Cooper 136;P2.0 Cooper S 192;P2.0 JCW 231", "MINI|Electric": "E32.6kWh 184", "Volkswagen|Scirocco": "P1.4 TSI 125;P1.4 TSI 160;P2.0 TSI 180;P2.0 TSI 220;P2.0 TSI R 280;D2.0 TDI 140;D2.0 TDI 184", "Volkswagen|Arteon": "P1.5 TSI 150;P2.0 TSI 190;P2.0 TSI 280;P2.0 TSI R 320;D2.0 TDI 150;D2.0 TDI 200;D2.0 BiTDI 240;H1.4 eHybrid 218", "Volkswagen|Touareg": "P3.0 V6 TSI 340;D3.0 V6 TDI 204;D3.0 V6 TDI 231;D3.0 V6 TDI 262;D3.0 V6 TDI 286;D4.2 V8 TDI 340;H3.0 eHybrid 381;H3.0 R 462", "Volkswagen|Sharan": "P1.4 TSI 150;P2.0 TSI 200;D2.0 TDI 115;D2.0 TDI 140;D2.0 TDI 150;D2.0 TDI 177", "Volkswagen|Caddy Life": "P1.2 TSI 84;P1.0 TSI 102;P1.5 TSI 114;D1.6 TDI 102;D2.0 TDI 102;D2.0 TDI 122", "Volkswagen|ID.4": "E52kWh 148;E52kWh 170;E77kWh 204;E77kWh GTX 299", "Volkswagen|Polo GTI": "P1.4 TSI 180;P1.8 TSI 192;P2.0 TSI 200;P2.0 TSI 207", "Volkswagen|T-Cross": "P1.0 TSI 95;P1.0 TSI 110;P1.5 TSI 150", "Volkswagen|Taigo": "P1.0 TSI 95;P1.0 TSI 110;P1.5 TSI 150", "Volkswagen|Passat": "P1.4 TSI 125;P1.4 TSI 150;P1.8 TSI 160;P2.0 TSI 220;D1.6 TDI 105;D2.0 TDI 140;D2.0 TDI 150;D2.0 TDI 190;H1.4 GTE 218", "Volkswagen|Golf Estate": "P1.2 TSI 105;P1.4 TSI 122;P1.0 TSI 110;P1.5 TSI 130;P1.5 TSI 150;D1.6 TDI 105;D2.0 TDI 150", "Audi|A1": "P1.2 TFSI 86;P1.4 TFSI 122;P1.4 TFSI 185;P1.0 TFSI 95;P25 TFSI 95;P30 TFSI 116;P35 TFSI 150;P40 TFSI 207;D1.6 TDI 90;D1.6 TDI 105;D1.6 TDI 116", "Audi|A5": "P1.8 TFSI 170;P2.0 TFSI 211;P2.0 TFSI 252;P35 TFSI 150;P40 TFSI 204;P45 TFSI 265;PS5 354;D2.0 TDI 143;D2.0 TDI 177;D2.0 TDI 190;D3.0 TDI 245;D3.0 TDI 286", "Audi|A7": "P3.0 TFSI 333;P45 TFSI 265;P55 TFSI 340;D3.0 TDI 204;D3.0 TDI 245;D3.0 TDI 272;D3.0 BiTDI 326;D50 TDI 286;H55 TFSI e 367", "Audi|A8": "P3.0 TFSI 340;P4.0 TFSI 435;D3.0 TDI 250;D3.0 TDI 262;D4.2 TDI 385;D50 TDI 286;H60 TFSI e 449", "Audi|Q2": "P1.0 TFSI 116;P1.4 TFSI 150;P30 TFSI 110;P35 TFSI 150;P2.0 TFSI SQ2 300;D1.6 TDI 116;D2.0 TDI 150", "Audi|Q8": "P55 TFSI 340;PSQ8 507;PRS Q8 600;D45 TDI 231;D50 TDI 286;H60 TFSI e 462", "Audi|e-tron": "E50 quattro 313;E55 quattro 408;ES 503", "Audi|S3": "P2.0 TFSI 265;P2.0 TFSI 300;P2.0 TFSI 310;P2.0 TFSI 333", "Audi|RS4 Avant": "P4.2 V8 FSI 450;P2.9 V6 TFSI 450", "Audi|S4": "P3.0 TFSI 333;P3.0 TFSI 354;D3.0 TDI 347", "Audi|RS5": "P4.2 V8 FSI 450;P2.9 V6 TFSI 450", "BMW|2 Series Active Tourer": "P218i 136;P220i 192;P225i 231;D216d 116;D218d 150;D220d 190;H225xe 224", "BMW|2 Series Coupe": "P218i 136;P220i 184;P228i 245;P230i 252;PM235i 326;PM240i 340;D218d 150;D220d 190", "BMW|6 Series": "P640i 320;P650i 450;D640d 313", "BMW|7 Series": "P740i 326;P750i 450;PM760Li 609;D730d 258;D730d 265;D740d 313;D750d 400;H745e 394;H740e 326", "BMW|8 Series": "P840i 340;PM850i 530;PM8 600;PM8 Competition 625;D840d 320", "BMW|X2": "Psdrive18i 140;Psdrive20i 192;PM35i 306;Dsdrive18d 150;Dxdrive20d 190;Hxdrive25e 220", "BMW|X4": "Pxdrive20i 184;Pxdrive30i 252;PM40i 360;PX4 M 480;Dxdrive20d 190;Dxdrive30d 258;DM40d 340", "BMW|X6": "Pxdrive35i 306;Pxdrive40i 340;PM50i 530;PX6 M 625;Dxdrive30d 258;Dxdrive40d 313;DM50d 381;Hxdrive40e 313", "BMW|Z4": "Psdrive20i 184;Psdrive23i 204;Psdrive28i 245;Psdrive30i 258;Psdrive35i 306;Psdrive35is 340;PM40i 340", "BMW|i3": "E22kWh 170;E33kWh 170;E42kWh 170;E42kWh i3s 184;H Range Extender 170", "BMW|iX": "Exdrive40 326;Exdrive50 523;EM60 619", "BMW|M4": "P3.0 S55 431;P3.0 S55 Competition 450;P3.0 S55 CS 460;P3.0 S58 480;P3.0 S58 Competition 510;P3.0 S58 CSL 550", "BMW|M135i": "P3.0 N55 320;P3.0 B58 340;P2.0 B48 306", "Mercedes-Benz|B-Class": "PB180 122;PB200 156;PB250 211;DB180d 109;DB200d 136;DB220d 177;HB250e 218", "Mercedes-Benz|CLS": "PCLS450 367;PCLS53 AMG 435;PCLS63 AMG 557;DCLS250 CDI 204;DCLS350d 258;DCLS400d 340", "Mercedes-Benz|GLB": "PGLB200 163;PGLB250 224;PGLB35 AMG 306;DGLB200d 150;DGLB220d 190", "Mercedes-Benz|SL": "PSL400 367;PSL500 455;PSL63 AMG 585;PSL55 AMG 476;PSL65 AMG 630", "Mercedes-Benz|SLK": "PSLK200 184;PSLK250 204;PSLK350 306;PSLK55 AMG 421;DSLK250 CDI 204", "Mercedes-Benz|G-Class": "PG500 422;PG63 AMG 585;PG63 AMG 544;DG350d 245;DG350d 286;DG400d 330", "Mercedes-Benz|EQA": "EEQA250 190;EEQA300 228;EEQA350 292", "Mercedes-Benz|EQC": "EEQC400 408", "Mercedes-Benz|V-Class": "DV220d 163;DV250d 190;DV300d 239;EEQV 204", "Mercedes-AMG|E63": "P5.5 V8 525;P5.5 V8 S 585;P4.0 V8 571;P4.0 V8 S 612", "Mercedes-AMG|C43": "P3.0 V6 367;P3.0 V6 390;P2.0 408", "Volvo|V40": "PT2 122;PT3 152;PT4 180;PT5 245;DD2 120;DD3 150;DD4 190", "Volvo|S60": "PT3 152;PT4 190;PT5 245;PB5 250;DD3 150;DD4 190;DD5 215;HT8 Recharge 390", "Volvo|V70": "PT4 180;PT5 245;DD3 136;DD4 181;DD5 215", "Volvo|XC70": "PT6 304;DD4 181;DD5 215", "Volvo|EX30": "ESingle Motor 272;ESingle Motor ER 272;ETwin Motor 428", "Jaguar|XJ": "P3.0 V6 S 340;P5.0 V8 385;P5.0 V8 Supercharged 470;P5.0 XJR 550;D3.0 V6 275;D3.0 V6 300", "Jaguar|E-Pace": "P2.0 P200 200;P2.0 P250 249;P2.0 P300 300;D2.0 D150 150;D2.0 D180 180;D2.0 D240 240;HP300e 309", "Jaguar|I-Pace": "EEV400 400", "Jaguar|XK": "P4.2 V8 300;P5.0 V8 385;P5.0 V8 XKR 510;P5.0 V8 XKR-S 550", "Land Rover|Freelander": "P3.2 i6 233;D2.2 TD4 150;D2.2 SD4 190;D2.2 eD4 150", "Land Rover|Discovery": "D3.0 TDV6 211;D3.0 SDV6 256;D2.0 Sd4 240;D3.0 Td6 258;D3.0 D250 249;D3.0 D300 300;PP360 360", "Porsche|911 GT3": "P3.6 GT3 415;P3.8 GT3 435;P3.8 GT3 RS 500;P4.0 GT3 500;P4.0 GT3 RS 525;P4.0 GT3 510;P4.0 GT3 RS 525", "Porsche|911 Turbo": "P3.6 Turbo 480;P3.8 Turbo 500;P3.8 Turbo S 530;P3.8 Turbo S 560;P3.8 Turbo S 580;P3.8 Turbo S 650", "Porsche|Cayman GT4": "P3.8 GT4 385;P4.0 GT4 420;P4.0 GT4 RS 500", "Bentley|Flying Spur": "P4.0 V8 507;P6.0 W12 616;P6.0 W12 635;H2.9 Hybrid 544", "Bentley|Mulsanne": "P6.75 V8 512;P6.75 V8 Speed 537", "Aston Martin|DB9": "P5.9 V12 470;P5.9 V12 517;P5.9 V12 GT 540", "Aston Martin|DB11": "P4.0 V8 503;P5.2 V12 608;P5.2 V12 AMR 639", "Aston Martin|DBX": "P4.0 V8 550;P4.0 V8 707 707", "Aston Martin|Rapide": "P5.9 V12 477;P5.9 V12 552;P5.9 V12 AMR 595", "Maserati|Levante": "P2.0 Hybrid 330;P3.0 V6 350;P3.0 V6 S 430;P3.8 V8 Trofeo 580;D3.0 V6 Diesel 275", "Maserati|GranTurismo": "P4.2 V8 405;P4.7 V8 S 440;P4.7 V8 MC Stradale 460;P3.0 V6 Modena 490;P3.0 V6 Trofeo 550", "Maserati|Quattroporte": "P3.0 V6 S 410;P3.8 V8 GTS 530;P4.2 V8 400;P4.7 V8 Sport GT S 440;D3.0 V6 Diesel 275", "Ferrari|458 Italia": "P4.5 V8 570;P4.5 V8 Speciale 605", "Ferrari|488 GTB": "P3.9 V8 670;P3.9 V8 Pista 720", "Ferrari|F8 Tributo": "P3.9 V8 720", "Ferrari|Roma": "P3.9 V8 620", "Ferrari|812 Superfast": "P6.5 V12 800;P6.5 V12 Competizione 830", "Ferrari|California": "P4.3 V8 460;P4.3 V8 490;P3.9 V8 T 560", "Lamborghini|Gallardo": "P5.2 V10 LP550-2 550;P5.2 V10 LP560-4 560;P5.2 V10 LP570-4 570", "Lamborghini|Aventador": "P6.5 V12 LP700-4 700;P6.5 V12 S 740;P6.5 V12 SVJ 770;P6.5 V12 Ultimae 780", "Lamborghini|Urus": "P4.0 V8 650;P4.0 V8 S 666;P4.0 V8 Performante 666", "McLaren|720S": "P4.0 V8 720;P4.0 V8 765LT 765", "McLaren|650S": "P3.8 V8 650;P3.8 V8 675LT 675", "McLaren|GT": "P4.0 V8 620", "McLaren|Artura": "H3.0 V6 Hybrid 680;H3.0 V6 Hybrid 700", "Rolls-Royce|Wraith": "P6.6 V12 632;P6.6 V12 Black Badge 632", "Rolls-Royce|Cullinan": "P6.75 V12 571;P6.75 V12 Black Badge 600", "Rolls-Royce|Phantom": "P6.75 V12 460;P6.75 V12 571", "Lotus|Evora": "P3.5 V6 280;P3.5 V6 S 350;P3.5 V6 400 400;P3.5 V6 GT410 410;P3.5 V6 GT430 430", "Lotus|Emira": "P2.0 i4 365;P3.5 V6 400", "Morgan|Plus Four": "P2.0 Duratec 154;P2.0 BMW Turbo 255", "Caterham|Seven": "P0.66 Suzuki 80;P1.6 Sigma 135;P2.0 Duratec 210;P2.0 Duratec 240;P2.0 Duratec 310 620R", "Tesla|Model S": "E70D 333;E75D 333;E90D 417;EP100D 680;ELong Range 670;EPlaid 1020", "Tesla|Model X": "E75D 333;E100D 417;EP100D 611;ELong Range 670;EPlaid 1020", "Skoda|Yeti": "P1.2 TSI 105;P1.4 TSI 125;P1.8 TSI 160;D1.6 TDI 105;D2.0 TDI 110;D2.0 TDI 140;D2.0 TDI 170", "Skoda|Kamiq": "P1.0 TSI 95;P1.0 TSI 110;P1.5 TSI 150", "Skoda|Enyaq": "E58kWh 180;E77kWh 204;E77kWh 265 vRS", "Skoda|Rapid": "P1.2 TSI 86;P1.2 TSI 105;P1.4 TSI 125;D1.6 TDI 90;D1.6 TDI 105;D1.4 TDI 90", "Skoda|Roomster": "P1.2 70;P1.4 86;P1.2 TSI 105;D1.4 TDI 80;D1.6 TDI 90;D1.6 TDI 105", "Skoda|Octavia vRS": "P2.0 TFSI 200;P2.0 TSI 220;P2.0 TSI 230;P2.0 TSI 245;D2.0 TDI 170;D2.0 TDI 184;D2.0 TDI 200;H1.4 iV 245", "Skoda|Fabia vRS": "P1.4 TSI 180", "SEAT|Arona": "P1.0 TSI 95;P1.0 TSI 110;P1.5 TSI 150", "SEAT|Tarraco": "P1.5 TSI 150;P2.0 TSI 190;D2.0 TDI 150;D2.0 TDI 200;H1.4 e-Hybrid 245", "SEAT|Alhambra": "P1.4 TSI 150;D2.0 TDI 115;D2.0 TDI 140;D2.0 TDI 150;D2.0 TDI 177", "SEAT|Toledo": "P1.2 TSI 86;P1.2 TSI 105;P1.4 TSI 122;D1.6 TDI 90;D1.6 TDI 105", "SEAT|Leon Cupra": "P2.0 TSI 240;P2.0 TSI 265;P2.0 TSI 280;P2.0 TSI 290;P2.0 TSI 300;P2.0 TSI R 310", "Peugeot|208 GTi": "P1.6 THP 200;P1.6 THP 208", "Peugeot|308 GTi": "P1.6 THP 250;P1.6 THP 270", "Ford|Mustang": "P2.3 EcoBoost 290;P2.3 EcoBoost 317;P5.0 V8 GT 416;P5.0 V8 GT 450;P5.0 V8 Bullitt 460;P5.0 V8 Mach 1 460", "Ford|Mustang Mach-E": "E68kWh 269;E88kWh 294;E88kWh AWD 351;EGT 487", "Ford|Ranger": "D2.2 TDCi 150;D3.2 TDCi 200;D2.0 EcoBlue 170;D2.0 EcoBlue 213;D3.0 V6 240;P3.0 V6 Raptor 292", "Ford|Edge": "D2.0 TDCi 180;D2.0 TDCi 210;D2.0 EcoBlue 238", "Ford|EcoSport": "P1.5 Ti-VCT 112;P1.0 EcoBoost 100;P1.0 EcoBoost 125;P1.0 EcoBoost 140;D1.5 TDCi 90;D1.5 TDCi 100", "Ford|B-Max": "P1.4 Duratec 90;P1.0 EcoBoost 100;P1.0 EcoBoost 120;D1.5 TDCi 75;D1.6 TDCi 95", "Ford|Grand C-Max": "P1.6 Ti-VCT 125;P1.0 EcoBoost 125;P1.5 EcoBoost 150;D1.6 TDCi 115;D1.5 TDCi 120;D2.0 TDCi 150", "Ford|Puma ST": "P1.5 EcoBoost 200", "Ford|Fiesta ST150": "P2.0 Duratec 150", "Toyota|Verso": "P1.6 Valvematic 132;P1.8 Valvematic 147;D2.0 D-4D 126;D1.6 D-4D 112", "Lexus|CT": "H1.8 Hybrid 136", "Lexus|RC": "P5.0 V8 RC F 477;H2.5 Hybrid 223;P2.0 Turbo 245", "Infiniti|Q50": "P2.0t 211;P3.0t 405;D2.2d 170;H3.5 Hybrid 364", "Hyundai|Veloster": "P1.6 GDi 140;P1.6 T-GDi 186", "Kia|ProCeed GT": "P1.6 T-GDi 204", "Vauxhall|GT Roadster": "P2.0 Turbo 264", "Vauxhall|Ampera-e": "E60kWh 204", "Nissan|e-NV200": "E24kWh 109;E40kWh 109", "Renault|Kangoo": "P1.2 TCe 115;D1.5 dCi 90;D1.5 dCi 110;E33kWh 60", "Citroen|DS4": "P1.6 VTi 120;P1.6 THP 165;P1.6 THP 200;D1.6 HDi 110;D2.0 HDi 160", "Polestar|Polestar 1": "H2.0 Hybrid 609", "Alpine|A290": "E52kWh 180;E52kWh 220"};
+const ENGS={};for(const k in ENGRAW){const L=ENGRAW[k].split(';').map(e=>{const n=e.slice(1).trim();const hp=(n.match(/\d{2,4}\b/g)||[]).map(Number).filter(x=>x>=40).pop()||100;return{f:e[0],n,hp}});const hs=L.map(e=>e.hp).sort((a,b)=>a-b),med=hs[Math.floor(hs.length/2)];for(const e of L)e.m=Math.max(.82,Math.min(1.35,Math.pow(e.hp/med,.3)));ENGS[k]=L}
 const MODERN=MODELS.filter(m=>m.seg!=='classic'),CLASSIC=MODELS.filter(m=>m.seg==='classic');
+const LEGENDS=[{rt:1,mk:'Renault',md:'5 Turbo 2',np:85000,y0:1983,y1:1986,trims:['Turbo 2', 'Turbo 1', 'Evo']},{rt:1,mk:'Ford',md:'Sierra RS500',np:95000,y0:1987,y1:1987,trims:['RS500', 'Ex-Works', 'Low-mile']},{rt:1,mk:'Lotus',md:'Carlton',np:75000,y0:1990,y1:1992,trims:['Carlton', 'Low-mile', 'Concours']},{rt:1,mk:'Ford',md:'Escort RS1600',np:110000,y0:1970,y1:1974,trims:['RS1600', 'BDA', 'Rally spec']},{rt:1,mk:'Ferrari',md:'308 GTB',np:95000,y0:1975,y1:1985,trims:['GTB', 'GTS', 'QV']},{rt:2,mk:'Ferrari',md:'Testarossa',np:135000,y0:1984,y1:1991,trims:['Testarossa', 'Monospecchio', '512 TR']},{rt:2,mk:'Ferrari',md:'F355',np:125000,y0:1994,y1:1999,trims:['Berlinetta', 'GTS', 'Spider']},{rt:2,mk:'Porsche',md:'911 Turbo (930)',np:150000,y0:1975,y1:1989,trims:['3.0', '3.3', 'Flatnose']},{rt:2,mk:'Mercedes-Benz',md:'190E Evo II',np:210000,y0:1990,y1:1990,trims:['Evo II', 'Low-mile', 'Concours']},{rt:3,mk:'Ford',md:'RS200',np:450000,y0:1986,y1:1986,trims:['Road car', 'Evo', 'Concours']},{rt:3,mk:'Lamborghini',md:'Countach',np:450000,y0:1974,y1:1990,trims:['LP400', 'LP5000 QV', '25th Anniversary']},{rt:3,mk:'Jaguar',md:'XJ220',np:450000,y0:1992,y1:1994,trims:['XJ220', 'Low-mile', 'Concours']},{rt:3,mk:'Lancia',md:'Stratos',np:500000,y0:1973,y1:1978,trims:['Stradale', 'Group 4 spec', 'Concours']},{rt:3,mk:'Lamborghini',md:'Diablo',np:300000,y0:1990,y1:2001,trims:['Diablo', 'SV', 'VT']},{rt:4,mk:'Aston Martin',md:'DB5',np:850000,y0:1963,y1:1965,trims:['DB5', 'Vantage', 'Convertible']},{rt:4,mk:'Mercedes-Benz',md:'300 SL Gullwing',np:1300000,y0:1954,y1:1957,trims:['Gullwing', 'Alloy', 'Roadster']},{rt:4,mk:'Porsche',md:'959',np:1600000,y0:1987,y1:1988,trims:['Komfort', 'Sport', 'Concours']},{rt:4,mk:'Porsche',md:'Carrera GT',np:1200000,y0:2004,y1:2006,trims:['Carrera GT', 'Low-mile', 'Concours']},{rt:5,mk:'Ferrari',md:'F40',np:2400000,y0:1987,y1:1992,trims:['F40', 'Non-cat', 'LM spec']},{rt:5,mk:'Ferrari',md:'288 GTO',np:3000000,y0:1984,y1:1985,trims:['288 GTO', 'Low-mile', 'Concours']},{rt:5,mk:'Ferrari',md:'Enzo',np:3200000,y0:2002,y1:2004,trims:['Enzo', 'Low-mile', 'Concours']},{rt:5,mk:'McLaren',md:'F1',np:16000000,y0:1994,y1:1998,trims:['Road car', 'LM-spec', 'GT']}].map(m=>({...m,seg:'classic',tier:5,dep:1.05,fuels:['P'],body:'coupe',auto:0}));
+const RANKS=[{n:'Trader',s:0,p:0,d:'Where everyone starts.'},{n:'Dealer',s:25,p:25000,d:'Your contacts start calling about rare 1980s performance cars.'},{n:'Established dealer',s:100,p:150000,prem:2,d:'Collectors trust you with 1980s and 90s supercars.'},{n:'Prestige dealer',s:250,p:500000,prem:3,d:'Rally legends and poster cars start coming your way.'},{n:'Collector’s dealer',s:500,p:1500000,rep:85,d:'Seven-figure icons from private collections.'},{n:'Motor trade legend',s:1000,p:5000000,rep:90,d:'The holy grails: F40, 288 GTO, Enzo and the McLaren F1.'}];
 const SEGN={city:'City car',supermini:'Supermini',family:'Family car',exec:'Executive',suv:'SUV',sports:'Sports',perf:'Performance',lux:'Luxury',classic:'Classic'};
 const FUELN={P:'Petrol',D:'Diesel',H:'Hybrid',E:'Electric'};
 const FUELM={P:1,D:.97,H:1.05,E:1};
@@ -344,7 +706,14 @@ const STAFF={buyer:{n:'Stock buyer',w:450,d:'Goes through the auctions, ads and 
 const TRAITS={buyer:['Sharp negotiator','Careful','Steady'],valeter:['Perfectionist','Lazy','Steady'],mechanic:['Meticulous','Sloppy','Steady'],sales:['Star closer','Pushy','Steady']};
 const TDESC={'Sharp negotiator':'Gets sellers down further, so you pay less.',Careful:'Always runs a history check and an inspection before buying.',Perfectionist:'Valets lift the interior by two grades.',Lazy:'Sometimes skips the morning valets.',Steady:'Reliable. No surprises.',Meticulous:'Inspections find almost everything.',Sloppy:'Cheap, but some repairs come back.','Star closer':'Customers pay noticeably more. Will want pay rises.',Pushy:'Squeezes extra out of deals, but reviews suffer.'};
 function genCands(){const o={};for(const k in STAFF){o[k]=[0,1,2].map(()=>{const t=pick(TRAITS[k]);const sk=t==='Star closer'?5:(t==='Sloppy'||t==='Lazy')?ri(1,3):ri(2,4);return{name:person(),skill:sk,trait:t,w:r10(STAFF[k].w*(.7+.12*sk)*((t==='Sloppy'||t==='Lazy')?.85:1))}})}return o}
-const UPG=[{k:'coffee',n:'Coffee machine',c:400,p:0,d:'Customers stay patient for one more round of haggling.'},{k:'signage',n:'Flags, bunting & signage',c:800,p:0,d:'More passing trade stops in.'},{k:'cctv',n:'CCTV & bollards',c:1200,p:0,d:'Cuts forecourt theft risk by 80%.'},{k:'studio',n:'Photo studio',c:1500,p:1,d:'Listed cars pull in 25% more enquiries.'},{k:'valetbay',n:'Valet bay',c:2500,p:1,d:'Halves the cost of valets.'},{k:'lounge',n:'Customer lounge',c:3000,p:1,d:'Customers pay about 1% more and review you better.'},{k:'ramp',n:'Two-post vehicle ramp',c:6000,p:1,d:'Workshop jobs a day quicker; inspections more thorough.'}];
+const UPG=[{k:'coffee',n:'Coffee machine',c:400,p:0,d:'Customers stay patient for one more round of haggling.'},{k:'signage',n:'Flags, bunting & signage',c:800,p:0,d:'More passing trade stops in.'},{k:'cctv',n:'CCTV & bollards',c:1200,p:0,d:'Cuts forecourt theft risk by 80%.'},{k:'studio',n:'Photo studio',c:1500,p:1,d:'Listed cars pull in 25% more enquiries.'},{k:'valetbay',n:'Valet bay',c:2500,p:1,d:'Halves the cost of valets.'},{k:'lounge',n:'Customer lounge',c:3000,p:1,d:'Customers pay about 1% more and review you better.'},{k:'ramp',n:'Two-post vehicle ramp',c:6000,p:1,d:'Workshop jobs a day quicker; inspections more thorough.'},
+{k:'plants',big:1,n:'Landscaping & planters',c:5000,p:1,d:'Trees and planters out front. A few more people stop by, and reviews are a little kinder.'},
+{k:'led',big:1,n:'LED lighting',c:8000,p:1,d:'Bright lighting over every bay. More footfall, and cars look their best, so customers pay about 1% more.'},
+{k:'screen',big:1,n:'Digital sign tower',c:15000,p:2,d:'A big lit screen by the road showing your stock. Noticeably more walk-ins.'},
+{k:'turntable',big:1,n:'Car turntable',c:20000,p:2,d:'Your Car of the Week spins on a turntable. Twice the extra interest, and it sells for about 3% more.'},
+{k:'cafe',big:1,n:'Café & kids’ corner',c:25000,p:2,d:'Families come in and stay longer: more visitors, one more round of haggling, better reviews.'},
+{k:'vip',big:1,n:'VIP lounge & red carpet',c:60000,p:3,d:'Wealthier customers. Walk-ins arrive with about 15% bigger budgets.'},
+{k:'ext',big:1,n:'Glass showroom extension',c:90000,p:2,d:'A new glass wing with 6 more display bays.'}];
 const RTXT={5:['Brilliant from start to finish. Spotless car, fair deal.','Honest dealer, no pressure. Would buy again.','Couldn’t fault them. Great car, great price.'],4:['Good experience overall, car as described.','Friendly and straightforward. Paperwork took a while.'],3:['Car’s fine, the haggling was hard work.','Okay. Nothing special.'],2:['Felt a bit pushed. Car needed more prep than I expected.','Not great communication after the sale.'],1:['Avoid. Wouldn’t sort out a fault on the car I bought.','Sold me a car with problems and didn’t want to know.']};
 const FLEETCO=['Lexton Leasing','FleetDirect Remarketing','Arrow Contract Hire','Northern Fleet Services'];
 const ADS=[{n:'No advertising',c:0,b:0},{n:'Local classifieds',c:60,b:.6},{n:'AutoFind standard',c:180,b:1.4},{n:'AutoFind featured',c:450,b:2.6}];
@@ -384,7 +753,7 @@ const GOALS=[
 /* ---------- state ---------- */
 let S;
 function fresh(){
- S={v:2,name:null,diff:'normal',autoServe:{on:false,floor:5},day:0,cash:6000,rep:25,prem:0,branch2:false,staff:{valeter:null,mechanic:null,sales:null},up:{},reviews:[],reports:[],fleet:[],sf:{on:false},claims:[],mbills:0,tut:true,boost:0,picks:[],picksSkip:[],cotw:null,buyer:{auto:false,max:5000,minP:400,perDay:1,noCat:true},salv:[],imps:[],clients:[],refs:[],deliv:false,rivalOn:false,rh:null,ybills:0,years:[],acct:false,spons:false,shows:[],wx:null,ads:0,stock:[],sold:[],priv:[],trade:[],online:[],auc:[],vis:[],returns:[],src:[],dec:[],log:[],news:[],loans:[],vat:false,turn:[],week:{inc:0,out:0},lastWeek:null,strikes:0,over:false,id:1,
+ S={v:2,name:null,diff:'normal',autoServe:{on:false,floor:5},day:0,cash:6000,rep:25,prem:0,branch2:false,staff:{valeter:null,mechanic:null,sales:null},up:{},reviews:[],reports:[],fleet:[],sf:{on:false},claims:[],mbills:0,tut:true,boost:0,picks:[],picksSkip:[],cotw:null,shady:[],hot:[],coll:[],leads:[],coffers:[],seen:{},rank:0,buyer:{auto:false,max:5000,minP:400,perDay:1,noCat:true},salv:[],imps:[],clients:[],refs:[],deliv:false,rivalOn:false,rh:null,ybills:0,years:[],acct:false,spons:false,shows:[],wx:null,ads:0,stock:[],sold:[],priv:[],trade:[],online:[],auc:[],vis:[],returns:[],src:[],dec:[],log:[],news:[],loans:[],vat:false,turn:[],week:{inc:0,out:0},lastWeek:null,strikes:0,over:false,id:1,
   mkt:{seg:{city:1,supermini:1.02,family:1,exec:.98,suv:1.05,sports:1,perf:1.02,lux:1,classic:1},fuel:{P:1,D:.96,H:1.04,E:.97}},
   st:{sales:0,profit:0,turn:0,src:0,bought:0},goals:0,ui:{tab:'home',buy:'auc',biz:'money',src:'vis'}};
  for(let i=0;i<28;i++)S.priv.push(genPrivate());
@@ -410,6 +779,11 @@ function migrate(){
  for(const r of S.reviews||[])if(!r.id)r.id=nid();
  if(!S.diff)S.diff='normal';
  if(S.cands&&!S.cands.buyer)S.cands.buyer=genCands().buyer;
+ if(!S.prepMode)S.prepMode='hold';
+ if(!S.seen){S.seen={};for(const r of S.sold||[])if(r.car)S.seen[r.car.mk+'|'+r.car.md]=1}
+ if(!S.shady)S.shady=[];if(!S.hot)S.hot=[];
+ if(!S.coll)S.coll=[];if(!S.leads)S.leads=[];if(!S.coffers)S.coffers=[];if(!S.rareIdx)S.rareIdx=1;if(S.rank==null){S.rank=0;let r=0;while(r+1<RANKS.length&&rankMet(r+1))r++;S.rank=r}
+ if(!S.jobs)S.jobs=[];if(!S.pricing)S.pricing='market';if(S.freehold===undefined)S.freehold=null;
  if(!S.buyer)S.buyer={auto:false,max:5000,minP:400,perDay:1,noCat:true};if(!S.picks)S.picks=[];if(!S.picksSkip)S.picksSkip=[];if(S.cotw===undefined)S.cotw=null;
  if(!S.tradeFix){S.tradeFix=1;for(const l of S.trade||[])l.price=r50(trade(l.car)*rnd(.86,1.0))}if(!S.autoServe)S.autoServe={on:false,floor:5};if(S.name===undefined)S.name=null;
  for(const k of ['salv','imps','clients','refs','years','shows'])if(!S[k])S[k]=[];
@@ -426,8 +800,8 @@ const enc=t=>btoa(unescape(encodeURIComponent(t))),dec=t=>decodeURIComponent(esc
 /* ---------- cars ---------- */
 const carAge=c=>Math.max(.15,gy()-(c.year+.45));
 const nm=c=>`${c.year} ${c.mk} ${c.md}`;
-const full=c=>`${nm(c)} ${c.trim}`;
-const cap=()=>PREM[S.prem].cap+(S.branch2?BRANCH.cap:0);
+const full=c=>{const t=c.trim&&!(c.eng||'').includes(c.trim)&&!c.md.includes(c.trim)?' '+c.trim:'';return `${nm(c)}${c.eng?' '+c.eng:''}${t}`};
+const cap=()=>PREM[S.prem].cap+(S.branch2?BRANCH.cap:0)+(S.up.ext&&S.prem>=2?6:0);
 const held=()=>S.stock.length;
 const od=()=>PREM[S.prem].od;
 const canAfford=a=>S.cash-a>=-od();
@@ -458,14 +832,15 @@ function genCar(o={}){
   if(y0>y1)continue;
   const year=ri(y0,y1);const age=Math.max(.15,now-(year+.45));
   if(!o.any&&!allowed(m,age,p))continue;
-  const fuel=pick(m.fuels);
+  const EL=ENGS[m.mk+'|'+m.md];let fuel,eng=null,em=1;
+  if(EL&&EL.length){const yf=m.y1>m.y0?(year-m.y0)/(m.y1-m.y0):.5;const byF={};for(const e of EL)if(m.fuels.includes(e.f))(byF[e.f]=byF[e.f]||[]).push(e);const fs=Object.keys(byF);const fl=fs.length?byF[pick(fs)]:EL;const dd=fl.map((e,i)=>Math.abs((i+.5)/fl.length-yf)),mn=Math.min(...dd);const ok=fl.filter((e,i)=>fl.length<=2||dd[i]<=mn+.22);const en=pick(ok.length?ok:fl);fuel=en.f;eng=en.n;em=en.m}else fuel=pick(m.fuels);
   const gear=(chance(m.auto)||fuel==='E'||fuel==='H'&&chance(.85))?'Automatic':'Manual';
   const rate=clamp(7500+gauss()*2500+(fuel==='D'?2000:0)-(fuel==='E'?1200:0),3000,14000);
   const cl=m.seg==='classic';const real=cl?ri(2000,14000)*10:Math.round(age*rate/10)*10;
   const col=pick(COLS);
   const c={id:nid(),cl,mk:m.mk,md:m.md,seg:m.seg,tier:m.tier,np:m.np,dep:m.dep,body:m.body,ti:ri(0,2),year,fuel,gear,col:col[0],hex:col[1],real,miles:real,
    owners:clamp(1+Math.floor(age/rnd(2.5,5)),1,9),keys:chance(.86)?2:1,cat:null,catKnown:false,fin:0,finKnown:false,clocked:false,clockKnown:false,hpi:false,insp:false,viewed:false,serviced:false,valeted:false,listed:false,unw:false};
-  c.trim=m.trims[c.ti];
+  c.trim=m.trims[c.ti];if(eng){c.eng=eng;c.em=em}
   const sv=R(),fullP=age<3?.85:clamp(.62-age*.025,.15,.6);
   c.svc=sv<fullP?'Full':sv<fullP+.3?'Partial':'None';
   if(cl){c.owners=ri(3,12);c.svc=chance(.3)?'Full':chance(.65)?'Partial':'None'}
@@ -507,7 +882,9 @@ function genMot(c,age){
 }
 function season(seg){const m=dateOf(S.day).getMonth();if(seg==='sports'||seg==='classic')return 1+.12*Math.sin((m-1.5)/12*2*Math.PI);if(seg==='suv')return 1+.05*Math.cos(m/12*2*Math.PI);return 1}
 const demand=c=>(S.mkt.seg[c.seg]||1)*(c.cl?1:(S.mkt.fuel[c.fuel]||1)*(plateMonth()?.97:1))*season(c.seg);
+function rareVal(c){const avg=(c.cond.b+c.cond.i+c.cond.m)/3;let v=c.np*Math.pow(1.045,S.day/365)*(S.rareIdx||1)*(.55+.09*avg)*[1,1.04,1.08][c.ti];v*=clamp(1.08-c.miles/250000,.85,1.08);if(c.restored)v*=1.05;return Math.max(20000,v)}
 function classicVal(c){
+ if(c.rare)return rareVal(c);
  const avg=(c.cond.b+c.cond.i+c.cond.m)/3;
  let v=c.np*Math.pow(c.dep,S.day/365)*[1,1.2,1.5][c.ti]*(.25+.22*avg);
  v*=clamp(1.1-c.miles/600000,.9,1.1);v*={Full:1.1,Partial:1,None:.88}[c.svc];
@@ -518,7 +895,7 @@ function baseVal(c,miles){
  if(c.cl)return classicVal(c);
  const age=carAge(c);
  let ret=age<1?1-.25*age:.75*Math.pow(c.dep,age-1);ret=Math.max(ret,.045);
- let v=c.np*ret*TRIMM[c.ti];
+ let v=c.np*ret*TRIMM[c.ti]*(c.em||1);
  const exp=Math.max(2000,age*8000);
  v*=clamp(1-(miles-exp)/1000*.0035,.55,1.18);
  v*=.75+.06*(c.cond.b+c.cond.i+c.cond.m)/3;
@@ -558,6 +935,12 @@ function genPrivate(){
 function genTrade(){
  const c=lotCar({vmax:vcap()});c.clocked=false;c.unw=false;c.miles=c.real;
  return{id:nid(),car:c,price:r50(trade(c)*rnd(.86,1.0)),dealer:pick(DEALERS),exp:S.day+ri(3,7)};
+}
+function genJob(){
+ const d=pick(DEALERS);const n=ri(4,Math.min(9,3+S.prem*2));const cars=[];
+ for(let i=0;i<n;i++){const c=lotCar({vmax:vcap()*.7});c.clocked=false;c.unw=false;c.miles=c.real;c.hpi=true;cars.push(c)}
+ const tv=cars.reduce((s,c)=>s+trade(c),0);
+ return{id:nid(),dealer:d,cars,price:r50(tv*rnd(.8,.88)),del:r10(90*n),exp:S.day+ri(2,5)};
 }
 function aiVal(c){return trade(c)*(c.unw?.85:1)}
 function genFleet(){
@@ -634,6 +1017,86 @@ function schedule(){
  S.auc.sort((a,b)=>a.day-b.day);
 }
 
+const PRICING={keen:{n:'Keen',m:.97,d:'Sells fastest, thinner margins.'},market:{n:'Market price',m:1,d:'The guide price.'},premium:{n:'Premium',m:1.06,d:'About 6% more on every car. Sells a bit slower.'},top:{n:'Top of the market',m:1.12,d:'About 12% more. Cars sit longer, best when demand is strong.'}};
+const priceM=()=>(PRICING[S.pricing]||PRICING.market).m;
+const rentNow=()=>(S.freehold===S.prem?0:PREM[S.prem].rent)+(S.branch2&&!S.freehold2?BRANCH.rent:0);
+const fhCost=i=>r50(PREM[i].rent*64);
+const isReady=c=>!inWk(c)&&c.valeted&&!known(c).length&&!(c.motM!=null&&c.motM<3);
+const PREPM={hold:'Hold until I put it on sale',ready:'On sale once valeted and faults fixed',now:'Straight on sale'};
+
+/* ---------- career, rare finds & collection ---------- */
+function rankMet(r,st=S){const k=RANKS[r];return st.st.sales>=k.s&&st.st.profit>=k.p&&(!k.prem||st.prem>=k.prem)&&(!k.rep||st.rep>=k.rep)}
+function rankNow(){let r=0;while(r+1<RANKS.length&&rankMet(r+1))r++;return Math.max(r,S.rank||0)}
+function rankCheck(){const r=rankNow();if(r>(S.rank||0)){S.rank=r;const k=RANKS[r];log(`Promoted to ${k.n}! ${k.d}`);celebrate(k.n.toUpperCase(),'New rare cars unlocked');S.leadT=0}}
+const SHOWMAX=()=>2+(S.prem>=2?1:0)+(S.prem>=3?2:0);
+const STORIES=[['Barn find','Found under a dust sheet in a Norfolk barn. Needs recommissioning.',.74,[1,3]],['Deceased estate','Being sold by the family through a solicitor.',.9,[2,4]],['Collector downsizing','A well-known collector is thinning out the garage.',1.0,[3,5]],['Japanese import','Just landed from a private collection in Japan.',.95,[3,5]],['Off a forum','A long-term owner who would rather sell to a dealer than at auction.',.93,[2,5]]];
+function genLead(){
+ const r=S.rank||0;if(r<1)return null;const pool=LEGENDS.filter(m=>m.rt<=r);if(!pool.length)return null;
+ const m=pool[Math.random()<.45?pool.length-1-Math.floor(Math.random()*Math.min(pool.length,5)):Math.floor(Math.random()*pool.length)];
+ const st=pick(STORIES);const c=genCar({pool:[m],any:true,p:3});if(!c)return null;
+ c.rare=m.rt;c.cl=true;c.trim=['Low-mile','Concours','Road car','Stradale','Gullwing','Enzo','F40','Carrera GT','Testarossa','RS200','Diablo','XJ220','Carlton','Komfort','Countach'].includes(c.trim)?'':c.trim;c.real=c.miles=ri(1,st[0]==='Barn find'?60:25)*1000+ri(0,999);
+ c.cond.b=ri(st[3][0],st[3][1]);c.cond.i=ri(st[3][0],st[3][1]);c.cond.m=ri(st[3][0],st[3][1]);c.svc=st[0]==='Barn find'?'Partial':pick(['Full','Full','Partial']);c.cat=null;c.catKnown=true;c.clocked=false;c.fin=0;c.hpi=true;c.unw=false;
+ const val=retail(c);return{id:nid(),car:c,story:st[0],blurb:st[1],price:r50(val*st[2]*rnd(.94,1.04)),val:r10(val),seller:person(),exp:S.day+ri(4,9)};
+}
+function rareTick(){
+ S.rareIdx=clamp((S.rareIdx||1)*(1+gauss()*.004+.0001),.8,1.35);
+ S.leads=(S.leads||[]).filter(l=>l.exp>=S.day);
+ if((S.rank||0)>=1&&S.leads.length<3&&chance(.14+.04*(S.rank||0))){const l=genLead();if(l){S.leads.push(l);log(`Rare find: a ${l.car.year} ${l.car.mk} ${l.car.md} (${l.story.toLowerCase()}). Have a look in Buy → Rare finds.`)}}
+ S.coffers=(S.coffers||[]).filter(o=>o.exp>=S.day&&S.stock.some(c=>c.id===o.car));
+ for(const c of S.stock)if(c.rare&&c.st==='stock'&&!c.hold&&!S.coffers.some(o=>o.car===c.id)&&chance(.13)){const v=retail(c);S.coffers.push({id:nid(),car:c.id,name:person(),from:pick(['a private collector in Surrey','a Swiss collector','a hedge fund manager','a Dubai collector','a museum in Germany','a racing team owner','a tech founder in California']),price:r50(v*rnd(.88,1.07)),exp:S.day+3});log(`Collector interest: an offer on your ${nm(c)}.`)}
+}
+function collCards(){return (S.coffers||[]).map(o=>{const c=S.stock.find(x=>x.id===o.car);if(!c)return '';const v=retail(c),cost=costOf(c);return `<div class="card" style="border-left:5px solid #c9a868"><h3 style="font-size:20px">Collector offer: ${gbp(o.price)}</h3><p class="small" style="margin:4px 0 8px">${esc(o.name)}, ${o.from}, wants your ${full(c)}. Value about ${gbp(v)} · you paid ${gbp(cost)} · <b class="${o.price-cost>=0?'up':'dn'}">${o.price-cost>=0?'+':''}${gbp(o.price-cost)}</b>. Offer ends ${sdate(o.exp)}.</p><div class="row"><button class="btn y" data-a="cacc" data-id="${o.id}">Accept</button><button class="btn" data-a="cdec" data-id="${o.id}">Decline</button></div></div>`}).join('')}
+
+function derivs(m){const E=ENGS[m.mk+'|'+m.md];return (E?E.length:m.fuels.length)*m.trims.length*Math.max(1,(GEN[m.md]||[]).length)}
+function vGuide(){
+ const all=[...MODELS,...LEGENDS.map(m=>({...m,fuels:['P']}))];const seen=S.seen||{};
+ const tot=all.reduce((a,m)=>a+derivs(m),0);const makes=[...new Set(all.map(m=>m.mk))].sort((a,b)=>a.localeCompare(b,'en',{sensitivity:'base'}));const sold=all.filter(m=>seen[m.mk+'|'+m.md]).length;
+ return `<div class="card" style="border-left:5px solid var(--y)"><h2 style="font-size:26px">Car guide</h2><p class="small" style="margin:4px 0">${makes.length} makes · ${all.length} models · <b>${tot.toLocaleString('en-GB')} versions</b> (every engine, trim and generation).</p><div class="small" style="margin-top:6px">Your logbook: sold <b>${sold}</b> of ${all.length} models</div><div style="height:8px;background:var(--line);border-radius:4px;overflow:hidden;margin-top:4px"><div style="height:100%;width:${sold/all.length*100}%;background:var(--y)"></div></div></div>
+ ${makes.map(mk=>{const ms=all.filter(m=>m.mk===mk);const sd=ms.filter(m=>seen[m.mk+'|'+m.md]).length;return `<details class="card" style="margin-top:8px"><summary><b>${esc(mk)}</b> <span class="small mute">${ms.length} model${ms.length>1?'s':''} · sold ${sd}</span></summary>${ms.map(m=>{const E=ENGS[m.mk+'|'+m.md]||[];const G=GEN[m.md]||[];return `<div style="border-top:1px solid var(--line);padding:8px 0"><div class="row"><b>${seen[m.mk+'|'+m.md]?'✓ ':''}${esc(m.md)}</b><span class="sp"></span><span class="small mute">${m.y0}–${m.y1>=2025?'now':m.y1}${m.rt?' · rare':''}</span></div>${G.length?`<div class="small mute">Generations: ${G.map(g=>`${String(g[1]).toUpperCase()} (${g[0]})`).join(', ')}</div>`:''}${E.length?`<div class="small">${E.map(e=>`${esc(e.n)}${e.f==='D'?' diesel':e.f==='H'?' hybrid':e.f==='E'?' electric':''}`).join(' · ')}</div>`:''}<div class="small mute">Trims: ${m.trims.map(esc).join(', ')} · ${derivs(m)} versions</div></div>`}).join('')}</details>`}).join('')}`;
+}
+function vCareer(){
+ const r=S.rank||0,k=RANKS[r],nx=RANKS[r+1];
+ const bar=(n,v,t,f)=>`<div class="small" style="margin-top:6px">${n}: <b>${f(v)}</b> / ${f(t)}</div><div style="height:8px;background:var(--line);border-radius:4px;overflow:hidden"><div style="height:100%;width:${Math.min(100,v/t*100)}%;background:${v>=t?'#2f9e5b':'var(--y)'}"></div></div>`;
+ const tiers=[1,2,3,4,5].map(t=>{const open=r>=t;return `<div class="card" style="${open?'':'opacity:.6'}"><div class="row"><b style="font-size:18px">${open?'Unlocked':'🔒 '+RANKS[t].n}</b><span class="sp"></span><span class="tag ${open?'y':''}">${RANKS[t].n}</span></div><div class="small" style="margin-top:6px">${LEGENDS.filter(m=>m.rt===t).map(m=>`${m.mk} ${m.md} <span class="mute">~${gbp(m.np)}</span>`).join('<br>')}</div></div>`}).join('');
+ const coll=S.coll||[];const cv=coll.reduce((a,c)=>a+retail(c),0),cc=coll.reduce((a,c)=>a+costOf(c),0);
+ return `<div class="card" style="border-left:5px solid var(--y)"><div class="small mute">Your rank</div><h2 style="font-size:30px">${k.n}</h2><p class="small" style="margin:4px 0">${k.d}</p>
+ ${nx?`<div style="margin-top:10px"><b>Next: ${nx.n}</b>${bar('Sales',S.st.sales,nx.s,x=>x)}${bar('Total profit',S.st.profit,nx.p,gbp)}${nx.prem?bar('Premises',S.prem,nx.prem,x=>PREM[x].n):''}${nx.rep?bar('Reputation',S.rep,nx.rep,x=>Math.round(x)):''}<p class="small mute" style="margin-top:8px">${nx.d}</p></div>`:'<p><b>You’ve reached the top of the trade.</b></p>'}</div>
+ <h2 class="h2" style="margin-top:18px">Your collection</h2>
+ ${coll.length?`<div class="card"><div class="row"><span>Value <b>${gbp(cv)}</b></span><span class="sp"></span><span class="${cv-cc>=0?'up':'dn'}">${cv-cc>=0?'+':''}${gbp(cv-cc)} on what you paid</span></div><p class="small mute" style="margin:4px 0 0">Rare cars usually rise in value. Cars on show (up to ${SHOWMAX()}) pull in extra visitors and reputation, and don’t take a bay.</p></div><div class="grid" style="margin-top:10px">${coll.map(c=>`<div class="card"><div class="row" style="align-items:flex-start">${carPic(c,120)}<div style="flex:1"><b>${full(c)}</b><div class="small mute">${mi(c.miles)} · bought ${gbp(costOf(c))}</div><div class="price">${gbp(retail(c))}</div></div></div><div class="row" style="margin-top:8px"><button class="btn ${c.show?'':'y'}" data-a="cshow" data-id="${c.id}">${c.show?'Take off show':'Put on show'}</button><button class="btn" data-a="cstock" data-id="${c.id}">Offer to collectors</button></div></div>`).join('')}</div>`:'<div class="empty">No cars in your collection yet. Buy a rare find “for my collection” and it will sit here gaining value.</div>'}
+ <h2 class="h2" style="margin-top:18px">Rare cars by rank</h2><div class="grid">${tiers}</div>`;
+}
+
+/* ---------- under the counter (shady deals) ---------- */
+const SHADYWHO=['Dean from the pub','A bloke called Gaz','“Tony”','A lad in a hoodie','Someone who won’t give a surname','A mate of a mate','A man at the car wash','A caller with a withheld number'];
+const SHADYLINE=['No logbook, lost it in the move. Cash only, needs gone today.','It’s my cousin’s, he’s gone abroad. Don’t worry about the paperwork.','Only one key, the other’s “at my mum’s”. Proper bargain though.','Plates are new, the old ones fell off. Meet me in the retail park car park.','Can’t do a bank transfer, cash only. No questions, eh?','Came off a job lot. Bit of a rush on it, you know how it is.'];
+function genShady(){
+ const c=genCar({vmax:Math.max(4000,vcap()*.8)});if(!c)return null;c.hpi=false;c.cat=null;c.fin=0;c.clocked=false;
+ const r=R();const t=r<.45?'stolen':r<.68?'cloned':'clean';c.shady={t,known:false};if(t==='clean'&&chance(.5))c.keys=1;
+ const v=retail(c);return{id:nid(),car:c,who:pick(SHADYWHO),line:pick(SHADYLINE),price:r50(v*rnd(t==='clean'?.5:.38,t==='clean'?.66:.58)),val:r10(v),exp:S.day+ri(0,1),asked:false,hpi:false,vin:false,notes:[]};
+}
+function shadyTick(){
+ S.shady=(S.shady||[]).filter(o=>o.exp>=S.day);
+ if(S.day>6&&S.shady.length<2&&chance(.11)){const o=genShady();if(o){S.shady.push(o);log(`Your phone buzzes: ${o.who} has a ${nm(o.car)} going cheap. Buy → Under the counter.`)}}
+ // police checks on stolen/cloned cars you've had
+ const risky=[...S.stock.filter(c=>c.shady&&c.shady.t!=='clean'),...(S.hot||[]).map(h=>h.car)];
+ for(const c of risky){const p=c.shady.t==='stolen'?.035:.02;if(!chance(p))continue;raid(c);break}
+ S.hot=(S.hot||[]).filter(h=>S.day-h.day<120);
+}
+function raid(c){
+ const inStock=S.stock.find(x=>x.id===c.id);const h=(S.hot||[]).find(x=>x.car.id===c.id);
+ const cost=costOf(c);let msg;
+ if(inStock){S.stock=S.stock.filter(x=>x.id!==c.id);const fine=r50(Math.max(500,cost*.4));S.cash-=fine;S.week.out+=fine;S.rep=clamp(S.rep-6,0,100);msg=`Police seized the ${full(c)} from your forecourt: it was ${c.shady.t==='stolen'?'stolen':'a clone of another car'}. You lose the ${gbp(cost)} you paid and got a ${gbp(fine)} fine.`}
+ else if(h){S.hot=S.hot.filter(x=>x!==h);const fine=r50(Math.max(750,h.price*.3));const tot=h.price+fine;S.cash-=tot;S.week.out+=tot;S.st.profit-=h.price;S.rep=clamp(S.rep-12,0,100);msg=`Police traced the ${full(c)} you sold to ${h.cust}: it was ${c.shady.t==='stolen'?'stolen':'a clone'}. The car went back to its owner, you refunded ${gbp(h.price)} and paid a ${gbp(fine)} fine. Word gets around.`;S.reviews.unshift({id:nid(),d:S.day,n:h.cust.split(' ')[0],s:1,t:'Bought a car here that turned out to be stolen. Police took it off my drive. Avoid.',sid:null})}
+ if(msg){log('🚔 '+msg);S.raids=(S.raids||0)+1;openSheet('Police at the door',`<p style="margin:0">${msg}</p>`);}
+}
+function shadyHint(o){const c=o.car,t=c.shady.t;
+ if(t==='stolen')return pick(['The VIN plate behind the windscreen looks scratched.','He gets twitchy when you ask where it came from.','The ignition barrel looks like it’s been replaced.','The service book has pages torn out.']);
+ if(t==='cloned')return pick(['The number plate is from a different dealer than the sticker in the rear window.','The VIN on the windscreen and the one under the carpet don’t look the same.','The colour on the plates’ record doesn’t quite match, he says it’s been resprayed.']);
+ return pick(['He shows you an old MOT certificate in his name.','He has a photo of the V5 on his phone, says the original is lost.','Seems genuinely skint rather than dodgy.'])}
+function vShady(){const os=S.shady||[];
+ return `<p class="small mute">Cheap cars with no paperwork. Some are honest bargains, but many are stolen or cloned, and if the police trace one back to you, you lose the car, pay a fine and your reputation takes a hit, even after you’ve sold it.</p>${os.length?`<div class="grid">${os.map(o=>{const c=o.car;return `<div class="card" style="border-left:5px solid #6b7178"><div class="row" style="align-items:flex-start">${carPic(c,120)}<div style="flex:1"><div class="t" style="font:700 19px/1.1 'Barlow Condensed',Barlow,sans-serif">${full(c)}</div><div class="small mute">${mi(c.miles)} · ${c.keys} key${c.keys>1?'s':''} · no V5 · gone ${o.exp===S.day?'tonight':'tomorrow'}</div><div class="price">${gbp(o.price)} cash</div><div class="small">Worth about ${gbp(o.val)} if it’s legit</div></div></div><p class="small" style="margin:8px 0"><b>${esc(o.who)}:</b> “${o.line}”</p>${o.notes.map(n=>`<div class="small" style="margin:2px 0">• ${n}</div>`).join('')}
+ <div class="row" style="margin-top:8px">${o.asked?'':`<button class="btn" data-a="sh_ask" data-id="${o.id}">Ask questions</button>`}${o.hpi?'':`<button class="btn" data-a="sh_hpi" data-id="${o.id}">History check £20</button>`}${o.vin?'':`<button class="btn" data-a="sh_vin" data-id="${o.id}">Check the VINs £60</button>`}</div>
+ <div class="row" style="margin-top:6px"><button class="btn y" data-a="sh_buy" data-id="${o.id}">Buy it for ${gbp(o.price)}</button><button class="btn" data-a="sh_pol" data-id="${o.id}">Tip off the police</button><button class="btn" data-a="sh_no" data-id="${o.id}">Walk away</button></div></div>`}).join('')}</div>`:'<div class="empty">Nobody’s called with anything dodgy lately.</div>'}${S.raids?`<p class="small mute" style="margin-top:10px">Police visits so far: ${S.raids}</p>`:''}`}
 /* ---------- buying ---------- */
 function buy(c,price,fees,src,arrive=1){
  if(held()>=cap()){toast('No space. Sell or trade out a car, or move to bigger premises.');return false}
@@ -643,7 +1106,7 @@ function buy(c,price,fees,src,arrive=1){
  S.cash-=tot-fund;S.week.out+=tot-fund;c.sf=fund;
  if(c.finKnown&&c.fin>0){c.fin=0;c.finSettled=true}
  c.costs=[{l:'Purchase',a:price},...fees];c.st='transit';c.arr=S.day+arrive;c.days=0;c.src=src;
- c.ask=charm(retail(c));c.ask0=c.ask;c.boughtDay=S.day;
+ c.ask=charm(retail(c)*priceM());c.ask0=c.ask;c.boughtDay=S.day;
  S.stock.push(c);S.st.bought++;
  log(`Bought ${full(c)} (${src}) for ${gbp(price)}${fund?`, ${gbp(fund)} on stocking finance`:''}.`);
  return true;
@@ -653,6 +1116,8 @@ function addCost(c,l,a){c.costs.push({l,a});S.cash-=a;S.week.out+=a}
 
 /* ---------- selling ---------- */
 function sell(c,price,cust,o={}){
+ if(c.shady&&c.shady.t!=='clean')(S.hot=S.hot||[]).push({car:c,price,cust,day:S.day});
+ (S.seen=S.seen||{})[c.mk+'|'+c.md]=1;
  const cost=costOf(c);
  const vat=S.vat&&!o.trade?Math.max(0,(price-cost)/6):0;
  const w=o.w||null;const wp=w?w.p-w.c:0;
@@ -672,7 +1137,7 @@ function sell(c,price,cust,o={}){
 }
 function gwCost(x){const r=x.sid&&S.sold.find(y=>y.id===x.sid);if(r){const f=r.car.faults.find(f=>(f.surf||f.known)&&!f.fixed);if(f)return Math.max(60,repCost(r.car,f));return r10(clamp(r.price*.03,75,600))}return 150}
 const RREPLY=['Thanks for the feedback. We’re sorry things weren’t right, and we’d like to put it right. Please give us a call.','We’re sorry to hear this. That’s not the standard we aim for. Please get in touch and we’ll sort it.','Thank you for letting us know. We take this seriously and want to make it right.'];
-function saleStars(c,price,o){let s=3.2+(c.valeted?.5:-.3)+(o.w?.3:0)+(S.up.lounge?.3:0)+(S.up.coffee?.15:0)-(S.staff.sales&&S.staff.sales.trait==='Pushy'?.6:0)+rnd(-1.2,1.2);const g=retail(c);if(price<g*.97)s+=.6;if(price>g*1.03)s-=.6;return clamp(Math.round(s),1,5)}
+function saleStars(c,price,o){let s=3.2+(c.valeted?.5:-.3)+(o.w?.3:0)+(S.up.lounge?.3:0)+(S.up.coffee?.15:0)+(S.up.plants?.1:0)+(S.up.cafe?.2:0)-(S.staff.sales&&S.staff.sales.trait==='Pushy'?.6:0)+rnd(-1.2,1.2);const g=retail(c);if(price<g*.97)s+=.6;if(price>g*1.03)s-=.6;return clamp(Math.round(s),1,5)}
 function addReview(n,st,t,sid){S.reviews.unshift({id:nid(),d:S.day,n,s:st,t:t||pick(RTXT[st]),sid:sid||null});S.reviews.length=Math.min(S.reviews.length,60);S.rep=clamp(S.rep+(st-3)*.6,0,100)}
 function takePX(px,a){px.costs=[{l:'Part-exchange allowance',a}];px.st='stock';px.days=0;px.src='part-exchange';px.ask=charm(retail(px));px.sf=0;S.stock.push(px);log(`Took a ${full(px)} in part-exchange at ${gbp(a)}.`)}
 function vatCheck(){
@@ -682,12 +1147,13 @@ function vatCheck(){
 
 /* ---------- customers ---------- */
 function pickPers(){let r=R();for(const[k,w]of PW){if((r-=w)<0)return k}return 'friendly'}
-function budget(){const[a,b]=PREM[S.prem].bud;return r50(Math.exp(rnd(Math.log(a),Math.log(b))))}
+function budget(){const[a,b]=PREM[S.prem].bud;return r50(Math.exp(rnd(Math.log(a),Math.log(b)))*(S.up.vip&&S.prem>=3?1.15:1))}
 function genVisitors(){
  const dw=dateOf(S.day).getDay();const dayF=[.7,.8,.9,.95,1,1.15,1.6][dw];
- const fs=S.stock.filter(c=>c.st==='stock'&&!inWk(c));const listed=fs.filter(c=>c.listed).length,unl=fs.length-listed;
+ if(S.prepMode==='ready')for(const c of S.stock)if(c.hold&&c.st==='stock'&&isReady(c)){c.hold=false;log(`${full(c)} is prepared and now on sale.`)}
+ const fs=S.stock.filter(c=>c.st==='stock'&&!inWk(c)&&!c.hold&&!c.rare);const listed=fs.filter(c=>c.listed).length,unl=fs.length-listed;
  const stockF=Math.min(1.7,.25+.18*(listed*(S.up.studio?1.25:1)+.4*unl));
- const base=.8+S.prem*1.2+S.rep/35+ADS[S.ads].b+salesV()+(S.branch2?2:0)+(S.up.signage?.5:0)+(S.spons?.6:0);
+ const base=.8+S.prem*1.2+S.rep/35+ADS[S.ads].b+salesV()+(S.branch2?2:0)+(S.up.signage?.5:0)+(S.spons?.6:0)+(S.up.plants?.3:0)+(S.up.led?.6:0)+(S.coll||[]).filter(c=>c.show).length*.45+(S.up.screen?.9:0)+(S.up.cafe?.5:0);
  const rf=S.reviews.length>=3?clamp(1+.12*(rating()-3.5),.6,1.25):1;
  const mult=(S.wx?S.wx.mult:1)*dayF*stockF*rf*(plateMonth()?1.15:1)*(S.boost===1?1.8:S.boost===-1?.4:1);S.boost=0;
  S.vis=[];
@@ -706,29 +1172,30 @@ function genVisitors(){
 function promoVisitors(fs){
  for(const c of fs){if(!c.promo||c.promo.until<S.day)continue;
   const n=poisson(c.promo.lvl*(dateOf(S.day).getDay()===6?1.3:1));
-  for(let i=0;i<n&&S.vis.length<14;i++){const p=chance(.25)?'kicker':pickPers();S.vis.push({id:nid(),name:person(),p,budget:r50(c.ask*rnd(.92,1.3)),seg:c.seg,mood:rnd(.97,1.06),stretch:rnd(1,1.08),pat:PERS[p].pat+(S.up.coffee?1:0),stage:'intro',chat:[],pen:0,disc:true,done:false,wantFin:p!=='kicker'&&chance(.4),car:c.id,social:true})}}
+  for(let i=0;i<n&&S.vis.length<14;i++){const p=chance(.25)?'kicker':pickPers();S.vis.push({id:nid(),name:person(),p,budget:r50(c.ask*rnd(.92,1.3)),seg:c.seg,mood:rnd(.97,1.06),stretch:rnd(1,1.08),pat:PERS[p].pat+(S.up.coffee?1:0)+(S.up.cafe?1:0),stage:'intro',chat:[],pen:0,disc:true,done:false,wantFin:p!=='kicker'&&chance(.4),car:c.id,social:true})}}
 }
 function newVisitor(fs,o={}){
  const cl=o.client;const p=cl?cl.p:pickPers();const b=cl?r50(cl.price*rnd(1.2,1.6)):o.remote?r50(budget()*rnd(1.2,1.5)):budget();
  const segs=Object.keys(SEGN).filter(k=>k!=='classic'||S.prem>=1);const seg=pick(segs);
- const v={id:nid(),name:person(),p,budget:seg==='classic'?r50(b*1.6):b,seg,mood:rnd(.95,1.05),stretch:rnd(1,1.08),pat:PERS[p].pat+(S.up.coffee?1:0),stage:'intro',chat:[],pen:0,disc:true,done:false,wantFin:p!=='kicker'&&chance(.4)};
+ const v={id:nid(),name:person(),p,budget:seg==='classic'?r50(b*1.6):b,seg,mood:rnd(.95,1.05),stretch:rnd(1,1.08),pat:PERS[p].pat+(S.up.coffee?1:0)+(S.up.cafe?1:0),stage:'intro',chat:[],pen:0,disc:true,done:false,wantFin:p!=='kicker'&&chance(.4)};
  if(cl){v.name=cl.n;v.loyal=true;v.mood=1.06;v.pat+=1;const px=JSON.parse(JSON.stringify(cl.car));const dd=S.day-cl.day;px.id=nid();px.miles+=Math.round(dd*22);px.real+=Math.round(dd*22);for(const k of ['st','ask','sf','promo','res','wk','costs','days','listed','valeted','aucDay','aucRes','posted'])delete px[k];px.hpi=false;v.px=px;v.pxExp=r50(trade(px)*rnd(1,1.15))}
  else if(chance(.3)){const px=genCar({vmax:Math.max(700,b*.45),minAge:4});v.px=px;v.pxExp=r50(trade(px)*rnd(.95,1.15))}
  if(o.ref){v.refBy=o.ref;v.mood=1.03}
  if(o.remote){v.remote=true;v.dlv=r10(rnd(120,320));v.px=null}
  let best=null,bs=-1;
  for(const c of fs){if(!c.ask||c.ask>b*1.08||S.vis.filter(x=>x.car===c.id).length>=2)continue;
-  let s=(c.id===S.cotw?2.5:0)+(c.seg===seg?3:0)+(c.listed?(o.remote?2:1):(o.remote?-5:0))+(c.promo&&c.promo.until>=S.day?2:0)-(S.rh&&S.rh.ign&&S.rh.until>=S.day&&grp(c)===S.rh.grp?2:0)+(1-Math.abs(c.ask/b-.85))+R()*1.5;if(s>bs){bs=s;best=c}}
+  let s=(c.id===S.cotw?(S.up.turntable?5:2.5):0)+(c.seg===seg?3:0)+(c.listed?(o.remote?2:1):(o.remote?-5:0))+(c.promo&&c.promo.until>=S.day?2:0)-(S.rh&&S.rh.ign&&S.rh.until>=S.day&&grp(c)===S.rh.grp?2:0)+(1-Math.abs(c.ask/b-.85))+R()*1.5;if(s>bs){bs=s;best=c}}
  if(best&&S.rh&&S.rh.ign&&S.rh.until>=S.day&&grp(best)===S.rh.grp&&chance(.3)){log(`${v.name} went to Kingsway Motor Group for a cheaper ${S.rh.grp}.`);return}
  if(best){v.car=best.id;S.vis.push(v)}
  else if(chance(.33)){const q=genRequest(v);if(q){S.src.push(q);log(`${v.name} couldn’t find anything suitable and asked you to source a car.`)}}
 }
 let AUTO=false;
 function autoServe(){
- const sp=S.staff.sales;if(!sp)return null;let sold=0,walked=0,profit=0;
+ const sp=S.staff.sales;if(!sp)return null;let sold=0,walked=0,profit=0,left=0;
  for(const v of S.vis){if(v.done)continue;const c=S.stock.find(x=>x.id===v.car&&(x.st==='stock'||(x.st==='reserved'&&v.collect)));
   if(!c){v.done=true;v.stage='gone';continue}
   if(v.collect){v.stage='warr';const r0=S.st.profit;vW(v,0);profit+=S.st.profit-r0;sold++;continue}
+   if(c.mine||(S.autoServe.cap&&c.ask>S.autoServe.cap)){left++;continue}
   if(v.p==='kicker'&&chance(.6)){v.done=true;v.stage='gone';walked++;continue}
   v.disc=true;const wtp=vWtp(v,c)*(1+(sp.skill-3)*.01);const fl=c.ask*(1-S.autoServe.floor/100);
   if(wtp<fl){v.done=true;v.stage='gone';walked++;if(v.p!=='kicker'&&chance(.2))S.returns.push({day:S.day+ri(1,4),v:JSON.parse(JSON.stringify(v))});continue}
@@ -736,13 +1203,13 @@ function autoServe(){
   if(v.px){if(v.pxExp<=trade(v.px)*1.05)v.pxAllow=v.pxExp;else{v.px=null;if(chance(.4)){v.done=true;v.stage='gone';walked++;continue}}}
   if(v.wantFin){if(chance(.8))v.comm=r10(clamp(v.price*rnd(.03,.05),150,5000));else if(chance(.5)){v.done=true;v.stage='gone';walked++;continue}}
   const r0=S.st.profit;vW(v,chance(.2+sp.skill*.05)?3:0);profit+=S.st.profit-r0;sold++}
- return{sold,walked,profit,name:sp.name};
+ return{sold,walked,profit,left,name:sp.name};
 }
 function autoServeWrap(){AUTO=true;try{return autoServe()}finally{AUTO=false}
 }
 function vWtp(v,c){
  const P=PERS[v.p];
- let w=retail(c,v.disc)*P.w*(c.valeted?1.02:.97)*(c.listed?1:.98)*(1+(S.rep-50)/1000)*salesW()*(S.up.lounge?1.01:1)*DF().w*v.mood-v.pen;
+ let w=retail(c,v.disc)*P.w*(c.valeted?1.02:.97)*(c.listed?1:.98)*(1+(S.rep-50)/1000)*salesW()*(S.up.lounge?1.01:1)*(S.up.led?1.01:1)*(S.up.turntable&&c.id===S.cotw?1.03:1)*DF().w*v.mood-v.pen;
  return Math.round(Math.min(w,v.budget*v.stretch));
 }
 
@@ -789,7 +1256,7 @@ function endDay(){
  if(S.over)return;
  if(LB)leaveLot(true);
  for(const v of S.vis)if(!v.done&&v.collect){const c=S.stock.find(x=>x.id===v.car);if(c&&c.res)c.res.day=S.day+1}
- if(S.autoServe.on&&S.staff.sales){const r=autoServeWrap();if(r&&(r.sold||r.walked))log(`${r.name} served the forecourt: ${r.sold} sold (${gbp(r.profit)} profit), ${r.walked} walked away.`)}
+ if(S.autoServe.on&&S.staff.sales){const r=autoServeWrap();if(r&&(r.sold||r.walked))log(`${r.name} served the forecourt: ${r.sold} sold (${gbp(r.profit)} profit), ${r.walked} walked away${r.left?`, ${r.left} left for you`:''}.`)}
  const left=S.vis.filter(v=>!v.done&&!v.collect).length;
  if(left){S.rep=clamp(S.rep-.25*left,0,100);log(`${left} customer${left>1?'s':''} left without being seen.`)}
  // finalise today's auctions
@@ -809,7 +1276,7 @@ function endDay(){
    if(r<.2){c.faults.push({n:'Transit damage: dented panel',c:r10(350*scale(c)),mot:false,h:null,vis:true,known:true,fixed:false,surf:false});c.cond.b=Math.max(1,c.cond.b-1);log(`Your import from ${c.imp} arrived with transit damage.`)}
    else if(r<.4){const f=c.faults.find(f=>!f.known);if(f){f.known=true;log(`Unpacking the ${full(c)}: it has ${f.n.toLowerCase()} that wasn’t in the advert.`)}else{c.faults.push({n:'Rot in floor pans',c:r10(1400*scale(c)),mot:true,h:null,vis:false,known:true,fixed:false,surf:false});log(`Unpacking the ${full(c)}: there’s rust that wasn’t in the advert.`)}}
    else if(r>.85){c.cond.b=Math.min(5,c.cond.b+1);c.cond.i=Math.min(5,c.cond.i+1);log(`The ${full(c)} from ${c.imp} is even better than described.`)}}}
- for(const c of S.stock){if(c.st==='transit'&&c.arr<=S.day){c.st='stock';log(`${full(c)} has arrived.`);const vl=S.staff.valeter;if(vl&&!c.valeted&&!(vl.trait==='Lazy'&&chance(.25))){c.valeted=true;c.cond.i=Math.min(5,c.cond.i+(vl.trait==='Perfectionist'?2:1))}}else if(c.st==='stock')c.days++;
+ for(const c of S.stock){if(c.st==='transit'&&c.arr<=S.day){c.st='stock';if((S.prepMode||'hold')!=='now'&&!c.rare)c.hold=true;log(`${full(c)} has arrived${c.hold?'. It’s off sale until it’s prepared':''}.`);const vl=S.staff.valeter;if(vl&&!c.valeted&&!(vl.trait==='Lazy'&&chance(.25))){c.valeted=true;c.cond.i=Math.min(5,c.cond.i+(vl.trait==='Perfectionist'?2:1))}}else if(c.st==='stock')c.days++;
   if(c.sf>0){const i=Math.round(c.sf*.00035);if(i>0){let e=c.costs.find(x=>x.l==='Stocking finance interest');if(!e){e={l:'Stocking finance interest',a:0};c.costs.push(e)}e.a+=i;S.cash-=i;S.week.out+=i}}}
  for(const cl of S.claims)if(cl.day<=S.day){S.cash+=cl.amt;S.week.inc+=cl.amt;log(`Insurance paid out ${gbp(cl.amt)} for the stolen ${cl.n}.`)}
  S.claims=S.claims.filter(cl=>cl.day>S.day);
@@ -822,6 +1289,7 @@ function endDay(){
  while(S.priv.length<28+S.prem*5)S.priv.push(genPrivate());
  if(S.priv.length>40+S.prem*6)S.priv=S.priv.slice(-(40+S.prem*6));
  while(S.trade.length<16+S.prem*3)S.trade.push(genTrade());
+ S.jobs=(S.jobs||[]).filter(j=>j.exp>=S.day);while(S.prem>=1&&S.jobs.length<1+Math.floor(S.prem/2)+(S.branch2?1:0))S.jobs.push(genJob());
  S.salv=S.salv.filter(l=>l.exp>=S.day);while(S.salv.length<10+S.prem*2)S.salv.push(genSalvage());
  S.imps=S.imps.filter(l=>l.exp>=S.day);while(S.imps.length<8+S.prem*2)S.imps.push(genImport());
  if(S.rivalOn){let sn=0;for(const l of S.priv)if(!l.gone&&l.ask<trade(l.car)&&chance(.12)){l.gone=true;sn++}if(sn)log(`Kingsway Motor Group snapped up ${sn} bargain${sn>1?'s':''} from the private ads before you got there.`)}
@@ -829,6 +1297,7 @@ function endDay(){
  S.shows=S.shows.filter(x=>x.day>=S.day-1);
  S.wx=genWx();
  genPicks();buyerAuto();
+ rareTick();rankCheck();shadyTick();
  while(S.online.length<20+S.prem*4)S.online.push(genOnline());
  schedule();
  for(const c of S.stock)if(c.fin>0&&!c.finFlag&&chance(.05)){c.finFlag=true;S.dec.push({id:nid(),t:'fin',car:c.id,amt:c.fin})}
@@ -858,7 +1327,8 @@ function resolveOnline(){
 }
 function weekly(){
  const P=PREM[S.prem];
- const items=[];if(S.deliv)items.push(['Nationwide delivery network',40]);if(S.spons)items.push(['Football club sponsorship',120]);if(S.acct)items.push(['Accountant',29]);items.unshift(['Rent & rates',P.rent+(S.branch2?BRANCH.rent:0)],['Insurance (trade & premises)',P.ins+(S.branch2?BRANCH.ins:0)],['Utilities & phone',45+S.prem*40]);
+ {const n=(S.coll||[]).filter(c=>c.show).length;if(n)S.rep=clamp(S.rep+.4*n,0,100)}
+ const items=[];if(S.deliv)items.push(['Nationwide delivery network',40]);if(S.spons)items.push(['Football club sponsorship',120]);if(S.acct)items.push(['Accountant',29]);items.unshift(['Rent & rates',rentNow()],['Insurance (trade & premises)',P.ins+(S.branch2?BRANCH.ins:0)],['Utilities & phone',45+S.prem*40]);
  for(const k in STAFF)if(S.staff[k])items.push([STAFF[k].n+' wages',Math.round(S.staff[k].w*(S.branch2?1.5:1))]);
  if(S.ads)items.push([ADS[S.ads].n,ADS[S.ads].c]);
  for(const ln of S.loans){if(ln.left>0){items.push(['Loan repayment',ln.w]);ln.left--}}
@@ -959,6 +1429,8 @@ const ST={
  long:{L:114,roof:15,belt:26,nose:28,bon:.45,rake:14,tail:.25,rear:'fast',r:8,d:2,chrome:1}};
 const SMAP={city:['Up','Picanto','i10','500'],sup:['Fiesta','Corsa','Polo','Yaris','Micra','208','Clio','Fabia','Ibiza','Cooper','Jazz','Sandero','C3','GR Yaris'],estate:['Passat Estate','Octavia Estate','V60'],saloon:['Mondeo','3 Series','5 Series','A4','C-Class','E-Class','XE','Superb','M3','C63','S-Class'],fast:['Insignia','Model 3','Prius'],cross:['Juke','Qashqai','ZS','Sportage','Tucson','3008','Kuga','CR-V','CX-5','Evoque','Macan','Duster'],suv:['Tiguan','RAV4','Q5','XC60','Discovery Sport','X5','RX','XC90','Sport'],box:['Defender','Autobiography','Series III'],coupe:['911 Carrera','Vantage','Continental GT','Capri 2.8i','911 (964)'],mid:['Cayman'],road:['MX-5','MX-5 Mk1','MGB Roadster','Spitfire','280 SL Pagoda'],cmini:['Mini Cooper'],csaloon:['Escort RS2000 Mk1','E30 M3'],chatch:['205 GTI','Golf GTI Mk1','Delta Integrale','Sierra RS Cosworth'],round:['Beetle'],long:['E-Type']};
 SMAP.coupe.push('Skyline GT-R R34','Supra Mk4','RX-7 FD','Integra Type R DC2','MR2 Mk2');SMAP.csaloon.push('Lancer Evo VI','Impreza WRX STi');SMAP.road.push('Figaro');
+SMAP.city.push('Aygo','C1','108','Twingo','Ignis','Mii','Citigo','Adam','Ka');SMAP.sup.push('Rio','i20','Swift','Zoe','Note','Mazda2','Fiesta ST');SMAP.cross.push('Niro','Kona','C-HR','Karoq','Ateca','Puma','Captur','2008','Mokka','T-Roc','Q3','X1','GLA','XC40','EV6','Ioniq 5','Model Y');SMAP.suv.push('Kodiaq','X-Trail','X3','GLC','F-Pace','Q7','GLE','Velar','Cayenne','Bentayga');SMAP.estate.push('S-Max','Galaxy','V90','RS6 Avant');SMAP.saloon.push('Polestar 2','XF','A6','CLA','Stinger','Ghibli','Panamera','Ghost','M5','Taycan');SMAP.coupe.push('4 Series','TT','GR Supra','370Z','GR86','M2','AMG GT','F-Type','Corrado VR6','944','Celica GT-Four','200SX S14','XJS','911 (993)','Esprit','240Z','911 Turbo (930)','DB5','300 SL Gullwing','959');SMAP.mid.push('A110','Exige','R8','570S','Huracan','NSX','308 GTB','Testarossa','F355','RS200','Countach','XJ220','Stratos','Diablo','Carrera GT','F40','288 GTO','Enzo','F1');SMAP.road.push('Boxster','Elise','Portofino','TR6','Midget','SL R107','3000','S2000');SMAP.csaloon.push('190E 2.5-16','E36 M3','Cortina Mk2','Escort RS2000 Mk2','Carlton','Escort RS1600','190E Evo II');SMAP.chatch.push('Clio Williams','Escort RS Cosworth','5 Turbo 2','Sierra RS500');SMAP.cmini.push('500 F');SMAP.round.push('2CV');SMAP.box.push('Range Rover Classic');
+SMAP.hatch=[];SMAP.hatch.push("Giulietta","Born","Leon","Q30","Meriva","Astra VXR","C4","Scenic","Megane RS","Tipo","Soul","Ioniq","ix20","Insight","Pulsar","S3","2 Series Active Tourer","M135i","B-Class","V40","Rapid","Roomster","Octavia vRS","Toledo","Leon Cupra","308 GTi","B-Max","Grand C-Max","Verso","CT","Ampera-e","DS4");SMAP.saloon.push("Giulia","G70","WRX STI","Lancer Evo X","Avensis","IS","ES","Cruze","508","Optima","Accord","Mazda6","Arteon","Passat","A7","A8","S4","7 Series","CLS","E63","C43","S60","XJ","Flying Spur","Mulsanne","Rapide","Quattroporte","Phantom","Model S","Q50");SMAP.suv.push("Stelvio","DS 7 Crossback","GV70","Grand Cherokee","Rexton","Forester","Outlander","Land Cruiser","Highlander","Antara","C5 Aircross","5008","Sorento","Santa Fe","ix35","CX-60","Touareg","Q8","e-tron","X4","X6","iX","GLB","EQC","I-Pace","Freelander","Discovery","DBX","Levante","Urus","Cullinan","Model X","Yeti","Tarraco","Edge");SMAP.sup.push("MiTo","DS 3","Corsa VXR","Clio RS","i20 N","Electric","Polo GTI","A1","Fabia vRS","208 GTi","Fiesta ST150","A290");SMAP.city.push("595","ForTwo","ForFour","Spark","Viva","Spring","Panda","e","i3");SMAP.road.push("124 Spider","Convertible","Z4","SL","SLK","California","Plus Four","Seven","GT Roadster");SMAP.cross.push("Formentor","Renegade","Compass","Tivoli","XV","ASX","bZ4X","NX","UX","Crossland","Grandland","Kadjar","Arkana","Austral","500X","XCeed","Bayon","HR-V","CX-3","CX-30","Ariya","Countryman","ID.4","T-Cross","Taigo","Q2","X2","EQA","EX30","E-Pace","Kamiq","Enyaq","Arona","Mustang Mach-E","EcoSport","Puma ST");SMAP.box.push("Wrangler","Musso","L200","D-Max","Hilux","Navara","G-Class","Ranger");SMAP.estate.push("Outback","Proace Verso","Berlingo","C4 Picasso","Rifter","Jogger","Logan MCV","Doblo","ProCeed","Carens","i40","Clubman","Sharan","Caddy Life","Golf Estate","RS4 Avant","V-Class","V70","XC70","Alhambra","e-NV200","Kangoo");SMAP.coupe.push("BRZ","GT86","LC","Camaro","RCZ","GT-R","Scirocco","A5","RS5","2 Series Coupe","6 Series","8 Series","M4","XK","911 GT3","911 Turbo","DB9","DB11","GranTurismo","Roma","812 Superfast","Wraith","Mustang","RC","Veloster","ProCeed GT","Polestar 1");SMAP.mid.push("Cayman GT4","458 Italia","488 GTB","F8 Tributo","Gallardo","Aventador","720S","650S","GT","Artura","Evora","Emira");
 const JDM=['Skyline GT-R R34','Supra Mk4','RX-7 FD','Integra Type R DC2','Lancer Evo VI','Impreza WRX STi','MR2 Mk2','Figaro'];
 const STY={};for(const k in SMAP)for(const m of SMAP[k])STY[m]=k;
 const WING={'Civic Type R':3,'Focus RS':2,'Sierra RS Cosworth':3,'GR Yaris':1,'Golf GTI':1,'Focus ST':1,'RS3':1,'M3':1,'C63':1,'Delta Integrale':1,'Vantage':1,'911 Carrera':1};
@@ -1002,6 +1474,7 @@ Evoque:[[2011,'l538',1],[2019,'l551',2]],'E-Class':[[2009,'w212',4],[2016,'w213'
 'Focus ST':[[2012,'mk3',3],[2019,'mk4',4]],'Civic Type R':[[2015,'fk2',1],[2017,'fk8',2],[2023,'fl5',3]],RS3:[[2015,'8v',1],[2021,'8y',2]],Sport:[[2005,'l320',1],[2013,'l494',2],[2022,'l461',3]],
 M3:[[2007,'e90',4],[2014,'f80',5],[2021,'g80',6]],C63:[[2008,'w204',1],[2015,'w205',2]],Cayman:[[2005,'987',1],[2013,'981',2],[2016,'718',3]],'911 Carrera':[[2004,'997',6],[2012,'991',7],[2019,'992',8]],
 Vantage:[[2005,'mk1',1],[2018,'mk2',2]],'Continental GT':[[2003,'mk1',1],[2011,'mk2',2],[2018,'mk3',3]],Autobiography:[[2012,'l405',4],[2022,'l460',5]],'S-Class':[[2005,'w221',5],[2013,'w222',6],[2021,'w223',7]]};
+Object.assign(GEN,{"Golf R": [[2010, "mk6", 6], [2014, "mk7", 7], [2021, "mk8", 8]], "Polo GTI": [[2010, "6r", 5], [2018, "aw", 6]], "Golf Estate": [[2009, "mk6", 6], [2013, "mk7", 7], [2020, "mk8", 8]], "Passat": [[2005, "b6", 6], [2011, "b7", 7], [2015, "b8", 8]], "Touran": [[2010, "mk1", 1], [2015, "mk2", 2]], "Touareg": [[2010, "mk2", 2], [2018, "mk3", 3]], "A1": [[2010, "8x", 1], [2018, "gb", 2]], "A5": [[2007, "8t", 1], [2016, "f5", 2]], "A6": [[2004, "c6", 3], [2011, "c7", 4], [2018, "c8", 5]], "A7": [[2010, "4g", 1], [2018, "4k", 2]], "A8": [[2010, "d4", 4], [2018, "d5", 5]], "Q3": [[2011, "8u", 1], [2018, "f3", 2]], "Q7": [[2006, "4l", 1], [2015, "4m", 2]], "TT": [[2006, "8j", 2], [2014, "8s", 3]], "S3": [[2008, "8p", 2], [2013, "8v", 3], [2020, "8y", 4]], "RS6 Avant": [[2013, "c7", 3], [2020, "c8", 4]], "R8": [[2007, "mk1", 1], [2015, "mk2", 2]], "RS4 Avant": [[2012, "b8", 3], [2018, "b9", 4]], "S4": [[2009, "b8", 4], [2016, "b9", 5]], "RS5": [[2010, "8t", 1], [2017, "f5", 2]], "X1": [[2009, "e84", 1], [2015, "f48", 2], [2022, "u11", 3]], "X3": [[2010, "f25", 2], [2017, "g01", 3]], "4 Series": [[2013, "f32", 1], [2020, "g22", 2]], "M2": [[2016, "f87", 1], [2023, "g87", 2]], "M5": [[2011, "f10", 5], [2018, "f90", 6]], "7 Series": [[2008, "f01", 5], [2015, "g11", 6], [2022, "g70", 7]], "X6": [[2008, "e71", 1], [2014, "f16", 2], [2019, "g06", 3]], "Z4": [[2009, "e89", 2], [2019, "g29", 3]], "M4": [[2014, "f82", 1], [2021, "g82", 2]], "2 Series Coupe": [[2014, "f22", 1], [2022, "g42", 2]], "2 Series Active Tourer": [[2014, "f45", 1], [2022, "u06", 2]], "X4": [[2014, "f26", 1], [2018, "g02", 2]], "M135i": [[2012, "f20", 1], [2019, "f40", 2]], "GLA": [[2014, "x156", 1], [2020, "h247", 2]], "GLC": [[2015, "x253", 1], [2022, "x254", 2]], "CLA": [[2013, "c117", 1], [2019, "c118", 2]], "B-Class": [[2012, "w246", 2], [2019, "w247", 3]], "GLE": [[2015, "w166", 1], [2019, "v167", 2]], "A45": [[2013, "w176", 1], [2019, "w177", 2]], "E63": [[2011, "w212", 1], [2016, "w213", 2]], "SL": [[2012, "r231", 6], [2022, "r232", 7]], "CLS": [[2011, "c218", 2], [2018, "c257", 3]], "Fiesta ST": [[2013, "mk6", 6], [2018, "mk7", 7]], "Focus RS": [[2009, "mk2", 2], [2016, "mk3", 3]], "Mustang": [[2015, "s550", 6], [2024, "s650", 7]], "Ranger": [[2012, "t6", 3], [2023, "p703", 4]], "S-Max": [[2006, "mk1", 1], [2015, "mk2", 2]], "Galaxy": [[2006, "mk3", 3], [2015, "mk4", 4]], "Zafira": [[2005, "zafira b", 2], [2012, "zafira tourer", 3]], "Mokka": [[2012, "mokka x", 1], [2021, "mokka b", 2]], "C-HR": [[2017, "mk1", 1], [2024, "mk2", 2]], "Aygo": [[2005, "mk1", 1], [2014, "mk2", 2], [2022, "aygo x", 3]], "Hilux": [[2005, "an10", 7], [2016, "an120", 8]], "X-Trail": [[2007, "t31", 2], [2014, "t32", 3], [2022, "t33", 4]], "Note": [[2006, "e11", 1], [2013, "e12", 2]], "Navara": [[2005, "d40", 3], [2016, "d23", 4]], "Rio": [[2011, "ub", 3], [2017, "yb", 4]], "Niro": [[2016, "de", 1], [2022, "sg2", 2]], "Sorento": [[2009, "xm", 2], [2015, "um", 3], [2020, "mq4", 4]], "Soul": [[2009, "am", 1], [2014, "ps", 2], [2019, "sk3", 3]], "i20": [[2009, "pb", 1], [2015, "gb", 2], [2020, "bc3", 3]], "Kona": [[2017, "os", 1], [2023, "sx2", 2]], "Santa Fe": [[2006, "cm", 2], [2012, "dm", 3], [2018, "tm", 4], [2024, "mx5", 5]], "308": [[2007, "t7", 1], [2013, "t9", 2], [2021, "p5", 3]], "2008": [[2013, "a94", 1], [2019, "p24", 2]], "508": [[2011, "mk1", 1], [2018, "mk2", 2]], "Megane": [[2008, "megane iii", 3], [2016, "megane iv", 4]], "Captur": [[2013, "mk1", 1], [2019, "mk2", 2]], "Twingo": [[2007, "mk2", 2], [2014, "mk3", 3]], "Scenic": [[2009, "scenic iii", 3], [2016, "scenic iv", 4]], "Megane RS": [[2010, "mk3", 3], [2018, "mk4", 4]], "Clio RS": [[2009, "clio iii", 3], [2013, "clio iv", 4]], "Octavia vRS": [[2006, "mk2", 2], [2013, "mk3", 3], [2020, "mk4", 4]], "Kodiaq": [[2016, "mk1", 1], [2024, "mk2", 2]], "Leon Cupra": [[2006, "mk2", 2], [2014, "mk3", 3]], "Mazda3": [[2009, "bl", 2], [2013, "bm", 3], [2019, "bp", 4]], "Mazda6": [[2008, "gh", 2], [2013, "gj", 3]], "Mazda2": [[2007, "de", 2], [2015, "dj", 3]], "HR-V": [[2015, "ru", 2], [2021, "rv", 3]], "XC90": [[2002, "mk1", 1], [2015, "mk2", 2]], "S60": [[2010, "mk2", 2], [2019, "mk3", 3]], "XF": [[2008, "x250", 1], [2015, "x260", 2]], "Discovery": [[2009, "discovery 4", 4], [2017, "discovery 5", 5]], "Boxster": [[2005, "987", 2], [2012, "981", 3], [2016, "718", 4]], "Cayenne": [[2010, "92a", 2], [2018, "9y0", 3]], "Panamera": [[2009, "970", 1], [2016, "971", 2]], "911 Turbo": [[2006, "997", 6], [2013, "991", 7], [2020, "992", 8]], "911 GT3": [[2006, "997", 1], [2013, "991", 2], [2021, "992", 3]], "Countryman": [[2010, "r60", 1], [2017, "f60", 2], [2024, "u25", 3]], "Clubman": [[2007, "r55", 1], [2015, "f54", 2]], "Convertible": [[2009, "r57", 2], [2016, "f57", 3]], "IS": [[2005, "xe20", 2], [2013, "xe30", 3]], "NX": [[2014, "az10", 1], [2021, "az20", 2]], "Flying Spur": [[2013, "mk2", 2], [2019, "mk3", 3]], "L200": [[2006, "mk4", 4], [2015, "mk5", 5]], "Forester": [[2008, "sh", 3], [2013, "sj", 4], [2019, "sk", 5]], "Outback": [[2009, "br", 4], [2015, "bs", 5], [2021, "bt", 6]], "Wrangler": [[2007, "jk", 3], [2018, "jl", 4]], "Grand Cherokee": [[2011, "wk2", 4], [2022, "wl", 5]], "Panda": [[2003, "mk2", 2], [2012, "mk3", 3]], "C4": [[2004, "mk1", 1], [2010, "mk2", 2], [2020, "mk3", 3]], "C1": [[2005, "mk1", 1], [2014, "mk2", 2]], "Berlingo": [[2008, "mk2", 2], [2018, "mk3", 3]], "Swift": [[2010, "mk4", 4], [2017, "mk5", 5], [2024, "mk6", 6]], "Ka": [[2008, "mk2", 2], [2016, "ka+", 3]]});
 const ORD=['','first','second','third','fourth','fifth','sixth','seventh','eighth','ninth','tenth','eleventh'],ROM=['','i','ii','iii','iv','v','vi','vii','viii','ix','x','xi'];
 function genOf(md,year){const g=GEN[md];if(!g)return null;let i=0;for(let k=0;k<g.length;k++)if(g[k][0]<=year)i=k;const to=g[i+1]?g[i+1][0]-1:2026;return{code:g[i][1],n:g[i][2],from:g[i][0],to,all:g.map(x=>x[1]),idx:i,count:g.length}}
 function genTokens(g){const n=g.n;const t=[g.code,'mk'+n,'mk '+n,'mk'+ROM[n],'mk '+ROM[n],'mark '+n,ORD[n]+' generation','('+ROM[n]+')'];if(g.code.length>=3)t.push(g.code.replace(/^\w+ /,''));return t.filter(Boolean)}
@@ -1020,9 +1493,19 @@ function phApply(el,v){
  if(cr)cr.innerHTML=`Photo: <a href="${esc(x.p)}" target="_blank" rel="noopener">${esc(x.a)}</a>, ${esc(x.l)}${x.w?', Wikipedia':''} via Wikimedia Commons <button class="wrongph" data-a="phchoose" data-id="${k}">Change photo</button>`;
  fr.querySelector('img').addEventListener('error',()=>{fr.innerHTML=sp;el.classList.add('none')},{once:true});
 }
+const slugOf=t=>String(t).toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+function localSrc(d){const g=d.cl==='1'?null:genOf(d.md,+d.y);return 'cars/'+slugOf(d.mk+' '+d.md+(g?' '+g.code:''))+'.jpg'}
+PH.loc={};
+function localApply(el,src){el.dataset.done='1';el.classList.remove('none');el.classList.add('loc');const fr=el.querySelector('.frame');const cr=el.querySelector('.credit');fr.innerHTML=`<img src="${esc(src)}" alt="" loading="lazy" decoding="async">`;if(cr)cr.innerHTML='Picture: game artwork';}
 function fillPics(){
- if(!PH.on||PH.off){for(const el of document.querySelectorAll('.pic:not(.none)'))el.classList.add('none');if(!PH.on)return}
+ for(const el of document.querySelectorAll('.pic:not([data-done])')){const src=localSrc(el.dataset);const st=PH.loc[src];
+  if(st===true){localApply(el,src);continue}
+  if(st===undefined){PH.loc[src]='wait';const im=new Image();im.onload=()=>{PH.loc[src]=true;fillPics()};im.onerror=()=>{PH.loc[src]=false;fillPics()};im.src=src}
+  if(st!==false)el.dataset.wait='1';
+ }
+ if(!PH.on||PH.off){for(const el of document.querySelectorAll('.pic:not(.none):not(.loc)'))el.classList.add('none');if(!PH.on)return}
  for(const el of document.querySelectorAll('.pic:not([data-done])')){
+  if(PH.loc[localSrc(el.dataset)]!==false)continue;
   const k=el.dataset.k,v=PH.cache[k];
   if(v!==undefined){el.dataset.done='1';phApply(el,v)}
   else if(!PH.off&&!PH.qk.has(k)){PH.qk.add(k);PH.q.push({k,mk:el.dataset.mk,md:el.dataset.md,y:+el.dataset.y,b:el.dataset.b,cl:el.dataset.cl==='1',g:el.dataset.cl==='1'?null:genOf(el.dataset.md,+el.dataset.y)})}
@@ -1150,41 +1633,77 @@ function badges(c){
 const SKIN=['#f1c7a3','#d9a27a','#a8714f','#6e4a33','#e8b892'],JACK=['#d8342a','#1f3d80','#2b6b45','#e2711d','#5a6068','#17191c','#7a3b8f'];
 function figure(v){const h=[...String(v.id)].reduce((a,c)=>a+c.charCodeAt(0),0);const sk=SKIN[h%5],jk=JACK[(h>>2)%7];
  return `<svg viewBox="0 0 30 54" width="30" height="54" aria-hidden="true"><ellipse cx="15" cy="52" rx="10" ry="2" fill="rgba(0,0,0,.4)"/><rect x="9" y="34" width="5" height="17" rx="2" fill="#2a2d33"/><rect x="16" y="34" width="5" height="17" rx="2" fill="#2a2d33"/><path d="M6,36 C6,24 9,18 15,18 C21,18 24,24 24,36 Z" fill="${jk}"/><circle cx="15" cy="11" r="7" fill="${sk}"/><path d="M8,10 C8,4 22,4 22,10 C20,7 10,7 8,10 Z" fill="#2b211b"/></svg>`}
+function upScene(p){const U=S.up;let o='';
+ if(U.led&&p>=1)o+=`<path d="M0,${p>=2?30:36} Q100,${p>=2?40:46} 200,${p>=2?30:36} T400,${p>=2?30:36}" stroke="#555" stroke-width=".8" fill="none"/>${Array.from({length:26},(_,i)=>{const x=i*16+4,y=(p>=2?30:36)+Math.sin((x/400)*Math.PI*2)*5+5;return `<circle class="twk" style="animation-delay:${(i%5)*.3}s" cx="${x}" cy="${y}" r="2" fill="${['#fff3b0','#ffd166','#fff'][i%3]}"/>`}).join('')}`;
+ if(U.screen&&p>=2)o+=`<g transform="translate(334,36) scale(.8)"><rect x="-3" y="30" width="6" height="80" fill="#2a3036"/><rect x="-22" y="0" width="44" height="40" rx="3" fill="#111"/><rect x="-19" y="3" width="38" height="28" fill="#1f3d80"/><text x="0" y="14" text-anchor="middle" font-family="Barlow Condensed,sans-serif" font-weight="800" font-size="8" fill="#f5c518">NEW STOCK</text><text x="0" y="25" text-anchor="middle" font-family="Barlow Condensed,sans-serif" font-weight="800" font-size="8" fill="#fff">DAILY</text><rect x="-19" y="33" width="38" height="4" fill="#f5c518"/></g>`;
+ if(U.plants&&p>=1)o+=`${[18,104,296,388].map(x=>`<g transform="translate(${x},116)"><rect x="-8" y="2" width="16" height="12" fill="${p>=3?'#1a1a1a':'#8a9198'}"/><circle cx="0" cy="-2" r="8" fill="#3f7a46"/><circle cx="-4" cy="1" r="5" fill="#356b3c"/><circle cx="4" cy="0" r="5" fill="#4a8a50"/></g>`).join('')}`;
+ if(U.cafe&&p>=2)o+=`<g transform="translate(268,${p>=3?60:62})"><rect x="0" y="0" width="34" height="11" rx="2" fill="#6b3f22"/><text x="17" y="8.5" text-anchor="middle" font-family="Barlow Condensed,sans-serif" font-weight="800" font-size="8" fill="#fff">CAFÉ</text></g>`;
+ if(U.vip&&p>=3)o+=`<rect x="150" y="122" width="100" height="8" fill="#a3121b"/>${[146,254].map(x=>`<rect x="${x-1.5}" y="110" width="3" height="20" fill="url(#gold)"/><circle cx="${x}" cy="110" r="2.5" fill="url(#gold)"/>`).join('')}<path d="M146,113 Q200,124 254,113" stroke="#a3121b" stroke-width="2" fill="none"/>`;
+ if(U.ext&&p>=2)o+=`<rect x="0" y="62" width="24" height="68" fill="url(#glass)"/><path d="M0,62 H26 V130" stroke="${p>=3?'#a7834a':'#20282f'}" stroke-width="2" fill="none"/>`;
+ return o}
 function scene(){
- const nm=esc((S.name||'Your forecourt').toUpperCase()).slice(0,60);const p=S.prem;let b='';
- if(p===0)b=`<rect x="0" y="0" width="400" height="110" fill="#3a2a24"/>${Array.from({length:11},(_,i)=>`<path d="M0,${i*10} H400" stroke="#2b1e1a" stroke-width="1"/>`).join('')}${Array.from({length:110},(_,i)=>`<path d="M${(i%20)*20+((Math.floor(i/20)%2)*10)},${Math.floor(i/20)*10} v10" stroke="#2b1e1a"/>`).join('')}
-  <rect x="140" y="30" width="120" height="80" fill="#8a9098"/>${Array.from({length:9},(_,i)=>`<path d="M140,${36+i*8} H260" stroke="#6e747b" stroke-width="2"/>`).join('')}
-  <rect x="100" y="6" width="200" height="20" rx="2" fill="#f5c518"/><text x="200" y="21" text-anchor="middle" font-family="Barlow Condensed,Barlow,sans-serif" font-weight="800" font-size="15" fill="#141414">${nm}</text>
-  ${Array.from({length:9},(_,i)=>`<path d="M${10+i*48},70 V110" stroke="#9aa1a9" stroke-width="2"/>`).join('')}<path d="M0,74 H400 M0,90 H400" stroke="#9aa1a9" stroke-width="1" stroke-dasharray="3 3"/>`;
- else if(p===1)b=`<rect width="400" height="110" fill="#33475c"/><rect x="120" y="44" width="160" height="66" fill="#e9e6df"/><rect x="132" y="56" width="40" height="26" fill="#26323f"/><rect x="182" y="56" width="40" height="26" fill="#26323f"/><rect x="236" y="62" width="30" height="48" fill="#5a6068"/><rect x="110" y="36" width="180" height="10" fill="#c8cdd3"/>
-  <rect x="60" y="8" width="280" height="22" rx="3" fill="#f5c518"/><text x="200" y="24" text-anchor="middle" font-family="Barlow Condensed,Barlow,sans-serif" font-weight="800" font-size="16" fill="#141414">${nm}</text><path d="M70,30 V44 M330,30 V44" stroke="#9aa1a9" stroke-width="3"/>
-  ${[20,60,340,380].map((x,i)=>`<path d="M${x},20 V110" stroke="#c8cdd3" stroke-width="2"/><path class="flag" d="M${x},20 l22,5 l-22,5 Z" fill="${['#d8342a','#f5c518','#1f3d80','#d8342a'][i]}"/>`).join('')}
-  <path d="M0,40 Q100,52 200,40 T400,40" stroke="#fff" stroke-width="1" fill="none"/>${Array.from({length:16},(_,i)=>`<path d="M${i*25+4},${41+Math.sin(i)*3} l6,9 l6,-9 Z" fill="${i%2?'#f5c518':'#d8342a'}"/>`).join('')}`;
- else if(p===2)b=`<rect width="400" height="110" fill="#22303c"/><rect x="30" y="26" width="340" height="84" fill="#1b2630"/>${Array.from({length:8},(_,i)=>`<rect x="${36+i*42}" y="34" width="38" height="76" fill="#3c5568" opacity=".85"/><path d="M${40+i*42},40 l18,-6 v30 l-18,6 Z" fill="#fff" opacity=".08"/>`).join('')}<rect x="30" y="10" width="340" height="18" fill="#141414"/><text x="200" y="24" text-anchor="middle" font-family="Barlow Condensed,Barlow,sans-serif" font-weight="800" font-size="15" letter-spacing="2" fill="#f5c518">${nm}</text>
-  ${[60,200,340].map(x=>`<path d="M${x},28 V110" stroke="#0e1418" stroke-width="3"/>`).join('')}`;
- else b=`<rect width="400" height="110" fill="#0f141a"/><rect x="20" y="20" width="360" height="90" fill="#151b22"/>${Array.from({length:6},(_,i)=>`<rect x="${28+i*59}" y="30" width="54" height="80" fill="#e9c98a" opacity=".22"/><rect x="${28+i*59}" y="30" width="54" height="80" fill="url(#glow)"/>`).join('')}<rect x="20" y="6" width="360" height="16" fill="#0a0d11"/><text x="200" y="18.5" text-anchor="middle" font-family="Barlow Condensed,Barlow,sans-serif" font-weight="700" font-size="12" letter-spacing="5" fill="#fff">${nm}</text>
-  ${[70,200,330].map(x=>`<path d="M${x},22 l-18,88 h36 Z" fill="#fff" opacity=".05"/>`).join('')}<defs><radialGradient id="glow" cx=".5" cy=".8"><stop offset="0" stop-color="#ffd58a" stop-opacity=".35"/><stop offset="1" stop-color="#ffd58a" stop-opacity="0"/></radialGradient></defs>`;
- return `<svg class="bld" viewBox="0 0 400 110" preserveAspectRatio="xMidYMax slice" aria-hidden="true">${b}</svg>`;
+ const nm=esc((S.name||'Your forecourt').toUpperCase()).slice(0,40);const p=S.prem;
+ const ini=esc((S.name||'Forecourt').split(/\s+/).filter(Boolean).slice(0,2).map(w=>w[0]).join('').toUpperCase()||'F');
+ const wxt=S.wx?S.wx.t.toLowerCase():'';const night=false;
+ const sky=wxt.includes('rain')||wxt.includes('snow')?['#5d6b78','#8b97a2']:wxt.includes('sun')?['#5aa5e0','#bfe0f5']:['#7d93a8','#c4d0da'];
+ const sil=(x,y,col,k=1)=>`<g transform="translate(${x},${y}) scale(${k})"><path d="M0,12 q1,-6 9,-7 l9,-5 h14 l8,5 q9,1 10,7 v3 h-50 z" fill="${col}"/><path d="M19,1 h12 l6,4 h-23 z" fill="#cfe3ef" opacity=".7"/><circle cx="11" cy="15" r="3.6" fill="#141414"/><circle cx="39" cy="15" r="3.6" fill="#141414"/></g>`;
+ const tree=(x,y,k=1)=>`<g transform="translate(${x},${y}) scale(${k})"><rect x="-1.5" y="0" width="3" height="14" fill="#5b4532"/><circle cx="0" cy="-4" r="9" fill="#3f7a46"/><circle cx="-5" cy="0" r="6" fill="#356b3c"/><circle cx="5" cy="-1" r="6" fill="#4a8a50"/></g>`;
+ const lamp=x=>`<path d="M${x},44 V128" stroke="#3a4048" stroke-width="2.5"/><path d="M${x},44 h10" stroke="#3a4048" stroke-width="2.5"/><rect x="${x+7}" y="42" width="9" height="4" rx="1" fill="#dfe6ea"/><path d="M${x+8},46 l-10,40 h30 l-10,-40 z" fill="#fff6c8" opacity=".07"/>`;
+ const clouds=wxt.includes('sun')?'':`<g fill="#fff" opacity=".35"><ellipse cx="70" cy="18" rx="26" ry="7"/><ellipse cx="88" cy="14" rx="16" ry="7"/><ellipse cx="300" cy="24" rx="30" ry="6"/><ellipse cx="318" cy="19" rx="15" ry="6"/></g>`;
+ const base=`<defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${sky[0]}"/><stop offset="1" stop-color="${sky[1]}"/></linearGradient><linearGradient id="glass" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9cc3da"/><stop offset=".5" stop-color="#4e7187"/><stop offset="1" stop-color="#2b4253"/></linearGradient><linearGradient id="warm" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a2f22"/><stop offset="1" stop-color="#d9b46a"/></linearGradient><linearGradient id="gold" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#a7834a"/><stop offset=".5" stop-color="#f1d79a"/><stop offset="1" stop-color="#a7834a"/></linearGradient></defs><rect width="400" height="130" fill="url(#sky)"/>${clouds}`;
+ let b='';
+ if(p===0)b=`${base}<rect x="0" y="70" width="400" height="60" fill="#6b5446"/>
+  <rect x="0" y="22" width="400" height="108" fill="#7a3f2c"/>${Array.from({length:22},(_,r)=>Array.from({length:21},(_,i)=>`<rect x="${i*20-(r%2)*10}" y="${22+r*5}" width="19" height="4.2" fill="${['#8a4a34','#7e4430','#93523a','#74402d'][(r*7+i*3)%4]}"/>`).join('')).join('')}
+  <rect x="120" y="48" width="160" height="82" fill="#7d848c"/>${Array.from({length:16},(_,i)=>`<path d="M120,${52+i*5} H280" stroke="#656b72" stroke-width="2"/>`).join('')}<rect x="114" y="44" width="172" height="6" fill="#4b5056"/><rect x="190" y="122" width="20" height="4" rx="1" fill="#3a3f44"/>
+  <rect x="98" y="10" width="204" height="26" rx="2" fill="#f5c518" stroke="#141414" stroke-width="2"/><text x="200" y="28.5" text-anchor="middle" font-family="Barlow Condensed,Barlow,sans-serif" font-weight="800" font-size="16" fill="#141414">${nm}</text>
+  <g transform="translate(36,96)"><path d="M0,30 L8,0 h22 l8,30" fill="#fff" stroke="#141414" stroke-width="1.5"/><text x="19" y="12" text-anchor="middle" font-family="Barlow Condensed,sans-serif" font-weight="800" font-size="7" fill="#d8342a">CARS</text><text x="19" y="21" text-anchor="middle" font-family="Barlow Condensed,sans-serif" font-weight="800" font-size="7" fill="#141414">WANTED</text></g>
+  ${Array.from({length:10},(_,i)=>`<path d="M${300+i*11},84 V130" stroke="#9aa1a9" stroke-width="1.5"/>`).join('')}<path d="M300,86 H400 M300,108 H400" stroke="#9aa1a9" stroke-width="1"/>${Array.from({length:18},(_,i)=>`<path d="M${300+i*6},86 l6,22 M${306+i*6},86 l-6,22" stroke="#9aa1a9" stroke-width=".5"/>`).join('')}`;
+ else if(p===1)b=`${base}${tree(22,88,1.2)}${tree(380,92,1)}
+  <rect x="110" y="58" width="150" height="72" fill="#eceae4"/><rect x="110" y="58" width="150" height="5" fill="#cfd3d8"/><rect x="122" y="72" width="46" height="30" fill="url(#glass)"/><rect x="176" y="72" width="46" height="30" fill="url(#glass)"/><path d="M145,72 V102 M199,72 V102" stroke="#e7e7e7" stroke-width="1.5"/><rect x="232" y="76" width="20" height="54" fill="#36404a"/><circle cx="248" cy="104" r="1.3" fill="#ddd"/>
+  <rect x="100" y="46" width="170" height="14" fill="#f5c518"/><rect x="100" y="58" width="170" height="3" fill="#c89c00"/><text x="185" y="57" text-anchor="middle" font-family="Barlow Condensed,Barlow,sans-serif" font-weight="800" font-size="11" letter-spacing="1" fill="#141414">${nm}</text>
+  <rect x="122" y="106" width="100" height="10" fill="#fff"/><text x="172" y="114" text-anchor="middle" font-family="Barlow Condensed,sans-serif" font-weight="800" font-size="8" fill="#d8342a">PART-EX WELCOME · FINANCE</text>
+  <g transform="translate(300,30)"><rect x="-3" y="20" width="6" height="80" fill="#3a4048"/><rect x="-26" y="0" width="52" height="34" rx="4" fill="#141414"/><rect x="-22" y="4" width="44" height="26" rx="3" fill="#f5c518"/><text x="0" y="23" text-anchor="middle" font-family="Barlow Condensed,sans-serif" font-weight="800" font-size="17" fill="#141414">${ini}</text></g>
+  ${[30,60,340,370].map((x,i)=>`<path d="M${x},26 V130" stroke="#c8cdd3" stroke-width="2"/><path class="flag" d="M${x},26 l22,5 l-22,5 Z" fill="${['#d8342a','#f5c518','#1f3d80','#d8342a'][i]}"/>`).join('')}
+  <path d="M0,40 Q100,54 200,42 T400,40" stroke="#fff" stroke-width="1" fill="none"/>${Array.from({length:16},(_,i)=>`<path d="M${i*25+4},${42+Math.sin(i)*3} l6,9 l6,-9 Z" fill="${['#d8342a','#f5c518','#1f3d80','#fff'][i%4]}"/>`).join('')}`;
+ else if(p===2)b=`${base}${tree(14,98,1.1)}${lamp(380)}
+  <rect x="26" y="34" width="348" height="96" fill="#c9ced3"/><rect x="26" y="34" width="348" height="18" fill="#2a3036"/><rect x="26" y="52" width="348" height="3" fill="#f5c518"/>
+  <text x="200" y="47.5" text-anchor="middle" font-family="Barlow Condensed,Barlow,sans-serif" font-weight="800" font-size="13" letter-spacing="3" fill="#f5c518">${nm}</text>
+  <rect x="38" y="60" width="324" height="70" fill="url(#glass)"/><rect x="38" y="60" width="324" height="70" fill="#ffe9b0" opacity=".12"/>
+  ${[0,1,2,3].map(i=>`<ellipse cx="${80+i*80}" cy="66" rx="14" ry="3" fill="#fff" opacity=".7"/><path d="M${72+i*80},66 l-14,52 h44 l-14,-52 z" fill="#fff6d6" opacity=".09"/>`).join('')}
+  ${sil(56,104,'#d8342a',.9)}${sil(136,104,'#e8e8e8',.9)}${sil(216,104,'#1f3d80',.9)}${sil(296,104,'#222',.9)}
+  ${Array.from({length:9},(_,i)=>`<path d="M${38+i*40.5},60 V130" stroke="#20282f" stroke-width="2.5"/>`).join('')}<path d="M38,60 l60,0 l-40,70 h-20 z" fill="#fff" opacity=".07"/><path d="M200,60 l40,0 l-50,70 h-20 z" fill="#fff" opacity=".06"/>
+  <rect x="26" y="124" width="348" height="6" fill="#8e959c"/>`;
+ else b=`${base}<rect x="0" y="0" width="400" height="130" fill="#0b0f14" opacity=".55"/>
+  <rect x="16" y="26" width="368" height="104" fill="#0c0f13"/><rect x="16" y="26" width="368" height="2" fill="url(#gold)"/><rect x="16" y="44" width="368" height="1.5" fill="url(#gold)"/>
+  <text x="200" y="40" text-anchor="middle" font-family="Barlow,sans-serif" font-weight="600" font-size="11" letter-spacing="6" fill="url(#gold)">${nm}</text>
+  <rect x="28" y="52" width="344" height="78" fill="url(#warm)" opacity=".85"/>
+  ${[0,1,2].map(i=>`<circle cx="${90+i*110}" cy="56" r="3" fill="#fff"/><path d="M${84+i*110},56 l-26,70 h64 l-26,-70 z" fill="#fff3d0" opacity=".14"/><ellipse cx="${90+i*110}" cy="124" rx="40" ry="5" fill="#fff" opacity=".18"/>`).join('')}
+  ${sil(64,108,'#b5121b',1.05)}${sil(174,108,'#e9e9e9',1.05)}${sil(284,108,'#1a1a1a',1.05)}
+  ${Array.from({length:5},(_,i)=>`<path d="M${28+i*86},52 V130" stroke="url(#gold)" stroke-width="1.5"/>`).join('')}<path d="M28,52 l70,0 l-50,78 h-20 z" fill="#fff" opacity=".05"/>
+  <rect x="16" y="127" width="368" height="3" fill="url(#gold)"/>`;
+ b+=upScene(p);
+ return `<svg class="bld" viewBox="0 0 400 130" preserveAspectRatio="xMidYMax slice" aria-hidden="true">${b}</svg>`;
 }
 function vHome(){
  const fs=S.stock;const bays=[];
  const vby={};for(const v of S.vis)if(!v.done&&v.car)(vby[v.car]=vby[v.car]||[]).push(v);
  const ord=S.cotw?[...fs].sort((a,b)=>(b.id===S.cotw)-(a.id===S.cotw)):fs;
- const sticker=c=>c.st!=='stock'?'':c.days<=1?'<span class="stk new">Just in</span>':c.ask0&&c.ask<c.ask0?'<span class="stk red">Reduced</span>':'';
+ const sticker=c=>c.st!=='stock'?'':c.hold?'<span class="stk prep">In prep</span>':c.days<=1?'<span class="stk new">Just in</span>':c.ask0&&c.ask<c.ask0?'<span class="stk red">Reduced</span>':'';
  const peepsAt=c=>(vby[c.id]||[]).slice(0,2).map((v,i)=>`<span class="atcar" style="left:${4+i*22}px" data-a="vis" data-id="${v.id}" role="button" aria-label="Serve ${esc(v.name)}">${figure(v)}</span>`).join('');
  const soldToday=S.sold.filter(r=>r.day===S.day&&!r.trade);
- for(let i=0;i<cap();i++){const c=ord[i];if(!c&&soldToday.length){const r=soldToday.shift();bays.push(`<div class="bay sold"><span class="pr soldb">SOLD</span>${sprite(r.car,118)}<small>${r.car.year} ${r.car.md}</small></div>`);continue}bays.push(c?`<button class="bay${c.id===S.cotw?' cotw':''}${c.valeted&&c.st==='stock'?' shine':''}" data-a="car" data-id="${c.id}">${sticker(c)}${peepsAt(c)}<span class="pr ${c.st!=='stock'||inWk(c)?'n':''}">${c.st==='transit'?(c.imp?'On the ship':'In transit'):c.st==='auction'?'At auction':c.st==='reserved'?'Reserved':inWk(c)?'Workshop':c.ask?gbp(c.ask):'No price'}</span>${sprite(c,118)}${c.id===S.cotw?'<small class="cotwt">Car of the Week</small>':`<small>${c.year} ${c.md}</small>`}</button>`:`<div class="bay e">Bay ${i+1}</div>`)}
+ for(let i=0;i<cap();i++){const c=ord[i];if(!c&&soldToday.length){const r=soldToday.shift();bays.push(`<div class="bay sold"><span class="pr soldb">SOLD</span>${sprite(r.car,118)}<small>${r.car.year} ${r.car.md}</small></div>`);continue}bays.push(c?`<button class="bay${c.id===S.cotw?' cotw'+(S.up.turntable?' tt':''):''}${c.valeted&&c.st==='stock'?' shine':''}" data-a="car" data-id="${c.id}">${sticker(c)}${peepsAt(c)}<span class="pr ${c.st!=='stock'||inWk(c)?'n':''}">${c.st==='transit'?(c.imp?'On the ship':'In transit'):c.st==='auction'?'At auction':c.st==='reserved'?'Reserved':inWk(c)?'Workshop':c.ask?gbp(c.ask):'No price'}</span>${sprite(c,118)}${c.id===S.cotw?'<small class="cotwt">Car of the Week</small>':`<small>${c.year} ${c.md}</small>`}</button>`:`<div class="bay e">Bay ${i+1}</div>`)}
  for(let i=cap();i<ord.length;i++){const c=ord[i];bays.push(`<button class="bay" data-a="car" data-id="${c.id}"><span class="pr n">On the kerb</span>${sprite(c,118)}<small>${c.md}</small></button>`)}
  const today=S.auc.filter(a=>a.day===S.day);
  const g=GOALS[S.goals];
  const waiting=S.vis.filter(v=>!v.done).length;
  const wx=S.wx?S.wx.t.toLowerCase():'';const vs=S.vis.filter(v=>!v.done&&!(v.car&&fs.some(c=>c.id===v.car)));
- return `<section class="yard p${S.prem}">${scene()}<div class="wx ${wx}"></div><div class="sign"><div><div class="small" style="color:#c6ccd3">${PREM[S.prem].n}${S.branch2?' + second branch':''} · ${S.wx?S.wx.t+' '+S.wx.temp+'°':''}</div><h1>${esc(S.name||'Your forecourt')}</h1></div><div class="small" style="text-align:right;color:#c6ccd3">Stock value<br><b style="color:#fff;font-size:20px">${gbp(fs.reduce((s,c)=>s+retail(c),0))}</b></div></div><div class="bays">${bays.join('')}</div><div class="peeps">${vs.length?vs.map(v=>`<button class="peep" data-a="vis" data-id="${v.id}">${figure(v)}<small>${esc(v.name.split(' ')[0])}</small></button>`).join('')+'<span class="small" style="color:#c6ccd3;align-self:center">Waiting at the office</span>':(S.vis.some(v=>!v.done)?'<span class="small" style="color:#c6ccd3">Tap a customer by a car to serve them</span>':'<span class="small" style="color:#8d949b">No customers on the forecourt</span>')}</div></section>
+ return `<section class="yard p${S.prem}${S.up.led?' led':''}">${scene()}<div class="wx ${wx}"></div><div class="sign"><div><div class="small" style="color:#c6ccd3">${PREM[S.prem].n}${S.branch2?' + second branch':''} · ${S.wx?S.wx.t+' '+S.wx.temp+'°':''}</div><h1>${esc(S.name||'Your forecourt')}</h1></div><div class="small" style="text-align:right;color:#c6ccd3">Stock value<br><b style="color:#fff;font-size:20px">${gbp(fs.reduce((s,c)=>s+retail(c),0))}</b></div></div>${(S.coll||[]).some(c=>c.show)?`<div class="cshow"><div class="small" style="color:#e8d2a0;margin-bottom:2px">THE COLLECTION · NOT FOR SALE</div><div class="row" style="justify-content:center;gap:4px">${S.coll.filter(c=>c.show).map(c=>`<div class="plinth">${sprite(c,104)}<small>${c.year} ${esc(c.md)}</small></div>`).join('')}</div></div>`:''}<div class="bays">${bays.join('')}</div><div class="peeps">${vs.length?vs.map(v=>`<button class="peep" data-a="vis" data-id="${v.id}">${figure(v)}<small>${esc(v.name.split(' ')[0])}</small></button>`).join('')+'<span class="small" style="color:#c6ccd3;align-self:center">Waiting at the office</span>':(S.vis.some(v=>!v.done)?'<span class="small" style="color:#c6ccd3">Tap a customer by a car to serve them</span>':'<span class="small" style="color:#8d949b">No customers on the forecourt</span>')}</div></section>
  <div class="grid" style="margin-top:14px">
 
  ${S.tut?tutCard():''}
  ${S.reports[0]&&S.reports[0].unread?`<div class="card" style="border-left:5px solid var(--y)"><h3 style="font-size:20px">Your ${S.reports[0].title} report is ready</h3><div class="row" style="margin-top:8px"><span class="small mute">${S.reports[0].n} sold · profit ${gbp(S.reports[0].profit)}</span><span class="sp"></span><button class="btn y" data-a="report" data-id="${S.reports[0].id}">Read it</button></div></div>`:''}
  ${S.staff.buyer&&S.picks&&S.picks.length?`<div class="card" style="border-left:5px solid var(--y)"><h3 style="font-size:20px">${esc(S.staff.buyer.name.split(' ')[0])} has ${S.picks.length} car${S.picks.length>1?'s':''} for you</h3><p class="small mute" style="margin:4px 0 8px">Best one: ${(()=>{const p=S.picks[0];const f=findPick(p);return f.l?esc(full(f.l.car))+', est. profit '+gbp(p.profit):''})()}</p><button class="btn y" data-a="gopicks">See the suggestions</button></div>`:''}
+ ${collCards()}
  ${S.dec.map(decCard).join('')}
  <div class="card"><h2 class="h2">Today</h2>
   <div class="row"><b>${waiting}</b> customer${waiting===1?'':'s'} waiting<span class="sp"></span>${waiting?`<button class="btn y" data-a="tab" data-id="show">Go to showroom</button>`:''}</div>
@@ -1224,7 +1743,7 @@ function decCard(d){
 
 function vBuy(){
  const t=S.ui.buy;
- const chips=[...(S.staff.buyer?[['picks','Buyer’s picks']]:[]),['auc','Trade auctions'],['online','Online auctions'],['priv','Private sellers'],['trade','Trade stock'],['fleet','Fleet & lease'],['salv','Salvage'],['imp','Imports']].map(([k,n])=>`<button class="chip ${t===k?'on':''}" data-a="buytab" data-id="${k}">${n}</button>`).join('');
+ const chips=[...(S.staff.buyer?[['picks','Buyer’s picks']]:[]),...((S.rank||0)>=1?[['rare','Rare finds']]:[]),...((S.shady||[]).length?[['shady','Under the counter']]:[]),['auc','Trade auctions'],['online','Online auctions'],['priv','Private sellers'],['trade','Trade stock'],['fleet','Fleet & lease'],['salv','Salvage'],['imp','Imports']].map(([k,n])=>`<button class="chip ${t===k?'on':''}" data-a="buytab" data-id="${k}">${n}</button>`).join('');
  let body='';
  if(t==='all'){S.ui.buy='auc';return vBuy()}
  if(t==='auc'){
@@ -1233,6 +1752,9 @@ function vBuy(){
  if(t==='online')body=`<p class="small mute">BidLane timed auctions. Set a maximum bid and the system bids for you. Lots close at the end of the day shown. Bids are binding.</p><div class="grid">${S.online.filter(l=>true).map(l=>{const c=l.car;const cur=onlineCur(l);return carRow(c,`<span class="price">${gbp(cur)}</span><span class="small mute">current bid · ends ${l.end===S.day?'<b class="dn">today</b>':sdate(l.end)}</span>`,badges(c)+(l.my?`<span class="tag k">Your max ${gbp(l.my)}</span>`:''),'onl',l.id)}).join('')}</div>`;
  if(t==='priv')body=`<p class="small mute">AutoFind private sellers. Cheaper than trade, but no history check is done for you: check for finance, write-offs and clocking yourself.</p><div class="grid">${S.priv.filter(l=>!l.gone).map(l=>carRow(l.car,`<span class="price">${gbp(l.ask)}</span><span class="small mute">${l.seller.split(' ')[0]} · ${l.miles} mi away</span>`,badges(l.car)+(l.dead?'<span class="tag">Seller stopped replying</span>':''),'prv',l.id)).join('')}</div>`;
  if(t==='trade')body=`<p class="small mute">Other dealers moving on part-exchanges. Fixed price, HPI clear, sold as seen between traders.</p><div class="grid">${S.trade.map(l=>carRow(l.car,`<span class="price">${gbp(l.price)}</span><span class="small mute">${l.dealer} · trade guide ${gbp(trade(l.car))}</span>`,badges(l.car),'trd',l.id)).join('')}</div>`;
+ if(t==='shady')body=vShady();
+ if(t==='rare'){const ls=S.leads||[];body=`<p class="small mute">Your contacts call when something special turns up. Rank up to unlock rarer cars (Business → Career). Rare cars sell to collectors, not walk-ins.</p>`+(ls.length?`<div class="grid">${ls.map(l=>{const c=l.car;return `<div class="card" style="border-left:5px solid #c9a868"><div class="row" style="align-items:flex-start">${carPic(c,130)}<div style="flex:1"><div class="t" style="font:700 20px/1.1 'Barlow Condensed',Barlow,sans-serif">${full(c)}</div><div class="small mute">${mi(c.miles)} · ${l.story} · until ${sdate(l.exp)}</div><div class="price">${gbp(l.price)}</div><div class="small">Collector value about <b>${gbp(l.val)}</b></div></div></div><p class="small" style="margin:8px 0">${l.blurb} Bodywork ${c.cond.b}/5 · interior ${c.cond.i}/5 · mechanics ${c.cond.m}/5.</p><div class="row"><button class="btn y" data-a="rbuy" data-id="${l.id}" data-v="stock">Buy to sell on</button><button class="btn" data-a="rbuy" data-id="${l.id}" data-v="coll">Buy for my collection</button></div></div>`}).join('')}</div>`:'<div class="empty">Nothing at the moment. Leads come in every few days.</div>')}
+ if(t==='trade'&&S.jobs&&S.jobs.length)body=S.jobs.map(j=>{const tv=j.cars.reduce((s,c)=>s+trade(c),0),rv=j.cars.reduce((s,c)=>s+retail(c),0);return `<div class="card" style="margin-bottom:12px;border-left:5px solid var(--y)"><div class="row"><div><h2 style="font-size:22px">Job lot: ${j.cars.length} cars</h2><div class="small mute">${j.dealer} is clearing stock · offer ends ${sdate(j.exp)}</div></div><span class="sp"></span><span class="price">${gbp(j.price)}</span></div><div class="small" style="margin:6px 0">Trade guide ${gbp(tv)} · retail around ${gbp(rv)} · delivery ${gbp(j.del)} · all history checked</div><div class="small mute" style="margin-bottom:8px">${j.cars.map(c=>`${c.year} ${c.mk} ${c.md}`).join(' · ')}</div><button class="btn y" data-a="jobbuy" data-id="${j.id}">Buy all ${j.cars.length}</button></div>`}).join('')+body;
  if(t==='picks'){const B=S.staff.buyer,BS=S.buyer;
   if(!B){S.ui.buy='auc';return vBuy()}
   const ch=(key,vals,fmt)=>vals.map(v=>`<button class="chip ${BS[key]===v?'on':''}" data-a="bset" data-id="${key}" data-v="${v}">${fmt(v)}</button>`).join('');
@@ -1244,7 +1766,7 @@ function vBuy(){
   body=`<details class="card" style="margin-bottom:12px"><summary><b>${esc(B.name)}, your stock buyer</b> <span class="tag">${B.trait}</span> <span class="tag ${BS.auto?'y':''}">${BS.auto?'Buying on their own':'Suggesting only'}</span><div class="small mute" style="margin-top:4px">Up to ${gbp(BS.max)} a car · at least ${gbp(BS.minP)} profit. Tap to change.</div></summary><p class="small mute" style="margin:8px 0">New suggestions every morning. Tell them what to buy, or give standing orders and they’ll buy for you.</p>
    <div class="small"><b>Max per car</b></div><div class="row" style="margin:4px 0 8px">${ch('max',[2000,5000,10000,20000,60000],v=>gbp(v))}</div>
    <div class="small"><b>Must make at least</b></div><div class="row" style="margin:4px 0 8px">${ch('minP',[300,500,1000,2000],v=>gbp(v))}</div>
-   <div class="small"><b>Buy per day on their own</b></div><div class="row" style="margin:4px 0 8px">${ch('perDay',[1,2,3],v=>v+' car'+(v>1?'s':''))}</div>
+   <div class="small"><b>Buy per day on their own</b></div><div class="row" style="margin:4px 0 8px">${ch('perDay',[1,2,3,5,99],v=>v===99?'Keep it full':v+' car'+(v>1?'s':''))}</div>
    <div class="row"><button class="btn ${BS.auto?'r':'y'}" data-a="bauto">${BS.auto?'Stop buying on their own':'Let them buy on their own'}</button><button class="btn ${BS.noCat?'':'k'}" data-a="bcat">${BS.noCat?'Avoiding write-offs':'Write-offs allowed'}</button></div></details>
    ${rows||'<div class="empty">Nothing worth buying today within your limits. New suggestions tomorrow morning.</div>'}`;
  }
@@ -1258,10 +1780,10 @@ function onlineCur(l){const span=Math.max(1,l.end-l.start+1);const prog=clamp((S
 function vStock(){
  const st=S.stock;
  if(!st.length)return `<h1 class="h2" style="font-size:34px">Stock</h1><div class="empty">No cars yet. Buy something to get started.</div>`;
- return `<h1 class="h2" style="font-size:34px">Stock <span class="mute" style="font-size:22px">${held()}/${cap()}</span></h1><div class="grid">${st.map(c=>{
+ return `<h1 class="h2" style="font-size:34px">Stock <span class="mute" style="font-size:22px">${held()}/${cap()}</span></h1><div class="card" style="margin-bottom:12px"><b>Pricing</b> <span class="small mute">${(PRICING[S.pricing]||PRICING.market).d}</span><div class="row" style="margin-top:8px">${Object.entries(PRICING).map(([k,p])=>`<button class="chip ${(S.pricing||'market')===k?'on':''}" data-a="pricing" data-id="${k}">${p.n}</button>`).join('')}</div><button class="btn" style="margin-top:8px" data-a="reprice">Reprice everything on sale</button></div><div class="card" style="margin-bottom:12px"><b>New arrivals</b><div class="row" style="margin-top:8px">${Object.entries(PREPM).map(([k,n])=>`<button class="chip ${(S.prepMode||'hold')===k?'on':''}" data-a="prepm" data-id="${k}">${n}</button>`).join('')}</div>${st.some(c=>c.hold&&c.st==='stock')?`<button class="btn y" style="margin-top:8px" data-a="releaseall">Put all ${st.filter(c=>c.hold&&c.st==='stock').length} prepping cars on sale</button>`:''}</div><div class="grid">${st.map(c=>{
   const ready=c.st==='stock'&&!inWk(c);const k=known(c).length;
   const prep=[c.valeted?'Valeted':'',c.listed?'Advertised':'',c.serviced?'Serviced':''].filter(Boolean).map(x=>`<span class="tag g">${x}</span>`).join('');
-  const todo=[!c.valeted?'Needs valet':'',!c.listed?'Not advertised':'',k?`${k} fault${k>1?'s':''} to fix`:'',c.motM!=null&&c.motM<3?'MOT due soon':''].filter(Boolean).map(x=>`<span class="tag">${x}</span>`).join('');
+  const todo=[c.hold&&c.st==='stock'?'Off sale: in prep':'',c.mine?'You sell this one':'',!c.valeted?'Needs valet':'',!c.listed?'Not advertised':'',k?`${k} fault${k>1?'s':''} to fix`:'',c.motM!=null&&c.motM<3?'MOT due soon':''].filter(Boolean).map(x=>`<span class="tag">${x}</span>`).join('');
   return carRow(c,c.st==='reserved'?`<span class="price">${gbp(c.res.price)}</span><span class="small mute">reserved · collecting ${sdate(c.res.day)}</span>`:c.st!=='transit'?`<span class="price">${gbp(c.ask)}</span><span class="small mute">cost ${gbp(costOf(c))} · guide ${gbp(retail(c))} · ${c.days}d in stock</span>`:`<span class="tag k">Arrives ${sdate(c.arr)}</span><span class="small mute">cost ${gbp(costOf(c))}</span>`,(ready?prep+todo:'')+badges(c),'car',c.id)}).join('')}</div>`;
 }
 
@@ -1272,7 +1794,7 @@ function vShow(){
  if(t==='vis'){
   const vs=S.vis.filter(v=>!v.done);
   const sp=S.staff.sales;
-  body=(sp?`<div class="card" style="margin-bottom:12px"><div class="row"><b style="flex:1">${esc(sp.name)} can serve customers for you</b></div><p class="small mute" style="margin:4px 0 8px">They’ll go no lower than this below the asking price, and always tell buyers about known faults.</p><div class="row">${[3,5,8,10].map(p=>`<button class="chip ${S.autoServe.floor===p?'on':''}" data-a="asfloor" data-id="${p}">${p}% off max</button>`).join('')}</div><div class="row" style="margin-top:8px">${vs.length?`<button class="btn y" data-a="asnow">Let ${esc(sp.name.split(' ')[0])} serve everyone now</button>`:''}<button class="btn ${S.autoServe.on?'r':''}" data-a="astog">${S.autoServe.on?'Stop serving at closing time':'Serve anyone left at closing time'}</button></div></div>`:'')+(vs.length?`<div class="grid">${vs.map(v=>{const c=S.stock.find(x=>x.id===v.car);return `<button class="card lc" data-a="vis" data-id="${v.id}">${c?carPic(c,120):''}<div><div class="t">${v.name}${v.loyal?' <span class="tag y">Returning customer</span>':''}${v.refBy?` <span class="tag">Recommended by ${v.refBy.split(' ')[0]}</span>`:''}${v.remote?` <span class="tag">Remote buyer · delivery ${gbp(v.dlv)}</span>`:''}${v.social?' <span class="tag">Saw it on social media</span>':''}${v.ret?' <span class="tag y">Came back</span>':''}${v.collect?' <span class="tag y">Collecting</span>':''}${v.px?' <span class="tag">Has a part-exchange</span>':''}</div><div class="m">${v.collect?`Back to collect the ${c?nm(c):'car'}`:c?`Looking at the ${nm(c)} (${gbp(c.ask)})`:'The car they wanted has gone'}</div><div class="small" style="margin-top:4px">${v.collect?'Deposit paid. Ready to complete.':PERS[v.p].hint}</div></div></button>`}).join('')}</div>`:`<div class="empty">Nobody on the forecourt right now. More stock, photos and advertising bring more people in. Saturdays are busiest.</div>`);
+  body=(sp?`<div class="card" style="margin-bottom:12px"><div class="row"><b style="flex:1">${esc(sp.name)} can serve customers for you</b></div><p class="small mute" style="margin:4px 0 8px">They’ll go no lower than this below the asking price, and always tell buyers about known faults.</p><div class="row">${[3,5,8,10].map(p=>`<button class="chip ${S.autoServe.floor===p?'on':''}" data-a="asfloor" data-id="${p}">${p}% off max</button>`).join('')}</div><div class="small" style="margin-top:10px"><b>Cars they can sell</b></div><div class="row" style="margin-top:4px">${[0,10000,20000,30000,50000].map(p=>`<button class="chip ${(S.autoServe.cap||0)===p?'on':''}" data-a="ascap" data-id="${p}">${p?'Under '+gbp(p):'All cars'}</button>`).join('')}</div><div class="small mute" style="margin-top:4px">To keep a single car for yourself, open it and tap “I’ll sell this one myself”.</div><div class="row" style="margin-top:8px">${vs.length?`<button class="btn y" data-a="asnow">Let ${esc(sp.name.split(' ')[0])} serve everyone now</button>`:''}<button class="btn ${S.autoServe.on?'r':''}" data-a="astog">${S.autoServe.on?'Stop serving at closing time':'Serve anyone left at closing time'}</button></div></div>`:'')+(vs.length?`<div class="grid">${vs.map(v=>{const c=S.stock.find(x=>x.id===v.car);return `<button class="card lc" data-a="vis" data-id="${v.id}">${c?carPic(c,120):''}<div><div class="t">${v.name}${v.loyal?' <span class="tag y">Returning customer</span>':''}${v.refBy?` <span class="tag">Recommended by ${v.refBy.split(' ')[0]}</span>`:''}${v.remote?` <span class="tag">Remote buyer · delivery ${gbp(v.dlv)}</span>`:''}${v.social?' <span class="tag">Saw it on social media</span>':''}${v.ret?' <span class="tag y">Came back</span>':''}${v.collect?' <span class="tag y">Collecting</span>':''}${v.px?' <span class="tag">Has a part-exchange</span>':''}</div><div class="m">${v.collect?`Back to collect the ${c?nm(c):'car'}`:c?`Looking at the ${nm(c)} (${gbp(c.ask)})`:'The car they wanted has gone'}</div><div class="small" style="margin-top:4px">${v.collect?'Deposit paid. Ready to complete.':PERS[v.p].hint}</div></div></button>`}).join('')}</div>`:`<div class="empty">Nobody on the forecourt right now. More stock, photos and advertising bring more people in. Saturdays are busiest.</div>`);
   const seen=S.vis.filter(v=>v.done);if(seen.length)body+=`<p class="small mute">Already seen today: ${seen.map(v=>v.name).join(', ')}.</p>`;
  }else{
   const qs=S.src.filter(q=>q.st==='offer'||q.st==='active');
@@ -1286,12 +1808,15 @@ function vShow(){
  return `<h1 class="h2" style="font-size:34px">Showroom</h1><div class="chips">${chips}</div>${body}`;
 }
 
+function upCard(u){return `<div class="card"><div class="row"><b style="font-size:18px">${u.n}</b><span class="sp"></span>${S.up[u.k]?'<span class="tag y">Installed</span>':`<b>${gbp(u.c)}</b>`}</div><p class="small" style="margin:6px 0">${u.d}</p>${S.up[u.k]?'':`<button class="btn y" data-a="upg" data-id="${u.k}" ${S.prem<u.p?'disabled':''}>${S.prem<u.p?'Needs a '+PREM[u.p].n.toLowerCase():'Install'}</button>`}</div>`}
 function vBiz(){
  const t=S.ui.biz;
- const chips=[['money','Money'],['prem','Premises'],['staff','Staff & ads'],['mkt','Market'],['hist','Sales'],['rev','Reviews'],['rep','Reports'],['saves','Saves']].map(([k,n])=>`<button class="chip ${t===k?'on':''}" data-a="biztab" data-id="${k}">${n}</button>`).join('');
+ const chips=[['career','Career'],['guide','Car guide'],['money','Money'],['prem','Premises'],['staff','Staff & ads'],['mkt','Market'],['hist','Sales'],['rev','Reviews'],['rep','Reports'],['saves','Saves']].map(([k,n])=>`<button class="chip ${t===k?'on':''}" data-a="biztab" data-id="${k}">${n}</button>`).join('');
  let b='';
+ if(t==='career')b=vCareer();
+ if(t==='guide')b=vGuide();
  if(t==='money'){
-  const P=PREM[S.prem];const wk=[['Rent & rates',P.rent+(S.branch2?BRANCH.rent:0)],['Insurance',P.ins+(S.branch2?BRANCH.ins:0)],['Utilities',45+S.prem*40]];
+  const P=PREM[S.prem];const wk=[['Rent & rates',rentNow()],['Insurance',P.ins+(S.branch2?BRANCH.ins:0)],['Utilities',45+S.prem*40]];
   for(const k in STAFF)if(S.staff[k])wk.push([STAFF[k].n,Math.round(S.staff[k].w*(S.branch2?1.5:1))]);if(S.ads)wk.push([ADS[S.ads].n,ADS[S.ads].c]);for(const l of S.loans)wk.push(['Loan repayment',l.w]);
   const wt=wk.reduce((s,x)=>s+x[1],0);
   const t12=S.turn.filter(x=>x.d>S.day-365).reduce((s,x)=>s+x.a,0);
@@ -1314,7 +1839,8 @@ function vBiz(){
   ${i>S.prem?`<div class="small mute">Fit-out ${gbp(p.cost)} · needs ${p.rep} reputation and ${p.sales} sales</div><button class="btn y" style="margin-top:8px" data-a="move" data-id="${i}" ${i!==S.prem+1?'disabled':''}>Move here</button>`:''}</div>`).join('')}
   <div class="card"><h2 style="font-size:24px">Second branch</h2><div class="small" style="margin:6px 0">+${BRANCH.cap} cars, more footfall · rent ${gbp(BRANCH.rent)}/wk · staff wages ×1.5</div>
   ${S.branch2?'<span class="tag y">Open</span>':`<div class="small mute">Set-up ${gbp(BRANCH.cost)} · needs a showroom and ${BRANCH.rep} reputation</div><button class="btn y" style="margin-top:8px" data-a="branch" ${S.prem<2?'disabled':''}>Open branch</button>`}</div></div>
-  <h2 class="h2" style="margin-top:20px">Upgrades</h2><div class="grid">${UPG.map(u=>`<div class="card"><div class="row"><b style="font-size:18px">${u.n}</b><span class="sp"></span>${S.up[u.k]?'<span class="tag y">Installed</span>':`<b>${gbp(u.c)}</b>`}</div><p class="small" style="margin:6px 0">${u.d}</p>${S.up[u.k]?'':`<button class="btn y" data-a="upg" data-id="${u.k}" ${S.prem<u.p?'disabled':''}>${S.prem<u.p?'Needs a forecourt':'Install'}</button>`}</div>`).join('')}</div>`;
+  <div class="card" style="margin-top:12px"><h2 style="font-size:24px">Buy the freehold</h2><p class="small" style="margin:6px 0">Buy your ${PREM[S.prem].n.toLowerCase()} outright and stop paying ${gbp(PREM[S.prem].rent)} a week rent. If you move later, you sell it back for 95% of what you paid.</p>${S.freehold===S.prem?'<span class="tag y">You own it</span>':`<button class="btn y" data-a="freehold" ${S.prem<1?'disabled':''}>Buy for ${gbp(fhCost(S.prem))}</button>`}${S.branch2?`<div style="margin-top:10px">${S.freehold2?'<span class="tag y">You own the branch</span>':`<button class="btn" data-a="freehold2">Buy the branch for ${gbp(r50(BRANCH.rent*64))}</button>`}</div>`:''}</div>
+  <h2 class="h2" style="margin-top:20px">Showroom makeovers</h2><p class="small mute" style="margin:0 0 8px">Bigger improvements that bring in more buyers. You’ll see each one on your forecourt.</p><div class="grid">${UPG.filter(u=>u.big).map(upCard).join('')}</div><h2 class="h2" style="margin-top:20px">Upgrades</h2><div class="grid">${UPG.filter(u=>!u.big).map(u=>`<div class="card"><div class="row"><b style="font-size:18px">${u.n}</b><span class="sp"></span>${S.up[u.k]?'<span class="tag y">Installed</span>':`<b>${gbp(u.c)}</b>`}</div><p class="small" style="margin:6px 0">${u.d}</p>${S.up[u.k]?'':`<button class="btn y" data-a="upg" data-id="${u.k}" ${S.prem<u.p?'disabled':''}>${S.prem<u.p?'Needs a '+PREM[u.p].n.toLowerCase():'Install'}</button>`}</div>`).join('')}</div>`;
  }
  if(t==='staff'){
   b=`<div class="grid">${Object.entries(STAFF).map(([k,sf])=>{const st=S.staff[k];return `<div class="card"><h2 style="font-size:24px">${sf.n}</h2><p class="small mute" style="margin:4px 0 10px">${sf.d}</p>${st?`<div class="row"><b>${st.name}</b><span class="tag">${st.trait}</span><span class="tag">Skill ${st.skill}/5</span><span class="sp"></span><b>${gbp(st.w)}/wk</b></div><p class="small" style="margin:6px 0">${TDESC[st.trait]}</p><button class="btn r" data-a="fire" data-id="${k}">Let go</button>`:`<div style="display:grid;gap:8px">${(S.cands[k]||[]).map((c,i)=>`<div class="row" style="border-top:1px solid var(--line);padding-top:8px"><div style="flex:1"><b>${c.name}</b> <span class="tag">${c.trait}</span> <span class="tag">Skill ${c.skill}/5</span><div class="small mute">${TDESC[c.trait]}</div></div><button class="btn y" data-a="hire" data-id="${k}" data-v="${i}">Hire: ${gbp(c.w)}/wk</button></div>`).join('')||'<span class="small mute">No applicants left this week.</span>'}</div><p class="small mute" style="margin-bottom:0">New applicants every Monday.</p>`}</div>`}).join('')}
@@ -1364,7 +1890,7 @@ function details(c,opt={}){
  <div class="card"><b>History check</b><div class="small" style="margin-top:4px">${c.hpi?`Outstanding finance: <b>${c.fin>0?gbp(c.fin):c.finSettled?'settled':'none'}</b> · Write-off: <b>${c.cat?'Category '+c.cat:'none recorded'}</b> · Mileage: <b>${c.clocked?'<span class="dn">discrepancy found</span>':'no discrepancy'}</b>`:'Not checked. Unknown finance, write-off and mileage status.'}</div></div>
  ${showHist?`<details class="card"><summary><b>MOT history</b> <span class="small mute">(public record: compare the recorded mileages)</span></summary>${c.mot.length?`<div class="scroll"><table style="margin-top:8px"><tr><th>Year</th><th class="n">Mileage</th><th>Result</th></tr>${c.mot.map(m=>`<tr><td>${m.y}</td><td class="n">${m.mi.toLocaleString('en-GB')}</td><td>${m.pass?'Pass':'<span class="dn">Fail</span>'}${m.notes.length?`<div class="small mute">${m.notes.join('<br>')}</div>`:''}</td></tr>`).join('')}</table></div>`:'<div class="small mute">No MOT yet: car is under 3 years old.</div>'}</details>`:''}`;
 }
-function hpiCheck(c,payer=true){if(c.hpi)return;if(payer){S.cash-=20;S.week.out+=20}c.hpi=true;c.catKnown=true;c.finKnown=true;if(c.clocked)c.clockKnown=true;
+function hpiCheck(c,payer=true){if(c.hpi)return;if(c.shady&&c.shady.t==='stolen'&&chance(.75)){c.shady.known=true;if(payer){S.cash-=20;S.week.out+=20}c.hpi=true;toast('History check: this car is recorded as STOLEN.');return}if(payer){S.cash-=20;S.week.out+=20}c.hpi=true;c.catKnown=true;c.finKnown=true;if(c.clocked)c.clockKnown=true;
  const f=[];if(c.cat)f.push('Category '+c.cat+' write-off');if(c.fin>0)f.push(gbp(c.fin)+' outstanding finance');if(c.clocked)f.push('mileage discrepancy');
  toast(f.length?'History check: '+f.join(', ')+'.':'History check came back clear.')}
 function reveal(c,p,src){const found=[];for(const f of c.faults)if(!f.known&&chance(p)){f.known=true;found.push(f.n)}c.insp=c.insp||p>.5;toast(found.length?`${src} found: ${found.join(', ')}.`:`${src}: nothing new found.`);return found}
@@ -1404,6 +1930,9 @@ function openCar(id){SH=()=>{const c=S.stock.find(x=>x.id===id);if(!c){closeShee
  ${fixes.length?`<div class="card"><b>Repairs</b><p class="small mute" style="margin:4px 0 0">A proper repair ties the car up in the workshop. A bodge is cheap and quick, but it may come back to bite you after you sell it.</p><div style="display:grid;gap:8px;margin-top:8px">${fixes.join('')}</div></div>`:''}`:''}
  ${nextSale?`<div class="card"><b>Sell at auction</b><p class="small mute" style="margin:4px 0 8px">Enter it in the ${nextSale.name.split(': ')[1]} on ${sdate(nextSale.day)}. £40 entry fee, seller’s fee if it sells. Trade guide ${gbp(trade(c))}.</p><div class="row">${[['No reserve',0],['Reserve '+gbp(r50(trade(c)*.9)),r50(trade(c)*.9)],['Reserve '+gbp(r50(trade(c)*1.05)),r50(trade(c)*1.05)]].map(([n,v])=>`<button class="btn" data-a="s_auc" data-id="${id}" data-v="${v}">${n}</button>`).join('')}</div></div>`:''}
  <div class="card"><b>Social media</b>${c.promo&&c.promo.until>=S.day?`<p class="small" style="margin:4px 0 0">${c.promo.lvl>=2?'Paid promotion':c.promo.lvl>=1?'Boosted post':'Posted on your page'} until ${sdate(c.promo.until)}. Extra buyers will come in asking about this car.</p>`:`<p class="small mute" style="margin:4px 0 8px">Struggling to shift it? Put it in front of local buyers. People who message about it come to the showroom asking for this car.</p><div class="row">${c.posted?'':`<button class="btn" data-a="sm" data-id="${id}" data-v="0">Post on your page (free · 3 days)</button>`}<button class="btn y" data-a="sm" data-id="${id}" data-v="1">Boost post £30 · 7 days</button><button class="btn y" data-a="sm" data-id="${id}" data-v="2">Paid promotion £80 · 7 days</button></div>`}</div>
+ ${c.st==='stock'?(c.hold?`<div class="card" style="border-left:5px solid var(--y)"><b>In preparation, not on sale</b><p class="small mute" style="margin:4px 0 8px">Customers can’t see it yet. Valet it, fix anything found and get the service or MOT done, then put it on sale.</p><button class="btn y" data-a="release" data-id="${id}">Put it on sale</button></div>`:`<div class="card"><b>On sale</b> <button class="btn" style="margin-left:8px" data-a="hold" data-id="${id}">Take it off sale for prep</button></div>`):''}
+  ${S.staff.sales&&c.st==='stock'?`<div class="card"><b>Who sells it</b><p class="small mute" style="margin:4px 0 8px">${c.mine?'Your salesperson leaves customers for this car to you.':'Your salesperson can sell this car when serving the forecourt.'}</p><button class="btn" data-a="mine" data-id="${id}">${c.mine?'Let the salesperson sell it':'I’ll sell this one myself'}</button></div>`:''}
+  ${c.shady&&c.shady.known&&c.st==='stock'?`<div class="card" style="border-left:5px solid var(--red)"><b>This car is stolen</b><p class="small mute" style="margin:4px 0 8px">Hand it to the police now and you lose what you paid but keep your name clean. Keep it, and you’re risking a fine and a raid.</p><button class="btn r" data-a="sh_hand" data-id="${id}">Hand it to the police</button></div>`:''}${c.rare&&c.st==='stock'?`<div class="card" style="border-left:5px solid #c9a868"><b>Rare car</b><p class="small mute" style="margin:4px 0 8px">Collectors make offers on rare cars every few days. Or keep it: in your collection it gains value without taking a bay.</p><button class="btn y" data-a="tocoll" data-id="${id}">Move to my collection</button></div>`:''}
  <div class="card"><b>Car of the Week</b><p class="small mute" style="margin:4px 0 8px">Put it in the spotlight at the front of the forecourt. More walk-ins head straight for it.</p><button class="btn ${S.cotw===c.id?'':'y'}" data-a="cotw" data-id="${id}">${S.cotw===c.id?'Remove from the spotlight':'Make it Car of the Week'}</button></div>
  <div class="card"><b>Get rid of it</b><p class="small mute" style="margin:4px 0 8px">Sell to a trade buyer today, sold as seen, no comeback: ${gbp(r10(trade(c)*.92))}.</p><button class="btn r" data-a="s_tradeout" data-id="${id}">Trade it out</button></div>`:''}`)};SH()}
 
@@ -1512,7 +2041,7 @@ function genPicks(){
  for(const a of S.auc)if(a.day-S.day<=3)for(const l of a.lots){const e=pickEst('lot',l,a);if(ok(l.car,e))all.push({k:'lot',aid:a.id,lid:l.id,...e})}
  all.sort((x,y)=>y.profit-x.profit);
  const sk=S.picksSkip||[];
- S.picks=all.filter(p=>!sk.includes(p.k+p.lid)).slice(0,6).map(p=>({...p,id:nid()}));
+ S.picks=all.filter(p=>!sk.includes(p.k+p.lid)).slice(0,6+S.prem*3+(S.branch2?4:0)).map(p=>({...p,id:nid()}));
 }
 function buyerBuy(p,limit){
  const B=S.staff.buyer;const {a,l}=findPick(p);if(!l)return 'That car has gone.';const c=l.car;
@@ -1742,6 +2271,35 @@ const A={
  qdec:id=>{const q=S.src.find(x=>x.id===+id);q.st='gone';render()},
  qdel:(id,cid)=>{const q=S.src.find(x=>x.id===+id);const c=S.stock.find(x=>x.id===+cid);if(!c||c.st!=='stock'){toast('That car isn’t ready yet.');return}const r=sell(c,q.budget-q.dep,q.name,{disc:true});r.price=q.budget;q.st='done';S.st.src++;S.rep=clamp(S.rep+3,0,100);log(`Delivered ${q.name}’s ${nm(c)}. Sourcing job complete.`);toast(`Job done: ${gbp(r.profit+q.dep)} profit including the deposit.`);r.profit+=q.dep;S.st.profit+=q.dep;checkGoals();render()},
  dec:(id,o)=>decide(+id,o),
+ pricing:k=>{S.pricing=k;toast(`${PRICING[k].n}: new stock will be priced this way. Tap Reprice to change cars already on sale.`);render()},
+ reprice:()=>{let n=0;for(const c of S.stock)if(c.st!=='reserved'){c.ask=charm(retail(c)*priceM());c.ask0=c.ask;n++}toast(`Repriced ${n} car${n===1?'':'s'}.`);render()},
+ freehold:()=>{const c=fhCost(S.prem);if(S.cash<c){toast(`You need ${gbp(c)} in cash.`);return}S.cash-=c;S.freehold=S.prem;log(`Bought the freehold for ${gbp(c)}. No more rent here.`);celebrate('You own the place','No more rent on these premises');render()},
+ freehold2:()=>{const c=r50(BRANCH.rent*64);if(S.cash<c){toast(`You need ${gbp(c)} in cash.`);return}S.cash-=c;S.freehold2=true;log(`Bought the branch freehold for ${gbp(c)}.`);render()},
+ jobbuy:id=>{const j=S.jobs.find(x=>x.id===+id);if(!j)return;const free=cap()-held();if(free<j.cars.length){toast(`You need ${j.cars.length} empty bays. You have ${free}.`);return}if(!canAfford(j.price+j.del)){toast('Not enough funds.');return}
+  const tv=j.cars.reduce((s,c)=>s+trade(c),0);let left=j.price;j.cars.forEach((c,i)=>{const p=i===j.cars.length-1?left:r50(j.price*trade(c)/tv);left-=p;buy(c,p,[{l:'Delivery',a:r10(j.del/j.cars.length)}],'job lot, '+j.dealer,1)});
+  S.jobs=S.jobs.filter(x=>x!==j);toast(`Bought ${j.cars.length} cars. They arrive tomorrow.`);render()},
+ prepm:k=>{S.prepMode=k;if(k==='now')for(const c of S.stock)c.hold=false;toast(PREPM[k]+'.');render()},
+ release:id=>{const c=S.stock.find(x=>x.id===+id);if(c){c.hold=false;toast('On sale. Customers can see it from tomorrow.')}after()},
+ releaseall:()=>{let n=0;for(const c of S.stock)if(c.hold){c.hold=false;n++}toast(`${n} car${n===1?'':'s'} put on sale.`);render()},
+ hold:id=>{const c=S.stock.find(x=>x.id===+id);if(c){c.hold=true;toast('Off sale while you prepare it.')}after()},
+ mine:id=>{const c=S.stock.find(x=>x.id===+id);if(c){c.mine=!c.mine;toast(c.mine?'You’ll sell this one yourself.':'Your salesperson can sell it.')}after()},
+ ascap:p=>{S.autoServe.cap=+p;render()},
+ rbuy:(id,v)=>{const l=(S.leads||[]).find(x=>x.id===+id);if(!l)return;const fees=[{l:'Enclosed transport',a:r10(400+l.price*.002)},{l:'Inspection & provenance check',a:r10(250+l.price*.001)}];const tot=l.price+fees.reduce((a,f)=>a+f.a,0);
+  if(v==='coll'){if(S.cash<tot){toast(`You need ${gbp(tot)} in cash.`);return}S.cash-=tot;S.week.out+=tot;const c=l.car;c.costs=[{l:'Purchase',a:l.price},...fees];c.st='coll';c.show=(S.coll||[]).filter(x=>x.show).length<SHOWMAX();(S.coll=S.coll||[]).push(c);S.leads=S.leads.filter(x=>x!==l);log(`Bought a ${full(c)} for your collection for ${gbp(l.price)}.`);celebrate('IN THE COLLECTION',`${c.year} ${c.mk} ${c.md}`);render();return}
+  if(S.cash<tot&&!canAfford(tot)){toast('Not enough funds.');return}
+  if(buy(l.car,l.price,fees,'rare find: '+l.story.toLowerCase(),2)){l.car.hold=false;S.leads=S.leads.filter(x=>x!==l);celebrate('RARE FIND',`${l.car.year} ${l.car.mk} ${l.car.md}`)}render()},
+ cacc:id=>{const o=(S.coffers||[]).find(x=>x.id===+id);if(!o)return;const c=S.stock.find(x=>x.id===o.car);if(!c)return;const p0=S.st.profit;sell(c,o.price,o.name+', '+o.from);S.coffers=S.coffers.filter(x=>x!==o);S.rep=clamp(S.rep+2,0,100);celebrate('SOLD TO A COLLECTOR',`${S.st.profit-p0>=0?'+':''}${gbp(S.st.profit-p0)} profit`);rankCheck();render()},
+ cdec:id=>{S.coffers=(S.coffers||[]).filter(x=>x.id!==+id);toast('Declined. Others may still make offers.');render()},
+ tocoll:id=>{const c=S.stock.find(x=>x.id===+id);if(!c)return;S.stock=S.stock.filter(x=>x!==c);c.st='coll';c.show=(S.coll||[]).filter(x=>x.show).length<SHOWMAX();(S.coll=S.coll||[]).push(c);S.coffers=(S.coffers||[]).filter(o=>o.car!==c.id);closeSheet();toast('Moved to your collection.');render()},
+ cshow:id=>{const c=(S.coll||[]).find(x=>x.id===+id);if(!c)return;if(!c.show&&S.coll.filter(x=>x.show).length>=SHOWMAX()){toast(`You can show ${SHOWMAX()} at once. Bigger premises show more.`);return}c.show=!c.show;render()},
+ cstock:id=>{const c=(S.coll||[]).find(x=>x.id===+id);if(!c)return;if(held()>=cap()){toast('You need an empty bay first.');return}S.coll=S.coll.filter(x=>x!==c);c.st='stock';c.show=false;c.hold=false;c.ask=charm(retail(c)*1.05);c.ask0=c.ask;S.stock.push(c);toast('On your forecourt. Collectors will start making offers.');render()},
+ sh_ask:id=>{const o=(S.shady||[]).find(x=>x.id===+id);if(!o)return;o.asked=true;o.notes.push(shadyHint(o));render()},
+ sh_hpi:id=>{const o=(S.shady||[]).find(x=>x.id===+id);if(!o)return;S.cash-=20;S.week.out+=20;o.hpi=true;const t=o.car.shady.t;o.notes.push(t==='stolen'&&chance(.75)?'<b style="color:var(--red)">History check: recorded as STOLEN.</b>':t==='cloned'?'History check clear… but the record says it’s a different colour.':'History check clear. No finance, no write-off.');render()},
+ sh_vin:id=>{const o=(S.shady||[]).find(x=>x.id===+id);if(!o)return;S.cash-=60;S.week.out+=60;o.vin=true;const t=o.car.shady.t;o.notes.push(t==='cloned'&&chance(.8)?'<b style="color:var(--red)">VINs don’t match: it’s a clone wearing another car’s identity.</b>':t==='stolen'&&chance(.5)?'<b style="color:var(--red)">The VIN has been tampered with.</b>':'VINs match each other.');render()},
+ sh_buy:id=>{const o=(S.shady||[]).find(x=>x.id===+id);if(!o)return;if(S.cash<o.price){toast('He wants cash. You don’t have enough.');return}const c=o.car;c.hpi=o.hpi;if(o.notes.some(n=>n.includes('STOLEN')||n.includes('clone')))c.shady.known=true;if(buy(c,o.price,[],'cash from '+o.who,0)){S.shady=S.shady.filter(x=>x!==o);toast('Cash handed over in a car park. It’s yours… for now.')}render()},
+ sh_pol:id=>{const o=(S.shady||[]).find(x=>x.id===+id);if(!o)return;S.shady=S.shady.filter(x=>x!==o);const t=o.car.shady.t;if(t==='clean'){log(`You reported ${o.who}. The police looked into it: the car was genuine, just no paperwork.`);toast('Turned out to be legit. No harm done.')}else{S.rep=clamp(S.rep+3,0,100);const rw=t==='stolen'?250:0;S.cash+=rw;log(`Your tip-off helped police recover a ${t} ${nm(o.car)}.${rw?' The owner’s insurer sent a '+gbp(rw)+' reward.':''}`);celebrate('GOOD CALL',t==='stolen'?'Stolen car recovered':'Cloned car taken off the road')}render()},
+ sh_no:id=>{S.shady=(S.shady||[]).filter(x=>x.id!==+id);render()},
+ sh_hand:id=>{const c=S.stock.find(x=>x.id===+id);if(!c)return;S.stock=S.stock.filter(x=>x!==c);S.rep=clamp(S.rep+1,0,100);log(`Handed the stolen ${full(c)} to the police. You’re ${gbp(costOf(c))} down but in the clear.`);closeSheet();render()},
  gopicks:()=>{S.ui.tab='buy';S.ui.buy='picks';render();scrollTo(0,0)},
  bset:(k,v)=>{S.buyer[k]=+v;genPicks();render()},
  bauto:()=>{S.buyer.auto=!S.buyer.auto;toast(S.buyer.auto?'Your buyer will buy on their own each morning.':'Your buyer will only suggest.');render()},
@@ -1782,11 +2340,11 @@ const A={
   else{toast(`${q.name.split(' ')[0]}: “${fs===1?'Close, but not quite what I’m after.':'No, that’s not what I asked for.'}”`);if(q.offers>=4){S.rep=clamp(S.rep-1,0,100);toast(`${q.name.split(' ')[0]} is getting fed up with the offers.`)}}
   closeSheet();render()},
  loan:p=>{p=+p;S.loans.push({p,w:Math.round(p*1.099/52),left:52});S.cash+=p;log(`Took a ${gbp(p)} business loan.`);render()},
- move:i=>{i=+i;const p=PREM[i];if(S.rep<p.rep||S.st.sales<p.sales){toast(`You need ${p.rep} reputation and ${p.sales} sales first.`);return}if(!canAfford(p.cost)){toast('Not enough funds for the fit-out.');return}S.cash-=p.cost;S.week.out+=p.cost;S.prem=i;log(`Moved into a ${p.n.toLowerCase()}. Bigger customers, bigger stock.`);checkGoals();render()},
+ move:i=>{i=+i;const p=PREM[i];if(S.rep<p.rep||S.st.sales<p.sales){toast(`You need ${p.rep} reputation and ${p.sales} sales first.`);return}if(!canAfford(p.cost)){toast('Not enough funds for the fit-out.');return}S.cash-=p.cost;S.week.out+=p.cost;if(S.freehold!=null&&S.freehold>=0){const back=r50(fhCost(S.freehold)*.95);S.cash+=back;log(`Sold the freehold on your old premises for ${gbp(back)}.`);S.freehold=null}S.prem=i;log(`Moved into a ${p.n.toLowerCase()}. Bigger customers, bigger stock.`);checkGoals();render()},
  branch:()=>{if(S.rep<BRANCH.rep){toast(`You need ${BRANCH.rep} reputation.`);return}if(!canAfford(BRANCH.cost)){toast('Not enough funds.');return}S.cash-=BRANCH.cost;S.week.out+=BRANCH.cost;S.branch2=true;log('Opened a second branch.');checkGoals();render()},
  hire:(k,i)=>{const c=S.cands[k][+i];if(!c)return;S.staff[k]={...c,wk:0};S.cands[k].splice(+i,1);if(k==='buyer')genPicks();log(`Hired ${c.name} as ${STAFF[k].n.toLowerCase()}.`);render()},
  fire:k=>{const st=S.staff[k];if(st)log(`Let ${st.name} go.`);S.staff[k]=null;render()},
- upg:k=>{const u=UPG.find(x=>x.k===k);if(!canAfford(u.c)){toast('Not enough funds.');return}S.cash-=u.c;S.week.out+=u.c;S.up[k]=1;log(`Installed: ${u.n}.`);render()},
+ upg:k=>{const u=UPG.find(x=>x.k===k);if(!canAfford(u.c)){toast('Not enough funds.');return}if(S.prem<u.p)return;S.cash-=u.c;S.week.out+=u.c;S.up[k]=1;log(`Installed: ${u.n}.`);if(u.big)celebrate('INSTALLED',u.n);render()},
  sftog:()=>{S.sf.on=!S.sf.on;toast(S.sf.on?'New purchases will use stocking finance.':'New purchases paid from cash.');render()},
  fleet:id=>{const f=S.fleet.find(x=>x.id===+id);if(!f)return;if(held()+f.cars.length>cap()){toast(`You need ${f.cars.length} free spaces.`);return}
   const avail=S.sf.on?Math.max(0,sfLimit()-sfUsed()):0;if(!canAfford(f.price+f.cars.length*50-avail)){toast('Not enough funds for the whole batch.');return}
@@ -1803,7 +2361,7 @@ const A={
  rename:()=>welcome(),
  asfloor:p=>{S.autoServe.floor=+p;render()},
  astog:()=>{S.autoServe.on=!S.autoServe.on;toast(S.autoServe.on?'Anyone still waiting at closing time gets served.':'You’ll serve customers yourself.');render()},
- asnow:()=>{AUTO=true;let r;try{r=autoServe()}finally{AUTO=false}if(r){log(`${r.name} served the forecourt: ${r.sold} sold (${gbp(r.profit)} profit), ${r.walked} walked away.`);if(r.sold)celebrate(`${r.sold} SOLD`,`${r.profit>=0?'+':''}${gbp(r.profit)} profit`);else toast(`${r.walked} walked away. Try a bigger discount limit.`)}render()},
+ asnow:()=>{AUTO=true;let r;try{r=autoServe()}finally{AUTO=false}if(r){log(`${r.name} served the forecourt: ${r.sold} sold (${gbp(r.profit)} profit), ${r.walked} walked away${r.left?`, ${r.left} left for you`:''}.`);if(r.sold)celebrate(`${r.sold} SOLD`,`${r.profit>=0?'+':''}${gbp(r.profit)} profit`);else toast(`${r.walked} walked away. Try a bigger discount limit.`)}render()},
  phtog:()=>{PH.on=!PH.on;try{localStorage.setItem('forecourt-photos-on',PH.on?'1':'0')}catch(e){}render()},
  phchoose:k=>openPhotoPick(k),
  phpick:(k,i)=>{const v=PH.cache[k];if(v){v.i=+i;phSave()}closeSheet();toast(+i<0?'Showing the drawing for this model.':'Photo updated.');render()},
