@@ -220,6 +220,32 @@ td.n,th.n{text-align:right}
 .vtog button{border:0;background:none;color:inherit;font:700 12px Barlow,sans-serif;padding:4px 10px;border-radius:999px;min-height:28px}
 .vtog button.on{background:var(--y);color:#111}
 .yard.showroom .vtog{background:rgba(0,0,0,.08)}
+
+.yard.showroom.p0{background:linear-gradient(180deg,#8a8d90,#7f8285)!important;color:#fff}
+.yard.showroom.p0 .sign .small{color:#e6e8ea!important}.yard.showroom.p0 .sign b{color:#fff!important}
+.yard.showroom.p0 .bays{background:radial-gradient(ellipse 20% 7% at 30% 70%,rgba(20,20,20,.25),transparent 70%),radial-gradient(ellipse 12% 5% at 78% 30%,rgba(20,20,20,.2),transparent 70%)!important}
+.yard.showroom.p0 .bay small,.yard.showroom.p1 .bay small{color:#1d2126}
+.yard.showroom.p0 .bay small{color:#fff}
+.yard.showroom.p0 .bay .bn{color:rgba(255,255,255,.14)}
+.yard.showroom.p0 .bay .pr{background:#fff59d!important;border-color:#a8962a!important;transform:translateX(-50%) rotate(-2deg)}
+.yard.showroom.p0 .pave{background:linear-gradient(#77797c,#7e8184)!important}
+.yard.showroom.p0 .peeps .small{color:#e6e8ea!important}.yard.showroom.p0 .peep small{color:#fff}
+.yard.showroom.p0 .vtog{background:rgba(0,0,0,.25)}
+.yard.showroom.p1{background:linear-gradient(180deg,#cfd0d2,#c6c8ca)!important}
+.yard.showroom.p1 .bays{background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,.14))!important}
+.yard.showroom.p3{background:linear-gradient(180deg,#14171b,#0b0d10)!important;color:#f1d79a}
+.yard.showroom.p3 .sign .small{color:#b9a370!important}.yard.showroom.p3 .sign b{color:#f1d79a!important}
+.yard.showroom.p3 .bays{background:repeating-linear-gradient(90deg,transparent 0 22%,rgba(241,215,154,.05) 24%,transparent 26%)!important;border-top:1px solid #a7834a!important;border-bottom:1px solid #a7834a!important}
+.yard.showroom.p3 .bay>.car>img.sr{-webkit-mask-image:radial-gradient(ellipse 54% 56% at 50% 56%,#000 42%,transparent 72%);mask-image:radial-gradient(ellipse 54% 56% at 50% 56%,#000 42%,transparent 72%)}
+.yard.showroom.p3 .bay>.car{-webkit-box-reflect:below -18% linear-gradient(transparent 70%,rgba(255,255,255,.12))}
+.yard.showroom.p3 .bay .pr{background:#0b0d10!important;color:#f1d79a!important;border:1px solid #a7834a!important}
+.yard.showroom.p3 .ssign{background:#a7834a;color:#0b0d10}
+.yard.showroom.p3 .bay small{color:#e8dcc0}
+.yard.showroom.p3 .bay .bn{color:rgba(241,215,154,.08)}
+.yard.showroom.p3 .pave{background:linear-gradient(#0f1215,#0b0d10)!important}
+.yard.showroom.p3 .peeps .small{color:#b9a370!important}.yard.showroom.p3 .peep small{color:#e8dcc0}
+.yard.showroom.p3 .vtog{background:rgba(241,215,154,.12)}
+.yard.showroom.p3 .bay.e::after{background:radial-gradient(ellipse,rgba(255,245,220,.06),transparent 70%)}
 @media (prefers-reduced-motion:reduce){.walker,.walker *,.bay.arr>.car,.atcar.br{animation:none!important}.walker{display:none}}
 
 .stamp{position:fixed;left:50%;top:40%;transform:translate(-50%,-50%) rotate(-8deg);z-index:80;background:rgba(20,22,26,.92);border:5px solid var(--y);border-radius:14px;padding:14px 30px;text-align:center;color:#fff;animation:stamp 1.9s ease forwards;pointer-events:none}
@@ -2070,7 +2096,34 @@ function pavement(){const w=S.wx?S.wx.t:'';const ph=dayPhase();const wet=w==='Ra
  if(st.mechanic&&!S.stock.some(c=>inWk(c)))o+=`<span class="staffer" style="left:12%">${staffFig('mechanic')}</span>`;
  return `<div class="pave" aria-hidden="true">${o}</div>`}
 
-function hallScene(){const nm=esc((S.name||'Your dealership').toUpperCase()).slice(0,28);
+function hallScene(){const p=Math.min(3,S.prem||0);const nm=esc((S.name||'Your dealership').toUpperCase()).slice(0,28);const fs=nm.length>20?5.5:nm.length>14?7:9;const fit=(W,f)=>nm.length*f*.6>W?` textLength="${W}" lengthAdjust="spacingAndGlyphs"`:'';
+ const svg=b=>`<svg class="bld" viewBox="0 0 400 130" preserveAspectRatio="xMidYMax slice" aria-hidden="true">${b}</svg>`;
+ if(p===0){// lock-up: breeze blocks, open roller shutter, bare tube, concrete
+  let blocks='';for(let r=0;r<11;r++){const y=r*11;for(let c=-1;c<16;c++){const x=c*28+(r%2?14:0);blocks+=`<rect x="${x}" y="${y}" width="27" height="10" fill="${['#a3a6a8','#9c9fa2','#a8aaac'][(r*3+c)%3]}"/>`}}
+  return svg(`<rect width="400" height="130" fill="#7e8285"/>${blocks}
+  <rect x="0" y="0" width="400" height="16" fill="#5c6064"/>${[40,140,240,340].map(x=>`<rect x="${x}" y="0" width="6" height="16" fill="#4b4f53"/>`).join('')}
+  <rect x="150" y="36" width="100" height="82" fill="#d7e6ef"/><rect x="150" y="36" width="100" height="82" fill="url(#sky0)" opacity=".0"/><path d="M150,96 H250 V118 H150 Z" fill="#9aa4a9"/><path d="M150,36 H250 V46 H150 Z" fill="#6a7075"/>${Array.from({length:5},(_,k)=>`<rect x="150" y="${36+k*2}" width="100" height="1" fill="#555b60"/>`).join('')}<rect x="146" y="34" width="4" height="84" fill="#5c6064"/><rect x="250" y="34" width="4" height="84" fill="#5c6064"/>
+  <rect x="96" y="20" width="48" height="3" rx="1" fill="#fff"/><ellipse cx="120" cy="24" rx="40" ry="8" fill="#fff" opacity=".18"/><rect x="262" y="20" width="48" height="3" rx="1" fill="#fff"/><ellipse cx="286" cy="24" rx="40" ry="8" fill="#fff" opacity=".18"/>
+  <g transform="translate(34,40) rotate(-2)"><rect width="100" height="26" fill="#c9a679"/><rect width="100" height="26" fill="none" stroke="#9a7a50" stroke-width="1.5"/><text x="50" y="17" text-anchor="middle" font-family="Barlow Condensed,Barlow,sans-serif" font-weight="800" font-size="10" fill="#b3191f"${fit(88,10)}>${nm}</text></g>
+  <g transform="translate(300,86)">${[0,1,2].map(k=>`<ellipse cx="${16+k*0}" cy="${30-k*9}" rx="16" ry="5" fill="#1b1d1f"/><rect x="0" y="${22-k*9}" width="32" height="8" fill="#232527"/><ellipse cx="16" cy="${22-k*9}" rx="16" ry="5" fill="#2d3033"/><ellipse cx="16" cy="${22-k*9}" rx="7" ry="2.2" fill="#111"/>`).join('')}</g>
+  <rect x="340" y="80" width="44" height="6" fill="#6b4a2a"/><rect x="342" y="86" width="4" height="32" fill="#5a3e24"/><rect x="378" y="86" width="4" height="32" fill="#5a3e24"/><rect x="348" y="72" width="10" height="8" fill="#c4161c"/><rect x="362" y="74" width="14" height="6" fill="#2f6db0"/>
+  <rect x="0" y="118" width="400" height="12" fill="#8a8d90"/>`)}
+ if(p===1){// small unit: painted walls, flat ceiling, tubes, banner, desk
+  const tubes=[60,150,250,340].map(x=>`<rect x="${x-22}" y="6" width="44" height="3" rx="1" fill="#fff"/><ellipse cx="${x}" cy="10" rx="34" ry="7" fill="#fff" opacity=".22"/>`).join('');
+  return svg(`<rect width="400" height="130" fill="#eceae4"/><rect width="400" height="16" fill="#e2e0da"/><path d="M0,16 H400" stroke="#cfcdc6" stroke-width="2"/>${Array.from({length:12},(_,k)=>`<path d="M${k*36},0 V16" stroke="#d6d4cd"/>`).join('')}${tubes}
+  <rect x="0" y="96" width="400" height="22" fill="#d9d6cf"/><path d="M0,96 H400" stroke="#c9c6be"/>
+  <g transform="translate(110,28)"><rect width="180" height="24" fill="#f5c518"/><rect width="180" height="5" fill="#c4161c"/><rect y="19" width="180" height="5" fill="#c4161c"/><text x="90" y="16.5" text-anchor="middle" font-family="Barlow Condensed,Barlow,sans-serif" font-weight="800" font-size="12" fill="#111" letter-spacing="1"${fit(166,12)}>${nm}</text></g>
+  <rect x="20" y="40" width="60" height="44" fill="#cfe2ec" stroke="#8a9096" stroke-width="2"/><path d="M50,40 V84 M20,62 H80" stroke="#8a9096" stroke-width="1.5"/><path d="M24,80 l20,-34" stroke="#fff" opacity=".6" stroke-width="3"/>
+  <g transform="translate(318,62)"><rect width="66" height="5" fill="#7a5a3a"/><rect x="2" y="5" width="4" height="30" fill="#5d4229"/><rect x="60" y="5" width="4" height="30" fill="#5d4229"/><rect x="20" y="-14" width="22" height="14" rx="1" fill="#2a2d33"/><rect x="22" y="-12" width="18" height="10" fill="#6aa0c8"/><rect x="44" y="-4" width="10" height="4" fill="#fff"/><path d="M10,34 v-14 h14 v14" stroke="#333" stroke-width="2" fill="none"/><rect x="8" y="16" width="18" height="6" rx="2" fill="#1f3d80"/></g>
+  <rect x="0" y="118" width="400" height="12" fill="#cbccce"/>`)}
+ if(p===3){// prestige: dark, downlights, gold
+  const spots=[50,130,200,270,350].map(x=>`<circle cx="${x}" cy="6" r="2.4" fill="#fff"/><path d="M${x-3},7 L${x-30},118 H${x+30} L${x+3},7 Z" fill="#fff5dc" opacity=".07"/>`).join('');
+  const slats=Array.from({length:40},(_,k)=>`<rect x="${k*10}" y="14" width="6" height="104" fill="#1b1f25"/>`).join('');
+  return svg(`<defs><linearGradient id="gl3" x1="0" x2="1"><stop offset="0" stop-color="#a98a4f"/><stop offset=".5" stop-color="#f1d79a"/><stop offset="1" stop-color="#a98a4f"/></linearGradient></defs><rect width="400" height="130" fill="#121519"/>${slats}<rect width="400" height="14" fill="#0a0c0f"/><rect y="13" width="400" height="1.2" fill="url(#gl3)"/>${spots}
+  <g transform="translate(120,40)"><rect width="160" height="38" fill="#0b0d10" stroke="url(#gl3)" stroke-width="1.2"/><path d="M62,13 q18,-11 36,0" stroke="url(#gl3)" stroke-width="1.6" fill="none"/><text x="80" y="26" text-anchor="middle" font-family="Barlow,sans-serif" font-weight="600" font-size="9" fill="url(#gl3)" letter-spacing="2.5"${fit(146,9)}>${nm}</text><text x="80" y="33.5" text-anchor="middle" font-family="Barlow,sans-serif" font-size="4.2" fill="#b9a370" letter-spacing="2">PRESTIGE &amp; PERFORMANCE</text></g>
+  <rect x="20" y="58" width="70" height="40" fill="#0e1114" stroke="#2a2f36"/><rect x="310" y="58" width="70" height="40" fill="#0e1114" stroke="#2a2f36"/><path d="M28,92 q27,-26 54,0" stroke="#3a3f46" fill="none"/><path d="M318,92 q27,-26 54,0" stroke="#3a3f46" fill="none"/>
+  <rect x="0" y="118" width="400" height="12" fill="#0d0f12"/><rect y="118" width="400" height="1" fill="url(#gl3)" opacity=".6"/>`)}
+ 
  const lights=[];for(let r=0;r<5;r++){const t=r/4;const y=8+t*(62-8),sp=1-t*.72;for(const k of [-1.5,-.5,.5,1.5]){const x=200+k*120*sp;lights.push(`<rect x="${x-9*sp}" y="${y}" width="${18*sp}" height="${Math.max(1.6,3.4*sp)}" rx="1" fill="#fff" transform="rotate(${k*6*sp} ${x} ${y})"/><ellipse cx="${x}" cy="${y+2}" rx="${16*sp}" ry="${5*sp}" fill="#fff" opacity=".35"/>`)}}
  return `<svg class="bld" viewBox="0 0 400 130" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><defs><linearGradient id="hcl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d9dcdf"/><stop offset="1" stop-color="#eceef0"/></linearGradient><linearGradient id="hfl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e2e4e6"/><stop offset="1" stop-color="#e9eaec"/></linearGradient></defs>
  <rect width="400" height="130" fill="#f3f4f5"/>
@@ -2080,7 +2133,7 @@ function hallScene(){const nm=esc((S.name||'Your dealership').toUpperCase()).sli
  <path d="M0,46 L138,76 V118 L0,130 Z" fill="#eef0f2"/><path d="M400,46 L262,76 V118 L400,130 Z" fill="#e6e8ea"/>
  <rect x="138" y="76" width="124" height="42" fill="#e9ebed"/><rect x="190" y="86" width="20" height="32" fill="#dcdfe2"/><rect x="194" y="80" width="12" height="4" rx="1" fill="#2fa84f"/>
  ${lights.join('')}
- <g transform="translate(262,73) skewY(-9)"><rect x="0" y="0" width="76" height="34" rx="2" fill="#141414"/><path d="M26,11 q12,-8 24,0" stroke="#c9a868" stroke-width="1.6" fill="none"/><text x="38" y="22" text-anchor="middle" font-family="Barlow Condensed,Barlow,sans-serif" font-weight="800" font-size="${nm.length>20?5.5:nm.length>14?7:9}" fill="#fff" letter-spacing=".6">${nm}</text><text x="38" y="29" text-anchor="middle" font-family="Barlow,sans-serif" font-size="4" fill="#c9a868" letter-spacing="1.4">QUALITY USED CARS</text></g>
+ <g transform="translate(262,73) skewY(-9)"><rect x="0" y="0" width="76" height="34" rx="2" fill="#141414"/><path d="M26,11 q12,-8 24,0" stroke="#c9a868" stroke-width="1.6" fill="none"/><text x="38" y="22" text-anchor="middle" font-family="Barlow Condensed,Barlow,sans-serif" font-weight="800" font-size="9" fill="#fff" letter-spacing=".6"${fit(68,9)}>${nm}</text><text x="38" y="29" text-anchor="middle" font-family="Barlow,sans-serif" font-size="4" fill="#c9a868" letter-spacing="1.4">QUALITY USED CARS</text></g>
  <rect x="30" y="86" width="26" height="30" fill="#d6dade" transform="skewY(10)"/><path d="M0,124 L400,124 V130 H0 Z" fill="url(#hfl)"/>
  </svg>`}
 function photoCar(c){const src=localSrc({mk:c.mk,md:c.md,y:c.year,cl:c.cl?'1':'0'});const ok=PH.loc[src];
@@ -2096,7 +2149,7 @@ function vHome(){
  const lamp='<span class="lamp"></span>';const SHOW=(S.view||'show')==='show';const carEl=c=>{if(!SHOW)return `<span class="car">${sprite(c,118)}</span>`;const q=photoCar(c);return `<span class="car${q.cls}" data-src="${esc(q.src)}"><img class="sr" src="${esc(q.src)}" alt="" decoding="async" onerror="this.parentNode.classList.add('nop')">${sprite(c,118)}</span>`};const arrSet=new Set(ARRIVED);let ak=0;
  const st=S.staff||{};const valC=st.valeter?(fs.find(c=>c.st==='stock'&&!c.valeted&&!inWk(c))||fs.find(c=>c.st==='stock'&&!inWk(c))):null;const mechC=st.mechanic?fs.find(c=>inWk(c)):null;
  for(let i=0;i<cap();i++){const c=ord[i];const fl=i%2===1;if(!c&&soldToday.length){const r=soldToday.shift();bays.push(`<div class="bay sold${fl?' fl':''}">${lamp}<span class="pr soldb">SOLD</span>${carEl(r.car)}<small>${r.car.year} ${r.car.md}</small></div>`);continue}
-  if(!c){bays.push(`<div class="bay e">${lamp}<b class="bn">${i+1}</b>${(i*7+S.prem)%5===2?`<span style="position:absolute;left:8px;bottom:0">${CONE}</span>`:''}</div>`);continue}
+  if(!c){bays.push(`<div class="bay e">${lamp}<b class="bn">${i+1}</b>${!SHOW&&(i*7+S.prem)%5===2?`<span style="position:absolute;left:8px;bottom:0">${CONE}</span>`:''}</div>`);continue}
   const inc=c.st==='transit';const arr=arrSet.has(c.id);
   const stf=c===valC?`<span class="staffer">${staffFig('valeter')}</span>`:c===mechC?`<span class="staffer">${staffFig('mechanic')}</span>`:'';
   bays.push(`<button class="bay${fl?' fl':''}${inc?' inc':''}${arr?' arr':''}${c.id===S.cotw?' cotw'+(S.up.turntable?' tt':''):''}${c.valeted&&c.st==='stock'?' shine':''}"${arr?` style="--d:${(ak++)*.6}s"`:''} data-a="car" data-id="${c.id}">${lamp}${sticker(c)}${peepsAt(c)}${stf}${inc?`<span style="position:absolute;left:4px;bottom:0">${CONE}</span><span style="position:absolute;right:4px;bottom:0">${CONE}</span>`:sellSign(c)}${arr?'<span class="puff"></span>':''}<span class="pr ${c.st!=='stock'||inWk(c)?'n':''}">${inc?(c.imp?'On the ship':'Arriving '+(c.arr<=S.day+1?'tomorrow':sdate(c.arr).split(' ')[0])):c.st==='auction'?'At auction':c.st==='reserved'?'Reserved':inWk(c)?'Workshop':c.ask?gbp(c.ask):'No price'}</span>${carEl(c)}${c.id===S.cotw?'<small class="cotwt">Car of the Week</small>':`<small>${c.year} ${c.md}</small>`}</button>`)}
