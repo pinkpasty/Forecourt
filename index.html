@@ -2664,7 +2664,7 @@ function after(){render();reSheet()}
 document.addEventListener('click',e=>{const t=e.target.closest('[data-a]');if(!t)return;const f=A[t.dataset.a];if(f){e.preventDefault();f(t.dataset.id,t.dataset.v,t)}});
 document.addEventListener('submit',e=>{e.preventDefault();if(e.target.id==='bsf')A.bsearch()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSheet()});
-window.__fc={sprite,get S(){return S},endDay,A,genCar,retail,trade,MODELS,fresh};
+window.__fc={sprite,get S(){return S},endDay,A,genCar,retail,trade,MODELS,LEGENDS,localSrc,fresh};
 if(!load())fresh();
 render();
 if(!S.name)welcome();
