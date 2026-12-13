@@ -1109,7 +1109,7 @@ function genCar(o={}){
   genMot(c,age);
   const v=retail(c);
   if(o.vmax&&v>o.vmax)continue;
-  if(o.vmin&&v<o.vmin)continue;
+  if(o.vmin&&v<o.vmin)continue;if(!o.noProv){addProv(c,o.provBoost||1)}
   if(!cl&&chance(age<10?.07:.02)){c.fin=r50(v*rnd(.3,.8))}
   return c;
  }
@@ -1157,9 +1157,23 @@ function baseVal(c,miles){
  v*=demand(c);
  return Math.max(750,v);
 }
+const PROV=[
+{k:'film',n:'Used in a Hollywood film',m:[1.8,3],w:2,ok:c=>c.cl||c.seg==='sports'||c.seg==='perf'||c.seg==='lux',d:'Appeared on screen in a big-budget film. Comes with production paperwork and stills.'},
+{k:'tv',n:'Former TV motoring show car',m:[1.4,2.2],w:3,ok:c=>c.seg!=='city',d:'Driven on a well-known TV motoring show. Episode footage and the presenter’s signed logbook are included.'},
+{k:'pop',n:'Owned by a 1980s pop star',m:[1.4,2.4],w:2,ok:c=>c.year<=1995&&(c.cl||c.tier>=3),d:'First owner was a chart-topping 1980s pop star. The V5C and tour photos back it up.'},
+{k:'foot',n:'Ex-Premier League footballer’s car',m:[1.2,1.6],w:4,ok:c=>!c.cl&&c.tier>=3&&c.year>=2000&&/suv|lux|sports|perf/.test(c.seg)&&c.mk!=='Ariel'&&c.mk!=='Caterham'&&c.mk!=='Westfield',d:'Bought new by a Premier League player. Club parking permit still in the glovebox.'},
+{k:'f1',n:'F1 driver’s personal car',m:[1.6,2.8],w:2,ok:c=>(c.seg==='sports'||c.seg==='perf')&&c.tier>=4,d:'The personal road car of a Formula 1 driver, with a letter from their management.'},
+{k:'royal',n:'Royal household car',m:[2,3.5],w:1,ok:c=>c.seg==='lux'||(c.cl&&c.tier>=3),d:'Used by a member of the Royal household. Documented through the official car pool records.'},
+{k:'rally',n:'Ex-works rally car',m:[2,3.2],w:2,ok:c=>c.seg==='perf'||(c.cl&&/RS|Cosworth|Integrale|Evo|Impreza|Quattro|GTI|Turbo|Celica|Escort|205/.test(c.md)),d:'Built and run by the factory team. Stage results and team build sheets included.'},
+{k:'show',n:'Motor show launch car',m:[1.15,1.4],w:4,ok:c=>c.tier>=2,d:'The car on the stand at the UK motor show launch, then a press car. Very low miles.'},
+{k:'oneown',n:'One owner, collector-kept from new',m:[1.3,1.7],w:4,ok:c=>c.cl||c.tier>=4,d:'Kept in a heated collection since new, with every receipt and the original window sticker.'}];
+const provM=(c,honest=true)=>{const p=c.prov;if(!p)return 1;if(p.chk)return p.fake?1:p.m;return honest?1+(p.m-1)*.5:p.m};
+function addProv(c,boost=1){if(c.prov||c.shady)return;const eligible=c.cl||c.tier>=3||c.seg==='sports'||c.seg==='perf'||c.seg==='lux';if(!eligible)return;if(!chance((c.cl||c.tier>=4?.006:.0025)*boost))return;const L=PROV.filter(p=>p.ok(c));if(!L.length)return;let t=L.reduce((a,p)=>a+p.w,0),r=R()*t,p=L[0];for(const x of L){r-=x.w;if(r<=0){p=x;break}}
+ c.prov={k:p.k,n:p.n,d:p.d,m:Math.round(rnd(p.m[0],p.m[1])*100)/100,fake:p.k!=='show'&&chance(.18),chk:false};c.miles=Math.round(c.miles*(p.k==='oneown'||p.k==='show'?.35:1)/10)*10;c.real=Math.min(c.real,c.miles)||c.miles}
+const provCost=c=>Math.min(1500,r10(150+baseVal(c,c.miles)*.005));
 function retail(c,honest=true){
  const ck=c.clockKnown&&honest;
- let v=baseVal(c,ck?c.real:c.miles);
+ let v=baseVal(c,ck?c.real:c.miles);v*=provM(c,honest);
  if(ck)v*=.72;
  if(c.cat&&c.catKnown&&honest)v*=c.cat==='S'?.72:.82;
  for(const f of c.faults)if(!f.fixed&&f.known&&(f.vis||honest))v-=f.c*1.15;
@@ -1258,10 +1272,11 @@ function schedule(){
   if(!t||S.auc.some(a=>a.day===d&&a.t===t))continue;
   const n=t==='classic'?ri(10,14):ri(15,20)+(plateMonth()?4:0),lots=[];
   for(let i=0;i<n;i++){
-   const c=t==='classic'?lotCar({pool:CLASSIC,vmax:vcap()*1.5}):t==='value'?lotCar({vmax:Math.min(6500,vcap()),minAge:6}):t==='prestige'?lotCar({pool:MODELS.filter(m=>m.tier>=2),p:3,vmin:12000,vmax:vcap()}):t==='perf'?lotCar({pool:MODERN.filter(m=>m.seg==='perf'||m.seg==='sports'),p:Math.min(3,S.prem+1),vmin:4000,vmax:vcap()*1.2}):lotCar({vmax:vcap()});
+   const c=t==='classic'?lotCar({pool:CLASSIC,vmax:vcap()*1.5,provBoost:3}):t==='value'?lotCar({vmax:Math.min(6500,vcap()),minAge:6}):t==='prestige'?lotCar({pool:MODELS.filter(m=>m.tier>=2),p:3,vmin:12000,vmax:vcap()*1.3,provBoost:3}):t==='perf'?lotCar({pool:MODERN.filter(m=>m.seg==='perf'||m.seg==='sports'),p:Math.min(3,S.prem+1),vmin:4000,vmax:vcap()*1.2}):lotCar({vmax:vcap()});
    const tv=aiVal(c);const ais=[];for(let k=ri(1,6);k>0;k--)ais.push(r50(tv*rnd(.76,1.05)));
    lots.push({id:nid(),car:c,ais,res:chance(.15)?0:r50(trade(c)*rnd(.7,.9)),st:'pending',price:0});
   }
+  for(const l of lots)if(l.car.prov)log(`Word in the trade: the ${aucName(t)} on ${sdate(d)} has a ${l.car.year} ${l.car.mk} ${l.car.md} billed as “${l.car.prov.n}”.`);
   S.auc.push({id:nid(),t,day:d,name:aucName(t),lots});
  }
  S.auc.sort((a,b)=>a.day-b.day);
@@ -1873,7 +1888,7 @@ function carRow(c,right,extra='',a='',id=''){
  return `<button class="card lc" data-a="${a}" data-id="${id}">${carPic(c,120)}<div><div class="t">${full(c)}</div><div class="m">${mi(c.miles)} · ${FUELN[c.fuel]} · ${c.gear} · ${c.owners} owner${c.owners>1?'s':''}</div><div class="row" style="margin-top:6px">${right}</div>${extra?`<div class="row" style="margin-top:6px">${extra}</div>`:''}</div></button>`;
 }
 function badges(c){
- let b='';if(c.st==='auction')b+=`<span class="tag k">At auction ${sdate(c.aucDay)}</span>`;if(c.promo&&c.promo.until>=S.day)b+=`<span class="tag y">On social media</span>`;if(c.cl)b+=`<span class="tag k">Classic</span>`;if(c.st==='reserved')b+=`<span class="tag y">Reserved: ${c.res.name}</span>`;if(inWk(c))b+=`<span class="tag k">Workshop until ${sdate(c.wk)}</span>`;if(c.sf)b+=`<span class="tag">Stocking finance</span>`;if(c.cat&&c.catKnown)b+=`<span class="tag r">Cat ${c.cat}</span>`;if(c.unw)b+=`<span class="tag r">Mileage unwarranted</span>`;if(c.clockKnown)b+=`<span class="tag r">Clocked</span>`;
+ let b='';if(c.st==='auction')b+=`<span class="tag k">At auction ${sdate(c.aucDay)}</span>`;if(c.promo&&c.promo.until>=S.day)b+=`<span class="tag y">On social media</span>`;if(c.cl)b+=`<span class="tag k">Classic</span>`;if(c.prov)b+=`<span class="tag ${c.prov.chk?(c.prov.fake?'r':'y'):'k'}">★ ${esc(c.prov.n)}${c.prov.chk?(c.prov.fake?': fake':': verified'):': unverified'}</span>`;if(c.st==='reserved')b+=`<span class="tag y">Reserved: ${c.res.name}</span>`;if(inWk(c))b+=`<span class="tag k">Workshop until ${sdate(c.wk)}</span>`;if(c.sf)b+=`<span class="tag">Stocking finance</span>`;if(c.cat&&c.catKnown)b+=`<span class="tag r">Cat ${c.cat}</span>`;if(c.unw)b+=`<span class="tag r">Mileage unwarranted</span>`;if(c.clockKnown)b+=`<span class="tag r">Clocked</span>`;
  if(c.fin>0&&c.finKnown)b+=`<span class="tag r">Finance ${gbp(c.fin)}</span>`;
  if(c.hpi&&!(c.cat&&c.catKnown)&&!(c.fin>0&&c.finKnown))b+=`<span class="tag g">HPI clear</span>`;
  const k=known(c);if(k.length)b+=`<span class="tag">${k.length} known fault${k.length>1?'s':''}</span>`;
@@ -2154,7 +2169,7 @@ const restoCost=c=>r50(c.np*.3*mechF());
 function openCar(id){SH=()=>{const c=S.stock.find(x=>x.id===id);if(!c){closeSheet();return}
  const busy=inWk(c);const ready=c.st==='stock'&&!busy;const mech=S.staff.mechanic;const sc=scale(c);
  const acts=[];
- if(!c.hpi)acts.push(`<button class="btn" data-a="s_hpi" data-id="${id}">History check £20</button>`);
+ if(!c.hpi)acts.push(`<button class="btn" data-a="s_hpi" data-id="${id}">History check £20</button>`);if(c.prov&&!c.prov.chk){const g=Math.round(baseVal({...c,prov:{...c.prov,chk:true}},c.miles)-baseVal(c,c.miles));acts.push(`<button class="btn y" data-a="s_prov" data-id="${id}">Verify famous history ${gbp(provCost(c))} <span class="up">up to +${gbp(g)} value</span></button>`)}
  if(ready){
   if(!c.valeted)acts.push(`<button class="btn" data-a="s_valet" data-id="${id}">Valet ${valetCost(c)?gbp(valetCost(c)):'(free)'}</button>`);
   if(!c.listed)acts.push(`<button class="btn y" data-a="s_list" data-id="${id}">Photograph & list online</button>`);
@@ -2476,6 +2491,7 @@ const A={
  car:id=>openCar(+id),prv:id=>openPriv(+id),trd:id=>openTrade(+id),onl:id=>openOnline(+id),auc:id=>openAuc(+id),
  vis:id=>openVis(+id),
  lot:(a,l)=>startLot(+a,+l),mybid:()=>myBid(),aucback:id=>{leaveLot(true);openAuc(+id);render()},
+ s_prov:id=>{const c=S.stock.find(x=>x.id===+id);if(!c||!c.prov||c.prov.chk)return;const k=provCost(c);if(S.cash<k){toast('Not enough cash.');return}S.cash-=k;S.week.out+=k;c.costs.push({l:'Provenance check',a:k});c.prov.chk=true;if(c.prov.fake){toast(`The expert's verdict: the “${c.prov.n}” story doesn't stand up. The paperwork is forged, so the premium's gone.`);log(`Provenance check on the ${full(c)}: the famous history is fake.`)}else{toast(`Verified! The ${full(c)} really is: ${c.prov.n}. Customers will pay the full premium.`);log(`Provenance verified on the ${full(c)}: ${c.prov.n}.`)}if(c.st==='stock'&&c.ask)c.ask=charm(retail(c)*priceM());after()},
  s_hpi:id=>{const c=S.stock.find(x=>x.id===+id);hpiCheck(c);if(c.fin>0&&!c.finFlag){c.finFlag=true;S.dec.push({id:nid(),t:'fin',car:c.id,amt:c.fin})}after()},
  s_valet:id=>{const c=S.stock.find(x=>x.id===+id);if(valetCost(c))addCost(c,'Valet',valetCost(c));c.valeted=true;c.cond.i=Math.min(5,c.cond.i+(S.staff.valeter&&S.staff.valeter.trait==='Perfectionist'?2:1));toast('Valeted. It looks a different car.');after()},
  s_list:id=>{const c=S.stock.find(x=>x.id===+id);c.listed=true;toast('Photographed and listed on AutoFind.');after()},
