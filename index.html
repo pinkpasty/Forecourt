@@ -32,6 +32,25 @@ button{cursor:pointer}
 .paint.sm{top:4px!important;left:4px!important;padding:2px 7px 2px 2px!important;font-size:11px!important;gap:4px!important}
 .paint.sm i{width:15px!important;height:15px!important}
 .scol{order:4;display:inline-flex;align-items:center;justify-content:center;gap:5px;font-size:13px;font-weight:700;margin-top:2px;position:relative;z-index:2}.yard.showroom.p0 .scol{color:#fff}.yard.showroom.p3 .scol{color:#e8dcc0}.scol i{flex:none;width:14px;height:14px;border-radius:50%;border:1px solid rgba(0,0,0,.3);display:inline-block}
+
+.paint{display:none!important}
+.ball{display:block;flex:none;border-radius:50%;background:radial-gradient(circle at 34% 28%,rgba(255,255,255,.95) 0 4%,rgba(255,255,255,.45) 10%,rgba(255,255,255,0) 32%),radial-gradient(circle at 60% 72%,rgba(255,255,255,.18),rgba(255,255,255,0) 45%),radial-gradient(circle at 50% 45%,var(--pc) 45%,color-mix(in srgb,var(--pc) 55%,#000) 100%);box-shadow:0 6px 14px rgba(0,0,0,.35),inset 0 -3px 6px rgba(0,0,0,.25)}
+.pic.big.hasp{display:grid!important;grid-template-columns:36% 1fr;border-radius:14px;overflow:hidden;box-shadow:0 3px 14px rgba(0,0,0,.12)}
+.pic.big.hasp .frame{grid-column:2;grid-row:1;border-radius:0!important;aspect-ratio:auto;height:100%;min-height:0}.pic.big.hasp{grid-template-rows:auto}.pic.big.hasp .pside{aspect-ratio:auto}.pic.big.hasp::before{content:'';grid-column:2;grid-row:1;aspect-ratio:4/3}
+.pic.big.hasp .credit{grid-column:1/-1}
+.pside{grid-column:1;grid-row:1;display:flex;flex-direction:column;justify-content:flex-end;gap:3px;padding:12px 12px 14px;background:linear-gradient(160deg,color-mix(in srgb,var(--pc) 88%,#fff),var(--pc) 45%,color-mix(in srgb,var(--pc) 75%,#000));color:#fff;min-width:0}
+.pside .ball{width:48%;aspect-ratio:1;margin:0 auto auto 4%}
+.pside small{font:700 10px Barlow,sans-serif;letter-spacing:2px;text-transform:uppercase;opacity:.7;margin-top:8px}
+.pside b{font:800 17px/1.05 'Barlow Condensed',Barlow,sans-serif;text-transform:uppercase;letter-spacing:.3px;word-break:break-word}
+.pside em{align-self:flex-start;font:700 10px Barlow,sans-serif;font-style:normal;text-transform:uppercase;letter-spacing:1px;border:1px solid rgba(255,255,255,.4);background:rgba(255,255,255,.12);border-radius:5px;padding:2px 6px;margin-top:3px}
+.pside.lt{color:#1b1f24}.pside.lt em{border-color:rgba(0,0,0,.25);background:rgba(0,0,0,.05)}
+@media (min-width:500px){.pside b{font-size:22px}.pside small{font-size:11px}}
+.pic.hasp:not(.big) .frame{border-radius:10px 10px 0 0!important}
+.pstrip{display:flex;align-items:center;gap:5px;padding:3px 6px;border-radius:0 0 10px 10px;background:linear-gradient(90deg,color-mix(in srgb,var(--pc) 80%,#fff),var(--pc));color:#fff;font:700 11px/1.15 Barlow,sans-serif;min-height:22px}
+.pstrip .ball{width:14px;height:14px;box-shadow:0 1px 3px rgba(0,0,0,.4),inset 0 -1px 2px rgba(0,0,0,.25)}
+.pstrip b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:700}
+.pstrip.lt{color:#1b1f24}
+.scol i{background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.8) 0 8%,rgba(255,255,255,0) 40%),var(--pc,currentColor)}
 </style>
 </head>
 <body>
@@ -1889,8 +1908,12 @@ function genTokens(g){const n=g.n;const t=[g.code,'mk'+n,'mk '+n,'mk'+ROM[n],'mk
 function genHit(t,g,md){const tk=genTokens(g);if(md){const m=md.toLowerCase();tk.push(m+' '+ROM[g.n],m+' mk'+g.n,m+' mark '+g.n)}return tk.some(x=>x.length>=2&&new RegExp('(^|[^a-z0-9])'+x.replace(/[()]/g,'\\$&')+'([^a-z0-9]|$)').test(t))}
 const phKey=c=>{if(c.cl)return `${c.mk}|${c.md}|${Math.floor(c.year/5)*5}`;const g=genOf(c.md,c.year);return `${c.mk}|${c.md}|${g?g.code+' '+g.from+'-'+g.to:'all'}`};
 const phCur=v=>v&&v.c&&v.i>=0&&v.c[v.i||0]||null;
+function paintFinish(n){n=String(n||'');if(/pearl|tri-?coat|crystal|diamond|opal/i.test(n))return 'Pearl';if(/matt|frozen|magno|satin/i.test(n))return 'Matt';if(/metallic|mica|silver|grey|gray|graphite|moondust|bronze|gunmetal|platinum|titanium|magnetic|chrome|copper|sapphire|carbon|obsidian|midnight|ink|blue|green|gold|champagne|smoke|storm|shadow|lunar|ingot|stone|mineral|aluminium|anthracite|tungsten|meteor|cosmos|mercury|steel/i.test(n))return 'Metallic';return 'Solid'}
+function paintLight(h){const x=parseInt(String(h).slice(1),16);const r=x>>16&255,g=x>>8&255,b=x&255;return (r*299+g*587+b*114)/1000>150}
+function paintPanel(c,big){const lt=paintLight(c.hex);const f=paintFinish(c.col);
+ return big?`<span class="pside${lt?' lt':''}" style="--pc:${c.hex}"><span class="ball"></span><small>Colour</small><b>${esc(c.col)}</b><em>${f}</em></span>`:`<span class="pstrip${lt?' lt':''}" style="--pc:${c.hex}"><span class="ball"></span><b>${esc(c.col)}</b></span>`}
 function carPic(c,w,big){
- return `<span class="pic${big?' big':''}" data-k="${esc(phKey(c))}" data-mk="${esc(c.mk)}" data-md="${esc(c.md)}" data-y="${c.year}" data-b="${esc(STY[c.md]||'hatch')}" data-cl="${c.cl?1:0}" style="${big?'':`width:${w}px`}"><span class="frame">${sprite(c,w)}<span class="soon">Photo coming soon</span></span>${c.hex?`<span class="paint${w<120&&!big?' sm':''}"><i style="background:${c.hex}"></i><b>${esc(c.col)}</b></span>`:''}${big?'<small class="credit"></small>':''}</span>`;
+ return `<span class="pic${big?' big':''}${c.hex?' hasp':''}" data-k="${esc(phKey(c))}" data-mk="${esc(c.mk)}" data-md="${esc(c.md)}" data-y="${c.year}" data-b="${esc(STY[c.md]||'hatch')}" data-cl="${c.cl?1:0}" style="${big?'':`width:${w}px`}"><span class="frame">${sprite(c,w)}<span class="soon">Photo coming soon</span></span>${c.hex?paintPanel(c,big):''}${big?'<small class="credit"></small>':''}</span>`;
 }
 function phSave(){try{const ks=Object.keys(PH.cache);if(ks.length>700)for(const k of ks.slice(0,ks.length-700))delete PH.cache[k];localStorage.setItem('forecourt-photos4',JSON.stringify(PH.cache))}catch(e){}}
 function phApply(el,v){
