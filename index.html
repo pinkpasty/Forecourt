@@ -24,6 +24,14 @@ button,input,select{font:inherit;color:inherit}
 button{cursor:pointer}
 :focus-visible{outline:3px solid var(--y);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+.paint{gap:6px!important;padding:4px 11px 4px 4px!important;font:700 14px Barlow,sans-serif!important;max-width:calc(100% - 12px);background:rgba(255,255,255,.94)!important}
+.paint b{font-weight:700;line-height:1.1}.paint{border-radius:14px!important}.pic:not(.big) .paint{font-size:13px!important}
+.paint i{width:20px!important;height:20px!important;flex:none;border:2px solid rgba(0,0,0,.25)!important}
+.pic.big .paint,.paint.lg{font-size:16px!important}.pic.big .paint i{width:24px!important;height:24px!important}
+.paint.sm{top:4px!important;left:4px!important;padding:2px 7px 2px 2px!important;font-size:11px!important;gap:4px!important}
+.paint.sm i{width:15px!important;height:15px!important}
+.scol{order:4;display:inline-flex;align-items:center;justify-content:center;gap:5px;font-size:13px;font-weight:700;margin-top:2px;position:relative;z-index:2}.yard.showroom.p0 .scol{color:#fff}.yard.showroom.p3 .scol{color:#e8dcc0}.scol i{flex:none;width:14px;height:14px;border-radius:50%;border:1px solid rgba(0,0,0,.3);display:inline-block}
 </style>
 </head>
 <body>
@@ -1882,7 +1890,7 @@ function genHit(t,g,md){const tk=genTokens(g);if(md){const m=md.toLowerCase();tk
 const phKey=c=>{if(c.cl)return `${c.mk}|${c.md}|${Math.floor(c.year/5)*5}`;const g=genOf(c.md,c.year);return `${c.mk}|${c.md}|${g?g.code+' '+g.from+'-'+g.to:'all'}`};
 const phCur=v=>v&&v.c&&v.i>=0&&v.c[v.i||0]||null;
 function carPic(c,w,big){
- return `<span class="pic${big?' big':''}" data-k="${esc(phKey(c))}" data-mk="${esc(c.mk)}" data-md="${esc(c.md)}" data-y="${c.year}" data-b="${esc(STY[c.md]||'hatch')}" data-cl="${c.cl?1:0}" style="${big?'':`width:${w}px`}"><span class="frame">${sprite(c,w)}<span class="soon">Photo coming soon</span></span>${c.hex?`<span class="paint${w<120&&!big?' sm':''}"><i style="background:${c.hex}"></i>${big||w>=150?esc(c.col):''}</span>`:''}${big?'<small class="credit"></small>':''}</span>`;
+ return `<span class="pic${big?' big':''}" data-k="${esc(phKey(c))}" data-mk="${esc(c.mk)}" data-md="${esc(c.md)}" data-y="${c.year}" data-b="${esc(STY[c.md]||'hatch')}" data-cl="${c.cl?1:0}" style="${big?'':`width:${w}px`}"><span class="frame">${sprite(c,w)}<span class="soon">Photo coming soon</span></span>${c.hex?`<span class="paint${w<120&&!big?' sm':''}"><i style="background:${c.hex}"></i><b>${esc(c.col)}</b></span>`:''}${big?'<small class="credit"></small>':''}</span>`;
 }
 function phSave(){try{const ks=Object.keys(PH.cache);if(ks.length>700)for(const k of ks.slice(0,ks.length-700))delete PH.cache[k];localStorage.setItem('forecourt-photos4',JSON.stringify(PH.cache))}catch(e){}}
 function phApply(el,v){
@@ -2161,7 +2169,7 @@ function vHome(){
   if(!c){bays.push(`<div class="bay e">${lamp}<b class="bn">${i+1}</b>${!SHOW&&(i*7+S.prem)%5===2?`<span style="position:absolute;left:8px;bottom:0">${CONE}</span>`:''}</div>`);continue}
   const inc=c.st==='transit';const arr=arrSet.has(c.id);
   const stf=c===valC?`<span class="staffer">${staffFig('valeter')}</span>`:c===mechC?`<span class="staffer">${staffFig('mechanic')}</span>`:'';
-  bays.push(`<button class="bay${fl?' fl':''}${inc?' inc':''}${arr?' arr':''}${c.id===S.cotw?' cotw'+(S.up.turntable?' tt':''):''}${c.valeted&&c.st==='stock'?' shine':''}"${arr?` style="--d:${(ak++)*.6}s"`:''} data-a="car" data-id="${c.id}">${lamp}${sticker(c)}${peepsAt(c)}${stf}${inc?`<span style="position:absolute;left:4px;bottom:0">${CONE}</span><span style="position:absolute;right:4px;bottom:0">${CONE}</span>`:sellSign(c)}${arr?'<span class="puff"></span>':''}<span class="pr ${c.st!=='stock'||inWk(c)?'n':''}">${inc?(c.imp?'On the ship':'Arriving '+(c.arr<=S.day+1?'tomorrow':sdate(c.arr).split(' ')[0])):c.st==='auction'?'At auction':c.st==='reserved'?'Reserved':inWk(c)?'Workshop':c.ask?gbp(c.ask):'No price'}</span>${carEl(c)}${c.id===S.cotw?'<small class="cotwt">Car of the Week</small>':`<small>${c.year} ${c.md}</small>`}</button>`)}
+  bays.push(`<button class="bay${fl?' fl':''}${inc?' inc':''}${arr?' arr':''}${c.id===S.cotw?' cotw'+(S.up.turntable?' tt':''):''}${c.valeted&&c.st==='stock'?' shine':''}"${arr?` style="--d:${(ak++)*.6}s"`:''} data-a="car" data-id="${c.id}">${lamp}${sticker(c)}${peepsAt(c)}${stf}${inc?`<span style="position:absolute;left:4px;bottom:0">${CONE}</span><span style="position:absolute;right:4px;bottom:0">${CONE}</span>`:sellSign(c)}${arr?'<span class="puff"></span>':''}<span class="pr ${c.st!=='stock'||inWk(c)?'n':''}">${inc?(c.imp?'On the ship':'Arriving '+(c.arr<=S.day+1?'tomorrow':sdate(c.arr).split(' ')[0])):c.st==='auction'?'At auction':c.st==='reserved'?'Reserved':inWk(c)?'Workshop':c.ask?gbp(c.ask):'No price'}</span>${carEl(c)}${c.id===S.cotw?'<small class="cotwt">Car of the Week</small>':`<small>${c.year} ${c.md}</small>`}${c.hex&&SHOW?`<span class="scol"><i style="background:${c.hex}"></i>${esc(c.col)}</span>`:''}</button>`)}
  if(ARRIVED.length){clearTimeout(ARRCLR);ARRCLR=setTimeout(()=>{ARRIVED=[]},4000+ARRIVED.length*600)}
  for(let i=cap();i<ord.length;i++){const c=ord[i];bays.push(`<button class="bay${c.st==='transit'?' inc':''}" data-a="car" data-id="${c.id}"><span class="pr n">${c.st==='transit'?'Arriving':'On the kerb'}</span>${carEl(c)}<small>${c.md}</small></button>`)}
  const today=S.auc.filter(a=>a.day===S.day);
