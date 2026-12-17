@@ -318,6 +318,17 @@ td.n,th.n{text-align:right}
 .pm{margin-top:8px;border-radius:8px;padding:7px 10px;font-size:13px;text-align:left}.pm span{opacity:.7;font-size:11px}
 .pm.g{background:rgba(46,160,90,.2);color:#9be3b5}.pm.r{background:rgba(228,85,43,.2);color:#ffb39c}
 .bidrow{display:flex;gap:8px}.bigbid{flex:1;font-size:22px!important;min-height:64px}.jump{min-width:92px;line-height:1.1;font-size:13px}.jump b{font-size:16px}
+
+.howto{background:#fff6d6;border:1px solid #e8c95a;border-radius:10px;padding:8px 12px;font-size:14px;margin-top:8px}
+.stat{font:800 22px 'Barlow Condensed',Barlow,sans-serif;color:#c6ccd3;letter-spacing:.3px}.stat.win{color:#6fe39a}.stat.lose{color:#ff8a65}
+.callt{font:700 18px 'Barlow Condensed',Barlow,sans-serif;color:#fff;margin-top:4px}
+.rost .lbl{display:flex;align-items:center;justify-content:center;gap:4px}
+.rost .sndb{font-size:15px;min-height:28px;padding:0 4px}
+.pm{font-size:15px!important;text-align:center!important}
+details.more{margin-top:10px;background:var(--card,#fff);border:1px solid var(--line);border-radius:12px;padding:8px 12px}
+details.more summary{font-weight:700;cursor:pointer;padding:4px 0}
+details.more .bdr i{background:#3a414a}details.more .bdr small{color:#555}
+details.more .feed{background:#f1f2f3}details.more .feed div{color:#333}details.more .feed div.me{color:#9a6b00}details.more .feed div.o{color:#888}
 @media (prefers-reduced-motion:reduce){.walker,.walker *,.bay.arr>.car,.atcar.br{animation:none!important}.walker{display:none}}
 
 .stamp{position:fixed;left:50%;top:40%;transform:translate(-50%,-50%) rotate(-8deg);z-index:80;background:rgba(20,22,26,.92);border:5px solid var(--y);border-radius:14px;padding:14px 30px;text-align:center;color:#fff;animation:stamp 1.9s ease forwards;pointer-events:none}
@@ -2579,7 +2590,7 @@ function tickLot(){
  else if(LB.lead){LB.going++;LB.msg=['',`Going once at ${gbp(LB.cur)}…`,`Going twice…`,''][LB.going]||'';if(LB.going===2)LB.msg+=LB.lead==='you'?' it’s yours unless…':' last chance!'}
  else{LB.going++;if(LB.going>=3){LB.msg='No bids.'}else{LB.cur=r50(Math.max(100,LB.cur*.85));LB.msg=pick(['Come on, who’ll start me at ','Somebody give me ','I’ll take '])+gbp(LB.cur)+'?'}}
  if(LB.going>=3){hammer();renderLot();return}
- renderLot();schedTick(LB.going?ri(1300,1700):ri(700,1400));
+ renderLot();schedTick(LB.going?ri(1800,2300):ri(1200,1900));
 }
 function hammer(){
  clearTimeout(LBT);const[a,l]=curLot();
@@ -2600,7 +2611,7 @@ function myBid(mult=1,auto){
  LB.cur=nx;LB.lead='you';LB.who=-1;LB.going=0;LB.mine=true;LB.hist.unshift({t:auto?'You (auto-bid)':'You',p:nx,me:1});
  LB.msg=mult>1?`A jump bid! ${gbp(nx)} with you.`:`${gbp(nx)}, with you!`;snd('bid');buzz(25);
  if(mult>1)LB.bd.forEach(b=>{if(!b.out&&b.max<nx*1.08&&chance(.5)){b.out=true;LB.hist.unshift({t:`${b.n} shakes their head`,o:1})}});
- renderLot();schedTick(ri(900,1500));
+ renderLot();schedTick(ri(1400,2000));
 }
 function nextPend(){if(!LB||LB.k!=='auc')return null;const a=S.auc.find(x=>x.id===LB.aid);return a&&a.lots.find(x=>x.st==='pending')}
 function renderLot(){
@@ -2613,20 +2624,28 @@ function renderLot(){
  const steps=`<div class="gsteps">${['Going once','Going twice','Sold'].map((t,k)=>`<span class="${LB.going>k||LB.done?'on':''}">${t}</span>`).join('')}</div>`;
  const stamp=LB.done?`<div class="stamp ${LB.res==='won'?'win':LB.res==='sold'?'sold':'none'}">${LB.res==='won'?'SOLD TO YOU!':LB.res==='sold'?'SOLD':'NOT SOLD'}</div>`:'';
  const nxt=LB.done&&nextPend();
+ const st=LB.done?'':LB.lead==='you'?'<div class="stat win">✓ You’re winning</div>':LB.lead==='ai'?(LB.mine?'<div class="stat lose">✗ You’ve been outbid</div>':'<div class="stat">Another bidder is leading</div>'):'<div class="stat">No bids yet</div>';
+ const call=LB.done?'':LB.going===1?'Going once…':LB.going===2?'Going twice… last chance!':LB.lead?'Bidding is open':'Waiting for an opening bid';
  openSheet(salv?`CrashBid live: ${nm(c)}`:`Lot ${i}: ${nm(c)}`,`<div class="hero">${carPic(c,280,true)}</div>
  <div class="small">${full(c)} · ${mi(c.miles)}${c.unw?' <span class="dn">unwarranted</span>':''}${salv?` · <b>Cat ${c.cat}</b> · ${DMG[l.dmg.p].n} · ${l.dmg.run}${l.dmg.keys?'':' · no keys'}`:` · ${c.svc} history · ${known(c).map(f=>f.n).join(', ')||'no declared faults'}`}</div>
+ ${LB.mine||LB.done?'':`<div class="howto">Tap <b>Bid</b> to raise the price. If nobody bids again after <b>Going twice</b>, the car is yours.</div>`}
  <div class="rost${salv?' cb':''}${LB.lead==='you'?' you':LB.lead==='ai'?' them':''}">
-  <div class="row" style="align-items:flex-start"><div class="auct">${salv?'💻':'🔨'}</div><div class="bubble">${LB.msg||'…'}</div><button class="sndb" data-a="snd" aria-label="Sound">${S.snd?'🔊':'🔇'}</button></div>
-  <div class="small lbl">${LB.lead==='you'?'You’re the highest bidder':LB.lead==='ai'?'Bid against you':'Opening'}</div>
+  ${st}
+  <div class="small lbl">Current bid <button class="sndb" data-a="snd" aria-label="Sound">${S.snd?'🔊':'🔇'}</button></div>
   <div class="cur${pop?' pop':''}">${gbp(LB.cur)}</div>
-  ${LB.done?stamp:`<div class="tbar"><i style="animation-duration:${LB.next||1200}ms"></i></div>${steps}`}
-  ${chips}
-  <div class="feed">${LB.hist.slice(0,5).map((h,k)=>`<div class="${h.me?'me':''}${h.o?' o':''}${k===0?' nw':''}">${h.o?h.t:`${h.t} <b>${gbp(h.p)}</b>`}</div>`).join('')||'<div class="o">No bids yet</div>'}</div>
-  <div class="pm ${prof>=0?'g':'r'}">If you win at ${gbp(atP)}: est. profit <b>${prof>=0?'':'−'}${gbp(Math.abs(prof))}</b> <span>after fees${repairs?', repairs':''} and prep</span></div>
+  ${LB.done?stamp+`<div class="small" style="color:#c6ccd3">${LB.msg}</div>`:`<div class="callt">${call}</div><div class="tbar"><i style="animation-duration:${LB.next||1200}ms"></i></div>`}
+  <div class="pm ${prof>=0?'g':'r'}">Your profit if you win at ${gbp(atP)}: <b>${prof>=0?'':'−'}${gbp(Math.abs(prof))}</b></div>
  </div>
  ${LB.done?`<div class="row">${nxt?`<button class="btn y" style="flex:1;min-height:52px" data-a="lot" data-id="${a.id}" data-v="${nxt.id}">Next lot ›</button>`:''}<button class="btn${nxt?'':' k'}" style="${nxt?'':'flex:1;'}min-height:52px" data-a="aucback" data-id="${a.id}">${salv?'Back to CrashBid':'Back to catalogue'}</button></div>`:
- `<div class="bidrow"><button class="btn y bigbid" data-a="mybid" ${LB.lead==='you'?'disabled':''}>${LB.lead==='you'?'You’re winning':'Bid '+gbp(nx)}</button><button class="btn jump" data-a="jbid" ${LB.lead==='you'?'disabled':''}>Jump<br><b>${gbp(LB.lead?LB.cur+inc(LB.cur)*2:LB.cur+inc(LB.cur))}</b></button></div>
- <div class="row" style="margin-top:8px"><input class="num" id="autoin" inputmode="numeric" placeholder="Auto-bid up to £" value="${LB.max||''}" aria-label="Auto-bid limit" style="flex:1"><button class="btn" data-a="setauto">${LB.max?'Update':'Set'} auto-bid</button><button class="btn" data-a="aucback" data-id="${a.id}">Drop out</button></div>`}`);
+ `<div class="bidrow"><button class="btn y bigbid" data-a="mybid" ${LB.lead==='you'?'disabled':''}>${LB.lead==='you'?'You’re winning, wait…':'Bid '+gbp(nx)}</button></div>
+ <button class="btn" style="width:100%;margin-top:8px" data-a="aucback" data-id="${a.id}">Drop out</button>`}
+ <details class="more"${LB.max?' open':''}><summary>Bidders and more options</summary>
+  ${chips}
+  <div class="feed">${LB.hist.slice(0,6).map(h=>`<div class="${h.me?'me':''}${h.o?' o':''}">${h.o?h.t:`${h.t} <b>${gbp(h.p)}</b>`}</div>`).join('')||'<div class="o">No bids yet</div>'}</div>
+  ${LB.done?'':`<p class="small" style="margin:10px 0 4px"><b>Auto-bid:</b> set the most you’ll pay and the game bids for you until it’s reached.</p>
+  <div class="row"><input class="num" id="autoin" inputmode="numeric" placeholder="Most I’ll pay £" value="${LB.max||''}" aria-label="Auto-bid limit" style="flex:1"><button class="btn" data-a="setauto">${LB.max?'Update':'Set'}</button></div>
+  <button class="btn" style="width:100%;margin-top:8px" data-a="jbid" ${LB.lead==='you'?'disabled':''}>Jump bid ${gbp(LB.lead?LB.cur+inc(LB.cur)*2:LB.cur+inc(LB.cur))} (can scare others off)</button>`}
+ </details>`);
 }
 function leaveLot(silent){if(!LB)return;clearTimeout(LBT);if(!LB.done){if(LB.lead==='you'){hammer()}else{autoRun()}}LB=null;if(!silent)render()}
 function autoRun(){let g=0;while(!LB.done&&g<500){g++;const[a,l]=curLot();const nx=LB.lead?LB.cur+inc(LB.cur):LB.cur;const keen=LB.bd.filter((b,i)=>!b.out&&i!==LB.who&&b.max>=nx);if(keen.length){const b=pick(keen);LB.cur=nx;LB.lead='ai';LB.who=LB.bd.indexOf(b);LB.going=0}else{LB.going++}if(LB.going>=3)hammer()}}
