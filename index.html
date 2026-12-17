@@ -282,6 +282,42 @@ td.n,th.n{text-align:right}
 .yard.showroom .bay.fl .ssign{left:6%!important;right:auto!important}
 .yard.showroom .atcar{bottom:30%}
 .yard.showroom .staffer{bottom:28%}
+
+.cbhead{border-left:5px solid #e4252b}
+.cblogo{font:900 22px/1 'Barlow Condensed',Barlow,sans-serif;letter-spacing:-.3px;color:#1b1f24}.cblogo span{color:#e4252b}
+.cbt{width:100%;margin-top:8px;font-size:14px}.cbt td{padding:4px 0;border-bottom:1px solid var(--line)}.cbt td:last-child{text-align:right}
+.rost{background:radial-gradient(120% 80% at 50% 0%,#2b3038,#16191e);color:#fff;border-radius:14px;padding:12px 14px 14px;text-align:center;margin:10px 0;position:relative;overflow:hidden;transition:box-shadow .3s}
+.rost.you{box-shadow:inset 0 0 0 3px var(--y)}.rost.them{box-shadow:inset 0 0 0 3px #e4552b}
+.rost.cb{background:radial-gradient(120% 80% at 50% 0%,#3a1d20,#16191e)}
+.auct{font-size:30px;line-height:1;flex:none;filter:drop-shadow(0 2px 3px rgba(0,0,0,.5))}
+.bubble{flex:1;text-align:left;background:#fff;color:#1b1f24;border-radius:12px 12px 12px 2px;padding:8px 10px;font:700 15px/1.25 Barlow,sans-serif;min-height:38px;animation:bin .25s ease}
+@keyframes bin{from{transform:translateY(4px);opacity:.4}to{transform:none;opacity:1}}
+.sndb{flex:none;background:none;border:0;font-size:20px;padding:4px;min-height:36px;color:#fff}
+.rost .lbl{color:#c6ccd3;margin-top:8px}
+.rost .cur{font:800 58px/1 'Barlow Condensed',Barlow,sans-serif;color:var(--y);margin:2px 0}
+.rost.them .cur{color:#ff8a65}
+.cur.pop{animation:pop .35s ease}@keyframes pop{0%{transform:scale(1.25)}100%{transform:scale(1)}}
+.tbar{height:6px;background:rgba(255,255,255,.12);border-radius:4px;overflow:hidden;margin:6px 0}
+.tbar i{display:block;height:100%;width:100%;background:linear-gradient(90deg,var(--y),#ff8a65);transform-origin:left;animation:tb linear forwards}
+@keyframes tb{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.gsteps{display:flex;gap:6px;justify-content:center;margin-bottom:6px}.gsteps span{flex:1;font:700 12px Barlow,sans-serif;padding:4px 0;border-radius:6px;background:rgba(255,255,255,.08);color:#8d959e}
+.gsteps span.on{background:#e4552b;color:#fff}.gsteps span:last-child.on{background:var(--y);color:#111}
+.stamp{font:900 40px/1 'Barlow Condensed',Barlow,sans-serif;letter-spacing:2px;border:5px solid;border-radius:10px;display:inline-block;padding:6px 14px;margin:8px 0;transform:rotate(-6deg);animation:stamp .45s cubic-bezier(.2,1.6,.4,1)}
+.stamp.win{color:var(--y);border-color:var(--y)}.stamp.sold{color:#ff8a65;border-color:#ff8a65}.stamp.none{color:#9aa1a9;border-color:#9aa1a9}
+@keyframes stamp{0%{transform:scale(2.4) rotate(-6deg);opacity:0}100%{transform:scale(1) rotate(-6deg);opacity:1}}
+.bdrs{display:flex;gap:6px;overflow-x:auto;padding:6px 0;scrollbar-width:none}.bdrs::-webkit-scrollbar{display:none}
+.bdr{flex:none;display:flex;flex-direction:column;align-items:center;gap:2px;min-width:54px;transition:opacity .3s}
+.bdr i{font-style:normal;width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font:800 13px Barlow,sans-serif;background:#3a414a;color:#fff;border:2px solid transparent}
+.bdr small{font-size:10px;color:#aab1b9;white-space:nowrap}
+.bdr.me i{background:#2f6db0;font-size:11px}
+.bdr.lead i{border-color:var(--y);box-shadow:0 0 0 3px rgba(245,197,24,.35);animation:pop .35s}
+.bdr.out{opacity:.35}.bdr.out i{text-decoration:line-through}
+.feed{text-align:left;font-size:13px;background:rgba(0,0,0,.25);border-radius:8px;padding:6px 10px;margin-top:4px;min-height:24px}
+.feed div{padding:2px 0;color:#c6ccd3;display:flex;justify-content:space-between}.feed div.me{color:var(--y)}.feed div.o{color:#7d858e;font-style:italic}
+.feed div.nw{animation:bin .3s}
+.pm{margin-top:8px;border-radius:8px;padding:7px 10px;font-size:13px;text-align:left}.pm span{opacity:.7;font-size:11px}
+.pm.g{background:rgba(46,160,90,.2);color:#9be3b5}.pm.r{background:rgba(228,85,43,.2);color:#ffb39c}
+.bidrow{display:flex;gap:8px}.bigbid{flex:1;font-size:22px!important;min-height:64px}.jump{min-width:92px;line-height:1.1;font-size:13px}.jump b{font-size:16px}
 @media (prefers-reduced-motion:reduce){.walker,.walker *,.bay.arr>.car,.atcar.br{animation:none!important}.walker{display:none}}
 
 .stamp{position:fixed;left:50%;top:40%;transform:translate(-50%,-50%) rotate(-8deg);z-index:80;background:rgba(20,22,26,.92);border:5px solid var(--y);border-radius:14px;padding:14px 30px;text-align:center;color:#fff;animation:stamp 1.9s ease forwards;pointer-events:none}
@@ -1200,7 +1236,7 @@ function migrate(){
  for(const k of ['deliv','rivalOn','acct','spons'])if(S[k]==null)S[k]=false;
  if(S.ybills==null)S.ybills=0;
  if(!S.wx)S.wx=genWx();
- if(!S.salv.length)for(let i=0;i<10;i++)S.salv.push(genSalvage());
+ if(S.salv.some(l=>!l.ais))S.salv=[];if(!S.salv.length)for(let i=0;i<10;i++)S.salv.push(genSalvage());if(S.snd==null)S.snd=true;
  if(!S.imps.length)for(let i=0;i<8;i++)S.imps.push(genImport());
  const SG={city:'hatchback',supermini:'hatchback',family:'hatchback',exec:'saloon',suv:'SUV',sports:'coupé',perf:'coupé',lux:'saloon',classic:'classic'};
  for(const q of S.src||[])if(q.crit&&!q.crit.mk&&!q.crit.grp)q.crit.grp=SG[q.crit.seg]||'hatchback';if(S.tut==null)S.tut=false;S.ui=S.ui||{tab:'home',buy:'auc',biz:'money',src:'vis'};
@@ -1376,18 +1412,57 @@ function genFleet(){
  const tv=cars.reduce((s,c)=>s+trade(c),0);
  return{id:nid(),cars,price:r50(tv*rnd(.84,.91)),tv,seller:pick(FLEETCO),exp:S.day+ri(4,7)};
 }
-function genSalvage(){
- const c=genCar({vmax:vcap()*1.3});
+const SALVY=[['CrashBid Wolverhampton',45],['CrashBid Doncaster',70],['CrashBid Bristol',95],['CrashBid Essex',120],['CrashBid Leeds',85],['CrashBid Glasgow',260],['CrashBid Southampton',110]];
+const DMG={
+ front:{n:'Front end',S:.55,f:[['Front end: bumper, bonnet, wing and headlight',[700,1700],{vis:true}],['Radiator and condenser crushed',[300,700]]],h:[['Hidden damage: bent front subframe',[600,1400],{mot:true}],['Hidden damage: cracked radiator support',[250,600]]]},
+ rear:{n:'Rear end',S:.45,f:[['Rear end: bumper, boot lid and rear panel',[600,1500],{vis:true}]],h:[['Hidden damage: kinked boot floor',[700,1600],{mot:true}],['Hidden damage: exhaust and rear suspension',[300,700]]]},
+ side:{n:'Side',S:.6,f:[['Side impact: doors and sill',[700,1800],{vis:true}]],h:[['Hidden damage: B-pillar pushed in',[900,2000],{mot:true}],['Hidden damage: side airbag and curtain',[400,900]]]},
+ flood:{n:'Water / flood',S:.15,f:[['Flood: interior strip-out and dry',[500,1200],{vis:true}]],h:[['Hidden damage: corroded wiring and ECUs',[700,2200]],['Hidden damage: water in the engine',[900,2500],{nob:true}]],hp:.7},
+ theft:{n:'Theft recovered',S:.1,f:[['Ignition barrel and locks damaged',[250,650]]],h:[['Hidden damage: stripped interior parts',[300,900]]]},
+ hail:{n:'Hail',S:0,f:[['Hail dents across roof and bonnet (PDR)',[600,1800],{vis:true}]],h:[['Hidden damage: cracked sunroof glass',[300,800]]]},
+ mech:{n:'Mechanical',S:0,f:[['Engine fault: needs diagnosis',[800,2600],{nob:true}]],h:[['Hidden damage: gearbox also damaged',[700,1800],{nob:true}]],hp:.5},
+ vand:{n:'Vandalism',S:0,f:[['Keyed paint and smashed glass',[400,1200],{vis:true}]],h:[['Hidden damage: slashed seats',[250,700]]]}};
+const DMGK=Object.keys(DMG),DMGW=[30,16,18,9,9,6,7,5];
+function salvFee(p){return p<500?120:p<2000?240:p<5000?365:p<10000?495:p<25000?720:1050}
+function genSalvage(){let L;for(let t=0;t<8;t++){L=genSalv1();if(L.arv-L.est>1500)break}return L}
+function genSalv1(){
+ const c=genCar({vmin:3500,vmax:vcap()*1.3});
  Object.assign(c,{hpi:true,fin:0,finKnown:true,clocked:false,unw:false,catKnown:true});c.miles=c.real;
- c.cat=chance(.45)?'S':'N';
  const clean=retail(c);const sc=scale(c);
- const add=(n,cost,o={})=>c.faults.push(Object.assign({n,c:r10(cost*sc),mot:false,h:null,vis:false,known:true,fixed:false,surf:false},o));
- if(c.cat==='S'){add('Structural damage: front chassis leg',rnd(1500,3000),{mot:true,nob:true});add('Panel damage: door and sill',rnd(500,1200),{vis:true})}
- else{add('Accident damage: bumper, wing and headlight',rnd(600,1400),{vis:true});if(chance(.4))add('Airbags deployed',900,{nob:true})}
- if(chance(.35))add(pick(['Hidden damage: bent suspension arm','Hidden damage: cracked radiator','Hidden damage: wiring loom chafed']),rnd(300,1100),{known:false});
- c.cond.b=Math.min(c.cond.b,ri(1,2));
- return{id:nid(),car:c,price:r50(Math.max(150,clean*.8*rnd(.38,.55))),yard:pick(['SalvageDirect Wolverhampton','SalvageDirect Doncaster','Totaled UK Bristol','Insurance Auctions Essex']),exp:S.day+ri(2,6)};
+ let r=R()*DMGW.reduce((a,b)=>a+b,0),k='front';for(let q=0;q<DMGK.length;q++){r-=DMGW[q];if(r<=0){k=DMGK[q];break}}
+ const D=DMG[k];c.cat=chance(D.S)?'S':'N';
+ const sec=chance(.35)?pick(DMGK.filter(x=>x!==k&&['front','rear','side','vand'].includes(x))):null;
+ const add=(n,cr,o={})=>c.faults.push(Object.assign({n,c:r10(rnd(cr[0],cr[1])*sc),mot:false,h:null,vis:false,known:true,fixed:false,surf:false},o));
+ for(const f of D.f)add(f[0],f[1],f[2]);
+ if(c.cat==='S')add('Structural repair and alignment check',[700,1600],{mot:true,nob:true});
+ if(sec)add(DMG[sec].f[0][0].replace(/^[^:]+:\s*/,'Also: '),[300,900],{vis:true});
+ if(['front','side'].includes(k)&&chance(.45))add('Airbags deployed',[700,1100],{nob:true});
+ const hf=D.h[ri(0,D.h.length-1)];if(chance(D.hp||.35))add(hf[0],hf[1],Object.assign({},hf[2],{known:false}));
+ const run=k==='mech'?(chance(.7)?'Non-runner':'Starts'):chance(.55)?'Runs and drives':chance(.55)?'Starts':'Non-runner';
+ if(run==='Non-runner'&&k!=='mech'&&chance(.5))add('Hidden damage: '+pick(['seized engine','failed clutch','dead ECU']),[400,1800],{known:false,nob:true});
+ const keys=k==='theft'?chance(.35):chance(.92);if(!keys)add('No keys: new keys and coding',[300,900]);
+ if(chance(.07))c.unw=true;
+ c.cond.b=Math.min(c.cond.b,ri(1,2));if(k==='flood')c.cond.i=1;
+ const est=c.faults.filter(f=>f.known).reduce((a,f)=>a+f.c,0);const arv=r50(retail(c)+est*1.15);
+ const scrap=r50(clamp(arv*.05,100,1500));const base=Math.max(scrap,(arv*.9-est*1.3-600)*(run==='Non-runner'?.85:1));
+ const n=ri(2,6),ais=[];for(let q=0;q<n;q++)ais.push(r50(Math.max(scrap*rnd(.7,1),base*rnd(.42,.74))));
+ const y=pick(SALVY);const end=S.day+ri(0,4);
+ return{id:nid(),car:c,yard:y[0],dist:Math.max(10,y[1]+ri(-25,25)),start:S.day,end,ais,ai:Math.max(...ais),my:0,st:'pending',open:r50(Math.max(100,scrap*.5)),clean,arv,dmg:{p:k,s:sec,run,keys},est};
 }
+function resolveSalv(){
+ const keep=[];
+ for(const l of S.salv){
+  if(l.st&&l.st!=='pending')continue;
+  if(l.end>=S.day){keep.push(l);continue}
+  const c=l.car;
+  if(l.my>l.ai){const p=Math.min(l.my,l.ai+inc(l.ai));
+   if(held()<cap()&&canAfford(p+salvFee(p)+salvRec(l))&&buy(c,p,[{l:'CrashBid buyer’s fee',a:salvFee(p)},{l:'Recovery truck',a:salvRec(l)}],'salvage auction, '+l.yard,1))log(`You won the ${full(c)} (Cat ${c.cat}, ${DMG[l.dmg.p].n.toLowerCase()} damage) on CrashBid for ${gbp(p)}.`);
+   else log(`You won the ${nm(c)} on CrashBid but couldn’t pay or had no space, so it went to the next bidder.`)}
+  else if(l.my>0)log(`Outbid on the ${nm(c)} at CrashBid (your max ${gbp(l.my)}).`);
+ }
+ S.salv=keep;
+}
+const salvRec=l=>r10(60+l.dist*1.6);
 const IMPORIG={Japan:{ship:1900,d:[35,49]},USA:{ship:1500,d:[28,40]},Germany:{ship:650,d:[7,12]},Netherlands:{ship:600,d:[6,10]}};
 function genImport(){
  const jdm=chance(.6);
@@ -1717,7 +1792,7 @@ function endDay(){if(S.day>0&&S.day%30===0&&(!S.lastBackup||Date.now()-S.lastBac
  if(S.priv.length>40+S.prem*6)S.priv=S.priv.slice(-(40+S.prem*6));
  while(S.trade.length<16+S.prem*3)S.trade.push(genTrade());
  S.jobs=(S.jobs||[]).filter(j=>j.exp>=S.day);while(S.prem>=1&&S.jobs.length<1+Math.floor(S.prem/2)+(S.branch2?1:0))S.jobs.push(genJob());
- S.salv=S.salv.filter(l=>l.exp>=S.day);while(S.salv.length<10+S.prem*2)S.salv.push(genSalvage());
+ resolveSalv();while(S.salv.length<10+S.prem*2)S.salv.push(genSalvage());
  S.imps=S.imps.filter(l=>l.exp>=S.day);while(S.imps.length<8+S.prem*2)S.imps.push(genImport());
  if(S.rivalOn){let sn=0;for(const l of S.priv)if(!l.gone&&l.ask<trade(l.car)&&chance(.12)){l.gone=true;sn++}if(sn)log(`Kingsway Motor Group snapped up ${sn} bargain${sn>1?'s':''} from the private ads before you got there.`)}
  if(d.getDate()===1&&d.getMonth()>=4&&d.getMonth()<=8){let sat=S.day;while(dateOf(sat).getDay()!==6)sat++;sat+=7;S.shows.push({id:nid(),day:sat,name:pick(['County Classic & Sports Car Show','Summer Motor Fair','Heritage Wheels Show']),booked:false,done:false})}
@@ -2273,7 +2348,7 @@ function vBuy(){
    <div class="row"><button class="btn ${BS.auto?'r':'y'}" data-a="bauto">${BS.auto?'Stop buying on their own':'Let them buy on their own'}</button><button class="btn ${BS.noCat?'':'k'}" data-a="bcat">${BS.noCat?'Avoiding write-offs':'Write-offs allowed'}</button></div></details>
    ${rows||'<div class="empty">Nothing worth buying today within your limits. New suggestions tomorrow morning.</div>'}`;
  }
- if(t==='salv')body=`<p class="small mute">Insurance write-offs, sold as seen. Cat N is cosmetic or non-structural damage; Cat S is structural and needs a proper repair. Buy cheap, rebuild in the workshop, and declare the category when you sell.</p><div class="grid">${S.salv.map(l=>carRow(l.car,`<span class="price">${gbp(l.price)}</span><span class="small mute">${l.yard}</span>`,badges(l.car),'slv',l.id)).join('')}</div>`;
+ if(t==='salv'){const L=S.salv.filter(l=>l.st==='pending').sort((a,b)=>a.end-b.end);body=`<div class="card cbhead"><div class="row"><b class="cblogo">Crash<span>Bid</span></b><span class="small" style="flex:1">Insurance salvage auctions</span></div><p class="small" style="margin:6px 0 0">Write-offs from insurers, sold as seen. Put in a maximum bid any time, or join the live virtual sale on sale day. Cat N is non-structural, Cat S is structural. Rebuild it in the workshop and declare the category when you sell.</p></div><div class="grid">${L.map(l=>{const c=l.car;const cur=onlineCur(l);const d=l.dmg;return carRow(c,`<span class="price">${gbp(cur)}</span><span class="small mute">current bid · ${l.end===S.day?'<b class="dn">live sale today</b>':'sale '+sdate(l.end)}${l.my?` · <b style="color:${l.my>l.ai?'var(--g)':'var(--r)'}">${l.my>l.ai?'you lead':'outbid'}</b>`:''}</span>`,`<span class="tag r">Cat ${c.cat}</span><span class="tag k">${DMG[d.p].n}</span><span class="tag ${d.run==='Runs and drives'?'g':d.run==='Starts'?'y':'r'}">${d.run}</span>${d.keys?'':'<span class="tag r">No keys</span>'}`,'slv',l.id)}).join('')||'<div class="empty">No lots right now. New ones are listed every day.</div>'}</div>`}
  if(t==='imp')body=`<p class="small mute">Classics and Japanese performance cars from abroad. Prices include shipping, duty and VAT, and UK registration. They take weeks to arrive and the odd surprise comes out of the container. Cars over 30 years old pay just 5% import VAT.</p>${S.prem<1?'<div class="empty">Imports open up once you move to a small forecourt.</div>':`<div class="grid">${S.imps.map(l=>carRow(l.car,`<span class="price">${gbp(l.price+l.ship+l.tax+l.reg)}</span><span class="small mute">landed from ${l.origin}</span>`,badges(l.car),'imp',l.id)).join('')}</div>`}`;
  if(t==='fleet')body=`<p class="small mute">Ex-lease and company cars sold in batches: one owner, full history, HPI clear, at a discount to trade. You have to take the whole batch.</p>${S.fleet.length?`<div class="grid">${S.fleet.map(f=>{const c=f.cars[0];const ms=f.cars.map(x=>x.miles);return `<div class="card"><div class="row">${carPic(c,120)}<div style="flex:1"><div style="font:700 20px/1.1 'Barlow Condensed',Barlow,sans-serif">${f.cars.length} × ${c.mk} ${c.md}</div><div class="small mute">${f.seller} · ${Math.min(...f.cars.map(x=>x.year))}–${Math.max(...f.cars.map(x=>x.year))} · ${mi(Math.min(...ms))} to ${mi(Math.max(...ms))}</div></div></div><div class="row" style="margin-top:8px"><span class="price">${gbp(f.price)}</span><span class="small mute">${gbp(f.price/f.cars.length)} each · trade guide ${gbp(f.tv)} · offer ends ${sdate(f.exp)}</span></div><button class="btn y" style="margin-top:8px" data-a="fleet" data-id="${f.id}">Buy all ${f.cars.length}</button></div>`}).join('')}</div>`:'<div class="empty">No fleet batches this week. New ones come up most Mondays.</div>'}`;
  return `<h1 class="h2" style="font-size:34px">Buy stock</h1><div class="chips">${chips}</div>${body}`;
@@ -2474,51 +2549,87 @@ function openAuc(id){SH=()=>{const a=S.auc.find(x=>x.id===id);if(!a){closeSheet(
   return `<div class="card"><div class="row"><span class="plate w">Lot ${i+1}</span><b>${full(c)}</b></div><div class="row" style="margin-top:6px">${carPic(c,120)}<div class="small" style="flex:1">${mi(c.miles)}${c.unw?' <span class="dn">unwarranted</span>':''} · ${FUELN[c.fuel]} · ${c.gear} · ${c.owners} owners · ${c.svc} history · MOT ${c.motM==null?'n/a':c.motM+'m'}<br>Grade ${Math.round((c.cond.b+c.cond.i+c.cond.m)/3)} · ${known(c).map(f=>f.n).join(', ')||'no declared faults'}<br><span class="mute">Trade guide ${gbp(trade(c))}${l.res?'':' · <b>No reserve</b>'}</span></div></div><div class="row" style="margin-top:6px">${badges(c)}<span class="sp"></span>${st}</div></div>`}).join('')}`)};SH()}
 
 /* live bidding */
-let LB=null,LBT=null;
+let LB=null,LBT=null,AC=null;
+const BIDN=['Dave','Big Steve','Raj','Kelly','Mo','Tony','Sharon','Gaz','Priya','Lee','Del','Tariq','Jen','Mick','Wayne','Sandeep','Becky','Col','Nadia','Frank'];
 function inc(x){return x<1000?50:x<5000?100:x<20000?250:x<50000?500:1000}
+function snd(t){if(!S.snd)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain();o.connect(g);g.connect(AC.destination);const n=AC.currentTime;
+ const f={bid:880,ai:520,out:300,ham:140,win:660}[t]||600;o.type=t==='ham'?'square':'triangle';o.frequency.setValueAtTime(f,n);if(t==='win')o.frequency.linearRampToValueAtTime(1180,n+.25);
+ g.gain.setValueAtTime(.0001,n);g.gain.exponentialRampToValueAtTime(t==='ham'?.35:.18,n+.01);g.gain.exponentialRampToValueAtTime(.0001,n+(t==='ham'?.18:t==='win'?.35:.09));o.start(n);o.stop(n+.4)}catch(e){}}
+function buzz(ms){try{navigator.vibrate&&navigator.vibrate(ms)}catch(e){}}
+function mkBidders(l){const used=new Set();return l.ais.map((m,i)=>{let n;do{n=pick(BIDN)}while(used.has(n)&&used.size<BIDN.length);used.add(n);return{n:(l.rv&&i===l.ais.length-1)?'Rival dealer':n,p:ri(11,499),max:m,out:false,on:pick(['in the room','online','on the phone','online','in the room'])}})}
 function startLot(aid,lid){
  {const a0=S.auc.find(x=>x.id===aid),l0=a0&&a0.lots.find(x=>x.id===lid);if(l0&&S.rivalOn&&!l0.rv&&chance(.6)){l0.rv=1;l0.ais.push(r50(trade(l0.car)*rnd(.92,1.1)))}}
  const a=S.auc.find(x=>x.id===aid);const l=a&&a.lots.find(x=>x.id===lid);if(!l||l.st!=='pending'||a.day!==S.day)return;
- LB={aid,lid,cur:Math.max(100,r50(trade(l.car)*.4)),lead:null,going:0,msg:'Who’ll start me?',mine:false};
- SH=renderLot;renderLot();clearInterval(LBT);LBT=setInterval(tickLot,900);
+ clearTimeout(LBT);LB={k:'auc',aid,lid,cur:Math.max(100,r50(trade(l.car)*.4)),lead:null,going:0,msg:'Who’ll start me?',mine:false,bd:mkBidders(l),who:-1,hist:[],max:0,shown:0};
+ SH=renderLot;renderLot();schedTick(1400);
 }
-function curLot(){const a=S.auc.find(x=>x.id===LB.aid);return[a,a.lots.find(x=>x.id===LB.lid)]}
+function startSalv(id){const l=S.salv.find(x=>x.id===id);if(!l||l.st!=='pending'||l.end!==S.day)return;
+ clearTimeout(LBT);LB={k:'salv',lid:id,cur:Math.max(l.open,r50(onlineCur(l)*.55)),lead:null,going:0,msg:'Virtual sale: lot opening…',mine:false,bd:mkBidders(l),who:-1,hist:[],max:l.my>0?l.my:0,shown:0};
+ LB.bd.forEach(b=>b.on=pick(['online','online','online','in the yard']));SH=renderLot;renderLot();schedTick(1400)}
+function schedTick(ms){clearTimeout(LBT);LB.next=ms;LBT=setTimeout(tickLot,ms)}
+function curLot(){if(LB.k==='salv'){const l=S.salv.find(x=>x.id===LB.lid);return[{id:-1,t:'salv',name:l.yard,lots:[l],day:S.day},l]}const a=S.auc.find(x=>x.id===LB.aid);return[a,a.lots.find(x=>x.id===LB.lid)]}
+function feeOf(a,p){return a.t==='salv'?salvFee(p):lotFee(a,p)}
 function tickLot(){
- if(!LB)return;const[a,l]=curLot();const nx=LB.cur+inc(LB.cur);
- const keen=l.ais.filter(m=>m>=(LB.lead?nx:LB.cur));
- const others=LB.lead==='ai'?keen.length-1:keen.length;
- if(others>0&&chance(LB.lead==='you'?.8:.55)){if(LB.lead)LB.cur=nx;LB.lead='ai';LB.going=0;LB.msg=pick(['Bid in the room','Online bidder','Bid on my left','Telephone bid','New bidder at the back'])}
- else{LB.going++;LB.msg=['','Going once…','Going twice…'][LB.going]||''}
- if(LB.going>=3)hammer();
- renderLot();
+ if(!LB||LB.done)return;const[a,l]=curLot();const nx=LB.lead?LB.cur+inc(LB.cur):LB.cur;
+ LB.bd.forEach((b,i)=>{if(!b.out&&i!==LB.who&&b.max<nx){b.out=true;if(LB.lead)LB.hist.unshift({t:`${b.n} drops out`,o:1})}});
+ const keen=LB.bd.filter((b,i)=>!b.out&&i!==LB.who&&b.max>=nx);
+ if(keen.length&&chance(LB.lead==='you'?.78:.6)){const b=pick(keen);const was=LB.lead;LB.cur=nx;LB.lead='ai';LB.who=LB.bd.indexOf(b);LB.going=0;
+  LB.msg=`${gbp(nx)}, ${b.n}, paddle ${b.p}, ${b.on}!`;LB.hist.unshift({t:`${b.n} (${b.p})`,p:nx});if(was==='you'){LB.msg='Outbid! '+LB.msg;snd('out');buzz([40,40,40])}else snd('ai');
+  if(LB.max&&LB.max>=LB.cur+inc(LB.cur)){setTimeout(()=>{if(LB&&!LB.done&&LB.lead==='ai')myBid(1,true)},450)}}
+ else if(LB.lead){LB.going++;LB.msg=['',`Going once at ${gbp(LB.cur)}…`,`Going twice…`,''][LB.going]||'';if(LB.going===2)LB.msg+=LB.lead==='you'?' it’s yours unless…':' last chance!'}
+ else{LB.going++;if(LB.going>=3){LB.msg='No bids.'}else{LB.cur=r50(Math.max(100,LB.cur*.85));LB.msg=pick(['Come on, who’ll start me at ','Somebody give me ','I’ll take '])+gbp(LB.cur)+'?'}}
+ if(LB.going>=3){hammer();renderLot();return}
+ renderLot();schedTick(LB.going?ri(1300,1700):ri(700,1400));
 }
 function hammer(){
- clearInterval(LBT);const[a,l]=curLot();const c=l.car;
+ clearTimeout(LBT);const[a,l]=curLot();
  if(LB.lead==='you'){
   if(!l.res||LB.cur>=l.res){winLot(l)}
-  else{const ok=chance(LB.cur>=l.res*.92?.7:.35);LB.msg=ok?'Provisional bid: the vendor accepted!':'Provisional bid: the vendor declined. Not sold.';if(ok)winLot(l);else{l.st='unsold'}}
- }else if(LB.lead==='ai'){if(!l.res||LB.cur>=l.res){l.st='sold';l.price=LB.cur;LB.msg='Sold to another bidder.'}else{l.st='unsold';LB.msg='Didn’t make the reserve. Not sold.'}}
- else{l.st='unsold';LB.msg='No bids. Not sold.'}
- LB.done=true;
+  else{const ok=chance(LB.cur>=l.res*.92?.7:.35);LB.msg=ok?'Provisional bid: the vendor accepted!':'Provisional bid: the vendor declined. Not sold.';if(ok)winLot(l);else{l.st='unsold';LB.res='none'}}
+ }else if(LB.lead==='ai'){const b=LB.bd[LB.who];if(!l.res||LB.cur>=l.res){l.st='sold';l.price=LB.cur;LB.msg=`Sold to ${b?b.n+', paddle '+b.p:'another bidder'}.`;LB.res='sold'}else{l.st='unsold';LB.msg='Didn’t make the reserve. Not sold.';LB.res='none'}}
+ else{l.st='unsold';LB.msg='No bids. Not sold.';LB.res='none'}
+ LB.done=true;snd(LB.res==='won'?'win':'ham');if(LB.res==='won')buzz([60,40,120]);
 }
-function winLot(l){const c=l.car;const p=LB.cur;const tr=r10(rnd(70,160)*Math.sqrt(scale(c)));
- if(buy(c,p,[{l:'Buyer’s fee',a:lotFee(S.auc.find(x=>x.id===LB.aid),p)},{l:'Transport',a:tr}],'auction',1)){l.st='won';l.price=p;LB.msg='Sold to you! Hammer price '+gbp(p)+'.'}else{l.st='unsold';LB.msg='You couldn’t complete. Lot re-offered later.'}}
-function myBid(){
- if(!LB||LB.done||LB.lead==='you')return;const[a,l]=curLot();const nx=LB.lead?LB.cur+inc(LB.cur):LB.cur;
+function winLot(l){const c=l.car;const p=LB.cur;const[a]=curLot();const salv=a.t==='salv';const tr=salv?salvRec(l):r10(rnd(70,160)*Math.sqrt(scale(c)));
+ if(buy(c,p,[{l:salv?'CrashBid buyer’s fee':'Buyer’s fee',a:feeOf(a,p)},{l:salv?'Recovery truck':'Transport',a:tr}],salv?'salvage auction, '+l.yard:'auction',1)){l.st='won';l.price=p;LB.msg='Sold to you! Hammer price '+gbp(p)+'.';LB.res='won'}else{l.st='unsold';LB.msg='You couldn’t complete. Lot re-offered later.';LB.res='none'}}
+function myBid(mult=1,auto){
+ if(!LB||LB.done||LB.lead==='you')return;const[a,l]=curLot();const nx=LB.lead?LB.cur+inc(LB.cur)*mult:LB.cur+(mult>1?inc(LB.cur):0);
+ if(auto&&LB.max<nx)return;
  if(held()>=cap()){toast('No space for another car.');return}
- if(!canAfford(nx+fee(nx)+200)){toast('You can’t cover that bid plus fees.');return}
- LB.cur=nx;LB.lead='you';LB.going=0;LB.msg='Your bid!';LB.mine=true;renderLot();
+ if(!canAfford(nx+feeOf(a,nx)+200)){toast('You can’t cover that bid plus fees.');return}
+ LB.cur=nx;LB.lead='you';LB.who=-1;LB.going=0;LB.mine=true;LB.hist.unshift({t:auto?'You (auto-bid)':'You',p:nx,me:1});
+ LB.msg=mult>1?`A jump bid! ${gbp(nx)} with you.`:`${gbp(nx)}, with you!`;snd('bid');buzz(25);
+ if(mult>1)LB.bd.forEach(b=>{if(!b.out&&b.max<nx*1.08&&chance(.5)){b.out=true;LB.hist.unshift({t:`${b.n} shakes their head`,o:1})}});
+ renderLot();schedTick(ri(900,1500));
 }
+function nextPend(){if(!LB||LB.k!=='auc')return null;const a=S.auc.find(x=>x.id===LB.aid);return a&&a.lots.find(x=>x.st==='pending')}
 function renderLot(){
- if(!LB)return;const[a,l]=curLot();const c=l.car;const i=a.lots.indexOf(l)+1;const nx=LB.lead?LB.cur+inc(LB.cur):LB.cur;
- openSheet(`Lot ${i}: ${nm(c)}`,`<div class="hero">${carPic(c,280,true)}</div>
- <div class="small">${full(c)} · ${mi(c.miles)}${c.unw?' <span class="dn">unwarranted</span>':''} · ${c.svc} history · ${known(c).map(f=>f.n).join(', ')||'no declared faults'}</div>
- <div class="bidbox"><div class="small" style="color:#c6ccd3">${LB.lead==='you'?'You’re the highest bidder':LB.lead==='ai'?'Bid against you':'Opening'}</div><div class="cur">${gbp(LB.cur)}</div><div class="going" style="color:${LB.lead==='you'?'var(--y)':'#fff'}">${LB.msg}</div>
- <div class="small" style="color:#c6ccd3;margin-top:4px">Trade guide ${gbp(trade(c))} · fee at this price ${gbp(lotFee(a,LB.cur))}</div></div>
- ${LB.done?`<button class="btn k" data-a="aucback" data-id="${a.id}">Back to catalogue</button>`:`<div class="row"><button class="btn y" style="flex:1;font-size:20px;min-height:56px" data-a="mybid" ${LB.lead==='you'?'disabled':''}>Bid ${gbp(nx)}</button><button class="btn" data-a="aucback" data-id="${a.id}">Drop out</button></div>`}`);
+ if(!LB)return;const[a,l]=curLot();const c=l.car;const salv=a.t==='salv';const i=a.lots.indexOf(l)+1;const nx=LB.lead?LB.cur+inc(LB.cur):LB.cur;
+ const repairs=c.faults.filter(f=>f.known&&!f.fixed).reduce((s,f)=>s+f.c,0);
+ const sale=salv?r50((l.arv||retail(c))*.92):r50(retail(c)*.92);
+ const atP=LB.lead==='you'?LB.cur:nx;const prof=Math.round(sale-atP-feeOf(a,atP)-repairs-(salv?salvRec(l):110)-120);
+ const pop=LB.cur!==LB.shown;LB.shown=LB.cur;
+ const chips=`<div class="bdrs"><span class="bdr me${LB.lead==='you'?' lead':''}"><i>You</i><small>${LB.max?'auto '+gbp(LB.max):'paddle 1'}</small></span>${LB.bd.map((b,k)=>`<span class="bdr${k===LB.who?' lead':''}${b.out?' out':''}"><i>${esc(b.n.split(' ').map(w=>w[0]).join('').slice(0,2))}</i><small>${esc(b.n)} · ${b.p}</small></span>`).join('')}</div>`;
+ const steps=`<div class="gsteps">${['Going once','Going twice','Sold'].map((t,k)=>`<span class="${LB.going>k||LB.done?'on':''}">${t}</span>`).join('')}</div>`;
+ const stamp=LB.done?`<div class="stamp ${LB.res==='won'?'win':LB.res==='sold'?'sold':'none'}">${LB.res==='won'?'SOLD TO YOU!':LB.res==='sold'?'SOLD':'NOT SOLD'}</div>`:'';
+ const nxt=LB.done&&nextPend();
+ openSheet(salv?`CrashBid live: ${nm(c)}`:`Lot ${i}: ${nm(c)}`,`<div class="hero">${carPic(c,280,true)}</div>
+ <div class="small">${full(c)} · ${mi(c.miles)}${c.unw?' <span class="dn">unwarranted</span>':''}${salv?` · <b>Cat ${c.cat}</b> · ${DMG[l.dmg.p].n} · ${l.dmg.run}${l.dmg.keys?'':' · no keys'}`:` · ${c.svc} history · ${known(c).map(f=>f.n).join(', ')||'no declared faults'}`}</div>
+ <div class="rost${salv?' cb':''}${LB.lead==='you'?' you':LB.lead==='ai'?' them':''}">
+  <div class="row" style="align-items:flex-start"><div class="auct">${salv?'💻':'🔨'}</div><div class="bubble">${LB.msg||'…'}</div><button class="sndb" data-a="snd" aria-label="Sound">${S.snd?'🔊':'🔇'}</button></div>
+  <div class="small lbl">${LB.lead==='you'?'You’re the highest bidder':LB.lead==='ai'?'Bid against you':'Opening'}</div>
+  <div class="cur${pop?' pop':''}">${gbp(LB.cur)}</div>
+  ${LB.done?stamp:`<div class="tbar"><i style="animation-duration:${LB.next||1200}ms"></i></div>${steps}`}
+  ${chips}
+  <div class="feed">${LB.hist.slice(0,5).map((h,k)=>`<div class="${h.me?'me':''}${h.o?' o':''}${k===0?' nw':''}">${h.o?h.t:`${h.t} <b>${gbp(h.p)}</b>`}</div>`).join('')||'<div class="o">No bids yet</div>'}</div>
+  <div class="pm ${prof>=0?'g':'r'}">If you win at ${gbp(atP)}: est. profit <b>${prof>=0?'':'−'}${gbp(Math.abs(prof))}</b> <span>after fees${repairs?', repairs':''} and prep</span></div>
+ </div>
+ ${LB.done?`<div class="row">${nxt?`<button class="btn y" style="flex:1;min-height:52px" data-a="lot" data-id="${a.id}" data-v="${nxt.id}">Next lot ›</button>`:''}<button class="btn${nxt?'':' k'}" style="${nxt?'':'flex:1;'}min-height:52px" data-a="aucback" data-id="${a.id}">${salv?'Back to CrashBid':'Back to catalogue'}</button></div>`:
+ `<div class="bidrow"><button class="btn y bigbid" data-a="mybid" ${LB.lead==='you'?'disabled':''}>${LB.lead==='you'?'You’re winning':'Bid '+gbp(nx)}</button><button class="btn jump" data-a="jbid" ${LB.lead==='you'?'disabled':''}>Jump<br><b>${gbp(LB.lead?LB.cur+inc(LB.cur)*2:LB.cur+inc(LB.cur))}</b></button></div>
+ <div class="row" style="margin-top:8px"><input class="num" id="autoin" inputmode="numeric" placeholder="Auto-bid up to £" value="${LB.max||''}" aria-label="Auto-bid limit" style="flex:1"><button class="btn" data-a="setauto">${LB.max?'Update':'Set'} auto-bid</button><button class="btn" data-a="aucback" data-id="${a.id}">Drop out</button></div>`}`);
 }
-function leaveLot(silent){if(!LB)return;clearInterval(LBT);if(!LB.done){const[a,l]=curLot();if(LB.lead==='you'){hammer()}else{LB.lead=LB.lead;autoRun()}}LB=null;if(!silent)render()}
-function autoRun(){let g=0;while(!LB.done&&g<500){g++;const[a,l]=curLot();const nx=LB.cur+inc(LB.cur);const keen=l.ais.filter(m=>m>=(LB.lead?nx:LB.cur));const others=LB.lead==='ai'?keen.length-1:keen.length;if(others>0){if(LB.lead)LB.cur=nx;LB.lead='ai';LB.going=0}else{LB.going++}if(LB.going>=3)hammer()}}
+function leaveLot(silent){if(!LB)return;clearTimeout(LBT);if(!LB.done){if(LB.lead==='you'){hammer()}else{autoRun()}}LB=null;if(!silent)render()}
+function autoRun(){let g=0;while(!LB.done&&g<500){g++;const[a,l]=curLot();const nx=LB.lead?LB.cur+inc(LB.cur):LB.cur;const keen=LB.bd.filter((b,i)=>!b.out&&i!==LB.who&&b.max>=nx);if(keen.length){const b=pick(keen);LB.cur=nx;LB.lead='ai';LB.who=LB.bd.indexOf(b);LB.going=0}else{LB.going++}if(LB.going>=3)hammer()}}
 function pickEst(k,l,a){
  const c=l.car;if(!c)return null;let buy,fees;
  if(k==='priv'){if(l.gone||l.dead)return null;buy=r50((l.min+l.ask)/2);fees=r10(20+l.miles*.5)+20}
@@ -2729,7 +2840,7 @@ const A={
  endDay:()=>{closeSheet();endDay()},
  car:id=>openCar(+id),prv:id=>openPriv(+id),trd:id=>openTrade(+id),onl:id=>openOnline(+id),auc:id=>openAuc(+id),
  vis:id=>openVis(+id),
- lot:(a,l)=>startLot(+a,+l),mybid:()=>myBid(),aucback:id=>{leaveLot(true);openAuc(+id);render()},
+ lot:(a,l)=>startLot(+a,+l),mybid:()=>myBid(),aucback:id=>{leaveLot(true);if(+id<0){closeSheet();render()}else{openAuc(+id);render()}},
  s_prov:id=>{const c=S.stock.find(x=>x.id===+id);if(!c||!c.prov||c.prov.chk)return;const k=provCost(c);if(S.cash<k){toast('Not enough cash.');return}S.cash-=k;S.week.out+=k;c.costs.push({l:'Provenance check',a:k});c.prov.chk=true;if(c.prov.fake){toast(`The expert's verdict: the “${c.prov.n}” story doesn't stand up. The paperwork is forged, so the premium's gone.`);log(`Provenance check on the ${full(c)}: the famous history is fake.`)}else{toast(`Verified! The ${full(c)} really is: ${c.prov.n}. Customers will pay the full premium.`);log(`Provenance verified on the ${full(c)}: ${c.prov.n}.`)}if(c.st==='stock'&&c.ask)c.ask=charm(retail(c)*priceM());after()},
  s_hpi:id=>{const c=S.stock.find(x=>x.id===+id);hpiCheck(c);if(c.fin>0&&!c.finFlag){c.finFlag=true;S.dec.push({id:nid(),t:'fin',car:c.id,amt:c.fin})}after()},
  s_valet:id=>{const c=S.stock.find(x=>x.id===+id);if(valetCost(c))addCost(c,'Valet',valetCost(c));c.valeted=true;c.cond.i=Math.min(5,c.cond.i+(S.staff.valeter&&S.staff.valeter.trait==='Perfectionist'?2:1));toast('Valeted. It looks a different car.');after()},
@@ -2815,7 +2926,9 @@ const A={
  pbuy:id=>{const p=S.picks.find(x=>x.id===+id);if(!p)return;const lim=(p.k==='online'||p.k==='lot')?num('#bm'+p.id):0;const r=buyerBuy(p,lim);toast(r);log(r);if(!/wouldn’t|Not enough|No space|Couldn’t/.test(r))S.picks=S.picks.filter(x=>x!==p);render()},
  cotw:id=>{S.cotw=S.cotw===+id?null:+id;toast(S.cotw?'Car of the Week: in the spotlight on your forecourt.':'Car of the Week cleared.');after()},
  slv:id=>openSalv(+id),imp:id=>openImp(+id),
- slvbuy:id=>{const l=S.salv.find(x=>x.id===+id);if(l&&buy(l.car,l.price,[{l:'Recovery truck',a:150}],'salvage, '+l.yard,1)){S.salv=S.salv.filter(x=>x!==l);toast('Bought. The recovery truck brings it tomorrow.');closeSheet();render()}},
+ slvbid:id=>{const l=S.salv.find(x=>x.id===+id);if(!l)return;const p=num('#maxin');const cur=onlineCur(l);if(!(p>cur)){toast('Your maximum must be above the current bid.');return}if(!canAfford(p+salvFee(p)+salvRec(l))){toast('You couldn’t pay for that if you won.');return}l.my=p;toast(p>l.ai?'You’re the highest bidder.':'Outbid straight away by another bidder’s maximum.');SH();render()},
+ slvlive:id=>startSalv(+id),snd:()=>{S.snd=!S.snd;save();renderLot()},jbid:()=>myBid(2),setauto:()=>{if(!LB)return;const v=num('#autoin');LB.max=v>0?v:0;toast(v>0?`Auto-bid on up to ${gbp(v)}.`:'Auto-bid off.');if(LB.lead==='ai'&&LB.max>=LB.cur+inc(LB.cur))myBid(1,true);renderLot()},
+ slvbuy_old:id=>{const l=S.salv.find(x=>x.id===+id);if(l&&buy(l.car,l.price,[{l:'Recovery truck',a:150}],'salvage, '+l.yard,1)){S.salv=S.salv.filter(x=>x!==l);toast('Bought. The recovery truck brings it tomorrow.');closeSheet();render()}},
  impbuy:id=>{const l=S.imps.find(x=>x.id===+id);if(!l)return;const o=IMPORIG[l.origin];const c=l.car;c.imp=l.origin;
   if(buy(c,l.price,[{l:'Shipping from '+l.origin,a:l.ship},{l:'Import duty & VAT',a:l.tax},{l:'UK registration',a:l.reg}],'import from '+l.origin,ri(o.d[0],o.d[1]))){S.imps=S.imps.filter(x=>x!==l);toast(`Bought. It arrives around ${sdate(c.arr)}.`);closeSheet();render()}else delete c.imp},
  s_auc:(id,v)=>{const c=S.stock.find(x=>x.id===+id);const a=S.auc.find(x=>x.day>S.day&&(x.t==='value'||x.t==='main'));if(!c||!a)return;S.cash-=40;S.week.out+=40;c.costs.push({l:'Auction entry fee',a:40});c.st='auction';c.aucDay=a.day;c.aucRes=+v;toast(`Entered for ${sdate(a.day)}.`);log(`Entered the ${full(c)} in the ${sdate(a.day)} auction.`);after()},
@@ -2899,7 +3012,7 @@ function findCar(id){
  let c=S.stock.find(x=>x.id===id);if(c)return{c,where:c.st==='transit'?'in transit':'your stock'};
  for(const l of S.priv)if(!l.gone&&l.car.id===id)return{c:l.car,where:'private seller'};
  for(const l of S.trade)if(l.car.id===id)return{c:l.car,where:'trade stock'};
- for(const l of S.online)if(l.car.id===id)return{c:l.car,where:'online auction'};
+ for(const l of S.online)if(l.car.id===id)return{c:l.car,where:'online auction'};for(const l of S.salv)if(l.car.id===id)return{c:l.car,where:'CrashBid salvage'};
  for(const a of S.auc)for(const lot of a.lots)if(lot.st==='pending'&&lot.car.id===id)return{c:lot.car,where:'auction '+sdate(a.day)};
  return null}
 function openFind(qid){SH=()=>{const q=S.src.find(x=>x.id===qid);if(!q){closeSheet();return}
@@ -2912,10 +3025,15 @@ function openFind(qid){SH=()=>{const q=S.src.find(x=>x.id===qid);if(!q){closeShe
  const rows=all.map(([c,w,p])=>[c,w,p,fit(c,q)]).filter(r=>r[3]>0||(q.crit.mk?r[0].mk===q.crit.mk:grp(r[0])===q.crit.grp)).sort((a,b)=>b[3]-a[3]||a[2]-b[2]).slice(0,30);
  openSheet('Offer a car to '+q.name.split(' ')[0],`<p style="margin:0">Wants <b>${critText(q)}</b> and will pay <b>${gbp(q.budget)}</b>.</p>
  ${rows.length?rows.map(([c,w,p,f])=>`<div class="card"><div class="row">${carPic(c,110)}<div style="flex:1"><b>${full(c)}</b><div class="small mute">${mi(c.miles)} · ${c.gear} · ${w} · ${gbp(p)}${w==='your stock'?'':' to buy'}</div><span class="tag ${f===2?'y':''}">${f===2?'Exact match':f===1?'Close':'Long shot'}</span></div></div><button class="btn ${f===2?'y':''}" style="margin-top:8px;width:100%" data-a="qoffer" data-id="${q.id}" data-v="${c.id}">Offer this one</button></div>`).join(''):'<div class="empty">Nothing similar on sale right now. Check again after the next day.</div>'}`)};SH()}
-function openSalv(id){SH=()=>{const l=S.salv.find(x=>x.id===id);if(!l){closeSheet();return}const c=l.car;
- openSheet(full(c),`${details(c)}<div class="card"><div class="row"><span class="price">${gbp(l.price)}</span><span class="small mute">${l.yard} · Category ${c.cat} · sold as seen</span></div>
- <p class="small" style="margin:8px 0">Repaired value roughly ${gbp(r50(retail(c)+c.faults.filter(f=>f.known&&!f.fixed).reduce((a,f)=>a+f.c*1.15,0)))} retail. Known repairs ${gbp(c.faults.filter(f=>f.known).reduce((a,f)=>a+f.c,0))} before discounts. There may be more damage you can’t see.</p>
- <button class="btn y" data-a="slvbuy" data-id="${id}">Buy now (+ recovery truck £150)</button></div>`)};SH()}
+function openSalv(id){SH=()=>{const l=S.salv.find(x=>x.id===id);if(!l){closeSheet();return}const c=l.car;const d=l.dmg;const cur=onlineCur(l);const live=l.end===S.day;
+ const row=(a,b)=>`<tr><td class="mute">${a}</td><td><b>${b}</b></td></tr>`;
+ openSheet(full(c),`${details(c)}<div class="card cbhead"><div class="row"><b class="cblogo">Crash<span>Bid</span></b><span class="small" style="flex:1">${l.yard} · ${l.dist} miles away</span></div>
+ <table class="cbt">${row('Category',c.cat==='S'?'Cat S (structural)':'Cat N (non-structural)')}${row('Primary damage',DMG[d.p].n)}${row('Secondary damage',d.s?DMG[d.s].n:'None')}${row('Run status',d.run)}${row('Keys',d.keys?'Yes':'No')}${row('Odometer',c.unw?'<span class="dn">Not actual</span>':'Actual')}${row('Est. repair cost',gbp(r50(l.est*.85))+' – '+gbp(r50(l.est*1.35)))}${row('Value once repaired',gbp(l.arv)+' (Cat '+c.cat+')')}</table></div>
+ <div class="card"><div class="row"><span class="price">${gbp(cur)}</span><span class="small mute">current bid · ${live?'<b class="dn">live sale today</b>':'sale '+fdate(l.end)}</span></div>
+ ${l.my?`<p class="small" style="margin:6px 0">Your maximum: <b>${gbp(l.my)}</b> · ${l.my>l.ai?'<b style="color:var(--g)">you’re winning</b>':'<b class="dn">outbid</b>'}</p>`:''}
+ ${live?`<button class="btn y" style="width:100%;min-height:54px;font-size:19px;margin:6px 0" data-a="slvlive" data-id="${id}">Join the live sale now</button>`:''}
+ <div class="row" style="margin-top:8px"><input class="num" id="maxin" inputmode="numeric" value="${r50(Math.max(cur+inc(cur),l.my+inc(l.my||cur)))}" aria-label="Maximum bid"><button class="btn${live?'':' y'}" data-a="slvbid" data-id="${id}">${live?'Set auto-bid limit':'Place maximum bid'}</button></div>
+ <p class="small mute">Fees: buyer’s fee ${gbp(salvFee(cur))} at this price, recovery truck ${gbp(salvRec(l))}. Sold as seen: there may be more damage than the photos show.</p></div>`)};SH()}
 function openImp(id){SH=()=>{const l=S.imps.find(x=>x.id===id);if(!l){closeSheet();return}const c=l.car;const tot=l.price+l.ship+l.tax+l.reg;const o=IMPORIG[l.origin];
  openSheet(full(c),`${details(c,{hist:false})}<div class="card"><b>Landed cost from ${l.origin}</b><table style="margin-top:6px"><tr><td>Car</td><td class="n">${gbp(l.price)}</td></tr><tr><td>Shipping</td><td class="n">${gbp(l.ship)}</td></tr><tr><td>${gy()-c.year>=30?'Import VAT (5%, historic)':'Import duty (10%) and VAT (20%)'}</td><td class="n">${gbp(l.tax)}</td></tr><tr><td>UK registration</td><td class="n">${gbp(l.reg)}</td></tr><tr><th>Total</th><th class="n">${gbp(tot)}</th></tr></table>
  <p class="small mute" style="margin:8px 0">Arrives in ${o.d[0]}–${o.d[1]} days. It takes up a space while it’s on the way.</p>${S.prem<1?'<p class="small">Imports open up once you move to a small forecourt.</p>':`<button class="btn y" data-a="impbuy" data-id="${id}">Buy and ship it</button>`}</div>`)};SH()}
