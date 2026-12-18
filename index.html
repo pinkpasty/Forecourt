@@ -329,6 +329,9 @@ details.more{margin-top:10px;background:var(--card,#fff);border:1px solid var(--
 details.more summary{font-weight:700;cursor:pointer;padding:4px 0}
 details.more .bdr i{background:#3a414a}details.more .bdr small{color:#555}
 details.more .feed{background:#f1f2f3}details.more .feed div{color:#333}details.more .feed div.me{color:#9a6b00}details.more .feed div.o{color:#888}
+
+.bld.room{height:auto!important;aspect-ratio:16/9;background-size:cover;background-position:center;background-color:#555;filter:none!important}
+.bld.room .rname{position:absolute;left:50%;top:6%;transform:translateX(-50%);background:#16191e;color:var(--y);font:800 15px/1 'Barlow Condensed',Barlow,sans-serif;letter-spacing:1.5px;text-transform:uppercase;padding:6px 12px;border-radius:4px;box-shadow:0 3px 8px rgba(0,0,0,.45);border:1px solid rgba(245,197,24,.5);white-space:nowrap;max-width:80%;overflow:hidden;text-overflow:ellipsis}
 @media (prefers-reduced-motion:reduce){.walker,.walker *,.bay.arr>.car,.atcar.br{animation:none!important}.walker{display:none}}
 
 .stamp{position:fixed;left:50%;top:40%;transform:translate(-50%,-50%) rotate(-8deg);z-index:80;background:rgba(20,22,26,.92);border:5px solid var(--y);border-radius:14px;padding:14px 30px;text-align:center;color:#fff;animation:stamp 1.9s ease forwards;pointer-events:none}
@@ -2223,7 +2226,13 @@ function pavement(){const w=S.wx?S.wx.t:'';const ph=dayPhase();const wet=w==='Ra
  if(st.mechanic&&!S.stock.some(c=>inWk(c)))o+=`<span class="staffer" style="left:12%">${staffFig('mechanic')}</span>`;
  return `<div class="pave" aria-hidden="true">${o}</div>`}
 
-function hallScene(){const p=Math.min(3,S.prem||0);const nm=esc((S.name||'Your dealership').toUpperCase()).slice(0,28);const fs=nm.length>20?5.5:nm.length>14?7:9;const fit=(W,f)=>nm.length*f*.6>W?` textLength="${W}" lengthAdjust="spacingAndGlyphs"`:'';
+const ROOMV=[[0,[],'l0'],[0,['signage'],'l0-signage'],
+ [1,[],'l1'],[1,['led'],'l1-led'],[1,['plants'],'l1-plants'],[1,['led','plants'],'l1-led-plants'],[1,['lounge'],'l1-lounge'],
+ [2,[],'l2'],[2,['led'],'l2-led'],[2,['plants'],'l2-plants'],[2,['led','plants'],'l2-led-plants'],[2,['turntable'],'l2-turntable'],[2,['cafe'],'l2-cafe'],[2,['ext'],'l2-ext'],[2,['led','plants','turntable','cafe'],'l2-full'],
+ [3,[],'l3'],[3,['led'],'l3-led'],[3,['plants'],'l3-plants'],[3,['vip'],'l3-vip'],[3,['led','plants','vip','turntable'],'l3-full']];
+const ROOMHAS=new Set(['l0','l0-signage','l1','l1-led','l1-led-plants','l1-lounge']);
+function roomImg(){const p=Math.min(3,S.prem||0);let best=null;for(const[l,req,f]of ROOMV){if(l!==p||!ROOMHAS.has(f))continue;if(!req.every(k=>S.up&&S.up[k]))continue;if(!best||req.length>=best[0])best=[req.length,f]}return best&&best[1]}
+function hallScene(){const ri_=roomImg();if(ri_)return `<div class="bld room" style="background-image:url('rooms/${ri_}.jpg')"><span class="rname">${esc(S.name||'Your dealership')}</span></div>`;const p=Math.min(3,S.prem||0);const nm=esc((S.name||'Your dealership').toUpperCase()).slice(0,28);const fs=nm.length>20?5.5:nm.length>14?7:9;const fit=(W,f)=>nm.length*f*.6>W?` textLength="${W}" lengthAdjust="spacingAndGlyphs"`:'';
  const svg=b=>`<svg class="bld" viewBox="0 0 400 130" preserveAspectRatio="xMidYMax slice" aria-hidden="true">${b}</svg>`;
  if(p===0){// lock-up: breeze blocks, open roller shutter, bare tube, concrete
   let blocks='';for(let r=0;r<11;r++){const y=r*11;for(let c=-1;c<16;c++){const x=c*28+(r%2?14:0);blocks+=`<rect x="${x}" y="${y}" width="27" height="10" fill="${['#a3a6a8','#9c9fa2','#a8aaac'][(r*3+c)%3]}"/>`}}
