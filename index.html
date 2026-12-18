@@ -2228,9 +2228,9 @@ function pavement(){const w=S.wx?S.wx.t:'';const ph=dayPhase();const wet=w==='Ra
 
 const ROOMV=[[0,[],'l0'],[0,['signage'],'l0-signage'],
  [1,[],'l1'],[1,['led'],'l1-led'],[1,['plants'],'l1-plants'],[1,['led','plants'],'l1-led-plants'],[1,['lounge'],'l1-lounge'],
- [2,[],'l2'],[2,['led'],'l2-led'],[2,['plants'],'l2-plants'],[2,['led','plants'],'l2-led-plants'],[2,['turntable'],'l2-turntable'],[2,['cafe'],'l2-cafe'],[2,['ext'],'l2-ext'],[2,['led','plants','turntable','cafe'],'l2-full'],
+ [2,[],'l2'],[2,['led'],'l2-led'],[2,['plants'],'l2-plants'],[2,['led','plants'],'l2-led-plants'],[2,['turntable'],'l2-turntable'],[2,['cafe'],'l2-cafe'],[2,['ext'],'l2-ext'],[2,['plants','turntable','cafe','ext'],'l2-full'],
  [3,[],'l3'],[3,['led'],'l3-led'],[3,['plants'],'l3-plants'],[3,['vip'],'l3-vip'],[3,['led','plants','vip','turntable'],'l3-full']];
-const ROOMHAS=new Set(['l0','l0-signage','l1','l1-led','l1-led-plants','l1-lounge']);
+const ROOMHAS=new Set(['l0','l0-signage','l1','l1-led','l1-led-plants','l1-lounge','l2-led','l2-plants','l2-turntable','l2-cafe','l2-ext','l2-full']);
 function roomImg(){const p=Math.min(3,S.prem||0);let best=null;for(const[l,req,f]of ROOMV){if(l!==p||!ROOMHAS.has(f))continue;if(!req.every(k=>S.up&&S.up[k]))continue;if(!best||req.length>=best[0])best=[req.length,f]}return best&&best[1]}
 function hallScene(){const ri_=roomImg();if(ri_)return `<div class="bld room" style="background-image:url('rooms/${ri_}.jpg')"><span class="rname">${esc(S.name||'Your dealership')}</span></div>`;const p=Math.min(3,S.prem||0);const nm=esc((S.name||'Your dealership').toUpperCase()).slice(0,28);const fs=nm.length>20?5.5:nm.length>14?7:9;const fit=(W,f)=>nm.length*f*.6>W?` textLength="${W}" lengthAdjust="spacingAndGlyphs"`:'';
  const svg=b=>`<svg class="bld" viewBox="0 0 400 130" preserveAspectRatio="xMidYMax slice" aria-hidden="true">${b}</svg>`;
