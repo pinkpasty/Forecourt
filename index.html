@@ -2784,7 +2784,7 @@ function openVis(id){SH=()=>{const v=S.vis.find(x=>x.id===id);if(!v){closeSheet(
  if(v.stage==='res')act=`<button class="btn y" data-a="v_res" data-id="${id}" data-v="take">Take a ${gbp(v.price>20000?500:200)} deposit and hold it</button><button class="btn" data-a="v_res" data-id="${id}" data-v="now">I need payment today</button>`;
  if(v.stage==='px'){const tg=trade(v.px);act=`${pxPanel(v)}${v.pxCounter?`<button class="btn y" data-a="v_pxok" data-id="${id}">Agree ${gbp(v.pxCounter)} for it</button>`:''}<div class="row" style="width:100%"><input class="num" id="pxin" inputmode="numeric" value="${r50(tg*.9)}" aria-label="Part-exchange allowance"><button class="btn k" data-a="v_px" data-id="${id}">Offer this allowance</button></div><div class="row">${[.8,.9,1,1.1].map(k=>`<button class="chip" data-a="v_pxq" data-id="${id}" data-v="${r50(tg*k)}">${gbp(r50(tg*k))}</button>`).join('')}</div><button class="btn r" data-a="v_pxno" data-id="${id}">I don’t want it: cash deal only</button>`}
  if(v.stage==='fin')act=`<button class="btn y" data-a="v_fin" data-id="${id}" data-v="check">Run a credit check</button><button class="btn" data-a="v_fin" data-id="${id}" data-v="cash">Cash or transfer only, sorry</button>`;
- if(v.stage==='warr')act=`<button class="btn y" data-a="v_w" data-id="${id}" data-v="3">Offer 3-month warranty (£149)</button><button class="btn y" data-a="v_w" data-id="${id}" data-v="12">Offer 12-month warranty (£399)</button><button class="btn" data-a="v_w" data-id="${id}" data-v="0">Skip, just do the paperwork</button>`;
+ if(v.stage==='warr')act=`<button class="btn y" data-a="v_w" data-id="${id}" data-v="3">Offer 3-month warranty (£149)</button><button class="btn y" data-a="v_w" data-id="${id}" data-v="12">Offer 12-month warranty (£399)</button><button class="btn" data-a="v_w" data-id="${id}" data-v="f3">Include free 3-month warranty (costs you £65)</button><button class="btn" data-a="v_w" data-id="${id}" data-v="f12">Include free 12-month warranty (costs you £170)</button><button class="btn" data-a="v_w" data-id="${id}" data-v="0">Skip, just do the paperwork</button>`;
  if(v.stage==='sold'||v.stage==='gone')act=`<button class="btn k" data-a="close">Done</button>`;
  openSheet(v.name,`${c?`<div class="card lc" style="cursor:default">${carPic(c,120)}<div><div class="t">${full(c)}</div><div class="m">Asking ${gbp(c.ask)} · cost to you ${gbp(costOf(c))}</div></div></div>`:''}
  <div class="small mute">${P.n} · ${v.ret?'returning customer':'walk-in'}</div>
@@ -2854,8 +2854,9 @@ function confetti(){const box=document.createElement('div');box.className='confe
  for(let i=0;i<46;i++){const p=document.createElement('i');p.style.left=rnd(0,100)+'%';p.style.background=pick(cols);p.style.animationDelay=rnd(0,.5)+'s';p.style.animationDuration=rnd(1.6,2.6)+'s';p.style.transform=`rotate(${ri(0,360)}deg)`;box.appendChild(p)}
  document.body.appendChild(box);setTimeout(()=>box.remove(),3200)}
 function vW(v,m){const c=S.stock.find(x=>x.id===v.car);if(!c)return;
- let w=null;
- if(m>0){const pr=m===3?149:399,cost=m===3?65:170;v.chat.push(['me',`Would you like a ${m}-month warranty for ${gbp(pr)}?`]);
+ let w=null;const fr=typeof m==='string'&&m[0]==='f';if(fr)m=+m.slice(1);else m=+m;
+ if(fr){const cost=m===3?65:170;w={m,p:0,c:cost,free:1};v.chat.push(['me',`I’ll include a ${m}-month warranty free of charge.`]);v.chat.push(['them','Oh, that’s good of you. Thanks!'])}
+ else if(m>0){const pr=m===3?149:399,cost=m===3?65:170;v.chat.push(['me',`Would you like a ${m}-month warranty for ${gbp(pr)}?`]);
   const pa={cautious:[.7,.5],friendly:[.45,.3],impulsive:[.4,.25],haggler:[.25,.12],kicker:[.2,.1]}[v.p][m===3?0:1];
   if(chance(pa)){w={m,p:pr,c:cost};v.chat.push(['them','Yes, go on. Peace of mind.'])}else v.chat.push(['them','No thanks, I’ll take my chances.'])}
  const pxa=v.px&&v.pxAllow!=null?v.pxAllow:0;
@@ -2865,7 +2866,7 @@ function vW(v,m){const c=S.stock.find(x=>x.id===v.car);if(!c)return;
  if(v.collect){S.cash-=v.dep;S.week.inc-=v.dep}
  if(pxa||(v.px&&v.pxAllow!=null)){S.cash-=pxa;S.week.inc-=pxa;takePX(v.px,pxa)}
  if(!AUTO)celebrate('SOLD',`${r.profit>=0?'+':''}${gbp(r.profit)} profit`);
- v.stage='sold';v.done=true;v.chat.push(['sys',`Sold for ${gbp(v.price)}${w?` + ${m}-month warranty`:''}${v.comm?` + ${gbp(v.comm)} finance commission`:''}${pxa?`, with their ${v.px.md} taken in at ${gbp(pxa)}`:''}. ${r.profit>=0?'Profit':'Loss'} on this car: <b>${gbp(r.profit)}</b>.`]);
+ v.stage='sold';v.done=true;v.chat.push(['sys',`Sold for ${gbp(v.price)}${w?` + ${m}-month warranty${w.free?` (free, cost you ${gbp(w.c)})`:''}`:''}${v.comm?` + ${gbp(v.comm)} finance commission`:''}${pxa?`, with their ${v.px.md} taken in at ${gbp(pxa)}`:''}. ${r.profit>=0?'Profit':'Loss'} on this car: <b>${gbp(r.profit)}</b>.`]);
  checkGoals()}
 
 /* decisions */
@@ -2952,7 +2953,7 @@ const A={
  v_ctr:id=>{const v=S.vis.find(x=>x.id===+id);vCtr(v,num('#ctr'));after()},
  v_ctrq:(id,p)=>{const v=S.vis.find(x=>x.id===+id);vCtr(v,+p);after()},
  v_bye:id=>{const v=S.vis.find(x=>x.id===+id);v.chat.push(['me','Sorry, I can’t help you today.']);v.chat.push(['sys',`${v.name} leaves.`]);v.stage='gone';v.done=true;if(chance(.15))S.returns.push({day:S.day+ri(1,4),v:JSON.parse(JSON.stringify(v))});after()},
- v_w:(id,m)=>{const v=S.vis.find(x=>x.id===+id);vW(v,+m);after()},
+ v_w:(id,m)=>{const v=S.vis.find(x=>x.id===+id);vW(v,m);after()},
  qacc:id=>{const q=S.src.find(x=>x.id===+id);q.st='active';S.cash+=q.dep;log(`Took on ${q.name}’s sourcing job: ${critText(q)}, up to ${gbp(q.budget)}.`);render()},
  qdec:id=>{const q=S.src.find(x=>x.id===+id);q.st='gone';render()},
  qdel:(id,cid)=>{const q=S.src.find(x=>x.id===+id);const c=S.stock.find(x=>x.id===+cid);if(!c||c.st!=='stock'){toast('That car isn’t ready yet.');return}const r=sell(c,q.budget-q.dep,q.name,{disc:true});r.price=q.budget;q.st='done';S.st.src++;S.rep=clamp(S.rep+3,0,100);log(`Delivered ${q.name}’s ${nm(c)}. Sourcing job complete.`);toast(`Job done: ${gbp(r.profit+q.dep)} profit including the deposit.`);r.profit+=q.dep;S.st.profit+=q.dep;checkGoals();render()},
