@@ -441,7 +441,7 @@ details.more .feed{background:#f1f2f3}details.more .feed div{color:#333}details.
 <nav id="nav"></nav>
 
 <script>
-const BUILD='20261218-1550';
+const BUILD='20261218-1625';
 (function(){if(location.protocol!=='https:')return;let busy=0;const chk=()=>{if(busy)return;busy=1;fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{busy=0;const m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD){try{save()}catch(e){}location.replace(location.pathname+'?v='+m[1])}}).catch(()=>{busy=0})};addEventListener('load',()=>setTimeout(chk,1500));document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();
 
 {
@@ -1205,9 +1205,9 @@ const PREM=[
 {n:'Showroom & forecourt',cap:22,rent:1250,ins:300,cost:25000,rep:50,sales:25,maxT:4,vmax:70000,bud:[3500,45000],od:15000},
 {n:'Prestige showroom',cap:40,rent:3200,ins:700,cost:75000,rep:70,sales:70,maxT:5,vmax:400000,bud:[8000,180000],od:40000}];
 const BRANCH={cost:45000,rep:60,cap:20,rent:1400,ins:320};
-const STAFF={buyer:{n:'Stock buyer',w:450,d:'Goes through the auctions, ads and trade lists every morning, suggests the best deals and buys them for you.'},valeter:{n:'Valeter',w:380,d:'Free valets, and new arrivals get valeted automatically.'},mechanic:{n:'Workshop mechanic',w:650,d:'Free inspections and MOTs, cheaper and quicker repairs.'},sales:{n:'Salesperson',w:520,d:'More customers through the door, and they pay a little more.'}};
-const TRAITS={buyer:['Sharp negotiator','Careful','Steady'],valeter:['Perfectionist','Lazy','Steady'],mechanic:['Meticulous','Sloppy','Steady'],sales:['Star closer','Pushy','Steady']};
-const TDESC={'Sharp negotiator':'Gets sellers down further, so you pay less.',Careful:'Always runs a history check and an inspection before buying.',Perfectionist:'Valets lift the interior by two grades.',Lazy:'Sometimes skips the morning valets.',Steady:'Reliable. No surprises.',Meticulous:'Inspections find almost everything.',Sloppy:'Cheap, but some repairs come back.','Star closer':'Customers pay noticeably more. Will want pay rises.',Pushy:'Squeezes extra out of deals, but reviews suffer.'};
+const STAFF={buyer:{n:'Stock buyer',w:450,d:'Goes through the auctions, ads and trade lists every morning, suggests the best deals and buys them for you.'},valeter:{n:'Valeter',w:380,d:'Free valets, and new arrivals get valeted automatically.'},mechanic:{n:'Workshop mechanic',w:650,d:'Free inspections and MOTs, cheaper and quicker repairs.'},sales:{n:'Salesperson',w:520,d:'More customers through the door, and they pay a little more.'},prep:{n:'Prep manager',w:420,d:'Every morning, gets new cars ready: history check, inspection, MOT, repairs and valet, then prices them, photographs them, lists them online and puts them on sale.'}};
+const TRAITS={buyer:['Sharp negotiator','Careful','Steady'],valeter:['Perfectionist','Lazy','Steady'],mechanic:['Meticulous','Sloppy','Steady'],sales:['Star closer','Pushy','Steady'],prep:['Thorough','Quick','Steady']};
+const TDESC={'Sharp negotiator':'Gets sellers down further, so you pay less.',Careful:'Always runs a history check and an inspection before buying.',Perfectionist:'Valets lift the interior by two grades.',Lazy:'Sometimes skips the morning valets.',Steady:'Reliable. No surprises.',Meticulous:'Inspections find almost everything.',Sloppy:'Cheap, but some repairs come back.','Star closer':'Customers pay noticeably more. Will want pay rises.',Pushy:'Squeezes extra out of deals, but reviews suffer.',Thorough:'Also gives every car a service, so buyers pay a bit more.',Quick:'Skips the workshop inspection, so cars reach the forecourt sooner but hidden faults get missed.'};
 function genCands(){const o={};for(const k in STAFF){o[k]=[0,1,2].map(()=>{const t=pick(TRAITS[k]);const sk=t==='Star closer'?5:(t==='Sloppy'||t==='Lazy')?ri(1,3):ri(2,4);return{name:person(),skill:sk,trait:t,w:r10(STAFF[k].w*(.7+.12*sk)*((t==='Sloppy'||t==='Lazy')?.85:1))}})}return o}
 const UPG=[{k:'coffee',n:'Coffee machine',c:400,p:0,d:'Customers stay patient for one more round of haggling.'},{k:'signage',n:'Flags, bunting & signage',c:800,p:0,d:'More passing trade stops in.'},{k:'cctv',n:'CCTV & bollards',c:1200,p:0,d:'Cuts forecourt theft risk by 80%.'},{k:'tracker',n:'Trackers & key safe',c:700,p:0,d:'If a car is stolen, police usually find it within a couple of days. It comes back with some damage to repair.'},{k:'guard',n:'Overnight security patrol',c:3500,p:1,d:'A patrol watches the site every night. Stops thefts and vandalism completely.'},{k:'studio',n:'Photo studio',c:1500,p:1,d:'Listed cars pull in 25% more enquiries.'},{k:'valetbay',n:'Valet bay',c:2500,p:1,d:'Halves the cost of valets.'},{k:'lounge',n:'Customer lounge',c:3000,p:1,d:'Customers pay about 1% more and review you better.'},{k:'ramp',n:'Two-post vehicle ramp',c:6000,p:1,d:'Workshop jobs a day quicker; inspections more thorough.'},
 {k:'plants',big:1,n:'Landscaping & planters',c:5000,p:1,d:'Trees and planters out front. A few more people stop by, and reviews are a little kinder.'},
@@ -1281,7 +1281,7 @@ function migrate(){
  if(!S.cands)S.cands=genCands();
  for(const r of S.reviews||[])if(!r.id)r.id=nid();
  if(!S.diff)S.diff='normal';
- if(S.cands&&!S.cands.buyer)S.cands.buyer=genCands().buyer;
+ if(S.cands&&!S.cands.buyer)S.cands.buyer=genCands().buyer;if(S.cands&&!S.cands.prep)S.cands.prep=genCands().prep;if(S.staff&&S.staff.prep===undefined)S.staff.prep=null;
  if(!S.prepMode)S.prepMode='hold';
  if(!S.seen){S.seen={};for(const r of S.sold||[])if(r.car)S.seen[r.car.mk+'|'+r.car.md]=1}
  if(!S.shady)S.shady=[];if(!S.hot)S.hot=[];
@@ -1709,7 +1709,18 @@ function vatCheck(){
 /* ---------- customers ---------- */
 function pickPers(){let r=R();for(const[k,w]of PW){if((r-=w)<0)return k}return 'friendly'}
 function budget(){const[a,b]=PREM[S.prem].bud;return r50(Math.exp(rnd(Math.log(a),Math.log(b)))*(S.up.vip&&S.prem>=3?1.15:1))}
-function genVisitors(){
+function prepTick(){const pm=S.staff.prep;if(!pm)return;const T=toast,Af=after;toast=()=>{};after=()=>{};let n=0,on=[];
+ try{for(const c of S.stock.slice()){if(c.st!=='stock'||!c.hold||c.rare||inWk(c))continue;const id=String(c.id);n++;
+  if(!c.hpi)A.s_hpi(id);if(c.shady&&c.shady.known)continue;
+  if(!c.insp&&pm.trait!=='Quick')A.s_insp(id);
+  if(c.motM!=null&&(c.motM<6||c.motFail))A.s_mot(id);
+  if(c.faults.some(f=>f.known&&!f.fixed))A.s_fixall(id);
+  if(pm.trait==='Thorough'&&!c.serviced)A.s_serv(id);
+  if(!c.valeted)A.s_valet(id);
+  if(!inWk(c)&&!c.motFail&&!c.faults.some(f=>f.known&&!f.fixed)){if(!c.ask){c.ask=charm(retail(c));c.ask0=c.ask}A.s_list(id);on.push(c.md)}}}
+ finally{toast=T;after=Af}
+ if(n)log(`${pm.name} (prep manager) worked on ${n} car${n>1?'s':''}${on.length?` and put ${on.length} on sale: ${on.join(', ')}`:''}.`)}
+function genVisitors(){prepTick();
  const dw=dateOf(S.day).getDay();const dayF=[.7,.8,.9,.95,1,1.15,1.6][dw];
  if(S.prepMode==='ready')for(const c of S.stock)if(c.hold&&c.st==='stock'&&isReady(c)){c.hold=false;log(`${full(c)} is prepared and now on sale.`)}
  const fs=S.stock.filter(c=>c.st==='stock'&&!inWk(c)&&!c.hold&&!c.rare);const listed=fs.filter(c=>c.listed).length,unl=fs.length-listed;
