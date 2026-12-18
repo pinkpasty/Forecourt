@@ -441,6 +441,9 @@ details.more .feed{background:#f1f2f3}details.more .feed div{color:#333}details.
 <nav id="nav"></nav>
 
 <script>
+const BUILD='20261218-1550';
+(function(){if(location.protocol!=='https:')return;let busy=0;const chk=()=>{if(busy)return;busy=1;fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{busy=0;const m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD){try{save()}catch(e){}location.replace(location.pathname+'?v='+m[1])}}).catch(()=>{busy=0})};addEventListener('load',()=>setTimeout(chk,1500));document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();
+
 {
 /* ---------- utilities ---------- */
 const $=s=>document.querySelector(s);
@@ -2504,6 +2507,7 @@ function vBiz(){
   <div class="card" style="margin-top:12px"><b>Dealership</b><p class="small mute" style="margin:4px 0 8px">${esc(S.name||'Your forecourt')} · ${DF().n} difficulty</p><button class="btn" data-a="rename">Change name or difficulty</button></div>
   <div class="card" style="margin-top:12px"><b>Warranty on every car</b><p class="small mute" style="margin:4px 0 8px">Give every car you sell to the public a free warranty. While it lasts, faults go to the warranty company and buyers don’t come back to you. Costs you £65 for 3 months or £170 for 12 months per car.</p><div class="row">${[[0,'Off'],[3,'3 months'],[12,'12 months']].map(([k,n])=>`<button class="chip ${(S.autoW||0)===k?'on':''}" data-a="autow" data-id="${k}">${n}</button>`).join('')}</div></div>
   <div class="card" style="margin-top:12px"><b>Rival dealer</b><p class="small mute" style="margin:4px 0 8px">Kingsway Motor Group opens nearby: they bid against you at auctions, snap up cheap private cars, start price wars and poach customers. Off by default.</p><button class="btn ${S.rivalOn?'r':'y'}" data-a="tog" data-id="rivalOn">${S.rivalOn?'Turn rival off':'Turn rival on'}</button></div>
+  <div class="small mute" style="margin-top:12px;text-align:center">Game version ${BUILD}</div>
   <div class="card" style="margin-top:12px"><b>Car photos</b><p class="small mute" style="margin:4px 0 8px">Real photos come from Wikimedia Commons, found by make, model and year. If none is found, or photos can’t load here, the drawing is shown instead.${PH.off?' <b>Photos can’t load on this copy of the game.</b>':''}</p>
   <div class="row"><button class="btn ${PH.on?'r':'y'}" data-a="phtog">${PH.on?'Turn photos off':'Turn photos on'}</button><button class="btn" data-a="phclear">Look up photos again</button></div>
   <details style="margin-top:10px"><summary class="small"><b>Photo credits</b> (${Object.values(PH.cache).filter(v=>phCur(v)).length})</summary><ul class="small" style="padding-left:18px">${Object.entries(PH.cache).filter(([k,v])=>phCur(v)).map(([k,v])=>{const x=phCur(v);return `<li>${esc(k.split('|').slice(0,2).join(' '))}: <a href="${esc(x.p)}" target="_blank" rel="noopener">${esc(x.a)}</a>, ${esc(x.l)}</li>`}).join('')}</ul></details></div>`}
