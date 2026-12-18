@@ -441,7 +441,7 @@ details.more .feed{background:#f1f2f3}details.more .feed div{color:#333}details.
 <nav id="nav"></nav>
 
 <script>
-const BUILD='20261218-1625';
+const BUILD='20261218-1640';
 (function(){if(location.protocol!=='https:')return;let busy=0;const chk=()=>{if(busy)return;busy=1;fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{busy=0;const m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD){try{save()}catch(e){}location.replace(location.pathname+'?v='+m[1])}}).catch(()=>{busy=0})};addEventListener('load',()=>setTimeout(chk,1500));document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();
 
 {
@@ -1304,7 +1304,7 @@ const enc=t=>btoa(unescape(encodeURIComponent(t))),dec=t=>decodeURIComponent(esc
 const carAge=c=>Math.max(.15,gy()-(c.year+.45));
 const nm=c=>`${c.year} ${c.mk} ${c.md}`;
 const full=c=>{const t=c.trim&&!(c.eng||'').includes(c.trim)&&!c.md.includes(c.trim)?' '+c.trim:'';return `${nm(c)}${c.eng?' '+c.eng:''}${t}`};
-const cap=()=>PREM[S.prem].cap+(S.branch2?BRANCH.cap:0)+(S.up.ext&&S.prem>=2?6:0);
+const fullCap=()=>PREM[S.prem].cap+(S.branch2?BRANCH.cap:0)+(S.up.ext&&S.prem>=2?6:0);const cap=()=>S.slotCap?Math.min(fullCap(),S.slotCap):fullCap();
 const held=()=>S.stock.length;
 const od=()=>PREM[S.prem].od;
 const canAfford=a=>S.cash-a>=-od();
@@ -2418,7 +2418,7 @@ function vBuy(){
    <p class="small" style="margin:8px 0">${esc(B.name.split(' ')[0])}: “${p.k==='priv'?`Reckon I can get them down to about ${gbp(p.buy)}. Retails around ${gbp(retail(c))}.`:p.k==='trade'?`Fair trade price, retails around ${gbp(retail(c))}.`:`Should go for around ${gbp(p.buy)}. Retails around ${gbp(retail(c))}.`}”</p>
    <div class="row">${bid?`<input class="num" id="bm${p.id}" inputmode="numeric" value="${r50(trade(c)*1.02)}" aria-label="Bid limit"><button class="btn y" data-a="pbuy" data-id="${p.id}">Bid up to this</button>`:`<button class="btn y" data-a="pbuy" data-id="${p.id}">Buy it</button>`}<button class="btn" data-a="${open}" data-id="${oid}">Details</button><button class="btn" data-a="pskip" data-id="${p.id}">Skip</button></div></div>`}).join('');
   body=`<details class="card" style="margin-bottom:12px"><summary><b>${esc(B.name)}, your stock buyer</b> <span class="tag">${B.trait}</span> <span class="tag ${BS.auto?'y':''}">${BS.auto?'Buying on their own':'Suggesting only'}</span><div class="small mute" style="margin-top:4px">Up to ${gbp(BS.max)} a car · at least ${gbp(BS.minP)} profit. Tap to change.</div></summary><p class="small mute" style="margin:8px 0">New suggestions every morning. Tell them what to buy, or give standing orders and they’ll buy for you.</p>
-   <div class="small"><b>Max per car</b></div><div class="row" style="margin:4px 0 8px">${ch('max',[2000,5000,10000,20000,60000],v=>gbp(v))}</div>
+   <div class="small"><b>Max per car</b></div><div class="row" style="margin:4px 0 8px">${ch('max',[2000,5000,10000,20000,60000,150000],v=>gbp(v))}</div>
    <div class="small"><b>Must make at least</b></div><div class="row" style="margin:4px 0 8px">${ch('minP',[300,500,1000,2000],v=>gbp(v))}</div>
    <div class="small"><b>Buy per day on their own</b></div><div class="row" style="margin:4px 0 8px">${ch('perDay',[1,2,3,5,99],v=>v===99?'Keep it full':v+' car'+(v>1?'s':''))}</div>
    <div class="row"><button class="btn ${BS.auto?'r':'y'}" data-a="bauto">${BS.auto?'Stop buying on their own':'Let them buy on their own'}</button><button class="btn ${BS.noCat?'':'k'}" data-a="bcat">${BS.noCat?'Avoiding write-offs':'Write-offs allowed'}</button></div></details>
@@ -2488,9 +2488,9 @@ function vBiz(){
   <div class="row" style="margin-top:8px">${[[5000,0],[15000,1],[50000,2]].map(([p,mp])=>`<button class="btn" data-a="loan" data-id="${p}" ${S.prem<mp||S.loans.length>=3?'disabled':''}>Borrow ${gbp(p)}</button>`).join('')}</div></div></div>`;
  }
  if(t==='prem'){
-  b=`<div class="grid">${PREM.map((p,i)=>`<div class="card" ${i===S.prem?'style="border:2px solid var(--y)"':''}><div class="row"><h2 style="font-size:24px">${p.n}</h2><span class="sp"></span>${i===S.prem?'<span class="tag y">Current</span>':''}</div>
+  b=`<div class="card" style="margin-bottom:12px"><b>How many cars to keep</b><p class="small mute" style="margin:4px 0 8px">Use fewer bays than you have room for. Your stock buyer only fills up to this number, and the forecourt shows only these bays. Rent stays the same: to cut rent, move to smaller premises below.</p><div class="row" style="flex-wrap:wrap">${[0,...[4,6,8,10,15,20,30,40].filter(n=>n<fullCap())].map(n=>`<button class="chip ${(S.slotCap||0)===n?'on':''}" data-a="slotcap" data-id="${n}">${n?n+' cars':'All '+fullCap()}</button>`).join('')}</div></div><div class="grid">${PREM.map((p,i)=>`<div class="card" ${i===S.prem?'style="border:2px solid var(--y)"':''}><div class="row"><h2 style="font-size:24px">${p.n}</h2><span class="sp"></span>${i===S.prem?'<span class="tag y">Current</span>':''}</div>
   <div class="small" style="margin:6px 0">${p.cap} cars · rent ${gbp(p.rent)}/wk · insurance ${gbp(p.ins)}/wk · customers spend ${gbp(p.bud[0])} to ${gbp(p.bud[1])}</div>
-  ${i>S.prem?`<div class="small mute">Fit-out ${gbp(p.cost)} · needs ${p.rep} reputation and ${p.sales} sales</div><button class="btn y" style="margin-top:8px" data-a="move" data-id="${i}" ${i!==S.prem+1?'disabled':''}>Move here</button>`:''}</div>`).join('')}
+  ${i<S.prem?`<div class="small mute">Moving costs ${gbp(750)}. You need ${p.cap} or fewer cars in stock.</div><button class="btn" style="margin-top:8px" data-a="movedown" data-id="${i}">Move back to a ${p.n.toLowerCase()}</button>`:''}${i>S.prem?`<div class="small mute">Fit-out ${gbp(p.cost)} · needs ${p.rep} reputation and ${p.sales} sales</div><button class="btn y" style="margin-top:8px" data-a="move" data-id="${i}" ${i!==S.prem+1?'disabled':''}>Move here</button>`:''}</div>`).join('')}
   <div class="card"><h2 style="font-size:24px">Second branch</h2><div class="small" style="margin:6px 0">+${BRANCH.cap} cars, more footfall · rent ${gbp(BRANCH.rent)}/wk · staff wages ×1.5</div>
   ${S.branch2?'<span class="tag y">Open</span>':`<div class="small mute">Set-up ${gbp(BRANCH.cost)} · needs a showroom and ${BRANCH.rep} reputation</div><button class="btn y" style="margin-top:8px" data-a="branch" ${S.prem<2?'disabled':''}>Open branch</button>`}</div></div>
   <div class="card" style="margin-top:12px"><h2 style="font-size:24px">Buy the freehold</h2><p class="small" style="margin:6px 0">Buy your ${PREM[S.prem].n.toLowerCase()} outright and stop paying ${gbp(PREM[S.prem].rent)} a week rent. If you move later, you sell it back for 95% of what you paid.</p>${S.freehold===S.prem?'<span class="tag y">You own it</span>':`<button class="btn y" data-a="freehold" ${S.prem<1?'disabled':''}>Buy for ${gbp(fhCost(S.prem))}</button>`}${S.branch2?`<div style="margin-top:10px">${S.freehold2?'<span class="tag y">You own the branch</span>':`<button class="btn" data-a="freehold2">Buy the branch for ${gbp(r50(BRANCH.rent*64))}</button>`}</div>`:''}</div>
@@ -3049,6 +3049,8 @@ const A={
   else{toast(`${q.name.split(' ')[0]}: “${fs===1?'Close, but not quite what I’m after.':'No, that’s not what I asked for.'}”`);if(q.offers>=4){S.rep=clamp(S.rep-1,0,100);toast(`${q.name.split(' ')[0]} is getting fed up with the offers.`)}}
   closeSheet();render()},
  loan:p=>{p=+p;S.loans.push({p,w:Math.round(p*1.099/52),left:52});S.cash+=p;log(`Took a ${gbp(p)} business loan.`);render()},
+ movedown:i=>{i=+i;const p=PREM[i];if(i>=S.prem)return;if(S.branch2&&i<2){toast('Your second branch needs a showroom, so you can’t go smaller than that.');return}const nc=p.cap+(S.branch2?BRANCH.cap:0)+(S.up.ext&&i>=2?6:0);if(held()>nc){toast(`Too many cars: get down to ${nc} first.`);return}if(!canAfford(750)){toast('Not enough funds for the move.');return}S.cash-=750;S.week.out+=750;if(S.freehold!=null&&S.freehold>=0){const back=r50(fhCost(S.freehold)*.95);S.cash+=back;log(`Sold the freehold on your old premises for ${gbp(back)}.`);S.freehold=null}S.prem=i;if(S.slotCap&&S.slotCap>=fullCap())S.slotCap=0;log(`Moved to a ${p.n.toLowerCase()}. Rent is now ${gbp(p.rent)} a week.`);toast(`Moved to a ${p.n.toLowerCase()}.`);render()},
+ slotcap:n=>{S.slotCap=+n;toast(+n?`You’ll keep up to ${n} cars.`:'Using every bay.');render()},
  move:i=>{i=+i;const p=PREM[i];if(S.rep<p.rep||S.st.sales<p.sales){toast(`You need ${p.rep} reputation and ${p.sales} sales first.`);return}if(!canAfford(p.cost)){toast('Not enough funds for the fit-out.');return}S.cash-=p.cost;S.week.out+=p.cost;if(S.freehold!=null&&S.freehold>=0){const back=r50(fhCost(S.freehold)*.95);S.cash+=back;log(`Sold the freehold on your old premises for ${gbp(back)}.`);S.freehold=null}S.prem=i;log(`Moved into a ${p.n.toLowerCase()}. Bigger customers, bigger stock.`);checkGoals();render()},
  branch:()=>{if(S.rep<BRANCH.rep){toast(`You need ${BRANCH.rep} reputation.`);return}if(!canAfford(BRANCH.cost)){toast('Not enough funds.');return}S.cash-=BRANCH.cost;S.week.out+=BRANCH.cost;S.branch2=true;log('Opened a second branch.');checkGoals();render()},
  hire:(k,i)=>{const c=S.cands[k][+i];if(!c)return;S.staff[k]={...c,wk:0};S.cands[k].splice(+i,1);if(k==='buyer')genPicks();log(`Hired ${c.name} as ${STAFF[k].n.toLowerCase()}.`);render()},
