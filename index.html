@@ -441,7 +441,7 @@ details.more .feed{background:#f1f2f3}details.more .feed div{color:#333}details.
 <nav id="nav"></nav>
 
 <script>
-const BUILD='20261218-1640';
+const BUILD='20261218-1700';
 (function(){if(location.protocol!=='https:')return;let busy=0;const chk=()=>{if(busy)return;busy=1;fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{busy=0;const m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD){try{save()}catch(e){}location.replace(location.pathname+'?v='+m[1])}}).catch(()=>{busy=0})};addEventListener('load',()=>setTimeout(chk,1500));document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();
 
 {
@@ -1204,6 +1204,7 @@ const PREM=[
 {n:'Small forecourt',cap:10,rent:450,ins:140,cost:6000,rep:30,sales:5,maxT:2,vmax:22000,bud:[2000,18000],od:6000},
 {n:'Showroom & forecourt',cap:22,rent:1250,ins:300,cost:25000,rep:50,sales:25,maxT:4,vmax:70000,bud:[3500,45000],od:15000},
 {n:'Prestige showroom',cap:40,rent:3200,ins:700,cost:75000,rep:70,sales:70,maxT:5,vmax:400000,bud:[8000,180000],od:40000}];
+const BOUT={n:'Boutique prestige showroom',cap:12,rent:1100,ins:400,cost:40000};const PRM=()=>S.boutique&&S.prem===3?{...PREM[3],...BOUT}:PREM[S.prem];
 const BRANCH={cost:45000,rep:60,cap:20,rent:1400,ins:320};
 const STAFF={buyer:{n:'Stock buyer',w:450,d:'Goes through the auctions, ads and trade lists every morning, suggests the best deals and buys them for you.'},valeter:{n:'Valeter',w:380,d:'Free valets, and new arrivals get valeted automatically.'},mechanic:{n:'Workshop mechanic',w:650,d:'Free inspections and MOTs, cheaper and quicker repairs.'},sales:{n:'Salesperson',w:520,d:'More customers through the door, and they pay a little more.'},prep:{n:'Prep manager',w:420,d:'Every morning, gets new cars ready: history check, inspection, MOT, repairs and valet, then prices them, photographs them, lists them online and puts them on sale.'}};
 const TRAITS={buyer:['Sharp negotiator','Careful','Steady'],valeter:['Perfectionist','Lazy','Steady'],mechanic:['Meticulous','Sloppy','Steady'],sales:['Star closer','Pushy','Steady'],prep:['Thorough','Quick','Steady']};
@@ -1304,9 +1305,9 @@ const enc=t=>btoa(unescape(encodeURIComponent(t))),dec=t=>decodeURIComponent(esc
 const carAge=c=>Math.max(.15,gy()-(c.year+.45));
 const nm=c=>`${c.year} ${c.mk} ${c.md}`;
 const full=c=>{const t=c.trim&&!(c.eng||'').includes(c.trim)&&!c.md.includes(c.trim)?' '+c.trim:'';return `${nm(c)}${c.eng?' '+c.eng:''}${t}`};
-const fullCap=()=>PREM[S.prem].cap+(S.branch2?BRANCH.cap:0)+(S.up.ext&&S.prem>=2?6:0);const cap=()=>S.slotCap?Math.min(fullCap(),S.slotCap):fullCap();
+const fullCap=()=>PRM().cap+(S.branch2?BRANCH.cap:0)+(S.up.ext&&S.prem>=2?6:0);const cap=()=>S.slotCap?Math.min(fullCap(),S.slotCap):fullCap();
 const held=()=>S.stock.length;
-const od=()=>PREM[S.prem].od;
+const od=()=>PRM().od;
 const canAfford=a=>S.cash-a>=-od();
 const inWk=c=>c.wk&&c.wk>S.day;
 const plateMonth=()=>{const m=dateOf(S.day).getMonth();return m===2||m===8};
@@ -1444,7 +1445,7 @@ const scale=c=>TSCALE[c.tier];
 const repCost=(c,f)=>Math.round(f.c*mechF());
 
 /* ---------- market listings ---------- */
-const vcap=()=>PREM[S.prem].vmax;
+const vcap=()=>PRM().vmax;
 function lotCar(o={}){const c=genCar(o);c.hpi=true;c.fin=0;c.catKnown=true;if(c.clocked){c.unw=true}return c}
 function genPrivate(){
  const c=S.prem>=1&&chance(.08)?genCar({pool:CLASSIC,vmax:vcap()*1.2}):genCar({vmax:vcap()*.9});
@@ -1464,7 +1465,7 @@ function genJob(){
 }
 function aiVal(c){return trade(c)*(c.unw?.85:1)}
 function genFleet(){
- const pool=MODERN.filter(m=>m.tier<=Math.max(1,PREM[S.prem].maxT-1)&&m.y1>=2023&&m.y0<=2021);
+ const pool=MODERN.filter(m=>m.tier<=Math.max(1,PRM().maxT-1)&&m.y1>=2023&&m.y0<=2021);
  const m=pick(pool);const n=ri(3,6);const cars=[];
  for(let i=0;i<n;i++){const c=genCar({pool:[m],minAge:2.5,maxAge:4.5,any:true});Object.assign(c,{svc:'Full',owners:1,hpi:true,fin:0,cat:null,catKnown:true,clocked:false,finKnown:true,unw:false});c.miles=c.real;cars.push(c)}
  const tv=cars.reduce((s,c)=>s+trade(c),0);
@@ -1579,8 +1580,8 @@ function schedule(){
 
 const PRICING={keen:{n:'Keen',m:.97,d:'Sells fastest, thinner margins.'},market:{n:'Market price',m:1,d:'The guide price.'},premium:{n:'Premium',m:1.06,d:'About 6% more on every car. Sells a bit slower.'},top:{n:'Top of the market',m:1.12,d:'About 12% more. Cars sit longer, best when demand is strong.'}};
 const priceM=()=>(PRICING[S.pricing]||PRICING.market).m;
-const rentNow=()=>(S.freehold===S.prem?0:PREM[S.prem].rent)+(S.branch2&&!S.freehold2?BRANCH.rent:0);
-const fhCost=i=>r50(PREM[i].rent*64);
+const rentNow=()=>(S.freehold===S.prem?0:PRM().rent)+(S.branch2&&!S.freehold2?BRANCH.rent:0);
+const fhCost=i=>r50((i===S.prem?PRM():PREM[i]).rent*64);
 const isReady=c=>!inWk(c)&&c.valeted&&!known(c).length&&!(c.motM!=null&&c.motM<3);
 const PREPM={hold:'Hold until I put it on sale',ready:'On sale once valeted and faults fixed',now:'Straight on sale'};
 
@@ -1708,7 +1709,7 @@ function vatCheck(){
 
 /* ---------- customers ---------- */
 function pickPers(){let r=R();for(const[k,w]of PW){if((r-=w)<0)return k}return 'friendly'}
-function budget(){const[a,b]=PREM[S.prem].bud;return r50(Math.exp(rnd(Math.log(a),Math.log(b)))*(S.up.vip&&S.prem>=3?1.15:1))}
+function budget(){const[a,b]=PRM().bud;return r50(Math.exp(rnd(Math.log(a),Math.log(b)))*(S.up.vip&&S.prem>=3?1.15:1))}
 function prepTick(){const pm=S.staff.prep;if(!pm)return;const T=toast,Af=after;toast=()=>{};after=()=>{};let n=0,on=[];
  try{for(const c of S.stock.slice()){if(c.st!=='stock'||!c.hold||c.rare||inWk(c))continue;const id=String(c.id);n++;
   if(!c.hpi)A.s_hpi(id);if(c.shady&&c.shady.known)continue;
@@ -1898,7 +1899,7 @@ function resolveOnline(){
  S.online=keep;
 }
 function weekly(){
- const P=PREM[S.prem];
+ const P=PRM();
  {const n=(S.coll||[]).filter(c=>c.show).length;if(n)S.rep=clamp(S.rep+.4*n,0,100)}
  const items=[];if(S.deliv)items.push(['Nationwide delivery network',40]);if(S.spons)items.push(['Football club sponsorship',120]);if(S.acct)items.push(['Accountant',29]);items.unshift(['Rent & rates',rentNow()],['Insurance (trade & premises)',P.ins+(S.branch2?BRANCH.ins:0)],['Utilities & phone',45+S.prem*40]);
  for(const k in STAFF)if(S.staff[k])items.push([STAFF[k].n+' wages',Math.round(S.staff[k].w*(S.branch2?1.5:1))]);
@@ -2351,7 +2352,7 @@ function vHome(){
  const waiting=S.vis.filter(v=>!v.done).length;
  const wx=S.wx?S.wx.t.toLowerCase():'';const vs=S.vis.filter(v=>!v.done&&!(v.car&&fs.some(c=>c.id===v.car)));
  const ph=dayPhase();const wcl=S.wx?({Rain:' wet',Snow:' snowy',Sunny:ph==='day'?' sunny':''}[S.wx.t]||''):'';
- return `<section class="yard p${S.prem}${S.up.led?' led':''}${SHOW?' showroom':(ph!=='day'?' '+ph:'')+wcl}">${SHOW?hallScene():scene()}<div class="wx ${wx}"></div><div class="sign"><div><div class="small" style="color:#c6ccd3">${PREM[S.prem].n}${S.branch2?' + second branch':''} · ${S.wx?S.wx.t+' '+S.wx.temp+'°':''}</div><h1>${esc(S.name||'Your forecourt')}</h1><div class="vtog"><button class="${SHOW?'on':''}" data-a="view" data-id="show">Showroom</button><button class="${SHOW?'':'on'}" data-a="view" data-id="yard">Yard</button></div></div><div class="small" style="text-align:right;color:#c6ccd3">Stock value<br><b style="color:#fff;font-size:20px">${gbp(fs.reduce((s,c)=>s+retail(c),0))}</b></div></div>${(S.coll||[]).some(c=>c.show)?`<div class="cshow"><div class="small" style="color:#e8d2a0;margin-bottom:2px">THE COLLECTION · NOT FOR SALE</div><div class="row" style="justify-content:center;gap:4px">${S.coll.filter(c=>c.show).map(c=>`<div class="plinth">${SHOW?(q=>`<span class="cph${q.cls}"><img src="${esc(q.src)}" alt="" decoding="async" onerror="this.parentNode.classList.add('nop')">${sprite(c,104)}</span>`)(photoCar(c)):sprite(c,104)}<small>${c.year} ${esc(c.md)}</small></div>`).join('')}</div></div>`:''}<div class="bays">${bays.join('')}</div>${pavement()}<div class="peeps">${vs.length?vs.map(v=>`<button class="peep" data-a="vis" data-id="${v.id}">${figure(v)}<small>${esc(v.name.split(' ')[0])}</small></button>`).join('')+'<span class="small" style="color:#c6ccd3;align-self:center">Waiting at the office</span>':(S.vis.some(v=>!v.done)?'<span class="small" style="color:#c6ccd3">Tap a customer by a car to serve them</span>':'<span class="small" style="color:#8d949b">No customers on the forecourt</span>')}</div></section>
+ return `<section class="yard p${S.prem}${S.up.led?' led':''}${SHOW?' showroom':(ph!=='day'?' '+ph:'')+wcl}">${SHOW?hallScene():scene()}<div class="wx ${wx}"></div><div class="sign"><div><div class="small" style="color:#c6ccd3">${PRM().n}${S.branch2?' + second branch':''} · ${S.wx?S.wx.t+' '+S.wx.temp+'°':''}</div><h1>${esc(S.name||'Your forecourt')}</h1><div class="vtog"><button class="${SHOW?'on':''}" data-a="view" data-id="show">Showroom</button><button class="${SHOW?'':'on'}" data-a="view" data-id="yard">Yard</button></div></div><div class="small" style="text-align:right;color:#c6ccd3">Stock value<br><b style="color:#fff;font-size:20px">${gbp(fs.reduce((s,c)=>s+retail(c),0))}</b></div></div>${(S.coll||[]).some(c=>c.show)?`<div class="cshow"><div class="small" style="color:#e8d2a0;margin-bottom:2px">THE COLLECTION · NOT FOR SALE</div><div class="row" style="justify-content:center;gap:4px">${S.coll.filter(c=>c.show).map(c=>`<div class="plinth">${SHOW?(q=>`<span class="cph${q.cls}"><img src="${esc(q.src)}" alt="" decoding="async" onerror="this.parentNode.classList.add('nop')">${sprite(c,104)}</span>`)(photoCar(c)):sprite(c,104)}<small>${c.year} ${esc(c.md)}</small></div>`).join('')}</div></div>`:''}<div class="bays">${bays.join('')}</div>${pavement()}<div class="peeps">${vs.length?vs.map(v=>`<button class="peep" data-a="vis" data-id="${v.id}">${figure(v)}<small>${esc(v.name.split(' ')[0])}</small></button>`).join('')+'<span class="small" style="color:#c6ccd3;align-self:center">Waiting at the office</span>':(S.vis.some(v=>!v.done)?'<span class="small" style="color:#c6ccd3">Tap a customer by a car to serve them</span>':'<span class="small" style="color:#8d949b">No customers on the forecourt</span>')}</div></section>
  <div class="grid" style="margin-top:14px">
 
  ${S.tut?tutCard():''}
@@ -2470,7 +2471,7 @@ function vBiz(){
  if(t==='career')b=vCareer();
  if(t==='guide')b=vGuide();
  if(t==='money'){
-  const P=PREM[S.prem];const wk=[['Rent & rates',rentNow()],['Insurance',P.ins+(S.branch2?BRANCH.ins:0)],['Utilities',45+S.prem*40]];
+  const P=PRM();const wk=[['Rent & rates',rentNow()],['Insurance',P.ins+(S.branch2?BRANCH.ins:0)],['Utilities',45+S.prem*40]];
   for(const k in STAFF)if(S.staff[k])wk.push([STAFF[k].n,Math.round(S.staff[k].w*(S.branch2?1.5:1))]);if(S.ads)wk.push([ADS[S.ads].n,ADS[S.ads].c]);for(const l of S.loans)wk.push(['Loan repayment',l.w]);
   const wt=wk.reduce((s,x)=>s+x[1],0);
   const t12=S.turn.filter(x=>x.d>S.day-365).reduce((s,x)=>s+x.a,0);
@@ -2488,12 +2489,13 @@ function vBiz(){
   <div class="row" style="margin-top:8px">${[[5000,0],[15000,1],[50000,2]].map(([p,mp])=>`<button class="btn" data-a="loan" data-id="${p}" ${S.prem<mp||S.loans.length>=3?'disabled':''}>Borrow ${gbp(p)}</button>`).join('')}</div></div></div>`;
  }
  if(t==='prem'){
-  b=`<div class="card" style="margin-bottom:12px"><b>How many cars to keep</b><p class="small mute" style="margin:4px 0 8px">Use fewer bays than you have room for. Your stock buyer only fills up to this number, and the forecourt shows only these bays. Rent stays the same: to cut rent, move to smaller premises below.</p><div class="row" style="flex-wrap:wrap">${[0,...[4,6,8,10,15,20,30,40].filter(n=>n<fullCap())].map(n=>`<button class="chip ${(S.slotCap||0)===n?'on':''}" data-a="slotcap" data-id="${n}">${n?n+' cars':'All '+fullCap()}</button>`).join('')}</div></div><div class="grid">${PREM.map((p,i)=>`<div class="card" ${i===S.prem?'style="border:2px solid var(--y)"':''}><div class="row"><h2 style="font-size:24px">${p.n}</h2><span class="sp"></span>${i===S.prem?'<span class="tag y">Current</span>':''}</div>
+  b=`<div class="card" style="margin-bottom:12px"><b>How many cars to keep</b><p class="small mute" style="margin:4px 0 8px">Use fewer bays than you have room for. Your stock buyer only fills up to this number, and the forecourt shows only these bays. Rent stays the same: to cut rent, move to smaller premises below.</p><div class="row" style="flex-wrap:wrap">${[0,...[4,6,8,10,15,20,30,40].filter(n=>n<fullCap())].map(n=>`<button class="chip ${(S.slotCap||0)===n?'on':''}" data-a="slotcap" data-id="${n}">${n?n+' cars':'All '+fullCap()}</button>`).join('')}</div></div><div class="grid">${PREM.map((p,i)=>`<div class="card" ${i===S.prem&&!(i===3&&S.boutique)?'style="border:2px solid var(--y)"':''}><div class="row"><h2 style="font-size:24px">${p.n}</h2><span class="sp"></span>${i===S.prem&&!(i===3&&S.boutique)?'<span class="tag y">Current</span>':''}</div>
   <div class="small" style="margin:6px 0">${p.cap} cars · rent ${gbp(p.rent)}/wk · insurance ${gbp(p.ins)}/wk · customers spend ${gbp(p.bud[0])} to ${gbp(p.bud[1])}</div>
-  ${i<S.prem?`<div class="small mute">Moving costs ${gbp(750)}. You need ${p.cap} or fewer cars in stock.</div><button class="btn" style="margin-top:8px" data-a="movedown" data-id="${i}">Move back to a ${p.n.toLowerCase()}</button>`:''}${i>S.prem?`<div class="small mute">Fit-out ${gbp(p.cost)} · needs ${p.rep} reputation and ${p.sales} sales</div><button class="btn y" style="margin-top:8px" data-a="move" data-id="${i}" ${i!==S.prem+1?'disabled':''}>Move here</button>`:''}</div>`).join('')}
+  ${i<S.prem?`<div class="small mute">Moving costs ${gbp(750)}. You need ${p.cap} or fewer cars in stock.</div><button class="btn" style="margin-top:8px" data-a="movedown" data-id="${i}">Move back to a ${p.n.toLowerCase()}</button>`:''}${i>S.prem?`<div class="small mute">Fit-out ${gbp(p.cost)} · needs ${p.rep} reputation and ${p.sales} sales</div><button class="btn y" style="margin-top:8px" data-a="move" data-id="${i}" ${i!==S.prem+1?'disabled':''}>Move here</button>`:''}${i===3&&S.prem===3&&S.boutique?`<div class="small mute">Expand into the full showroom: ${gbp(PREM[3].cost-BOUT.cost)}</div><button class="btn y" style="margin-top:8px" data-a="fullprest">Move here</button>`:''}</div>`).join('')}
+  <div class="card" ${S.prem===3&&S.boutique?'style="border:2px solid var(--y)"':''}><div class="row"><h2 style="font-size:24px">${BOUT.n}</h2><span class="sp"></span>${S.prem===3&&S.boutique?'<span class="tag y">Current</span>':''}</div><div class="small" style="margin:6px 0">${BOUT.cap} cars · rent ${gbp(BOUT.rent)}/wk · insurance ${gbp(BOUT.ins)}/wk · same wealthy customers as the prestige showroom (${gbp(PREM[3].bud[0])} to ${gbp(PREM[3].bud[1])})</div><div class="small mute" style="margin-bottom:6px">For selling a few expensive cars rather than lots of them.</div>${S.prem===3&&S.boutique?'':S.prem===3?`<div class="small mute">Moving costs ${gbp(750)}. You need ${BOUT.cap} or fewer cars in stock.</div><button class="btn" style="margin-top:8px" data-a="boutique">Move to the boutique</button>`:`<div class="small mute">Fit-out ${gbp(BOUT.cost)} · needs ${PREM[3].rep} reputation and ${PREM[3].sales} sales</div><button class="btn y" style="margin-top:8px" data-a="boutique" ${S.prem!==2?'disabled':''}>Move here</button>`}</div>
   <div class="card"><h2 style="font-size:24px">Second branch</h2><div class="small" style="margin:6px 0">+${BRANCH.cap} cars, more footfall · rent ${gbp(BRANCH.rent)}/wk · staff wages ×1.5</div>
   ${S.branch2?'<span class="tag y">Open</span>':`<div class="small mute">Set-up ${gbp(BRANCH.cost)} · needs a showroom and ${BRANCH.rep} reputation</div><button class="btn y" style="margin-top:8px" data-a="branch" ${S.prem<2?'disabled':''}>Open branch</button>`}</div></div>
-  <div class="card" style="margin-top:12px"><h2 style="font-size:24px">Buy the freehold</h2><p class="small" style="margin:6px 0">Buy your ${PREM[S.prem].n.toLowerCase()} outright and stop paying ${gbp(PREM[S.prem].rent)} a week rent. If you move later, you sell it back for 95% of what you paid.</p>${S.freehold===S.prem?'<span class="tag y">You own it</span>':`<button class="btn y" data-a="freehold" ${S.prem<1?'disabled':''}>Buy for ${gbp(fhCost(S.prem))}</button>`}${S.branch2?`<div style="margin-top:10px">${S.freehold2?'<span class="tag y">You own the branch</span>':`<button class="btn" data-a="freehold2">Buy the branch for ${gbp(r50(BRANCH.rent*64))}</button>`}</div>`:''}</div>
+  <div class="card" style="margin-top:12px"><h2 style="font-size:24px">Buy the freehold</h2><p class="small" style="margin:6px 0">Buy your ${PRM().n.toLowerCase()} outright and stop paying ${gbp(PRM().rent)} a week rent. If you move later, you sell it back for 95% of what you paid.</p>${S.freehold===S.prem?'<span class="tag y">You own it</span>':`<button class="btn y" data-a="freehold" ${S.prem<1?'disabled':''}>Buy for ${gbp(fhCost(S.prem))}</button>`}${S.branch2?`<div style="margin-top:10px">${S.freehold2?'<span class="tag y">You own the branch</span>':`<button class="btn" data-a="freehold2">Buy the branch for ${gbp(r50(BRANCH.rent*64))}</button>`}</div>`:''}</div>
   <h2 class="h2" style="margin-top:20px">Showroom makeovers</h2><p class="small mute" style="margin:0 0 8px">Bigger improvements that bring in more buyers. You’ll see each one on your forecourt.</p><div class="grid">${UPG.filter(u=>u.big).map(upCard).join('')}</div><h2 class="h2" style="margin-top:20px">Upgrades</h2><div class="grid">${UPG.filter(u=>!u.big).map(u=>`<div class="card"><div class="row"><b style="font-size:18px">${u.n}</b><span class="sp"></span>${S.up[u.k]?'<span class="tag y">Installed</span>':`<b>${gbp(u.c)}</b>`}</div><p class="small" style="margin:6px 0">${u.d}</p>${S.up[u.k]?'':`<button class="btn y" data-a="upg" data-id="${u.k}" ${S.prem<u.p?'disabled':''}>${S.prem<u.p?'Needs a '+PREM[u.p].n.toLowerCase():'Install'}</button>`}</div>`).join('')}</div>`;
  }
  if(t==='staff'){
@@ -2917,7 +2919,7 @@ function welcome(){SH=null;openSheet('Welcome to Forecourt',`<p style="margin:0"
  <label class="small" for="dname"><b>Name your dealership</b></label><input id="dname" class="num" style="width:100%" maxlength="28" placeholder="e.g. Station Road Motors" value="${esc(S.name||'')}">
  <div class="small"><b>Difficulty</b></div>${Object.entries(DIFF).map(([k,d])=>`<button class="btn ${S.diff===k?'y':''}" style="width:100%;text-align:left" data-a="pickdiff" data-id="${k}"><b>${d.n}</b> · ${d.d}${S.day===0?` Start with ${gbp(d.cash)}.`:''}</button>`).join('')}
  <button class="btn k" style="min-height:52px;font-size:18px" data-a="startgame">${S.day===0?'Open for business':'Save changes'}</button>`)}
-function gameOver(){SH=null;openSheet('The bank has called in the account',`<p>Three weeks over your overdraft limit, and the bank has frozen the account. Forecourt is closing its gates.</p><div class="card"><b>Your run</b><div class="small">${S.day} days trading · ${S.st.sales} cars sold · total profit ${gbp(S.st.profit)} · peak premises: ${PREM[S.prem].n}</div></div><button class="btn y" data-a="restart">Start again</button>`)}
+function gameOver(){SH=null;openSheet('The bank has called in the account',`<p>Three weeks over your overdraft limit, and the bank has frozen the account. Forecourt is closing its gates.</p><div class="card"><b>Your run</b><div class="small">${S.day} days trading · ${S.st.sales} cars sold · total profit ${gbp(S.st.profit)} · peak premises: ${PRM().n}</div></div><button class="btn y" data-a="restart">Start again</button>`)}
 
 /* ---------- actions ---------- */
 const num=id=>Math.round(+(($(id)||{}).value||'').replace(/[^0-9.]/g,''));
@@ -3049,9 +3051,14 @@ const A={
   else{toast(`${q.name.split(' ')[0]}: “${fs===1?'Close, but not quite what I’m after.':'No, that’s not what I asked for.'}”`);if(q.offers>=4){S.rep=clamp(S.rep-1,0,100);toast(`${q.name.split(' ')[0]} is getting fed up with the offers.`)}}
   closeSheet();render()},
  loan:p=>{p=+p;S.loans.push({p,w:Math.round(p*1.099/52),left:52});S.cash+=p;log(`Took a ${gbp(p)} business loan.`);render()},
- movedown:i=>{i=+i;const p=PREM[i];if(i>=S.prem)return;if(S.branch2&&i<2){toast('Your second branch needs a showroom, so you can’t go smaller than that.');return}const nc=p.cap+(S.branch2?BRANCH.cap:0)+(S.up.ext&&i>=2?6:0);if(held()>nc){toast(`Too many cars: get down to ${nc} first.`);return}if(!canAfford(750)){toast('Not enough funds for the move.');return}S.cash-=750;S.week.out+=750;if(S.freehold!=null&&S.freehold>=0){const back=r50(fhCost(S.freehold)*.95);S.cash+=back;log(`Sold the freehold on your old premises for ${gbp(back)}.`);S.freehold=null}S.prem=i;if(S.slotCap&&S.slotCap>=fullCap())S.slotCap=0;log(`Moved to a ${p.n.toLowerCase()}. Rent is now ${gbp(p.rent)} a week.`);toast(`Moved to a ${p.n.toLowerCase()}.`);render()},
+ boutique:()=>{if(S.prem===3&&S.boutique)return;const fh=()=>{if(S.freehold!=null&&S.freehold>=0){const back=r50(fhCost(S.freehold)*.95);S.cash+=back;log(`Sold the freehold on your old premises for ${gbp(back)}.`);S.freehold=null}};
+  if(S.prem===3){const nc=BOUT.cap+(S.branch2?BRANCH.cap:0)+(S.up.ext?6:0);if(held()>nc){toast(`Too many cars: get down to ${nc} first.`);return}if(!canAfford(750)){toast('Not enough funds for the move.');return}S.cash-=750;S.week.out+=750;fh();S.boutique=true}
+  else{const p=PREM[3];if(S.prem!==2)return;if(S.rep<p.rep||S.st.sales<p.sales){toast(`You need ${p.rep} reputation and ${p.sales} sales first.`);return}if(!canAfford(BOUT.cost)){toast('Not enough funds for the fit-out.');return}S.cash-=BOUT.cost;S.week.out+=BOUT.cost;fh();S.prem=3;S.boutique=true}
+  if(S.slotCap&&S.slotCap>=fullCap())S.slotCap=0;log(`Moved into a ${BOUT.n.toLowerCase()}. Rent is now ${gbp(BOUT.rent)} a week.`);toast('Welcome to the boutique.');checkGoals();render()},
+ fullprest:()=>{if(!(S.prem===3&&S.boutique))return;const k=PREM[3].cost-BOUT.cost;if(!canAfford(k)){toast('Not enough funds.');return}S.cash-=k;S.week.out+=k;if(S.freehold===3){const back=r50(fhCost(3)*.95);S.cash+=back;S.freehold=null;log(`Sold the boutique freehold for ${gbp(back)}.`)}S.boutique=false;log('Expanded into the full prestige showroom.');render()},
+ movedown:i=>{i=+i;const p=PREM[i];if(i>=S.prem)return;if(S.branch2&&i<2){toast('Your second branch needs a showroom, so you can’t go smaller than that.');return}const nc=p.cap+(S.branch2?BRANCH.cap:0)+(S.up.ext&&i>=2?6:0);if(held()>nc){toast(`Too many cars: get down to ${nc} first.`);return}if(!canAfford(750)){toast('Not enough funds for the move.');return}S.cash-=750;S.week.out+=750;if(S.freehold!=null&&S.freehold>=0){const back=r50(fhCost(S.freehold)*.95);S.cash+=back;log(`Sold the freehold on your old premises for ${gbp(back)}.`);S.freehold=null}S.prem=i;S.boutique=false;if(S.slotCap&&S.slotCap>=fullCap())S.slotCap=0;log(`Moved to a ${p.n.toLowerCase()}. Rent is now ${gbp(p.rent)} a week.`);toast(`Moved to a ${p.n.toLowerCase()}.`);render()},
  slotcap:n=>{S.slotCap=+n;toast(+n?`You’ll keep up to ${n} cars.`:'Using every bay.');render()},
- move:i=>{i=+i;const p=PREM[i];if(S.rep<p.rep||S.st.sales<p.sales){toast(`You need ${p.rep} reputation and ${p.sales} sales first.`);return}if(!canAfford(p.cost)){toast('Not enough funds for the fit-out.');return}S.cash-=p.cost;S.week.out+=p.cost;if(S.freehold!=null&&S.freehold>=0){const back=r50(fhCost(S.freehold)*.95);S.cash+=back;log(`Sold the freehold on your old premises for ${gbp(back)}.`);S.freehold=null}S.prem=i;log(`Moved into a ${p.n.toLowerCase()}. Bigger customers, bigger stock.`);checkGoals();render()},
+ move:i=>{i=+i;const p=PREM[i];if(S.rep<p.rep||S.st.sales<p.sales){toast(`You need ${p.rep} reputation and ${p.sales} sales first.`);return}if(!canAfford(p.cost)){toast('Not enough funds for the fit-out.');return}S.cash-=p.cost;S.week.out+=p.cost;if(S.freehold!=null&&S.freehold>=0){const back=r50(fhCost(S.freehold)*.95);S.cash+=back;log(`Sold the freehold on your old premises for ${gbp(back)}.`);S.freehold=null}S.prem=i;S.boutique=false;log(`Moved into a ${p.n.toLowerCase()}. Bigger customers, bigger stock.`);checkGoals();render()},
  branch:()=>{if(S.rep<BRANCH.rep){toast(`You need ${BRANCH.rep} reputation.`);return}if(!canAfford(BRANCH.cost)){toast('Not enough funds.');return}S.cash-=BRANCH.cost;S.week.out+=BRANCH.cost;S.branch2=true;log('Opened a second branch.');checkGoals();render()},
  hire:(k,i)=>{const c=S.cands[k][+i];if(!c)return;S.staff[k]={...c,wk:0};S.cands[k].splice(+i,1);if(k==='buyer')genPicks();log(`Hired ${c.name} as ${STAFF[k].n.toLowerCase()}.`);render()},
  fire:k=>{const st=S.staff[k];if(st)log(`Let ${st.name} go.`);S.staff[k]=null;render()},
