@@ -1940,11 +1940,11 @@ function makeReport(){
 }
 function complaintsTick(){
  for(const r of S.sold){
-  if(r.closed)continue;const age=S.day-r.day;if(age>60){r.closed=true;continue}
+  if(r.closed)continue;const age=S.day-r.day;if(age>(r.w?Math.max(30,r.w*30):30)){r.closed=true;continue}
   const c=r.car;
   for(let i=0;i<c.faults.length;i++){const f=c.faults[i];if((f.fixed&&!f.bodge)||f.surf||f.vis)continue;
    const p=(f.bodge?.015:f.known?(r.disc?0:.03):.007)*DF().f;
-   if(chance(p)){f.surf=true;S.dec.push({id:nid(),t:'fault',sid:r.id,fi:i});break}}
+   if(chance(p)){f.surf=true;S.dec.push({id:nid(),t:'fault',sid:r.id,fi:i,day:S.day});break}}
   if(c.cat&&!(c.catKnown&&r.disc)&&!r.catHit&&chance(.025)){r.catHit=true;S.dec.push({id:nid(),t:'mis',sid:r.id,k:'cat'})}
   if(c.clocked&&!(c.clockKnown&&r.disc)&&!r.clockHit&&chance(.025)){r.clockHit=true;S.dec.push({id:nid(),t:'mis',sid:r.id,k:'clock'})}
   if(c.fin>0&&!r.finHit&&chance(.04)){r.finHit=true;S.dec.push({id:nid(),t:'finsold',sid:r.id,amt:c.fin})}
@@ -2363,7 +2363,7 @@ function decCard(d){
  if(d.t==='tax'){t=`<b>Corporation tax for ${d.y}</b> is due: <b>${gbp(d.amt)}</b>. See Business → Reports for your year-end accounts.`;b=`<button class="btn y" data-a="dec" data-id="${d.id}" data-v="pay">Pay HMRC ${gbp(d.amt)}</button>`}
  if(d.t==='rival'){t=`<b>Kingsway Motor Group</b> is running a price war on <b>${d.grp}s</b> this week, undercutting the local market.`;b=`<button class="btn y" data-a="dec" data-id="${d.id}" data-v="match">Price match: cut my ${d.grp} prices 5%</button><button class="btn" data-a="dec" data-id="${d.id}" data-v="ignore">Ignore it</button>`}
  if(d.t==='raise'){const st=S.staff[d.k];if(!st)return '';t=`<b>${st.name}</b>, your ${STAFF[d.k].n.toLowerCase()}, wants a pay rise from ${gbp(st.w)} to <b>${gbp(d.amt)}</b> a week.`;b=`<button class="btn y" data-a="dec" data-id="${d.id}" data-v="yes">Agree</button><button class="btn r" data-a="dec" data-id="${d.id}" data-v="no">Refuse</button>`}
- if(d.t==='fault'){const r=S.sold.find(x=>x.id===d.sid);if(!r)return '';const f=r.car.faults[d.fi];const inW=r.w&&S.day-r.day<=r.w*30;const cost=repCost(r.car,f);const age=S.day-r.day;
+ if(d.t==='fault'){const r=S.sold.find(x=>x.id===d.sid);if(!r)return '';const f=r.car.faults[d.fi];const inW=r.w&&(d.day??S.day)-r.day<=r.w*30;const cost=repCost(r.car,f);const age=(d.day??S.day)-r.day;
   t=`<b>${r.cust}</b> is back: their ${nm(r.car)} (sold ${age} day${age===1?'':'s'} ago) has a fault: <b>${f.n}</b>.${f.known&&!r.disc?' You knew about it and didn’t say.':''} Repair estimate ${gbp(cost)}${inW?`. Covered by the warranty you sold (you pay a £50 excess).`:'.'}`;
   b=`<button class="btn y" data-a="dec" data-id="${d.id}" data-v="repair">Repair it (${gbp(inW?50:cost)})</button>${age<=30?`<button class="btn" data-a="dec" data-id="${d.id}" data-v="refund">Refund ${gbp(r.price)} & take it back</button>`:''}<button class="btn r" data-a="dec" data-id="${d.id}" data-v="refuse">Refuse</button>`}
  if(d.t==='mis'){const r=S.sold.find(x=>x.id===d.sid);if(!r)return '';
@@ -2872,7 +2872,7 @@ function vW(v,m){const c=S.stock.find(x=>x.id===v.car);if(!c)return;
 /* decisions */
 function decide(id,o){
  const d=S.dec.find(x=>x.id===id);if(!d)return;const rm=()=>S.dec=S.dec.filter(x=>x.id!==id);
- if(d.t==='fault'){const r=S.sold.find(x=>x.id===d.sid);const f=r.car.faults[d.fi];const inW=r.w&&S.day-r.day<=r.w*30;
+ if(d.t==='fault'){const r=S.sold.find(x=>x.id===d.sid);const f=r.car.faults[d.fi];const inW=r.w&&(d.day??S.day)-r.day<=r.w*30;
   if(o==='repair'){const c=inW?50:repCost(r.car,f);S.cash-=c;S.week.out+=c;r.profit-=c;S.st.profit-=c;f.fixed=true;f.bodge=false;S.rep=clamp(S.rep+1,0,100);if(chance(.6))addReview(r.cust,4,'Had a problem soon after buying, but they fixed it without a fuss.',r.id);log(`Repaired ${f.n.toLowerCase()} on ${r.cust}’s ${nm(r.car)} for ${gbp(c)}.`)}
   if(o==='refund'){refund(r,f.known&&!r.disc?3:1);if(chance(.6))addReview(r.cust,3,'Car developed a fault and I handed it back. Got my money back, at least.',r.id)}
   if(o==='refuse'){S.rep=clamp(S.rep-8,0,100);{const cl=S.clients.find(x=>x.n===r.cust);if(cl)cl.happy=false}addReview(r.cust,1,null,r.id);if(chance(.45)){const c=Math.round(repCost(r.car,f)*1.5+150);S.cash-=c;S.week.out+=c;r.profit-=c;S.st.profit-=c;log(`${r.cust} took you to the small claims court and won: ${gbp(c)} including costs.`);toast(`Small claims: you lost and paid ${gbp(c)}.`)}else log(`You refused ${r.cust}’s complaint. They’re telling everyone.`)}
