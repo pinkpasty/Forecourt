@@ -442,7 +442,7 @@ details.more .feed{background:#f1f2f3}details.more .feed div{color:#333}details.
 <nav id="nav"></nav>
 
 <script>
-const BUILD='20261219-1000';
+const BUILD='20261219-1015';
 (function(){if(location.protocol!=='https:')return;let busy=0;const chk=()=>{if(busy)return;busy=1;fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{busy=0;const m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD){try{save()}catch(e){}location.replace(location.pathname+'?v='+m[1])}}).catch(()=>{busy=0})};addEventListener('load',()=>setTimeout(chk,1500));document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();
 
 {
@@ -1343,7 +1343,7 @@ function genCar(o={}){
   const EL=ENGS[m.mk+'|'+m.md];let fuel,eng=null,em=1;
   if(EL&&EL.length){const yf=m.y1>m.y0?(year-m.y0)/(m.y1-m.y0):.5;const byF={};for(const e of EL)if(m.fuels.includes(e.f))(byF[e.f]=byF[e.f]||[]).push(e);const fs=Object.keys(byF);const fl=fs.length?byF[pick(fs)]:EL;const dd=fl.map((e,i)=>Math.abs((i+.5)/fl.length-yf)),mn=Math.min(...dd);const ok=fl.filter((e,i)=>fl.length<=2||dd[i]<=mn+.22);const en=pick(ok.length?ok:fl);fuel=en.f;eng=en.n;em=en.m}else fuel=pick(m.fuels);
   const gear=(chance(m.auto)||fuel==='E'||fuel==='H'&&chance(.85))?'Automatic':'Manual';
-  const rate=clamp(7500+gauss()*2500+(fuel==='D'?2000:0)-(fuel==='E'?1200:0),3000,14000);
+  const rate=clamp(7000+gauss()*2200+(fuel==='D'?1500:0)-(fuel==='E'?1200:0),2500,13000)*(m.seg==='perf'||m.seg==='sports'?.65:1)*(m.tier>=4?.8:m.tier>=3?.9:1);
   const cl=m.seg==='classic';const real=cl?ri(2000,14000)*10:Math.round(age*rate/10)*10;
   const col=paintFor(m.mk,m.tier);
   const c={id:nid(),cl,mk:m.mk,md:m.md,seg:m.seg,tier:m.tier,np:m.np,dep:m.dep,body:m.body,ti:ri(0,2),year,fuel,gear,col:col[0],hex:col[1],real,miles:real,
@@ -1562,17 +1562,19 @@ function genOnline(){
 }
 function fee(p){return p<1000?150:p<5000?260:p<15000?420:p<40000?650:p<100000?950:1500}
 function lotFee(a,p){return a.t==='classic'?r10(p*.125):fee(p)}
-function aucName(t){return t==='classic'?'Heritage Classic & Vintage Sale':t==='value'?'Shire Motor Auctions: Value Sale':t==='main'?'Shire Motor Auctions: Trade Sale':t==='perf'?'Fast Friday: Performance & Supercar Sale':'Grand Prestige Auctions'}
+function aucName(t){return t==='police'?'Police Seized Vehicles (Proceeds of Crime)':t==='classic'?'Heritage Classic & Vintage Sale':t==='value'?'Shire Motor Auctions: Value Sale':t==='main'?'Shire Motor Auctions: Trade Sale':t==='perf'?'Fast Friday: Performance & Supercar Sale':'Grand Prestige Auctions'}
+function policeCar(){const pool=chance(.55)?MODERN.filter(m=>m.seg==='perf'||m.seg==='sports'||m.tier>=3):MODERN;const c=lotCar({pool,maxAge:9,vmin:5000,vmax:vcap()*1.4,p:Math.min(3,S.prem+1)})||lotCar({vmax:vcap()});
+ c.keys=chance(.55)?1:c.keys;if(chance(.6))c.svc=chance(.5)?'None':'Partial';c.owners=Math.max(1,c.owners);c.poca=true;if(chance(.3)){c.cond.i=Math.max(1,c.cond.i-1)}return c}
 function schedule(){
  S.auc=S.auc.filter(a=>a.day>=S.day);
  for(let d=S.day;d<=S.day+7;d++){
-  const w=dateOf(d).getDay();let t=w===2?'value':w===4?'main':(w===3&&S.prem>=2)?'prestige':(w===5&&S.prem>=1)?'perf':(w===6&&S.prem>=1&&Math.floor(d/7)%2===0)?'classic':null;
+  const w=dateOf(d).getDay();let t=(w===1&&Math.floor(d/7)%2===1)?'police':w===2?'value':w===4?'main':(w===3&&S.prem>=2)?'prestige':(w===5&&S.prem>=1)?'perf':(w===6&&S.prem>=1&&Math.floor(d/7)%2===0)?'classic':null;
   if(!t||S.auc.some(a=>a.day===d&&a.t===t))continue;
-  const n=t==='classic'?ri(10,14):ri(15,20)+(plateMonth()?4:0),lots=[];
+  const n=t==='police'?ri(10,14):t==='classic'?ri(10,14):ri(15,20)+(plateMonth()?4:0),lots=[];
   for(let i=0;i<n;i++){
-   const c=t==='classic'?lotCar({pool:CLASSIC,vmax:vcap()*1.5,provBoost:3}):t==='value'?lotCar({vmax:Math.min(6500,vcap()),minAge:6}):t==='prestige'?lotCar({pool:MODELS.filter(m=>m.tier>=2),p:3,vmin:12000,vmax:vcap()*1.3,provBoost:3}):t==='perf'?lotCar({pool:MODERN.filter(m=>m.seg==='perf'||m.seg==='sports'),p:Math.min(3,S.prem+1),vmin:4000,vmax:vcap()*1.2}):lotCar({vmax:vcap()});
-   const tv=aiVal(c);const ais=[];for(let k=ri(1,6);k>0;k--)ais.push(r50(tv*rnd(.76,1.05)));
-   lots.push({id:nid(),car:c,ais,res:chance(.15)?0:r50(trade(c)*rnd(.7,.9)),st:'pending',price:0});
+   const c=t==='police'?policeCar():t==='classic'?lotCar({pool:CLASSIC,vmax:vcap()*1.5,provBoost:3}):t==='value'?lotCar({vmax:Math.min(6500,vcap()),minAge:6}):t==='prestige'?lotCar({pool:MODELS.filter(m=>m.tier>=2),p:3,vmin:12000,vmax:vcap()*1.3,provBoost:3}):t==='perf'?lotCar({pool:MODERN.filter(m=>m.seg==='perf'||m.seg==='sports'),p:Math.min(3,S.prem+1),vmin:4000,vmax:vcap()*1.2}):lotCar({vmax:vcap()});
+   const tv=aiVal(c);const ais=[];const pol=t==='police';for(let k=pol?ri(2,5):ri(1,6);k>0;k--)ais.push(r50(tv*(pol?rnd(.72,1.0):rnd(.76,1.05))));
+   lots.push({id:nid(),car:c,ais,res:pol?0:chance(.15)?0:r50(trade(c)*rnd(.7,.9)),st:'pending',price:0});
   }
   for(const l of lots)if(l.car.prov)log(`Word in the trade: the ${aucName(t)} on ${sdate(d)} has a ${l.car.year} ${l.car.mk} ${l.car.md} billed as “${l.car.prov.n}”.`);
   S.auc.push({id:nid(),t,day:d,name:aucName(t),lots});
@@ -2421,7 +2423,7 @@ function vBuy(){
  let body='';
  if(t==='all'){S.ui.buy='auc';return vBuy()}
  if(t==='auc'){
-  body=`<div class="card" style="margin-bottom:12px"><b>Car mix</b> <span class="small mute">${(MIX[S.mix]||MIX.enthusiast).d}</span><div class="row" style="margin-top:6px;flex-wrap:wrap">${Object.keys(MIX).map(k=>`<button class="chip ${S.mix===k?'on':''}" data-a="mix" data-id="${k}">${MIX[k].n}</button>`).join('')}</div></div>`+S.auc.map(a=>{const live=a.day===S.day;return `<div class="card" style="margin-bottom:12px"><div class="row"><div><h2 style="font-size:24px">${a.name}</h2><div class="small mute">${fdate(a.day)} · ${a.lots.length} lots · ${a.t==='classic'?'12.5% buyer’s premium':'buyer’s fee from £150 · HPI checked'}</div></div><span class="sp"></span>${live?`<button class="btn y" data-a="auc" data-id="${a.id}">Enter sale (live)</button>`:`<button class="btn" data-a="auc" data-id="${a.id}">View catalogue</button>`}</div></div>`}).join('')||'<div class="empty">No sales scheduled.</div>';
+  body=`<div class="card" style="margin-bottom:12px"><b>Car mix</b> <span class="small mute">${(MIX[S.mix]||MIX.enthusiast).d}</span><div class="row" style="margin-top:6px;flex-wrap:wrap">${Object.keys(MIX).map(k=>`<button class="chip ${S.mix===k?'on':''}" data-a="mix" data-id="${k}">${MIX[k].n}</button>`).join('')}</div></div>`+S.auc.map(a=>{const live=a.day===S.day;return `<div class="card" style="margin-bottom:12px"><div class="row"><div><h2 style="font-size:24px">${a.name}</h2><div class="small mute">${fdate(a.day)} · ${a.lots.length} lots · ${a.t==='classic'?'12.5% buyer’s premium':a.t==='police'?'seized by the police · no reserves · sold as seen, often one key and no history':'buyer’s fee from £150 · HPI checked'}</div></div><span class="sp"></span>${live?`<button class="btn y" data-a="auc" data-id="${a.id}">Enter sale (live)</button>`:`<button class="btn" data-a="auc" data-id="${a.id}">View catalogue</button>`}</div></div>`}).join('')||'<div class="empty">No sales scheduled.</div>';
  }
  if(t==='online')body=`<p class="small mute">BidLane timed auctions. Set a maximum bid and the system bids for you. Lots close at the end of the day shown. Bids are binding.</p><div class="grid">${S.online.filter(l=>true).map(l=>{const c=l.car;const cur=onlineCur(l);return carRow(c,`<span class="price">${gbp(cur)}</span><span class="small mute">current bid · ends ${l.end===S.day?'<b class="dn">today</b>':sdate(l.end)}</span>`,badges(c)+(l.my?`<span class="tag k">Your max ${gbp(l.my)}</span>`:''),'onl',l.id)}).join('')}</div>`;
  if(t==='priv')body=`<p class="small mute">AutoFind private sellers. Cheaper than trade, but no history check is done for you: check for finance, write-offs and clocking yourself.</p><div class="grid">${S.priv.filter(l=>!l.gone).map(l=>carRow(l.car,`<span class="price">${gbp(l.ask)}</span><span class="small mute">${l.seller.split(' ')[0]} · ${l.miles} mi away</span>`,badges(l.car)+(l.dead?'<span class="tag">Seller stopped replying</span>':''),'prv',l.id)).join('')}</div>`;
