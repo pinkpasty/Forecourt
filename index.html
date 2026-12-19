@@ -449,7 +449,7 @@ details.more .feed{background:#f1f2f3}details.more .feed div{color:#333}details.
 <nav id="nav"></nav>
 
 <script>
-const BUILD='20261219-1700';
+const BUILD='20261219-1730';
 try{document.fonts&&document.fonts.load('100px CWPlate').then(f=>{if(f&&f.length)document.documentElement.classList.add('cwok')}).catch(()=>{})}catch(e){}
 (function(){if(location.protocol!=='https:')return;let busy=0;const chk=()=>{if(busy)return;busy=1;fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{busy=0;const m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD){try{save()}catch(e){}location.replace(location.pathname+'?v='+m[1])}}).catch(()=>{busy=0})};addEventListener('load',()=>setTimeout(chk,1500));document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();
 
@@ -2885,7 +2885,7 @@ function tickLot(){
  else if(LB.lead){LB.going++;LB.msg=['',`Going once at ${gbp(LB.cur)}…`,`Going twice…`,''][LB.going]||'';if(LB.going===2)LB.msg+=LB.lead==='you'?' it’s yours unless…':' last chance!'}
  else{LB.going++;if(LB.going>=3){LB.msg='No bids.'}else{LB.cur=r50(Math.max(100,LB.cur*.85));LB.msg=pick(['Come on, who’ll start me at ','Somebody give me ','I’ll take '])+gbp(LB.cur)+'?'}}
  if(LB.going>=3){hammer();renderLot();return}
- renderLot();schedTick(LB.going?ri(1800,2300):fast?ri(550,850):ri(1100,1600));
+ renderLot();schedTick(LB.going?ri(2300,2900):fast?ri(850,1150):ri(1300,1900));
 }
 function hammer(){
  clearTimeout(LBT);const[a,l]=curLot();
@@ -2906,7 +2906,7 @@ function myBid(mult=1,auto){
  LB.cur=nx;LB.lead='you';LB.who=-1;LB.going=0;LB.mine=true;LB.hist.unshift({t:auto?'You (auto-bid)':'You',p:nx,me:1});
  LB.msg=mult>1?`A jump bid! ${gbp(nx)} with you.`:`${gbp(nx)}, with you!`;snd('bid');buzz(25);
  if(mult>1)LB.bd.forEach(b=>{if(!b.out&&b.max<nx*1.08&&chance(.5)){b.out=true;LB.hist.unshift({t:`${b.n} shakes their head`,o:1})}});
- renderLot();schedTick(lbFast()?ri(550,850):ri(1200,1700));
+ renderLot();schedTick(lbFast()?ri(900,1200):ri(1500,2100));
 }
 function nextPend(){if(!LB||LB.k!=='auc')return null;const a=S.auc.find(x=>x.id===LB.aid);return a&&a.lots.find(x=>x.st==='pending')}
 function renderLot(){
