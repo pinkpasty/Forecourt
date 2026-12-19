@@ -450,7 +450,7 @@ details.more .feed{background:#f1f2f3}details.more .feed div{color:#333}details.
 <nav id="nav"></nav>
 
 <script>
-const BUILD='20261219-1940';
+const BUILD='20261219-2010';
 try{document.fonts&&document.fonts.load('100px CWPlate').then(f=>{if(f&&f.length)document.documentElement.classList.add('cwok')}).catch(()=>{})}catch(e){}
 (function(){if(location.protocol!=='https:')return;let busy=0;const chk=()=>{if(busy)return;busy=1;fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{busy=0;const m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD){try{save()}catch(e){}location.replace(location.pathname+'?v='+m[1])}}).catch(()=>{busy=0})};addEventListener('load',()=>setTimeout(chk,1500));document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();
 
@@ -472,7 +472,7 @@ const charm=v=>v<1000?r50(v)-5:Math.round(v/100)*100-5;
 
 /* ---------- data ---------- */
 // make, model, segment, tier, new price, annual retention, first yr, last yr, fuels, trims, body, auto share
-const MD=`Ford|Fiesta|supermini|1|17500|0.917|2008|2023|PD|Style,Zetec,Titanium|hatch|.15
+const MD=`Ford|Fiesta|supermini|1|17500|0.925|2008|2023|PD|Style,Zetec,Titanium|hatch|.15
 Ford|Focus|family|1|23000|0.915|2008|2025|PD|Style,Zetec,ST-Line|hatch|.2
 Ford|Kuga|suv|1|30000|.875|2012|2025|PDH|Zetec,Titanium,ST-Line|suv|.4
 Ford|Mondeo|exec|1|26000|0.878|2008|2022|PDH|Zetec,Titanium,Vignale|saloon|.3
@@ -481,10 +481,10 @@ Vauxhall|Astra|family|1|22000|.875|2008|2025|PD|Design,SRi,Elite|hatch|.15
 Vauxhall|Insignia|exec|1|25000|0.876|2009|2022|PD|Design,SRi,Elite|saloon|.3
 Volkswagen|Up|city|1|12500|.89|2012|2023|P|Take Up,Move Up,Up Beats|hatch|.05
 Volkswagen|Polo|supermini|1|19000|0.928|2008|2025|PD|S,SE,R-Line|hatch|.2
-Volkswagen|Golf|family|1|25000|0.915|2008|2025|PDH|S,SE,R-Line|hatch|.35
+Volkswagen|Golf|family|1|25000|0.925|2008|2025|PDH|S,SE,R-Line|hatch|.35
 Volkswagen|Tiguan|suv|1|32000|.885|2010|2025|PD|S,SE,R-Line|suv|.55
 Volkswagen|Passat Estate|exec|1|29000|.86|2008|2025|PD|S,SE Business,R-Line|estate|.6
-Toyota|Yaris|supermini|1|19000|.905|2008|2025|PH|Icon,Design,Excel|hatch|.5
+Toyota|Yaris|supermini|1|19000|0.92|2008|2025|PH|Icon,Design,Excel|hatch|.5
 Toyota|Auris|family|1|21000|.89|2008|2018|PH|Active,Icon,Excel|hatch|.45
 Toyota|Corolla|family|1|26000|.9|2019|2025|H|Icon,Design,Excel|hatch|1
 Toyota|Prius|family|1|26000|.88|2010|2023|H|Active,Business,Excel|hatch|1
@@ -495,7 +495,7 @@ Nissan|Qashqai|suv|1|27000|0.91|2008|2025|PD|Visia,Acenta,Tekna|suv|.3
 Nissan|Leaf|family|1|30000|.835|2013|2024|E|Acenta,N-Connecta,Tekna|hatch|1
 Kia|Picanto|city|1|12000|.89|2011|2025|P|1,2,GT-Line|hatch|.1
 Kia|Ceed|family|1|22000|.88|2012|2025|PD|2,3,GT-Line|hatch|.25
-Kia|Sportage|suv|1|28000|.885|2011|2025|PDH|2,3,GT-Line S|suv|.45
+Kia|Sportage|suv|1|28000|0.9|2011|2025|PDH|2,3,GT-Line S|suv|.45
 Hyundai|i10|city|1|12500|.89|2010|2025|P|SE,Premium,N Line|hatch|.1
 Hyundai|i30|family|1|21500|.875|2012|2025|PD|SE,Premium,N Line|hatch|.2
 Hyundai|Tucson|suv|1|29000|.88|2015|2025|PDH|SE,Premium,Ultimate|suv|.5
@@ -518,10 +518,10 @@ Dacia|Sandero|supermini|1|11000|.9|2013|2025|P|Essential,Expression,Journey|hatc
 Dacia|Duster|suv|1|16500|.9|2013|2025|PD|Essential,Expression,Journey|suv|.1
 Citroen|C3|supermini|1|16000|.86|2010|2025|PD|Feel,Shine,Max|hatch|.1
 MG|ZS|suv|1|19000|.85|2018|2025|PE|Excite,Exclusive,Trophy|suv|.3
-BMW|1 Series|family|2|27000|.875|2008|2025|PD|SE,Sport,M Sport|hatch|.5
+BMW|1 Series|family|2|27000|0.9|2008|2025|PD|SE,Sport,M Sport|hatch|.5
 BMW|3 Series|exec|2|36000|0.908|2008|2025|PDH|SE,Sport,M Sport|saloon|.75
 BMW|5 Series|exec|2|48000|0.9|2010|2025|PDH|SE,Sport,M Sport|saloon|.95
-Audi|A3 Sportback|family|2|28000|.88|2008|2025|PD|SE,Sport,S line|hatch|.45
+Audi|A3 Sportback|family|2|28000|0.91|2008|2025|PD|SE,Sport,S line|hatch|.45
 Audi|A4|exec|2|36000|0.915|2008|2025|PD|SE,Sport,S line|saloon|.7
 Audi|Q5|suv|2|46000|.87|2009|2025|PD|Sport,S line,Black Edition|suv|.9
 Mercedes-Benz|A-Class|family|2|29000|.87|2013|2025|PD|SE,Sport,AMG Line|hatch|.6
@@ -535,20 +535,20 @@ Tesla|Model 3|exec|2|42000|0.882|2019|2025|E|Standard,Premium,FSD|saloon|1
 Mercedes-Benz|E-Class|exec|3|50000|0.909|2009|2025|PDH|SE,Sport,AMG Line|saloon|1
 BMW|X5|suv|3|65000|0.909|2008|2025|DH|SE,xLine,M Sport|suv|1
 Lexus|RX|suv|3|55000|.88|2009|2025|H|Premier,F Sport,Takumi|suv|1
-Volvo|XC90|suv|3|60000|.87|2015|2025|DH|Momentum,Inscription,R-Design|suv|1
+Volvo|XC90|suv|3|60000|0.9|2015|2025|DH|Momentum,Inscription,R-Design|suv|1
 Land Rover|Defender|suv|3|55000|0.978|2020|2025|DH|S,SE,X|suv|1
 Volkswagen|Golf GTI|perf|3|34000|0.934|2008|2025|P|GTI,Performance,Clubsport|hatch|.5
 Ford|Focus ST|perf|3|31000|0.948|2012|2025|P|ST-2,ST-3,Performance Pack|hatch|.1
 Ford|Focus RS|perf|3|33000|1.03|2016|2018|P|RS,RS Mountune,RS Heritage|hatch|0
-Honda|Civic Type R|perf|3|38000|1.003|2015|2025|P|Type R,GT,Limited Edition|hatch|0
+Honda|Civic Type R|perf|3|38000|0.95|2015|2025|P|Type R,GT,Limited Edition|hatch|0
 Toyota|GR Yaris|perf|3|33000|1.03|2021|2025|P|Circuit,Convenience,Track|hatch|0
 Audi|RS3|perf|3|52000|0.957|2015|2025|P|Sport,Carbon Black,Vorsprung|hatch|1
 Porsche|Macan|suv|4|58000|0.94|2014|2025|P|Macan,S,GTS|suv|1
 Range Rover|Sport|lux|4|75000|0.909|2008|2025|DH|HSE,Dynamic,Autobiography|suv|1
 BMW|M3|perf|4|70000|0.933|2008|2025|P|M3,Competition,CS|saloon|.7
 Mercedes-AMG|C63|perf|4|75000|0.922|2008|2023|P|C63,C63 S,Edition 1|saloon|1
-Porsche|Cayman|sports|4|52000|0.973|2008|2025|P|Cayman,S,GTS|coupe|.5
-Porsche|911 Carrera|sports|5|95000|0.976|2008|2025|P|Carrera,Carrera S,Carrera 4S|coupe|.85
+Porsche|Cayman|sports|4|52000|0.925|2008|2025|P|Cayman,S,GTS|coupe|.5
+Porsche|911 Carrera|sports|5|95000|0.955|2008|2025|P|Carrera,Carrera S,Carrera 4S|coupe|.85
 Aston Martin|Vantage|sports|5|120000|0.935|2008|2025|P|V8,V12,AMR|coupe|.7
 Bentley|Continental GT|lux|5|160000|0.919|2008|2025|P|V8,W12,Speed|coupe|1
 Range Rover|Autobiography|lux|5|95000|0.935|2013|2025|DH|Vogue,Autobiography,SV|suv|1
@@ -632,9 +632,9 @@ Mercedes-Benz|CLA|exec|2|34000|.86|2013|2025|PD|Sport,AMG Line,AMG Line Premium|
 Kia|Stinger|exec|2|42000|.84|2017|2023|PD|GT-Line,GT-Line S,GT S|saloon|1
 Volvo|V90|exec|3|48000|.84|2016|2025|PDH|Momentum,R-Design,Inscription|estate|1
 Audi|TT|sports|2|36000|.88|2008|2023|P|Sport,S line,TTS|coupe|.6
-Nissan|370Z|sports|2|30000|0.962|2009|2020|P|370Z,GT,Nismo|coupe|.3
+Nissan|370Z|sports|2|30000|0.91|2009|2020|P|370Z,GT,Nismo|coupe|.3
 Toyota|GR86|sports|3|30000|.92|2022|2025|P|GR86,Touring,Track|coupe|.2
-Porsche|Boxster|sports|3|50000|0.984|2008|2025|P|Boxster,S,GTS|conv|.5
+Porsche|Boxster|sports|3|50000|0.92|2008|2025|P|Boxster,S,GTS|conv|.5
 Hyundai|i30 N|perf|3|32000|0.9|2018|2025|P|N,N Performance,Fastback N|hatch|.2
 Ford|Fiesta ST|perf|3|23000|0.93|2013|2023|P|ST-1,ST-2,ST-3|hatch|0
 Volkswagen|Golf R|perf|3|40000|0.948|2010|2025|P|R,R Performance,20 Years|hatch|.7
@@ -643,11 +643,11 @@ Audi|RS6 Avant|perf|4|95000|0.945|2013|2025|P|RS6,Carbon Black,Vorsprung|estate|
 BMW|M2|perf|4|58000|0.94|2016|2025|P|M2,Competition,CS|coupe|.5
 BMW|M5|perf|5|100000|0.919|2011|2025|P|M5,Competition,CS|saloon|1
 Alpine|A110|sports|4|52000|1.01|2018|2025|P|Pure,Légende,S|coupe|1
-Toyota|GR Supra|sports|4|52000|0.992|2019|2025|P|Pro,GT,A91|coupe|.8
-Lotus|Elise|sports|3|40000|1.015|2008|2021|P|Sport,Sport 220,Cup 250|conv|0
-Lotus|Exige|sports|4|60000|1.027|2012|2021|P|Sport 350,Sport 390,Cup 430|coupe|.1
+Toyota|GR Supra|sports|4|52000|0.955|2019|2025|P|Pro,GT,A91|coupe|.8
+Lotus|Elise|sports|3|40000|0.97|2008|2021|P|Sport,Sport 220,Cup 250|conv|0
+Lotus|Exige|sports|4|60000|0.975|2012|2021|P|Sport 350,Sport 390,Cup 430|coupe|.1
 Jaguar|F-Type|sports|4|65000|0.938|2013|2025|P|R-Dynamic,P450,R|coupe|.9
-Mercedes-AMG|AMG GT|sports|5|110000|0.96|2015|2025|P|GT,GT C,GT R|coupe|1
+Mercedes-AMG|AMG GT|sports|5|110000|0.935|2015|2025|P|GT,GT C,GT R|coupe|1
 Maserati|Ghibli|lux|4|70000|0.881|2013|2024|PD|GT,GranLusso,GranSport|saloon|1
 Porsche|Cayenne|lux|4|75000|0.919|2010|2025|PDH|Cayenne,S,Turbo|suv|1
 Range Rover|Velar|suv|3|55000|.84|2017|2025|PDH|S,SE,HSE|suv|1
@@ -655,10 +655,10 @@ Audi|Q7|suv|3|60000|0.895|2009|2025|PDH|Sport,S line,Vorsprung|suv|1
 Mercedes-Benz|GLE|suv|3|65000|.84|2015|2025|PDH|AMG Line,AMG Line Premium,Night Edition|suv|1
 Porsche|Panamera|lux|5|100000|0.922|2010|2025|PH|Panamera,4S,Turbo|saloon|1
 Porsche|Taycan|lux|5|90000|0.891|2020|2025|E|Taycan,4S,Turbo S|saloon|1
-Audi|R8|sports|5|130000|0.965|2008|2024|P|V8,V10,V10 Performance|coupe|.8
-McLaren|570S|sports|5|150000|0.968|2015|2021|P|570S,570GT,Spider|coupe|1
-Ferrari|Portofino|sports|5|170000|1.03|2018|2025|P|Portofino,M,Tailor Made|conv|1
-Lamborghini|Huracan|sports|5|200000|1.024|2014|2025|P|LP610-4,EVO,STO|coupe|1
+Audi|R8|sports|5|130000|0.935|2008|2024|P|V8,V10,V10 Performance|coupe|.8
+McLaren|570S|sports|5|150000|0.93|2015|2021|P|570S,570GT,Spider|coupe|1
+Ferrari|Portofino|sports|5|170000|0.95|2018|2025|P|Portofino,M,Tailor Made|conv|1
+Lamborghini|Huracan|sports|5|200000|0.97|2014|2025|P|LP610-4,EVO,STO|coupe|1
 Bentley|Bentayga|lux|5|160000|0.944|2016|2025|PH|V8,Azure,Speed|suv|1
 Rolls-Royce|Ghost|lux|5|250000|0.94|2010|2025|P|Ghost,Extended,Black Badge|saloon|1
 Volkswagen|Corrado VR6|classic|2|15000|1.05|1992|1995|P|VR6,Storm,G60|coupe|0
@@ -710,14 +710,14 @@ Subaru|Outback|suv|2|35000|.86|2010|2025|PD|SE,SE Premium,Touring|estate|1
 Subaru|Forester|suv|2|32000|.86|2008|2025|PDH|X,XC,XT|suv|.9
 Subaru|XV|suv|1|26000|.84|2012|2023|PH|SE,SE Premium,SE Zone|suv|.9
 Subaru|BRZ|sports|2|28000|.9|2012|2025|P|SE,SE Lux,Touring|coupe|.2
-Subaru|WRX STI|perf|3|32000|0.975|2008|2018|P|STI,Type UK,Final Edition|saloon|0
+Subaru|WRX STI|perf|3|32000|0.94|2008|2018|P|STI,Type UK,Final Edition|saloon|0
 Mitsubishi|Outlander|suv|1|33000|.78|2012|2022|PDH|GX3,GX4,Exceed|suv|.8
 Mitsubishi|ASX|suv|1|21000|.8|2010|2025|PD|2,3,4|suv|.3
 Mitsubishi|L200|suv|2|30000|.86|2008|2024|D|Warrior,Barbarian,Series 6|suv|.5
-Mitsubishi|Lancer Evo X|perf|4|38000|0.973|2008|2014|P|GSR,FQ-330,FQ-400|saloon|.3
+Mitsubishi|Lancer Evo X|perf|4|38000|0.94|2008|2014|P|GSR,FQ-330,FQ-400|saloon|.3
 Isuzu|D-Max|suv|2|30000|.86|2012|2025|D|Utility,DL40,V-Cross|suv|.4
-Toyota|Hilux|suv|2|33000|0.971|2008|2025|D|Active,Invincible,Invincible X|suv|.5
-Toyota|Land Cruiser|suv|3|50000|0.984|2009|2025|D|Active,Icon,Invincible|suv|1
+Toyota|Hilux|suv|2|33000|0.945|2008|2025|D|Active,Invincible,Invincible X|suv|.5
+Toyota|Land Cruiser|suv|3|50000|0.95|2009|2025|D|Active,Icon,Invincible|suv|1
 Toyota|Avensis|exec|1|23000|.84|2009|2018|PD|Active,Business Edition,Excel|saloon|.3
 Toyota|GT86|sports|2|27000|0.96|2012|2021|P|GT86,Pro,Blue Edition|coupe|.3
 Toyota|Highlander|suv|3|50000|.86|2021|2025|H|Excel,Excel Premium,GR Sport|suv|1
@@ -731,7 +731,7 @@ Lexus|LC|sports|5|90000|0.91|2017|2025|PH|Sport,Sport+,Ultimate Edition|coupe|1
 Infiniti|Q30|family|2|26000|.75|2015|2019|PD|SE,Premium,Sport|hatch|.7
 Chevrolet|Spark|city|1|9000|0.919|2010|2015|P|LS,LT,LTZ|hatch|.1
 Chevrolet|Cruze|family|1|17000|0.901|2009|2015|PD|LS,LT,LTZ|saloon|.3
-Chevrolet|Camaro|sports|3|40000|0.983|2012|2019|P|2SS,Convertible,ZL1|coupe|.7
+Chevrolet|Camaro|sports|3|40000|0.95|2012|2019|P|2SS,Convertible,ZL1|coupe|.7
 Vauxhall|Viva|city|1|9500|.84|2015|2019|P|SE,SL,Rocks|hatch|.1
 Vauxhall|Meriva|family|1|17000|.82|2010|2017|PD|Life,SE,Tech Line|hatch|.3
 Vauxhall|Crossland|suv|1|20000|.82|2017|2024|PD|SE,SRi,Elite|suv|.3
@@ -784,7 +784,7 @@ Mazda|CX-60|suv|3|45000|.82|2022|2025|PDH|Exclusive-Line,Homura,Takumi|suv|1
 Nissan|Pulsar|family|1|19000|.78|2014|2018|PD|Visia,Acenta,Tekna|hatch|.2
 Nissan|Ariya|suv|2|46000|.78|2022|2025|E|Engage,Evolve,e-4ORCE|suv|1
 Nissan|Navara|suv|2|29000|.84|2008|2021|D|Visia,Acenta,Tekna|suv|.4
-Nissan|GT-R|perf|5|85000|0.98|2009|2022|P|Black Edition,Recaro,Nismo|coupe|1
+Nissan|GT-R|perf|5|85000|0.955|2009|2022|P|Black Edition,Recaro,Nismo|coupe|1
 MINI|Countryman|suv|1|26000|.86|2010|2025|PDHE|Cooper,Cooper S,JCW|suv|.5
 MINI|Clubman|family|1|25000|.85|2008|2024|PD|Cooper,Cooper S,JCW|estate|.5
 MINI|Convertible|sports|1|24000|.87|2009|2025|P|Cooper,Cooper S,JCW|conv|.4
@@ -829,7 +829,7 @@ Mercedes-Benz|CLS|lux|3|60000|0.904|2011|2023|PD|AMG Line,AMG Line Premium,Night
 Mercedes-Benz|GLB|suv|2|38000|.84|2019|2025|PD|AMG Line,AMG Line Premium,AMG Line Premium Plus|suv|1
 Mercedes-Benz|SL|lux|4|85000|0.942|2012|2025|P|SL,AMG Line,Grand Edition|conv|1
 Mercedes-Benz|SLK|sports|2|36000|.84|2011|2020|PD|Sport,AMG Line,RedArt|conv|1
-Mercedes-Benz|G-Class|lux|5|125000|0.986|2008|2025|PD|G350d,AMG Line,G63|suv|1
+Mercedes-Benz|G-Class|lux|5|125000|0.95|2008|2025|PD|G350d,AMG Line,G63|suv|1
 Mercedes-Benz|EQA|suv|2|45000|.76|2021|2025|E|Sport,AMG Line,AMG Line Premium|suv|1
 Mercedes-Benz|EQC|suv|3|65000|.7|2019|2023|E|Sport,AMG Line,AMG Line Premium Plus|suv|1
 Mercedes-Benz|V-Class|family|3|50000|.84|2014|2025|DE|Sport,AMG Line,Marco Polo|estate|1
@@ -845,7 +845,7 @@ Jaguar|E-Pace|suv|2|36000|.8|2018|2025|PDH|S,SE,R-Dynamic HSE|suv|1
 Jaguar|I-Pace|suv|4|70000|.7|2018|2024|E|S,SE,HSE|suv|1
 Jaguar|XK|sports|3|70000|0.942|2008|2014|P|XK,Portfolio,XKR-S|coupe|1
 Land Rover|Freelander|suv|1|28000|0.9|2008|2014|PD|S,GS,HSE|suv|.6
-Land Rover|Discovery|suv|3|55000|.8|2009|2025|DH|S,HSE,Metropolitan Edition|suv|1
+Land Rover|Discovery|suv|3|55000|0.9|2009|2025|DH|S,HSE,Metropolitan Edition|suv|1
 Porsche|911 GT3|sports|5|130000|1.016|2008|2025|P|GT3,Touring,RS|coupe|.6
 Porsche|911 Turbo|sports|5|150000|0.965|2008|2025|P|Turbo,Turbo S,Turbo S Cabriolet|coupe|1
 Porsche|Cayman GT4|sports|5|80000|1.02|2015|2023|P|GT4,Clubsport,RS|coupe|0
@@ -864,8 +864,8 @@ Ferrari|F8 Tributo|sports|5|210000|1.03|2019|2023|P|Tributo,Spider,Assetto Fiora
 Ferrari|Roma|sports|5|175000|1.025|2020|2025|P|Roma,Spider,Assetto Fiorano|coupe|1
 Ferrari|812 Superfast|sports|5|260000|1.03|2017|2023|P|Superfast,GTS,Competizione|coupe|1
 Ferrari|California|sports|5|160000|0.964|2009|2017|P|California,California 30,California T|conv|1
-Lamborghini|Gallardo|sports|5|140000|0.996|2008|2013|P|LP560-4,Superleggera,LP570-4|coupe|.8
-Lamborghini|Aventador|sports|5|300000|1.022|2011|2022|P|LP700-4,S,SVJ|coupe|1
+Lamborghini|Gallardo|sports|5|140000|0.965|2008|2013|P|LP560-4,Superleggera,LP570-4|coupe|.8
+Lamborghini|Aventador|sports|5|300000|0.99|2011|2022|P|LP700-4,S,SVJ|coupe|1
 Lamborghini|Urus|lux|5|180000|1.001|2018|2025|P|Urus,Performante,S|suv|1
 McLaren|720S|sports|5|210000|0.995|2017|2023|P|720S,Performance,Spider|coupe|1
 McLaren|650S|sports|5|200000|0.944|2014|2017|P|650S,Spider,Le Mans|coupe|1
@@ -874,7 +874,7 @@ McLaren|Artura|sports|5|190000|0.91|2022|2025|H|Artura,Performance,Spider|coupe|
 Rolls-Royce|Wraith|lux|5|240000|0.967|2013|2023|P|Wraith,Black Badge,Eagle VIII|coupe|1
 Rolls-Royce|Cullinan|lux|5|280000|1.03|2018|2025|P|Cullinan,Black Badge,Shooting Star|suv|1
 Rolls-Royce|Phantom|lux|5|380000|0.943|2008|2025|P|Phantom,Extended,Coupe|saloon|1
-Lotus|Evora|sports|4|70000|0.985|2010|2021|P|S,400,GT410 Sport|coupe|.3
+Lotus|Evora|sports|4|70000|0.95|2010|2021|P|S,400,GT410 Sport|coupe|.3
 Lotus|Emira|sports|4|80000|.92|2022|2025|P|First Edition,V6,i4|coupe|.5
 Morgan|Plus Four|sports|3|65000|.95|2008|2025|P|Plus Four,CX-T,4/4|conv|.5
 Caterham|Seven|sports|2|30000|.97|2008|2025|P|160,310,420R|conv|0
@@ -894,7 +894,7 @@ SEAT|Toledo|family|1|17000|.8|2013|2018|PD|S,SE,Style|hatch|.2
 SEAT|Leon Cupra|perf|3|30000|0.937|2009|2020|P|Cupra,Cupra R,Cupra 300|hatch|.6
 Peugeot|208 GTi|perf|2|20000|0.927|2013|2019|P|GTi,by Peugeot Sport,30th Anniversary|hatch|0
 Peugeot|308 GTi|perf|3|29000|0.9|2015|2021|P|GTi 250,GTi 270,by Peugeot Sport|hatch|0
-Ford|Mustang|sports|3|42000|1.009|2015|2025|P|EcoBoost,GT,Mach 1|coupe|.5
+Ford|Mustang|sports|3|42000|0.94|2015|2025|P|EcoBoost,GT,Mach 1|coupe|.5
 Ford|Mustang Mach-E|suv|3|50000|.78|2021|2025|E|Select,Premium,First Edition|suv|1
 Ford|Ranger|suv|2|32000|.86|2012|2025|D|XL,Wildtrak,Raptor|suv|.6
 Ford|Edge|suv|2|36000|.78|2016|2020|D|Titanium,Sport,Vignale|suv|1
@@ -1120,16 +1120,16 @@ Ford|Bronco|suv|4|60000|.9|2021|2025|P|Big Bend,Badlands,Raptor|suv|1
 Ford|F-150 Raptor|suv|4|75000|.88|2017|2025|P|Raptor,Raptor R,Launch Edition|suv|1
 RAM|1500 TRX|suv|5|110000|.88|2021|2024|P|TRX,Launch Edition,Final Edition|suv|1
 Dodge|Durango|suv|3|50000|0.913|2011|2020|P|R/T,SRT,Citadel|suv|1
-Chevrolet|Tahoe|suv|4|60000|0.966|2015|2020|P|LT,Premier,RST|suv|1
-Chevrolet|Suburban|suv|4|65000|0.967|2015|2020|P|LT,Premier,RST|suv|1
-Toyota|4Runner|suv|2|30000|0.962|2003|2009|P|SR5,Sport,Limited|suv|1
+Chevrolet|Tahoe|suv|4|60000|0.94|2015|2020|P|LT,Premier,RST|suv|1
+Chevrolet|Suburban|suv|4|65000|0.94|2015|2020|P|LT,Premier,RST|suv|1
+Toyota|4Runner|suv|2|30000|0.94|2003|2009|P|SR5,Sport,Limited|suv|1
 Toyota|FJ Cruiser|suv|3|35000|.93|2008|2014|P|FJ Cruiser,Trail Teams,Low-mile|suv|.7
 Nissan|Patrol (Y61)|classic|2|10000|1.04|1997|2004|D|GR,SE,SVE|suv|.3
 Jeep|Cherokee (XJ)|classic|2|5000|1.04|1984|2001|P|4.0 Sport,Limited,Orvis|suv|.8
 Jeep|Grand Cherokee Trackhawk|perf|5|100000|.86|2018|2021|P|Trackhawk,Launch Edition,Low-mile|suv|1
 Jeep|Gladiator|suv|4|65000|.88|2020|2025|PD|Overland,Rubicon,Launch Edition|suv|.9
 Hummer|H1|classic|4|60000|1.04|1992|2006|PD|Open Top,Wagon,Alpha|suv|1
-Hummer|H2|suv|3|50000|0.977|2002|2009|P|H2,SUT,Luxury|suv|1
+Hummer|H2|suv|3|50000|0.95|2002|2009|P|H2,SUT,Luxury|suv|1
 Hummer|H3|suv|3|35000|0.958|2008|2010|P|H3,Luxury,Alpha|suv|1
 Isuzu|Trooper|classic|2|3500|1.03|1991|2002|PD|Citation,Duty,Commercial|suv|.3
 Mitsubishi|Shogun (Mk2)|classic|2|5000|1.03|1991|1999|PD|GLS,Exceed,Sport|suv|.4
@@ -1141,7 +1141,7 @@ Infiniti|FX|suv|3|45000|0.898|2008|2012|PD|GT,S Premium,Vettel Edition|suv|1
 Chevrolet|Silverado|suv|3|45000|.84|2008|2013|P|LT,LTZ,Z71|suv|1
 Ford|Transit Custom|family|2|32000|0.9|2013|2023|D|Trend,Limited,Sport|estate|.2
 Ford|Transit Connect|family|2|20000|0.916|2008|2013|D|L200,T220,T230|estate|0
-Volkswagen|Transporter T5|family|2|30000|0.975|2008|2015|D|Startline,Highline,Sportline|estate|.2
+Volkswagen|Transporter T5|family|2|30000|0.93|2008|2015|D|Startline,Highline,Sportline|estate|.2
 Volkswagen|Crafter|family|3|38000|0.88|2017|2025|D|Startline,Trendline,Highline|estate|.3
 Mercedes-Benz|Sprinter|family|3|38000|0.937|2008|2018|D|313 CDI,316 CDI,519 CDI|estate|.4
 Mercedes-Benz|Vito|family|2|28000|0.941|2008|2014|D|111 CDI,113 CDI,Sport|estate|.3
@@ -1411,8 +1411,8 @@ function classicVal(c){
 function baseVal(c,miles){
  if(c.cl)return classicVal(c);
  const age=carAge(c);
- const d1=(c.seg==='sports'||c.seg==='perf')&&c.tier>=4?.12:.2;const dp=Math.max(c.dep,.885);const dl=dp>=.95?dp:.87;let ret=age<1?1-d1*age:age<=10?(1-d1)*Math.pow(dp,age-1):(1-d1)*Math.pow(dp,9)*Math.pow(dl,age-10);ret=Math.max(ret,.05);
- if((c.seg==='perf'||c.seg==='sports')&&age>15){const r15=(1-d1)*Math.pow(dp,9)*Math.pow(dl,5);ret=Math.max(.05,r15)*Math.pow(c.tier>=3?1.06:1.035,Math.min(age-15,20))}
+ const d1=(c.seg==='sports'||c.seg==='perf')&&c.tier>=4?.12:.2;const dp=Math.min(1,Math.max(c.dep,c.fuel==='E'?.82:.885));const dl=dp>=.94?Math.min(dp,.965):.87;let ret=age<1?1-d1*age:age<=10?(1-d1)*Math.pow(dp,age-1):(1-d1)*Math.pow(dp,9)*Math.pow(dl,age-10);ret=Math.max(ret,.05);
+ if((c.seg==='perf'||c.seg==='sports')&&age>15){const r15=(1-d1)*Math.pow(dp,9)*Math.pow(dl,5);ret=Math.max(.05,r15)*Math.pow(c.tier>=3?1.035:1.02,Math.min(age-15,20))}
  let v=c.np*ret*TRIMM[c.ti]*(c.em||1);
  const exp=Math.max(2000,age*8000);
  v*=clamp(1-(miles-exp)/1000*.0035,.55,1.18);
