@@ -449,7 +449,7 @@ details.more .feed{background:#f1f2f3}details.more .feed div{color:#333}details.
 <nav id="nav"></nav>
 
 <script>
-const BUILD='20261219-1530';
+const BUILD='20261219-1600';
 try{document.fonts&&document.fonts.load('100px CWPlate').then(f=>{if(f&&f.length)document.documentElement.classList.add('cwok')}).catch(()=>{})}catch(e){}
 (function(){if(location.protocol!=='https:')return;let busy=0;const chk=()=>{if(busy)return;busy=1;fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{busy=0;const m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD){try{save()}catch(e){}location.replace(location.pathname+'?v='+m[1])}}).catch(()=>{busy=0})};addEventListener('load',()=>setTimeout(chk,1500));document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();
 
@@ -3009,10 +3009,27 @@ function autoLot(l){
   else log(`Your buyer was outbid on the ${nm(l.car)} (limit ${gbp(l.bm)}).`)}const s=[...l.ais].sort((a,b)=>b-a);if(!s.length){l.st='unsold';return}const p=s.length>1?Math.min(s[0],s[1]+inc(s[1])):r50(s[0]*.8);if(!l.res||p>=l.res){l.st='sold';l.price=p}else l.st='unsold'}
 
 /* customer negotiation */
+function pxIssues(v){const px=v.px;if(!px)return[];const r=v.pxRaised||{};const t=trade(px);const o=[];
+ known(px).forEach((f,i)=>o.push({k:'f'+i,n:f.n,cut:r50(Math.max(50,f.c*.85)),say:`The ${f.n.toLowerCase()} needs sorting, that’s money I’ll have to spend.`}));
+ if(px.hpi&&px.cat)o.push({k:'cat',n:'Cat '+px.cat+' write-off',cut:r50(t*.22),say:`It’s a Cat ${px.cat} write-off. That knocks a lot off what I can sell it for.`});
+ if(px.hpi&&px.clocked)o.push({k:'clk',n:'Mileage discrepancy',cut:r50(t*.2),say:'The history check shows a mileage discrepancy. I can’t sell it as warranted.'});
+ if(px.motM!=null&&px.motM<3)o.push({k:'mot',n:px.motM<=0?'No MOT':'MOT nearly out',cut:150,say:'The MOT’s almost out, so it’ll need doing before I can sell it.'});
+ if(px.svc==='None'||px.svc==='none')o.push({k:'svc',n:'No service history',cut:r50(t*.07),say:'There’s no service history, which buyers don’t like.'});
+ if(px.cond&&px.cond.b<=2)o.push({k:'body',n:'Tatty bodywork',cut:r50(Math.max(150,t*.05)),say:'The bodywork’s tired, it’ll need a few panels sorting.'});
+ if(px.cond&&px.cond.i<=2)o.push({k:'int',n:'Worn interior',cut:r50(Math.max(80,t*.03)),say:'The interior’s pretty worn too.'});
+ return o.filter(x=>!r[x.k])}
+function vPxIssue(v,k){const it=pxIssues(v).find(x=>x.k===k);if(!it)return;(v.pxRaised=v.pxRaised||{})[k]=1;v.chat.push(['me',it.say]);
+ const floor=r50(trade(v.px)*.55);const n=Object.keys(v.pxRaised).length;
+ if(v.pxExp<=floor){v.chat.push(['them','I already know it’s not perfect, that’s why I’m asking so little.']);return}
+ const share={haggler:.6,cautious:.85,friendly:.9,impulsive:.75}[v.p]||.75;const cut=r50(Math.min(it.cut*share,v.pxExp-floor));
+ v.pxExp=Math.max(floor,v.pxExp-cut);if(v.pxCounter)v.pxCounter=Math.max(floor,r50(v.pxCounter-cut));
+ if(n>=4&&chance(.3)){v.mood=(v.mood||1)*.97;v.chat.push(['them','Alright, alright, I get it. It’s not perfect.'])}
+ else v.chat.push(['them',pick(['Fair enough, I hadn’t thought about that.','Hmm. OK, I can see that.','I suppose that’s true.','Yeah, I knew you’d spot that.'])]);
+ v.chat.push(['sys',`They’ve lowered what they want for it by about ${gbp(cut)}.`])}
 function pxPanel(v){const px=v.px;const g=(n,x)=>`${n} ${x}/5`;
  return `<div class="card"><b>Their part-exchange</b><div class="row" style="margin-top:6px">${carPic(px,120)}<div class="small" style="flex:1"><b>${full(px)}</b> <span class="plate" style="font-size:12px">${px.reg}</span><br>${mi(px.miles)} · ${FUELN[px.fuel]} · ${px.svc} history · ${g('body',px.cond.b)}, ${g('interior',px.cond.i)}<br>${known(px).map(f=>f.n).join(', ')||'No faults you can see'}${px.hpi?`<br>History check: ${px.fin>0?'<span class="dn">finance '+gbp(px.fin)+'</span>':'no finance'}, ${px.cat?'<span class="dn">Cat '+px.cat+'</span>':'no write-off'}${px.clocked?', <span class="dn">mileage discrepancy</span>':''}`:''}</div></div>
  <div class="small mute" style="margin-top:6px">Trade guide ${gbp(trade(px))} · retail guide ${gbp(retail(px))}</div>
- <div class="row" style="margin-top:8px">${!v.pxLook?`<button class="btn" data-a="v_pxlook" data-id="${v.id}">Look it over</button>`:''}${!px.hpi?`<button class="btn" data-a="v_pxhpi" data-id="${v.id}">History check £20</button>`:''}</div></div>`}
+ ${v.stage==='px'&&pxIssues(v).length?`<div style="margin-top:10px"><b class="small">Point out a problem</b><div class="row" style="margin-top:6px">${pxIssues(v).map(x=>`<button class="chip" data-a="v_pxiss" data-id="${v.id}" data-v="${x.k}">${esc(x.n)}</button>`).join('')}</div></div>`:''}<div class="row" style="margin-top:8px">${!v.pxLook?`<button class="btn" data-a="v_pxlook" data-id="${v.id}">Look it over</button>`:''}${!px.hpi?`<button class="btn" data-a="v_pxhpi" data-id="${v.id}">History check £20</button>`:''}</div></div>`}
 function cashBar(){return `<div class="cashbar"><span>Cash <b class="${S.cash<0?'dn':''}">${gbp(S.cash)}</b></span><span class="small" style="opacity:.75">Can spend ${gbp(Math.max(0,S.cash+od()))}</span></div>`}
 function costBox(c,off){const all=costOf(c);const p=c.costs.find(x=>x.l==='Purchase'||x.l==='Part-exchange allowance'||x.l.startsWith('Bought'));const paid=p?p.a:all;const extra=all-paid;const pr=off!=null?off-all:null;
  return `<div class="cbox"><div><small>You paid</small><b>${gbp(paid)}</b></div><div><small>All-in cost</small><b>${gbp(all)}</b>${extra>0?`<i>+${gbp(extra)} prep & fees</i>`:''}</div>${pr!=null?`<div><small>Profit at ${gbp(off)}</small><b class="${pr>=0?'up':'dn'}">${pr>=0?'':'−'}${gbp(Math.abs(pr))}</b></div>`:`<div><small>Asking</small><b>${gbp(c.ask)}</b></div>`}</div>`}
@@ -3361,6 +3378,7 @@ const A={
  v_pxq:(id,p)=>{const v=S.vis.find(x=>x.id===+id);vPx(v,+p);after()},
  v_pxok:id=>{const v=S.vis.find(x=>x.id===+id);vPx(v,v.pxCounter);after()},
  v_pxno:id=>{const v=S.vis.find(x=>x.id===+id);v.chat.push(['me','I’d rather not take a part-exchange.']);pxDrop(v,false);after()},
+ v_pxiss:(id,k)=>{const v=S.vis.find(x=>x.id===+id);vPxIssue(v,k);after()},
  v_pxlook:id=>{const v=S.vis.find(x=>x.id===+id);v.pxLook=1;reveal(v.px,.4,'Quick look over');after()},
  v_pxhpi:id=>{const v=S.vis.find(x=>x.id===+id);hpiCheck(v.px);if(v.px.fin>0)v.chat.push(['sys',`It has ${gbp(v.px.fin)} outstanding finance. You’d have to settle it out of the allowance.`]);if(v.px.fin>0){v.px.finKnown=true}after()},
  v_fin:(id,a)=>{const v=S.vis.find(x=>x.id===+id);vFin(v,a);after()},
