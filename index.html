@@ -449,7 +449,7 @@ details.more .feed{background:#f1f2f3}details.more .feed div{color:#333}details.
 <nav id="nav"></nav>
 
 <script>
-const BUILD='20261219-1500';
+const BUILD='20261219-1530';
 try{document.fonts&&document.fonts.load('100px CWPlate').then(f=>{if(f&&f.length)document.documentElement.classList.add('cwok')}).catch(()=>{})}catch(e){}
 (function(){if(location.protocol!=='https:')return;let busy=0;const chk=()=>{if(busy)return;busy=1;fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{busy=0;const m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD){try{save()}catch(e){}location.replace(location.pathname+'?v='+m[1])}}).catch(()=>{busy=0})};addEventListener('load',()=>setTimeout(chk,1500));document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();
 
@@ -2856,7 +2856,8 @@ function openAuc(id){SH=()=>{const a=S.auc.find(x=>x.id===id);if(!a){closeSheet(
 /* live bidding */
 let LB=null,LBT=null,AC=null;
 const BIDN=['Dave','Big Steve','Raj','Kelly','Mo','Tony','Sharon','Gaz','Priya','Lee','Del','Tariq','Jen','Mick','Wayne','Sandeep','Becky','Col','Nadia','Frank'];
-function inc(x){return x<1000?50:x<5000?100:x<20000?250:x<50000?500:1000}
+function inc(x){return x<1000?50:x<5000?100:x<20000?250:x<50000?500:x<100000?1000:x<200000?2000:5000}
+function lbFast(){if(!LB)return false;const[a,l]=curLot();return LB.cur<trade(l.car)*.7}
 function snd(t){if(!S.snd)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain();o.connect(g);g.connect(AC.destination);const n=AC.currentTime;
  const f={bid:880,ai:520,out:300,ham:140,win:660}[t]||600;o.type=t==='ham'?'square':'triangle';o.frequency.setValueAtTime(f,n);if(t==='win')o.frequency.linearRampToValueAtTime(1180,n+.25);
  g.gain.setValueAtTime(.0001,n);g.gain.exponentialRampToValueAtTime(t==='ham'?.35:.18,n+.01);g.gain.exponentialRampToValueAtTime(.0001,n+(t==='ham'?.18:t==='win'?.35:.09));o.start(n);o.stop(n+.4)}catch(e){}}
@@ -2865,7 +2866,7 @@ function mkBidders(l){const used=new Set();return l.ais.map((m,i)=>{let n;do{n=p
 function startLot(aid,lid){
  {const a0=S.auc.find(x=>x.id===aid),l0=a0&&a0.lots.find(x=>x.id===lid);if(l0&&S.rivalOn&&!l0.rv&&chance(.6)){l0.rv=1;l0.ais.push(r50(trade(l0.car)*rnd(.92,1.1)))}}
  const a=S.auc.find(x=>x.id===aid);const l=a&&a.lots.find(x=>x.id===lid);if(!l||l.st!=='pending'||a.day!==S.day)return;
- clearTimeout(LBT);LB={k:'auc',aid,lid,cur:Math.max(100,r50(trade(l.car)*.4)),lead:null,going:0,msg:'Who’ll start me?',mine:false,bd:mkBidders(l),who:-1,hist:[],max:0,shown:0};
+ clearTimeout(LBT);LB={k:'auc',aid,lid,cur:Math.max(100,r50(trade(l.car)*(trade(l.car)>15000?.55:.4))),lead:null,going:0,msg:'Who’ll start me?',mine:false,bd:mkBidders(l),who:-1,hist:[],max:0,shown:0};
  SH=renderLot;renderLot();schedTick(1400);
 }
 function startSalv(id){const l=S.salv.find(x=>x.id===id);if(!l||l.st!=='pending'||l.end!==S.day)return;
@@ -2875,16 +2876,16 @@ function schedTick(ms){clearTimeout(LBT);LB.next=ms;LBT=setTimeout(tickLot,ms)}
 function curLot(){if(LB.k==='salv'){const l=S.salv.find(x=>x.id===LB.lid);return[{id:-1,t:'salv',name:l.yard,lots:[l],day:S.day},l]}const a=S.auc.find(x=>x.id===LB.aid);return[a,a.lots.find(x=>x.id===LB.lid)]}
 function feeOf(a,p){return a.t==='salv'?salvFee(p):lotFee(a,p)}
 function tickLot(){
- if(!LB||LB.done)return;const[a,l]=curLot();const nx=LB.lead?LB.cur+inc(LB.cur):LB.cur;
+ if(!LB||LB.done)return;const[a,l]=curLot();const fast=lbFast();const nx=LB.lead?LB.cur+inc(LB.cur)*(fast?3:1):LB.cur;
  LB.bd.forEach((b,i)=>{if(!b.out&&i!==LB.who&&b.max<nx){b.out=true;if(LB.lead)LB.hist.unshift({t:`${b.n} drops out`,o:1})}});
  const keen=LB.bd.filter((b,i)=>!b.out&&i!==LB.who&&b.max>=nx);
- if(keen.length&&chance(LB.lead==='you'?.78:.6)){const b=pick(keen);const was=LB.lead;LB.cur=nx;LB.lead='ai';LB.who=LB.bd.indexOf(b);LB.going=0;
+ if(keen.length&&chance(fast?.95:LB.lead==='you'?.78:.6)){const b=pick(keen);const was=LB.lead;LB.cur=nx;LB.lead='ai';LB.who=LB.bd.indexOf(b);LB.going=0;
   LB.msg=`${gbp(nx)}, ${b.n}, paddle ${b.p}, ${b.on}!`;LB.hist.unshift({t:`${b.n} (${b.p})`,p:nx});if(was==='you'){LB.msg='Outbid! '+LB.msg;snd('out');buzz([40,40,40])}else snd('ai');
   if(LB.max&&LB.max>=LB.cur+inc(LB.cur)){setTimeout(()=>{if(LB&&!LB.done&&LB.lead==='ai')myBid(1,true)},450)}}
  else if(LB.lead){LB.going++;LB.msg=['',`Going once at ${gbp(LB.cur)}…`,`Going twice…`,''][LB.going]||'';if(LB.going===2)LB.msg+=LB.lead==='you'?' it’s yours unless…':' last chance!'}
  else{LB.going++;if(LB.going>=3){LB.msg='No bids.'}else{LB.cur=r50(Math.max(100,LB.cur*.85));LB.msg=pick(['Come on, who’ll start me at ','Somebody give me ','I’ll take '])+gbp(LB.cur)+'?'}}
  if(LB.going>=3){hammer();renderLot();return}
- renderLot();schedTick(LB.going?ri(1800,2300):ri(1200,1900));
+ renderLot();schedTick(LB.going?ri(1800,2300):fast?ri(550,850):ri(1100,1600));
 }
 function hammer(){
  clearTimeout(LBT);const[a,l]=curLot();
@@ -2905,7 +2906,7 @@ function myBid(mult=1,auto){
  LB.cur=nx;LB.lead='you';LB.who=-1;LB.going=0;LB.mine=true;LB.hist.unshift({t:auto?'You (auto-bid)':'You',p:nx,me:1});
  LB.msg=mult>1?`A jump bid! ${gbp(nx)} with you.`:`${gbp(nx)}, with you!`;snd('bid');buzz(25);
  if(mult>1)LB.bd.forEach(b=>{if(!b.out&&b.max<nx*1.08&&chance(.5)){b.out=true;LB.hist.unshift({t:`${b.n} shakes their head`,o:1})}});
- renderLot();schedTick(ri(1400,2000));
+ renderLot();schedTick(lbFast()?ri(550,850):ri(1200,1700));
 }
 function nextPend(){if(!LB||LB.k!=='auc')return null;const a=S.auc.find(x=>x.id===LB.aid);return a&&a.lots.find(x=>x.st==='pending')}
 function renderLot(){
