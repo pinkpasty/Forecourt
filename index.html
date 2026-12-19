@@ -142,13 +142,13 @@ nav .dot{position:absolute;top:6px;right:calc(50% - 20px);background:var(--red);
 .chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;margin-bottom:12px}
 .chip{flex:none;border:1px solid var(--line);background:var(--card);border-radius:20px;padding:8px 14px;font-weight:600;min-height:40px}
 .chip.on{background:var(--asph);color:var(--y);border-color:var(--asph)}
-.tag{display:inline-block;font-size:12px;font-weight:700;padding:2px 7px;border-radius:5px;background:var(--soft);border:1px solid var(--line);white-space:nowrap}
+.tag{display:inline-block;font-size:12px;font-weight:700;padding:2px 7px;border-radius:5px;background:var(--soft);border:1px solid var(--line);white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis;vertical-align:top}
 .tag.r{background:var(--red);color:#fff;border-color:var(--red)}
 .tag.y{background:var(--y);color:var(--yi);border-color:#c9a10c}
 .tag.k{background:var(--asph);color:#fff;border-color:var(--asph)}
 .tag.g{color:var(--up)}
 .h2{font-size:28px;margin:4px 0 10px}
-.lc{display:grid;grid-template-columns:120px minmax(0,1fr);gap:12px;align-items:center;cursor:pointer;text-align:left;width:100%;font:inherit;color:inherit}
+.lc{display:grid;grid-template-columns:120px minmax(0,1fr);gap:12px;align-items:start;cursor:pointer;text-align:left;width:100%;font:inherit;color:inherit}
 .lc .t{font:700 19px/1.1 'Barlow Condensed',Barlow,sans-serif}
 .lc .m{font-size:14px;color:var(--mute)}
 .price{font:800 22px/1 'Barlow Condensed',Barlow,sans-serif}
@@ -451,7 +451,7 @@ details.more .feed{background:#f1f2f3}details.more .feed div{color:#333}details.
 <nav id="nav"></nav>
 
 <script>
-const BUILD='20261219-2230';
+const BUILD='20261219-2310';
 try{document.fonts&&document.fonts.load('100px CWPlate').then(f=>{if(f&&f.length)document.documentElement.classList.add('cwok')}).catch(()=>{})}catch(e){}
 (function(){if(location.protocol!=='https:')return;let busy=0;const chk=()=>{if(busy)return;busy=1;fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{busy=0;const m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD){try{save()}catch(e){}location.replace(location.pathname+'?v='+m[1])}}).catch(()=>{busy=0})};addEventListener('load',()=>setTimeout(chk,1500));document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();
 
@@ -2469,7 +2469,7 @@ function carRow(c,right,extra='',a='',id=''){
  return `<button class="card lc" data-a="${a}" data-id="${id}">${carPic(c,120)}<div><div class="t">${full(c)}</div><div class="m">${mi(c.miles)} · ${FUELN[c.fuel]} · ${c.gear} · ${c.owners} owner${c.owners>1?'s':''}</div><div class="row" style="margin-top:6px">${right}</div>${extra?`<div class="row" style="margin-top:6px">${extra}</div>`:''}</div></button>`;
 }
 function badges(c){
- let b='';if(c.st==='auction')b+=`<span class="tag k">At auction ${sdate(c.aucDay)}</span>`;if(c.promo&&c.promo.until>=S.day)b+=`<span class="tag y">On social media</span>`;if(c.cl)b+=`<span class="tag k">Classic</span>`;if(c.prov)b+=`<span class="tag ${c.prov.chk?(c.prov.fake?'r':'y'):'k'}">★ ${esc(c.prov.n)}${c.prov.chk?(c.prov.fake?': fake':': verified'):': unverified'}</span>`;if(c.st==='reserved')b+=`<span class="tag y">Reserved: ${c.res.name}</span>`;if(inWk(c))b+=`<span class="tag k">Workshop until ${sdate(c.wk)}</span>`;if(c.sf)b+=`<span class="tag">Stocking finance</span>`;if(c.cat&&c.catKnown)b+=`<span class="tag r">Cat ${c.cat}</span>`;if(c.unw)b+=`<span class="tag r">Mileage unwarranted</span>`;if(c.clockKnown)b+=`<span class="tag r">Clocked</span>`;
+ let b='';if(c.st==='auction')b+=`<span class="tag k">At auction ${sdate(c.aucDay)}</span>`;if(c.promo&&c.promo.until>=S.day)b+=`<span class="tag y">On social media</span>`;if(c.cl)b+=`<span class="tag k">Classic</span>`;if(c.prov)b+=`<span class="tag ${c.prov.chk?(c.prov.fake?'r':'y'):'k'}">★ ${c.prov.chk?(c.prov.fake?'Fake: ':'Verified: '):'Unverified: '}${esc(c.prov.n)}</span>`;if(c.st==='reserved')b+=`<span class="tag y">Reserved: ${c.res.name}</span>`;if(inWk(c))b+=`<span class="tag k">Workshop until ${sdate(c.wk)}</span>`;if(c.sf)b+=`<span class="tag">Stocking finance</span>`;if(c.cat&&c.catKnown)b+=`<span class="tag r">Cat ${c.cat}</span>`;if(c.unw)b+=`<span class="tag r">Mileage unwarranted</span>`;if(c.clockKnown)b+=`<span class="tag r">Clocked</span>`;
  if(c.fin>0&&c.finKnown)b+=`<span class="tag r">Finance ${gbp(c.fin)}</span>`;
  if(c.hpi&&!(c.cat&&c.catKnown)&&!(c.fin>0&&c.finKnown))b+=`<span class="tag g">HPI clear</span>`;
  const k=known(c);if(k.length)b+=`<span class="tag">${k.length} known fault${k.length>1?'s':''}</span>`;
@@ -2707,14 +2707,14 @@ function vBuy(){
  if(t==='imp')body=`<p class="small mute">Classics and Japanese performance cars from abroad. Prices include shipping, duty and VAT, and UK registration. They take weeks to arrive and the odd surprise comes out of the container. Cars over 30 years old pay just 5% import VAT.</p>${S.prem<1?'<div class="empty">Imports open up once you move to a small forecourt.</div>':`<div class="grid">${S.imps.map(l=>carRow(l.car,`<span class="price">${gbp(l.price+l.ship+l.tax+l.reg)}</span><span class="small mute">landed from ${l.origin}</span>`,badges(l.car),'imp',l.id)).join('')}</div>`}`;
  if(t==='fleet')body=`<p class="small mute">Ex-lease and company cars sold in batches: one owner, full history, HPI clear, at a discount to trade. You have to take the whole batch.</p>${S.fleet.length?`<div class="grid">${S.fleet.map(f=>{const c=f.cars[0];const ms=f.cars.map(x=>x.miles);return `<div class="card"><div class="row">${carPic(c,120)}<div style="flex:1"><div style="font:700 20px/1.1 'Barlow Condensed',Barlow,sans-serif">${f.cars.length} × ${c.mk} ${c.md}</div><div class="small mute">${f.seller} · ${Math.min(...f.cars.map(x=>x.year))}–${Math.max(...f.cars.map(x=>x.year))} · ${mi(Math.min(...ms))} to ${mi(Math.max(...ms))}</div></div></div><div class="row" style="margin-top:8px"><span class="price">${gbp(f.price)}</span><span class="small mute">${gbp(f.price/f.cars.length)} each · trade guide ${gbp(f.tv)} · offer ends ${sdate(f.exp)}</span></div><button class="btn y" style="margin-top:8px" data-a="fleet" data-id="${f.id}">Buy all ${f.cars.length}</button></div>`}).join('')}</div>`:'<div class="empty">No fleet batches this week. New ones come up most Mondays.</div>'}`;
  if(!S.cotm||S.day>S.cotm.until)cotmPick();
-  return `<h1 class="h2" style="font-size:34px">Buy stock</h1>${brSwitch('buy')}<div class="card" style="margin-bottom:12px;border-left:5px solid var(--y)"><b>Car of the month: ${esc(S.cotm.mk+' '+S.cotm.md)}</b><div class="small mute">Buyers pay about 12% more for one until ${sdate(S.cotm.until)}, and they get more interest.</div></div><div class="chips">${chips}</div>${body}`;
+  return `<h1 class="h2" style="font-size:34px">Buy stock</h1>${brSwitch('buy')}<div class="small" style="margin:0 2px 10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">⭐ <b>${esc(S.cotm.mk+' '+S.cotm.md)}</b> <span class="mute">car of the month · +12%</span></div><div class="chips">${chips}</div>${body}`;
 }
 function onlineCur(l){const span=Math.max(1,l.end-l.start+1);const prog=clamp((S.day-l.start+1)/span,0,1);let c=r50(l.ai*(.45+.45*prog));if(l.my&&l.my<=l.ai)c=Math.max(c,Math.min(l.ai,l.my+inc(l.my)));else if(l.my>l.ai)c=Math.max(c,Math.min(l.my,l.ai));return Math.max(100,c)}
 
 function vStock(){
  const st=S.stock;
  if(!st.length)return `<h1 class="h2" style="font-size:34px">Stock</h1><div class="empty">No cars yet. Buy something to get started.</div>`;
- return `<h1 class="h2" style="font-size:34px">Stock <span class="mute" style="font-size:22px">${held()}/${cap()}</span></h1><div class="card" style="margin-bottom:12px"><b>Pricing</b> <span class="small mute">${(PRICING[S.pricing]||PRICING.market).d}</span><div class="row" style="margin-top:8px">${Object.entries(PRICING).map(([k,p])=>`<button class="chip ${(S.pricing||'market')===k?'on':''}" data-a="pricing" data-id="${k}">${p.n}</button>`).join('')}</div><button class="btn" style="margin-top:8px" data-a="reprice">Reprice everything on sale</button></div><div class="grid">${st.map(c=>{
+ return `<h1 class="h2" style="font-size:34px">Stock <span class="mute" style="font-size:22px">${held()}/${cap()}</span></h1><div class="brbar"><div class="row" style="padding:2px 8px 6px;color:#9aa1a9;font-size:13px"><span style="flex:1">Pricing: ${({keen:'3% under guide, sells fastest',market:'the guide price',premium:'6% over guide, a bit slower',top:'12% over guide, sits longer'})[S.pricing||'market']}</span><button class="brto" style="width:auto;padding:0" data-a="reprice"><span style="margin:0">Reprice all</span></button></div><div class="brseg">${Object.entries(PRICING).map(([k,p])=>`<button class="${(S.pricing||'market')===k?'on':''}" data-a="pricing" data-id="${k}">${p.n.replace('Top of the market','Top').replace('Market price','Market')}</button>`).join('')}</div></div><div class="grid">${st.map(c=>{
   const ready=c.st==='stock'&&!inWk(c);const k=known(c).length;
   const prep=[c.valeted?'Valeted':'',c.listed?'Advertised':'',c.serviced?'Serviced':''].filter(Boolean).map(x=>`<span class="tag g">${x}</span>`).join('');
   const todo=[c.hold&&c.st==='stock'?'Off Sale: In Prep':'',c.mine?'You sell this one':'',!c.valeted?'Needs valet':'',!c.listed?'Not advertised':'',k?`${k} fault${k>1?'s':''} to fix`:'',c.motM!=null&&c.motM<3?'MOT due soon':''].filter(Boolean).map(x=>`<span class="tag">${x}</span>`).join('');
