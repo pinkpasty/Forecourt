@@ -450,7 +450,7 @@ details.more .feed{background:#f1f2f3}details.more .feed div{color:#333}details.
 <nav id="nav"></nav>
 
 <script>
-const BUILD='20261219-2130';
+const BUILD='20261219-2200';
 try{document.fonts&&document.fonts.load('100px CWPlate').then(f=>{if(f&&f.length)document.documentElement.classList.add('cwok')}).catch(()=>{})}catch(e){}
 (function(){if(location.protocol!=='https:')return;let busy=0;const chk=()=>{if(busy)return;busy=1;fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{busy=0;const m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD){try{save()}catch(e){}location.replace(location.pathname+'?v='+m[1])}}).catch(()=>{busy=0})};addEventListener('load',()=>setTimeout(chk,1500));document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();
 
@@ -1250,7 +1250,10 @@ const EVENTS=[
 {t:'Recall hits a popular family hatch',fx:{seg:{family:-.04}}},
 {t:'Shortage of nearly-new cars pushes used prices up',fx:{all:.04}},
 {t:'A glut of ex-lease stock floods the auctions',fx:{all:-.04}},
-{t:'Hot hatch nostalgia trending online',fx:{seg:{perf:.05}}}];
+{t:'Hot hatch nostalgia trending online',fx:{seg:{perf:.05}}},
+{t:'Supercar market cools: wealthy buyers sit on their hands',fx:{seg:{sports:-.1,lux:-.09,perf:-.07}}},
+{t:'Stock market wobble hits luxury spending',fx:{seg:{lux:-.08,sports:-.06}}},
+{t:'Luxury car tax rise announced for new cars',fx:{seg:{lux:-.05,sports:-.03}}}];
 const GOALS=[
 {n:'Make your first sale',t:s=>s.st.sales>=1},
 {n:'Sell 10 cars',t:s=>s.st.sales>=10},
@@ -1649,7 +1652,8 @@ function vCareer(){
  const bar=(n,v,t,f)=>`<div class="small" style="margin-top:6px">${n}: <b>${f(v)}</b> / ${f(t)}</div><div style="height:8px;background:var(--line);border-radius:4px;overflow:hidden"><div style="height:100%;width:${Math.min(100,v/t*100)}%;background:${v>=t?'#2f9e5b':'var(--y)'}"></div></div>`;
  const tiers=[1,2,3,4,5].map(t=>{const open=r>=t;return `<div class="card" style="${open?'':'opacity:.6'}"><div class="row"><b style="font-size:18px">${open?'Unlocked':'🔒 '+RANKS[t].n}</b><span class="sp"></span><span class="tag ${open?'y':''}">${RANKS[t].n}</span></div><div class="small" style="margin-top:6px">${LEGENDS.filter(m=>m.rt===t).map(m=>`${m.mk} ${m.md} <span class="mute">~${gbp(m.np)}</span>`).join('<br>')}</div></div>`}).join('');
  const coll=S.coll||[];const cv=coll.reduce((a,c)=>a+retail(c),0),cc=coll.reduce((a,c)=>a+costOf(c),0);
- return `<div class="card" style="border-left:5px solid var(--y)"><div class="small mute">Your rank</div><h2 style="font-size:30px">${k.n}</h2><p class="small" style="margin:4px 0">${k.d}</p>
+ const qt=S.qt?(()=>{const got=S.st.profit-S.qt.base;return `<div class="card" style="margin-bottom:12px"><div class="row"><b style="font-size:18px">Quarterly target</b><span class="sp"></span><span class="small mute">ends ${sdate(S.qt.start+91)}</span></div>${bar('Profit this quarter',Math.max(0,got),S.qt.target,gbp)}<p class="small mute" style="margin:8px 0 0">Hit it for +3 reputation and a higher target next time. Miss it and you lose 5 reputation. Hit ${S.st.qhit||0} · missed ${S.st.qmiss||0}.</p></div>`})():'';
+ return qt+`<div class="card" style="border-left:5px solid var(--y)"><div class="small mute">Your rank</div><h2 style="font-size:30px">${k.n}</h2><p class="small" style="margin:4px 0">${k.d}</p>
  ${nx?`<div style="margin-top:10px"><b>Next: ${nx.n}</b>${bar('Sales',S.st.sales,nx.s,x=>x)}${bar('Total profit',S.st.profit,nx.p,gbp)}${nx.prem?bar('Premises',S.prem,nx.prem,x=>PREM[x].n):''}${nx.rep?bar('Reputation',S.rep,nx.rep,x=>Math.round(x)):''}<p class="small mute" style="margin-top:8px">${nx.d}</p></div>`:'<p><b>You’ve reached the top of the trade.</b></p>'}</div>
  <h2 class="h2" style="margin-top:18px">Your collection</h2>
  ${coll.length?`<div class="card"><div class="row"><span>Value <b>${gbp(cv)}</b></span><span class="sp"></span><span class="${cv-cc>=0?'up':'dn'}">${cv-cc>=0?'+':''}${gbp(cv-cc)} on what you paid</span></div><p class="small mute" style="margin:4px 0 0">Rare cars usually rise in value. Cars on show (up to ${SHOWMAX()}) pull in extra visitors and reputation, and don’t take a bay.</p></div><div class="grid" style="margin-top:10px">${coll.map(c=>`<div class="card"><div class="row" style="align-items:flex-start">${carPic(c,120)}<div style="flex:1"><b>${full(c)}</b><div class="small mute">${mi(c.miles)} · bought ${gbp(costOf(c))}</div><div class="price">${gbp(retail(c))}</div></div></div><div class="row" style="margin-top:8px"><button class="btn ${c.show?'':'y'}" data-a="cshow" data-id="${c.id}">${c.show?'Take off show':'Put on show'}</button><button class="btn" data-a="cstock" data-id="${c.id}">Offer to collectors</button></div></div>`).join('')}</div>`:'<div class="empty">No cars in your collection yet. Buy a rare find “for my collection” and it will sit here gaining value.</div>'}
@@ -1724,7 +1728,7 @@ function sell(c,price,cust,o={}){
  if(!o.trade&&chance(.45))addReview(cust,saleStars(c,price,o),null,rec.id);
  S.turn.push({d:S.day,a:price});
  S.st.sales++;S.st.profit+=profit;S.st.turn+=price;
- if(!o.trade)S.rep=clamp(S.rep+(c.valeted?1.2:.7),0,100);
+ if(!o.trade)S.rep=clamp(S.rep+(c.valeted?1.2:.7)*Math.max(.12,1-S.rep/105),0,100);
  log(`Sold ${full(c)} to ${cust} for ${gbp(price)}: ${profit>=0?'profit':'loss'} ${gbp(profit)}.`);
  vatCheck();
  return rec;
@@ -1970,11 +1974,17 @@ function vBranches(){brInit();const L=S.br.list;
  h+=`<div class="card"><b style="font-size:20px">Open a new branch</b><p class="small mute" style="margin:4px 0 8px">Starts as a lock-up in a new town with no stock or staff. Grow it the same way as your first site. Set-up ${gbp(BRC.cost)} · needs ${BRC.rep} reputation · up to ${BRC.max} sites.</p><button class="btn y" data-a="br_open" ${ok&&S.cash>=BRC.cost?'':'disabled'}>Open a branch (${gbp(BRC.cost)})</button></div>`;
  return h}
 
+function qtCheck(){if(S.prem<2)return;if(!S.qt){S.qt={start:S.day,base:S.st.profit,target:Math.max(40000,r50(S.st.profit/Math.max(13,S.day/7)*13*1.05))};log(`New quarterly target: make ${gbp(S.qt.target)} profit by ${sdate(S.qt.start+91)}.`);return}
+ if(S.day<S.qt.start+91)return;const got=S.st.profit-S.qt.base;const hit=got>=S.qt.target;
+ if(hit){S.rep=clamp(S.rep+3,0,100);S.st.qhit=(S.st.qhit||0)+1;log(`Quarterly target hit: ${gbp(got)} profit against ${gbp(S.qt.target)}. Reputation +3.`);celebrate('TARGET HIT',`${gbp(got)} profit this quarter`)}
+ else{S.rep=clamp(S.rep-5,0,100);S.st.qmiss=(S.st.qmiss||0)+1;log(`Missed the quarterly target: ${gbp(got)} against ${gbp(S.qt.target)}. Reputation −5.`);toast('Quarterly target missed. Reputation −5.')}
+ S.qt={start:S.day,base:S.st.profit,target:r50(hit?Math.max(S.qt.target*1.1,got*1.05):S.qt.target*.95)};log(`Next quarterly target: ${gbp(S.qt.target)} by ${sdate(S.qt.start+91)}.`)}
+function allStockVal(){let v=S.stock.reduce((t,c)=>t+(c.st!=='sold'?retail(c):0),0);if(S.br)S.br.list.forEach((b,i)=>{if(i!==S.br.cur&&b.data)v+=b.data.stock.reduce((t,c)=>t+(c.st!=='sold'?retail(c):0),0)});return v}
 function weekly(){
- const P=PRM();if(!S.cotm||S.day>S.cotm.until)cotmPick();
+ const P=PRM();qtCheck();if(S.rep>50)S.rep=clamp(S.rep-((S.rep-50)*.025+Math.max(0,4.3-(S.reviews.length?rating():4.3))*1.2),0,100);if(!S.cotm||S.day>S.cotm.until)cotmPick();
  {const n=(S.coll||[]).filter(c=>c.show).length;if(n)S.rep=clamp(S.rep+.4*n,0,100)}
  const items=[];if(S.deliv)items.push(['Nationwide delivery network',40]);if(S.spons)items.push(['Football club sponsorship',120]);if(S.acct)items.push(['Accountant',29]);if(S.life&&S.life.home)items.push(['Home upkeep & bills',HOMES[S.life.home.i].u]);lxWeek();fameWeek();empireWeek();if(S.life&&S.life.boat){items.push(['Boat mooring & crew',BOATS[S.life.boat.i].u]);S.rep=clamp(S.rep+.25*boatL(),0,100)}if(S.life&&S.life.jet)items.push(['Jet hangar & crew',JETS[S.life.jet.i].u]);items.unshift(['Rent & rates',rentNow()],['Insurance (trade & premises)',P.ins+(S.branch2?BRANCH.ins:0)],['Utilities & phone',45+S.prem*40]);
- for(const k in STAFF)if(S.staff[k])items.push([STAFF[k].n+' wages',Math.round(S.staff[k].w*(S.branch2?1.5:1))]);items.push(...brCosts());
+ for(const k in STAFF)if(S.staff[k])items.push([STAFF[k].n+' wages',Math.round(S.staff[k].w*(S.branch2?1.5:1))]);items.push(...brCosts());{const sv=allStockVal();if(sv>150000)items.push(['Stock insurance (high-value cars)',Math.round(sv*.001)])}
  if(S.ads)items.push([ADS[S.ads].n,ADS[S.ads].c]);
  for(const ln of S.loans){if(ln.left>0){items.push(['Loan repayment',ln.w]);ln.left--}}
  S.loans=S.loans.filter(l=>l.left>0);
