@@ -450,7 +450,7 @@ details.more .feed{background:#f1f2f3}details.more .feed div{color:#333}details.
 <nav id="nav"></nav>
 
 <script>
-const BUILD='20261219-1910';
+const BUILD='20261219-1940';
 try{document.fonts&&document.fonts.load('100px CWPlate').then(f=>{if(f&&f.length)document.documentElement.classList.add('cwok')}).catch(()=>{})}catch(e){}
 (function(){if(location.protocol!=='https:')return;let busy=0;const chk=()=>{if(busy)return;busy=1;fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{busy=0;const m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD){try{save()}catch(e){}location.replace(location.pathname+'?v='+m[1])}}).catch(()=>{busy=0})};addEventListener('load',()=>setTimeout(chk,1500));document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();
 
@@ -1411,8 +1411,8 @@ function classicVal(c){
 function baseVal(c,miles){
  if(c.cl)return classicVal(c);
  const age=carAge(c);
- const d1=(c.seg==='sports'||c.seg==='perf')&&c.tier>=4?.12:.25;const dl=c.dep>=.95?c.dep:Math.max(c.dep,.89);let ret=age<1?1-d1*age:age<=10?(1-d1)*Math.pow(c.dep,age-1):(1-d1)*Math.pow(c.dep,9)*Math.pow(dl,age-10);ret=Math.max(ret,.05);
- if((c.seg==='perf'||c.seg==='sports')&&age>15){const r15=(1-d1)*Math.pow(c.dep,9)*Math.pow(dl,5);ret=Math.max(.05,r15)*Math.pow(c.tier>=3?1.06:1.035,Math.min(age-15,20))}
+ const d1=(c.seg==='sports'||c.seg==='perf')&&c.tier>=4?.12:.2;const dp=Math.max(c.dep,.885);const dl=dp>=.95?dp:.87;let ret=age<1?1-d1*age:age<=10?(1-d1)*Math.pow(dp,age-1):(1-d1)*Math.pow(dp,9)*Math.pow(dl,age-10);ret=Math.max(ret,.05);
+ if((c.seg==='perf'||c.seg==='sports')&&age>15){const r15=(1-d1)*Math.pow(dp,9)*Math.pow(dl,5);ret=Math.max(.05,r15)*Math.pow(c.tier>=3?1.06:1.035,Math.min(age-15,20))}
  let v=c.np*ret*TRIMM[c.ti]*(c.em||1);
  const exp=Math.max(2000,age*8000);
  v*=clamp(1-(miles-exp)/1000*.0035,.55,1.18);
