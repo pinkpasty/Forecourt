@@ -443,7 +443,7 @@ details.more .feed{background:#f1f2f3}details.more .feed div{color:#333}details.
 <nav id="nav"></nav>
 
 <script>
-const BUILD='20261219-1130';
+const BUILD='20261219-1140';
 (function(){if(location.protocol!=='https:')return;let busy=0;const chk=()=>{if(busy)return;busy=1;fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{busy=0;const m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD){try{save()}catch(e){}location.replace(location.pathname+'?v='+m[1])}}).catch(()=>{busy=0})};addEventListener('load',()=>setTimeout(chk,1500));document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();
 
 {
@@ -1604,7 +1604,22 @@ function genLead(){
  c.cond.b=ri(st[3][0],st[3][1]);c.cond.i=ri(st[3][0],st[3][1]);c.cond.m=ri(st[3][0],st[3][1]);c.svc=st[0]==='Barn find'?'Partial':pick(['Full','Full','Partial']);c.cat=null;c.catKnown=true;c.clocked=false;c.fin=0;c.hpi=true;c.unw=false;
  const val=retail(c);return{id:nid(),car:c,story:st[0],blurb:st[1],price:r50(val*st[2]*rnd(.94,1.04)),val:r10(val),seller:person(),exp:S.day+ri(4,9)};
 }
-function rareTick(){
+const TIPWHO=['a regular customer of yours','a local businessman moving abroad','a footballer’s agent','a company director downsizing','a friend from the golf club','a solicitor handling a divorce sale','a doctor who’s been posted overseas','a builder who’s just retired'];
+function tipTick(){if(S.dec.some(d=>d.t==='tip'))return;S.dec=S.dec.filter(d=>!(d.t==='tip'&&d.exp<S.day));
+ const rs=S.sold.slice(0,8);const avg=rs.length?rs.reduce((a,r)=>a+r.price,0)/rs.length:0;if(!(avg>=12000||S.prem>=2))return;
+ if(!chance(.06+(S.prem>=3?.03:0)))return;
+ if(chance(.3)){let c=null;for(let t=0;t<30&&!c;t++){const x=genCar({pool:CLASSIC,any:true});if(x)c=x}if(!c)return;
+  c.hpi=true;c.catKnown=true;c.finKnown=true;const full0=retail(c);c.cond={b:1,i:1,m:1};c.svc='None';c.motM=0;
+  const k=Math.max(1,full0/20000);[['Seized brakes and perished hoses',450],['Fuel system cleaned out and rebuilt',600],['Rust repairs to sills and arches',1400],['Full service and recommissioning',700]].forEach(([n,a])=>c.faults.push({n,c:r10(a*k*rnd(.8,1.25)),mot:true,h:null,vis:true,known:true,fixed:false,surf:false}));
+  const est=r50(full0*rnd(.95,1.1));const price=r50(Math.max(500,est*rnd(.3,.45)));
+  S.dec.push({id:nid(),t:'tip',k:'barn',car:c,price,est,who:pick(['a farmer clearing out his barns','a pub landlord who heard about you','an old boy at the auction','a scrap dealer you know']),exp:S.day+2});
+  log(`Tip-off: there’s a ${c.year} ${c.mk} ${c.md} sitting in a barn. Check your decisions.`)}
+ else{const pool=MODERN.filter(m=>m.seg==='perf'||m.seg==='sports'||m.tier>=3);const c=genCar({pool,vmin:Math.max(12000,avg*.8),vmax:vcap()*1.3,maxAge:12});if(!c)return;
+  c.hpi=true;c.catKnown=true;c.finKnown=true;c.fin=0;c.cat=null;c.clocked=false;if(chance(.7))c.svc='Full';c.owners=Math.min(c.owners,3);
+  const v=retail(c);const price=r50(v*rnd(.78,.9));
+  S.dec.push({id:nid(),t:'tip',k:'direct',car:c,price,est:v,who:pick(TIPWHO),exp:S.day+2});
+  log(`Direct offer: ${c.year} ${c.mk} ${c.md} for ${gbp(price)}. Check your decisions.`)}}
+function rareTick(){tipTick();
  S.rareIdx=clamp((S.rareIdx||1)*(1+gauss()*.004+.0001),.8,1.35);
  S.leads=(S.leads||[]).filter(l=>l.exp>=S.day);
  if((S.rank||0)>=1&&S.leads.length<3&&chance(.14+.04*(S.rank||0))){const l=genLead();if(l){S.leads.push(l);log(`Rare find: a ${l.car.year} ${l.car.mk} ${l.car.md} (${l.story.toLowerCase()}). Have a look in Buy → Rare finds.`)}}
@@ -2452,6 +2467,8 @@ function decCard(d){
   t=`A finance company is chasing <b>${gbp(d.amt)}</b> on the ${nm(r.car)} you sold to ${r.cust}. Your customer is furious. You have to settle it.`;
   b=`<button class="btn y" data-a="dec" data-id="${d.id}" data-v="settle">Settle ${gbp(d.amt)}</button>`}
  if(d.t==='bank'){t=`<b>Bank warning ${d.n} of 2.</b> You’re past your ${gbp(od())} overdraft limit after paying the weekly bills. Get back within the limit by next Monday or the bank will call in the account.`;b=`<button class="btn" data-a="dec" data-id="${d.id}" data-v="ok">Understood</button>`}
+ if(d.t==='tip'){const c=d.car;t=`${d.k==='barn'?'<b>Barn find tip-off.</b> ':'<b>Direct offer.</b> '}${d.k==='barn'?`${d.who[0].toUpperCase()+d.who.slice(1)} says there’s a`:`${d.who[0].toUpperCase()+d.who.slice(1)} wants to sell you their`} <b>${c.year} ${c.mk} ${c.md}</b> ${d.k==='barn'?'that hasn’t moved in years':'privately, before it goes anywhere else'}.<span class="cph" style="display:block;width:100%;max-width:340px;aspect-ratio:4/3;border-radius:10px;overflow:hidden;margin:8px 0"><img src="${esc(photoCar(c).src)}" alt="" style="width:100%;height:100%;object-fit:cover" onerror="this.style.display='none'"></span>${mi(c.miles)} · ${c.svc==="None"?"no":c.svc.toLowerCase()} service history · ${c.owners} owner${c.owners>1?'s':''}${d.k==='barn'?' · non-runner':''}<br>Asking <b>${gbp(d.price)}</b> · ${d.k==='barn'?`worth about <b>${gbp(d.est)}</b> once restored (work needed: about ${gbp(c.faults.filter(f=>!f.fixed).reduce((a,f)=>a+f.c,0))})`:`worth about <b>${gbp(d.est)}</b> on your forecourt`}. Offer ends ${sdate(d.exp)}.`;
+  b=`<button class="btn y" data-a="dec" data-id="${d.id}" data-v="buy">Buy it for ${gbp(d.price)}</button><button class="btn" data-a="dec" data-id="${d.id}" data-v="haggle">Offer ${gbp(r50(d.price*.92))}</button><button class="btn" data-a="dec" data-id="${d.id}" data-v="pass">Pass</button>`}
  return `<div class="card dec"><h3 style="font-size:20px;margin-bottom:6px">Needs your decision</h3><p style="margin:0 0 10px">${t}</p><div class="row">${b}</div></div>`;
 }
 
@@ -2968,6 +2985,8 @@ function decide(id,o){
  if(d.t==='rival'){if(o==='match'){let n=0;for(const c of S.stock)if(c.st==='stock'&&grp(c)===d.grp&&c.ask){c.ask=charm(c.ask*.95);n++}log(`Cut prices 5% on ${n} ${d.grp}${n===1?'':'s'} to match Kingsway.`);if(S.rh)S.rh.ign=false}else{if(S.rh)S.rh.ign=true;log(`Ignored Kingsway’s ${d.grp} price war. Expect fewer ${d.grp} buyers this week.`)}}
  if(d.t==='raise'){const st=S.staff[d.k];if(st){if(o==='yes'){st.w=d.amt;log(`Gave ${st.name} a pay rise.`)}else if(chance(.4)){S.staff[d.k]=null;log(`${st.name} handed in their notice after you refused a pay rise.`);toast(`${st.name} quit.`)}else log(`${st.name} grumbled but stayed.`);if(S.staff[d.k]){st.asked=0;st.wk=0}}}
  if(d.t==='finsold'){const r=S.sold.find(x=>x.id===d.sid);S.cash-=d.amt;S.week.out+=d.amt;r.profit-=d.amt;S.st.profit-=d.amt;r.car.fin=0;S.rep=clamp(S.rep-3,0,100);log(`Settled ${gbp(d.amt)} finance on a car you’d sold.`)}
+ if(d.t==='tip'){const c=d.car;let p=d.price;if(o==='pass'){log(`Passed on the ${nm(c)}.`)}else{if(o==='haggle'){if(chance(.55)){p=r50(d.price*.92);toast(`They accepted ${gbp(p)}.`)}else{rm();log(`The seller of the ${nm(c)} turned down your offer and sold it elsewhere.`);toast('They said no and sold it elsewhere.');render();return}}
+   if(buy(c,p,[{l:d.k==='barn'?'Trailer recovery':'Collection',a:d.k==='barn'?r10(200+p*.01):150}],d.k==='barn'?'barn find tip-off':'direct offer from '+d.who,1)){toast(`Bought the ${nm(c)}. It arrives tomorrow.`)}else return}}
  rm();render();
 }
 function refund(r,repHit){S.cash-=r.price;S.week.out+=r.price;r.refunded=true;r.closed=true;S.rep=clamp(S.rep-repHit,0,100);
