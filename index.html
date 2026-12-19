@@ -449,7 +449,7 @@ details.more .feed{background:#f1f2f3}details.more .feed div{color:#333}details.
 <nav id="nav"></nav>
 
 <script>
-const BUILD='20261219-1630';
+const BUILD='20261219-1700';
 try{document.fonts&&document.fonts.load('100px CWPlate').then(f=>{if(f&&f.length)document.documentElement.classList.add('cwok')}).catch(()=>{})}catch(e){}
 (function(){if(location.protocol!=='https:')return;let busy=0;const chk=()=>{if(busy)return;busy=1;fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{busy=0;const m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD){try{save()}catch(e){}location.replace(location.pathname+'?v='+m[1])}}).catch(()=>{busy=0})};addEventListener('load',()=>setTimeout(chk,1500));document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();
 
@@ -1571,7 +1571,7 @@ function genOnline(){
 function fee(p){return p<1000?150:p<5000?260:p<15000?420:p<40000?650:p<100000?950:1500}
 function lotFee(a,p){return a.t==='classic'?r10(p*.125):fee(p)}
 function aucName(t){return t==='police'?'Police Seized Vehicles (Proceeds of Crime)':t==='classic'?'Heritage Classic & Vintage Sale':t==='value'?'Shire Motor Auctions: Value Sale':t==='main'?'Shire Motor Auctions: Trade Sale':t==='perf'?'Fast Friday: Performance & Supercar Sale':'Grand Prestige Auctions'}
-function policeCar(){const pool=chance(.55)?MODERN.filter(m=>m.seg==='perf'||m.seg==='sports'||m.tier>=3):MODERN;const c=lotCar({pool,maxAge:9,vmin:5000,vmax:vcap()*1.4,p:Math.min(3,S.prem+1)})||lotCar({vmax:vcap()});
+function policeCar(){const junk=chance(.12);const vc=vcap();const pool=junk?MODERN.filter(m=>m.tier<=1&&(m.seg==='city'||m.seg==='supermini'||m.seg==='family')):MODERN.filter(m=>(m.seg==='perf'||m.seg==='sports')&&m.tier>=2||m.seg==='lux'||(m.seg==='exec'||m.seg==='suv')&&m.tier>=3);const c=(junk?lotCar({pool,maxAge:14,vmax:3500}):(lotCar({pool,maxAge:8,vmin:Math.max(9000,vc*.35),vmax:vc*1.6,p:Math.min(3,S.prem+1)})||lotCar({pool,maxAge:9,vmin:7000,vmax:vc*1.6,p:Math.min(3,S.prem+1)})))||lotCar({vmax:vc});
  c.keys=chance(.55)?1:c.keys;if(chance(.6))c.svc=chance(.5)?'None':'Partial';c.owners=Math.max(1,c.owners);c.poca=true;if(chance(.3)){c.cond.i=Math.max(1,c.cond.i-1)}return c}
 function schedule(){
  S.auc=S.auc.filter(a=>a.day>=S.day);
