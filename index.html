@@ -56,7 +56,8 @@ button{cursor:pointer}
 .yard:not(.showroom) .bay>.car{display:block;width:92%;margin:0 auto;aspect-ratio:4/3;border-radius:9px;overflow:hidden;border:2px solid rgba(255,255,255,.18);box-shadow:0 6px 14px rgba(0,0,0,.45);transform:none!important}.yard:not(.showroom) .bay>.car>img.sr{width:100%;height:100%;object-fit:cover;display:block;-webkit-mask-image:none!important;mask-image:none!important;filter:none!important}.yard:not(.showroom) .bay>.car>svg{display:none}.yard:not(.showroom) .bay>.car.nop>img{display:none}.yard:not(.showroom) .bay>.car.nop>svg{display:block;width:100%;height:100%}.yard:not(.showroom) .bay.inc>.car{opacity:.6}
 .lxg{grid-template-columns:1fr 1fr!important}.lxc{text-align:center;padding:10px}.lxi{display:block;aspect-ratio:1/1;border-radius:10px;overflow:hidden;background:#e9e9ec;margin-bottom:8px;position:relative}.lxi img{width:100%;height:100%;object-fit:cover;display:block}.lxi b{display:none}.lxi.nop img{display:none}.lxi.nop b{display:flex;position:absolute;inset:0;align-items:center;justify-content:center;font-size:54px}.lxi.big{max-width:300px;margin:0 auto}nav button{font-size:12px!important;letter-spacing:-.2px}
 .wpic{display:block;aspect-ratio:16/9;background:#e9e9ec;position:relative;overflow:hidden}.wpic img{width:100%;height:100%;object-fit:cover;display:block}.wpic b{display:none}.wpic.nop img{display:none}.wpic.nop b{display:flex;position:absolute;inset:0;align-items:center;justify-content:center;font-size:64px}
-.plate{display:block;width:100%;max-width:180px;height:auto;margin:0 auto;filter:drop-shadow(0 1px 2px rgba(0,0,0,.25))}.trophies{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.tro{background:#eee;border-radius:10px;padding:8px 6px;text-align:center;opacity:.55;font-size:12px}.tro b{display:block;font-size:24px}.tro.on{background:#fff6d6;border:1px solid #e8c24a;opacity:1}
+.nplate{display:block;width:100%;max-width:180px;height:auto;margin:0 auto;filter:drop-shadow(0 1px 2px rgba(0,0,0,.25))}.trophies{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.tro{background:#eee;border-radius:10px;padding:8px 6px;text-align:center;opacity:.55;font-size:12px}.tro b{display:block;font-size:24px}.tro.on{background:#fff6d6;border:1px solid #e8c24a;opacity:1}
+@font-face{font-family:'CWPlate';src:url('fonts/cw-plate.woff') format('woff');font-display:block}.nplate .pt{display:none}.cwok .nplate .pt{display:inline}.cwok .nplate .pg{display:none}
 /* dark showroom */.yard.showroom.showroom.showroom .sign{gap:10px}.yard.showroom.showroom.showroom .sign>div:first-child{flex:1;min-width:0}.yard.showroom.showroom.showroom .sign>.small:last-child{white-space:nowrap;flex:none}
 .yard.showroom.showroom.showroom .sign>div>.small:first-child{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .yard.showroom.showroom.showroom .bay>.car>img.sr{filter:brightness(.9);-webkit-mask-image:radial-gradient(ellipse 62% 56% at 50% 56%,#000 34%,transparent 80%);mask-image:radial-gradient(ellipse 62% 56% at 50% 56%,#000 34%,transparent 80%)}
@@ -445,7 +446,8 @@ details.more .feed{background:#f1f2f3}details.more .feed div{color:#333}details.
 <nav id="nav"></nav>
 
 <script>
-const BUILD='20261219-1310';
+const BUILD='20261219-1315';
+try{document.fonts&&document.fonts.load('100px CWPlate').then(f=>{if(f&&f.length)document.documentElement.classList.add('cwok')}).catch(()=>{})}catch(e){}
 (function(){if(location.protocol!=='https:')return;let busy=0;const chk=()=>{if(busy)return;busy=1;fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{busy=0;const m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD){try{save()}catch(e){}location.replace(location.pathname+'?v='+m[1])}}).catch(()=>{busy=0})};addEventListener('load',()=>setTimeout(chk,1500));document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();
 
 {
@@ -2327,8 +2329,8 @@ const PG={'0':'R','O':'R',
 const PGW=ch=>ch==='1'?26:ch==='I'?14:50;
 const RND='M25 7 Q43 7 43 25 V54 Q43 72 25 72 Q7 72 7 54 V25 Q7 7 25 7 Z';
 function plateSVG(txt,front){txt=String(txt).toUpperCase().trim();const groups=txt.split(/\s+/);let w=0;groups.forEach((g,gi)=>{[...g].forEach((ch,i)=>{w+=PGW(ch)+(i?11:0)});if(gi)w+=33});
- let x=(520-w)/2,out='';groups.forEach((g,gi)=>{if(gi)x+=33;[...g].forEach((ch,i)=>{if(i)x+=11;let d=PG[ch]||'';d=d.replace(/^R/,RND);out+=`<path transform="translate(${x.toFixed(1)} 16)" d="${d}"/>`;x+=PGW(ch)})});
- return `<svg class="plate" viewBox="0 0 520 111" role="img" aria-label="${esc(txt)}"><rect x="1.5" y="1.5" width="517" height="108" rx="9" fill="${front?'#fbfbf7':'#f9d71c'}" stroke="#1b1b1b" stroke-width="3"/><g fill="none" stroke="#111" stroke-width="14" stroke-linejoin="miter" stroke-miterlimit="2.2" stroke-linecap="butt">${out}</g></svg>`}
+ let x=(520-w)/2,out='',txt2='';groups.forEach((g,gi)=>{if(gi)x+=33;[...g].forEach((ch,i)=>{if(i)x+=11;let d=PG[ch]||'';d=d.replace(/^R/,RND);out+=`<path transform="translate(${x.toFixed(1)} 16)" d="${d}"/>`;txt2+=`<text x="${(x-5.5).toFixed(1)}" y="95">${ch}</text>`;x+=PGW(ch)})});
+ return `<svg class="nplate" viewBox="0 0 520 111" role="img" aria-label="${esc(txt)}"><rect x="1.5" y="1.5" width="517" height="108" rx="9" fill="${front?'#fbfbf7':'#f9d71c'}" stroke="#1b1b1b" stroke-width="3"/><g fill="none" stroke="#111" stroke-width="14" stroke-linejoin="miter" stroke-miterlimit="2.2" stroke-linecap="butt" class="pg">${out}</g><g class="pt" font-family="CWPlate" font-size="100" fill="#111">${txt2}</g></svg>`}
 /* ---------- empire extras ---------- */
 const PLWORDS=['B1G 0NE','P0 RSH','5UP ERB','R4 CER','M4 STR','D34 LER','F4 STR','W1 NNR','C4 RSD','T0P 6','80 SS','G3T 0UT','V8 PWR','S3 LLR','M0 NEY','GT5 RS','4 SALE','A55 ETS'];
 function genPlate(){const L='ABCDEFGHJKLMNPRSTVWXY',r=()=>L[ri(0,L.length-1)];const t=R();let txt,lo,hi;
