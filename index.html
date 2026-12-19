@@ -56,7 +56,7 @@ button{cursor:pointer}
 .yard:not(.showroom) .bay>.car{display:block;width:92%;margin:0 auto;aspect-ratio:4/3;border-radius:9px;overflow:hidden;border:2px solid rgba(255,255,255,.18);box-shadow:0 6px 14px rgba(0,0,0,.45);transform:none!important}.yard:not(.showroom) .bay>.car>img.sr{width:100%;height:100%;object-fit:cover;display:block;-webkit-mask-image:none!important;mask-image:none!important;filter:none!important}.yard:not(.showroom) .bay>.car>svg{display:none}.yard:not(.showroom) .bay>.car.nop>img{display:none}.yard:not(.showroom) .bay>.car.nop>svg{display:block;width:100%;height:100%}.yard:not(.showroom) .bay.inc>.car{opacity:.6}
 .lxg{grid-template-columns:1fr 1fr!important}.lxc{text-align:center;padding:10px}.lxi{display:block;aspect-ratio:1/1;border-radius:10px;overflow:hidden;background:#e9e9ec;margin-bottom:8px;position:relative}.lxi img{width:100%;height:100%;object-fit:cover;display:block}.lxi b{display:none}.lxi.nop img{display:none}.lxi.nop b{display:flex;position:absolute;inset:0;align-items:center;justify-content:center;font-size:54px}.lxi.big{max-width:300px;margin:0 auto}nav button{font-size:12px!important;letter-spacing:-.2px}
 .wpic{display:block;aspect-ratio:16/9;background:#e9e9ec;position:relative;overflow:hidden}.wpic img{width:100%;height:100%;object-fit:cover;display:block}.wpic b{display:none}.wpic.nop img{display:none}.wpic.nop b{display:flex;position:absolute;inset:0;align-items:center;justify-content:center;font-size:64px}
-.plate{display:inline-block;background:#f7d117;color:#111;font:800 17px/1 'Barlow Condensed',Arial,sans-serif;letter-spacing:1.5px;padding:6px 10px;border-radius:5px;border:2px solid #111;white-space:nowrap}.trophies{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.tro{background:#eee;border-radius:10px;padding:8px 6px;text-align:center;opacity:.55;font-size:12px}.tro b{display:block;font-size:24px}.tro.on{background:#fff6d6;border:1px solid #e8c24a;opacity:1}
+.plate{display:block;width:100%;max-width:180px;height:auto;margin:0 auto;filter:drop-shadow(0 1px 2px rgba(0,0,0,.25))}.trophies{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.tro{background:#eee;border-radius:10px;padding:8px 6px;text-align:center;opacity:.55;font-size:12px}.tro b{display:block;font-size:24px}.tro.on{background:#fff6d6;border:1px solid #e8c24a;opacity:1}
 /* dark showroom */.yard.showroom.showroom.showroom .sign{gap:10px}.yard.showroom.showroom.showroom .sign>div:first-child{flex:1;min-width:0}.yard.showroom.showroom.showroom .sign>.small:last-child{white-space:nowrap;flex:none}
 .yard.showroom.showroom.showroom .sign>div>.small:first-child{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .yard.showroom.showroom.showroom .bay>.car>img.sr{filter:brightness(.9);-webkit-mask-image:radial-gradient(ellipse 62% 56% at 50% 56%,#000 34%,transparent 80%);mask-image:radial-gradient(ellipse 62% 56% at 50% 56%,#000 34%,transparent 80%)}
@@ -445,7 +445,7 @@ details.more .feed{background:#f1f2f3}details.more .feed div{color:#333}details.
 <nav id="nav"></nav>
 
 <script>
-const BUILD='20261219-1300';
+const BUILD='20261219-1310';
 (function(){if(location.protocol!=='https:')return;let busy=0;const chk=()=>{if(busy)return;busy=1;fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{busy=0;const m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD){try{save()}catch(e){}location.replace(location.pathname+'?v='+m[1])}}).catch(()=>{busy=0})};addEventListener('load',()=>setTimeout(chk,1500));document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();
 
 {
@@ -2304,12 +2304,37 @@ function fameTick(){if(S.dec.some(d=>d.t==='inv'))return;S.dec=S.dec.filter(d=>!
  S.dec.push(d);log(`New invitation: check your decisions.`)}
 function fameWeek(){if(!S.fame)return;S.fame=Math.round(S.fame*.995);if(S.fame>=5000){const inc=r10(S.fame*.004);S.cash+=inc;S.week.inc+=inc;log(`YouTube channel ad revenue: ${gbp(inc)}.`)}}
 function consignTick(){for(const c of S.stock.slice())if(c.consign&&c.st==='stock'&&S.day>c.consign.until){S.stock=S.stock.filter(x=>x!==c);if(S.cotw===c.id)S.cotw=null;log(`The ${full(c)} didn’t sell in time and went back to ${c.consign.owner}.`)}}
+/* DVLA-spec plate: 520x111mm, 79mm chars, 50mm wide (1 and I narrower), 14mm stroke, 11mm gaps, 33mm group gap */
+const PG={'0':'R','O':'R',
+ '1':'M8 19 L19 9 V72','I':'M7 7 V72',
+ '2':'M8 23 Q8 7 25 7 Q43 7 43 23 Q43 34 31 43 L7 72 H43',
+ '3':'M8 7 H42 L23 33 Q43 33 43 52 Q43 72 25 72 Q11 72 7 61',
+ '4':'M34 72 V7 L7 52 H46',
+ '5':'M41 7 H10 L9 35 Q15 31 25 31 Q43 31 43 51 Q43 72 25 72 Q11 72 7 62',
+ '6':'M37 7 L9.5 44 Q7 48 7 52 Q7 72 25 72 Q43 72 43 52 Q43 33 25 33 Q14 33 9.5 44',
+ '7':'M7 7 H43 L18 72',
+ '8':'M25 39 Q9 39 9 23 Q9 7 25 7 Q41 7 41 23 Q41 39 25 39 Q43 39 43 55 Q43 72 25 72 Q7 72 7 55 Q7 39 25 39',
+ '9':'M13 72 L40.5 35 Q43 31 43 27 Q43 7 25 7 Q7 7 7 27 Q7 46 25 46 Q36 46 40.5 35',
+ 'A':'M7 72 L25 7 L43 72 M13 52 H37','B':'M7 39 V7 H26 Q40 7 40 23 Q40 39 26 39 Z M7 39 H28 Q43 39 43 56 Q43 72 28 72 H7 Z',
+ 'C':'M43 19 Q40 7 25 7 Q7 7 7 26 V53 Q7 72 25 72 Q40 72 43 60','D':'M7 7 V72 H23 Q43 72 43 53 V26 Q43 7 23 7 Z',
+ 'E':'M43 7 H7 V72 H43 M7 39 H36','F':'M43 7 H7 V72 M7 39 H36','G':'M43 19 Q40 7 25 7 Q7 7 7 26 V53 Q7 72 25 72 Q43 72 43 53 V41 H27',
+ 'H':'M7 7 V72 M43 7 V72 M7 39 H43','J':'M39 7 V54 Q39 72 22 72 Q8 72 7 59','K':'M7 7 V72 M43 7 L7 47 M19 35 L43 72',
+ 'L':'M7 7 V72 H43','M':'M7 72 V7 L25 46 L43 7 V72','N':'M7 72 V7 L43 72 V7','P':'M7 72 V7 H27 Q43 7 43 24 Q43 41 27 41 H7',
+ 'Q':'R M29 53 L44 74','R':'M7 72 V7 H27 Q43 7 43 24 Q43 41 27 41 H7 M25 41 L43 72',
+ 'S':'M42 17 Q38 7 25 7 Q8 7 8 22 Q8 34 25 39 Q43 44 43 57 Q43 72 25 72 Q10 72 7 61',
+ 'T':'M4 7 H46 M25 7 V72','U':'M7 7 V53 Q7 72 25 72 Q43 72 43 53 V7','V':'M7 7 L25 72 L43 7','W':'M4 7 L14 72 L25 28 L36 72 L46 7',
+ 'X':'M7 7 L43 72 M43 7 L7 72','Y':'M7 7 L25 41 L43 7 M25 41 V72','Z':'M7 7 H43 L7 72 H43'};
+const PGW=ch=>ch==='1'?26:ch==='I'?14:50;
+const RND='M25 7 Q43 7 43 25 V54 Q43 72 25 72 Q7 72 7 54 V25 Q7 7 25 7 Z';
+function plateSVG(txt,front){txt=String(txt).toUpperCase().trim();const groups=txt.split(/\s+/);let w=0;groups.forEach((g,gi)=>{[...g].forEach((ch,i)=>{w+=PGW(ch)+(i?11:0)});if(gi)w+=33});
+ let x=(520-w)/2,out='';groups.forEach((g,gi)=>{if(gi)x+=33;[...g].forEach((ch,i)=>{if(i)x+=11;let d=PG[ch]||'';d=d.replace(/^R/,RND);out+=`<path transform="translate(${x.toFixed(1)} 16)" d="${d}"/>`;x+=PGW(ch)})});
+ return `<svg class="plate" viewBox="0 0 520 111" role="img" aria-label="${esc(txt)}"><rect x="1.5" y="1.5" width="517" height="108" rx="9" fill="${front?'#fbfbf7':'#f9d71c'}" stroke="#1b1b1b" stroke-width="3"/><g fill="none" stroke="#111" stroke-width="14" stroke-linejoin="miter" stroke-miterlimit="2.2" stroke-linecap="butt">${out}</g></svg>`}
 /* ---------- empire extras ---------- */
 const PLWORDS=['B1G 0NE','P0 RSH','5UP ERB','R4 CER','M4 STR','D34 LER','F4 STR','W1 NNR','C4 RSD','T0P 6','80 SS','G3T 0UT','V8 PWR','S3 LLR','M0 NEY','GT5 RS','4 SALE','A55 ETS'];
 function genPlate(){const L='ABCDEFGHJKLMNPRSTVWXY',r=()=>L[ri(0,L.length-1)];const t=R();let txt,lo,hi;
- if(t<.08){txt=r()+' '+ri(1,9);lo=40000;hi=150000}else if(t<.3){txt=chance(.5)?r()+r()+' '+ri(1,99):ri(1,99)+' '+r()+r();lo=8000;hi=30000}else if(t<.6){txt=pick(PLWORDS);lo=2000;hi=12000}else{txt=r()+r()+r()+' '+ri(1,999);lo=600;hi=3500}
+ if(t<.08){txt=r()+' '+ri(1,9);lo=40000;hi=150000}else if(t<.3){txt=chance(.5)?r()+r()+' '+ri(1,99):ri(1,99)+' '+r()+r();lo=8000;hi=30000}else if(t<.6){txt=pick(PLWORDS);lo=2000;hi=12000}else if(t<.8){txt=r()+r()+r()+' '+ri(1,999);lo=600;hi=3500}else{txt=r()+r()+String(ri(1,26)).padStart(2,'0')+' '+r()+r()+r();lo=250;hi=900}
  return{id:nid(),txt,price:r50(rnd(lo,hi))}}
-const plateHTML=t=>`<span class="plate">${esc(t)}</span>`;
+const plateHTML=(t,f)=>plateSVG(t,f);
 const plateVal=p=>r50(p.v0*Math.pow(1.04,(S.day-p.d0)/365));
 const myCarB=()=>{const c=S.life&&S.life.car;if(!c)return 0;const v=retail(c);return v>=150000?.02:v>=50000?.012:v>=20000?.006:0};
 const SITEN=['Dave’s Motors','Northgate Car Sales','Ridgeway Autos','City Motor Centre','Parkside Prestige','Canal Street Cars','Hilltop Motor Co.'];
