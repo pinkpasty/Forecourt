@@ -449,7 +449,7 @@ details.more .feed{background:#f1f2f3}details.more .feed div{color:#333}details.
 <nav id="nav"></nav>
 
 <script>
-const BUILD='20261219-1600';
+const BUILD='20261219-1630';
 try{document.fonts&&document.fonts.load('100px CWPlate').then(f=>{if(f&&f.length)document.documentElement.classList.add('cwok')}).catch(()=>{})}catch(e){}
 (function(){if(location.protocol!=='https:')return;let busy=0;const chk=()=>{if(busy)return;busy=1;fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{busy=0;const m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD){try{save()}catch(e){}location.replace(location.pathname+'?v='+m[1])}}).catch(()=>{busy=0})};addEventListener('load',()=>setTimeout(chk,1500));document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();
 
@@ -2267,7 +2267,7 @@ function quadM(q){const X=i=>q[i*2]*1000,Y=i=>q[i*2+1]*750;const[x0,y0,x1,y1,x2,
 function fitQ(){document.querySelectorAll('.fq').forEach(el=>{const w=el.parentNode.clientWidth;if(w)el.style.transform=`scale(${w/1000})`})}
 window.addEventListener('resize',fitQ);
 function platedPic(c,txt){loadPbox();const src=photoCar(c).src;const stem=(src.split('/').pop()||'').replace(/\.jpg.*$/,'');const b=PBOX&&PBOX[stem];
- const ov=!txt||!b?'':b.length===8?`<span class="fq"><span class="fqp" style="transform:${quadM(b)}">${plateSVG(txt,true).replace('<svg class="nplate"','<svg class="nplate fp" preserveAspectRatio="none"')}</span></span>`:`<span class="fplate" style="left:${(b[0]*100).toFixed(2)}%;top:${(b[1]*100).toFixed(2)}%;width:${(b[2]*100).toFixed(2)}%;height:${(b[3]*100).toFixed(2)}%">${plateSVG(txt,true).replace('<svg class="nplate"','<svg class="nplate fp" preserveAspectRatio="none"')}</span>`;
+ const ov=true?'':b.length===8?`<span class="fq"><span class="fqp" style="transform:${quadM(b)}">${plateSVG(txt,true).replace('<svg class="nplate"','<svg class="nplate fp" preserveAspectRatio="none"')}</span></span>`:`<span class="fplate" style="left:${(b[0]*100).toFixed(2)}%;top:${(b[1]*100).toFixed(2)}%;width:${(b[2]*100).toFixed(2)}%;height:${(b[3]*100).toFixed(2)}%">${plateSVG(txt,true).replace('<svg class="nplate"','<svg class="nplate fp" preserveAspectRatio="none"')}</span>`;
  setTimeout(fitQ,0);
  return `<span class="wpic" style="aspect-ratio:4/3"><img src="${esc(src)}" alt="" onerror="this.parentNode.classList.add('nop')"><b>🚗</b>${ov}</span>`}
 function lifeToys(){const L=S.life;const row=(a,b)=>`<div class="row"><span class="small">${a}</span><span class="sp"></span><b>${b}</b></div>`;let h='';
