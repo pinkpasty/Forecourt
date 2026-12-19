@@ -441,7 +441,7 @@ details.more .feed{background:#f1f2f3}details.more .feed div{color:#333}details.
 <nav id="nav"></nav>
 
 <script>
-const BUILD='20261218-1715';
+const BUILD='20261219-0950';
 (function(){if(location.protocol!=='https:')return;let busy=0;const chk=()=>{if(busy)return;busy=1;fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{busy=0;const m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD){try{save()}catch(e){}location.replace(location.pathname+'?v='+m[1])}}).catch(()=>{busy=0})};addEventListener('load',()=>setTimeout(chk,1500));document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();
 
 {
@@ -1402,6 +1402,7 @@ function baseVal(c,miles){
  if(c.cl)return classicVal(c);
  const age=carAge(c);
  const d1=(c.seg==='sports'||c.seg==='perf')&&c.tier>=4?.12:.25;const dl=c.dep>=.95?c.dep:Math.max(c.dep,.89);let ret=age<1?1-d1*age:age<=10?(1-d1)*Math.pow(c.dep,age-1):(1-d1)*Math.pow(c.dep,9)*Math.pow(dl,age-10);ret=Math.max(ret,.05);
+ if((c.seg==='perf'||c.seg==='sports')&&age>15){const r15=(1-d1)*Math.pow(c.dep,9)*Math.pow(dl,5);ret=Math.max(.05,r15)*Math.pow(c.tier>=3?1.06:1.035,Math.min(age-15,20))}
  let v=c.np*ret*TRIMM[c.ti]*(c.em||1);
  const exp=Math.max(2000,age*8000);
  v*=clamp(1-(miles-exp)/1000*.0035,.55,1.18);
@@ -2609,7 +2610,7 @@ function openCar(id){SH=()=>{const c=S.stock.find(x=>x.id===id);if(!c){closeShee
  <div class="card"><b>Social media</b>${c.promo&&c.promo.until>=S.day?`<p class="small" style="margin:4px 0 0">${c.promo.lvl>=2?'Paid promotion':c.promo.lvl>=1?'Boosted post':'Posted on your page'} until ${sdate(c.promo.until)}. Extra buyers will come in asking about this car.</p>`:`<p class="small mute" style="margin:4px 0 8px">Struggling to shift it? Put it in front of local buyers. People who message about it come to the showroom asking for this car.</p><div class="row">${c.posted?'':`<button class="btn" data-a="sm" data-id="${id}" data-v="0">Post free · 3 days</button>`}<button class="btn y" data-a="sm" data-id="${id}" data-v="1">Boost £30 · 7 days</button><button class="btn y" data-a="sm" data-id="${id}" data-v="2">Promote £80 · 7 days</button></div>`}</div>
  
   ${S.staff.sales&&c.st==='stock'?`<div class="card"><b>Who sells it</b><p class="small mute" style="margin:4px 0 8px">${c.mine?'Your salesperson leaves customers for this car to you.':'Your salesperson can sell this car when serving the forecourt.'}</p><button class="btn" data-a="mine" data-id="${id}">${c.mine?'Let the salesperson sell it':'I’ll sell this one myself'}</button></div>`:''}
-  ${c.shady&&c.shady.known&&c.st==='stock'?`<div class="card" style="border-left:5px solid var(--red)"><b>This car is stolen</b><p class="small mute" style="margin:4px 0 8px">Hand it to the police now and you lose what you paid but keep your name clean. Keep it, and you’re risking a fine and a raid.</p><button class="btn r" data-a="sh_hand" data-id="${id}">Hand it to the police</button></div>`:''}${c.rare&&c.st==='stock'?`<div class="card" style="border-left:5px solid #c9a868"><b>Rare car</b><p class="small mute" style="margin:4px 0 8px">Collectors make offers on rare cars every few days. Or keep it: in your collection it gains value without taking a bay.</p><button class="btn y" data-a="tocoll" data-id="${id}">Move to my collection</button></div>`:''}
+  ${c.shady&&c.shady.known&&c.st==='stock'?`<div class="card" style="border-left:5px solid var(--red)"><b>This car is stolen</b><p class="small mute" style="margin:4px 0 8px">Hand it to the police now and you lose what you paid but keep your name clean. Keep it, and you’re risking a fine and a raid.</p><button class="btn r" data-a="sh_hand" data-id="${id}">Hand it to the police</button></div>`:''}${c.st==='stock'&&!c.srcJob?`<div class="card" style="border-left:5px solid #c9a868"><b>${c.rare?'Rare car':'Keep this car'}</b><p class="small mute" style="margin:4px 0 8px">${c.rare?'Collectors make offers on rare cars every few days. Or keep it: in your collection it gains value without taking a bay.':`Keep it in your collection instead of selling it. It won’t take a bay. Most cars lose value over time, but performance and sports cars over 15 years old tend to go up.${(c.seg==='perf'||c.seg==='sports')?` <b>This one could be a future classic.</b>`:''}`}</p><button class="btn y" data-a="tocoll" data-id="${id}">Move to my collection</button></div>`:''}
  <div class="card"><b>Car of the Week</b><p class="small mute" style="margin:4px 0 8px">Put it in the spotlight at the front of the forecourt. More walk-ins head straight for it.</p><button class="btn ${S.cotw===c.id?'':'y'}" data-a="cotw" data-id="${id}">${S.cotw===c.id?'Remove from the spotlight':'Make it Car of the Week'}</button></div>
  <div class="card"><b>Get rid of it</b><p class="small mute" style="margin:4px 0 8px">Sell to a trade buyer today, sold as seen, no comeback: ${gbp(r10(trade(c)*.92))}.</p><button class="btn r" data-a="s_tradeout" data-id="${id}">Trade it out</button></div>`:''}`)};SH()}
 
