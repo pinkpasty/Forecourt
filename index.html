@@ -450,7 +450,7 @@ details.more .feed{background:#f1f2f3}details.more .feed div{color:#333}details.
 <nav id="nav"></nav>
 
 <script>
-const BUILD='20261219-2100';
+const BUILD='20261219-2130';
 try{document.fonts&&document.fonts.load('100px CWPlate').then(f=>{if(f&&f.length)document.documentElement.classList.add('cwok')}).catch(()=>{})}catch(e){}
 (function(){if(location.protocol!=='https:')return;let busy=0;const chk=()=>{if(busy)return;busy=1;fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{busy=0;const m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD){try{save()}catch(e){}location.replace(location.pathname+'?v='+m[1])}}).catch(()=>{busy=0})};addEventListener('load',()=>setTimeout(chk,1500));document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();
 
@@ -1689,7 +1689,7 @@ function vShady(){const os=S.shady||[];
  <div class="row" style="margin-top:6px"><button class="btn y" data-a="sh_buy" data-id="${o.id}">Buy it for ${gbp(o.price)}</button><button class="btn" data-a="sh_pol" data-id="${o.id}">Tip off the police</button><button class="btn" data-a="sh_no" data-id="${o.id}">Walk away</button></div></div>`}).join('')}</div>`:'<div class="empty">Nobody’s called with anything dodgy lately.</div>'}${S.raids?`<p class="small mute" style="margin-top:10px">Police visits so far: ${S.raids}</p>`:''}`}
 /* ---------- buying ---------- */
 function buy(c,price,fees,src,arrive=1){
- if(held()>=cap()){toast('No space. Sell or trade out a car, or move to bigger premises.');return false}
+ const bt=buyT();if(!roomBuy()){toast(bt!=null?`No space at ${brName(bt)}.`:'No space. Sell or trade out a car, or move to bigger premises.');return false}
  const tot=price+fees.reduce((s,f)=>s+f.a,0);
  const fund=S.sf.on?Math.max(0,Math.min(price,sfLimit()-sfUsed())):0;
  if(!canAfford(tot-fund)){toast(`Not enough funds: you need ${gbp(tot-fund)} and your overdraft limit is ${gbp(od())}.`);return false}
@@ -1697,8 +1697,8 @@ function buy(c,price,fees,src,arrive=1){
  if(c.finKnown&&c.fin>0){c.fin=0;c.finSettled=true}
  c.costs=[{l:'Purchase',a:price},...fees];c.st='transit';c.arr=S.day+arrive;c.days=0;c.src=src;
  c.ask=charm(retail(c)*priceM());c.ask0=c.ask;c.boughtDay=S.day;
- S.stock.push(c);S.st.bought++;
- log(`Bought ${full(c)} (${src}) for ${gbp(price)}${fund?`, ${gbp(fund)} on stocking finance`:''}.`);
+ if(bt!=null){brD(bt).stock.push(c);c.ask=charm(retail(c)*1.05);c.ask0=c.ask}else S.stock.push(c);S.st.bought++;
+ log(`Bought ${full(c)}${bt!=null?' for '+brName(bt):''} (${src}) for ${gbp(price)}${fund?`, ${gbp(fund)} on stocking finance`:''}.`);
  return true;
 }
 const costOf=c=>c.costs.reduce((s,x)=>s+x.a,0);
@@ -1924,7 +1924,7 @@ function resolveOnline(){
   const c=l.car;
   if(l.my>0&&l.my>=l.res&&l.my>l.ai){
    const p=Math.min(l.my,Math.max(l.res,l.ai+inc(l.ai)));
-   if(held()>=cap()||!canAfford(p+fee(p)+90)){log(`You won ${full(c)} online but couldn’t complete. Your bid was cancelled and BidLane fined you £100.`);S.cash-=100;S.rep=clamp(S.rep-2,0,100)}
+   if(!roomBuy()||!canAfford(p+fee(p)+90)){log(`You won ${full(c)} online but couldn’t complete. Your bid was cancelled and BidLane fined you £100.`);S.cash-=100;S.rep=clamp(S.rep-2,0,100)}
    else{buy(c,p,[{l:'Buyer’s fee',a:fee(p)},{l:'Transport',a:r10(rnd(70,150)*Math.sqrt(scale(c)))}],'BidLane online',1);toast(`You won the ${nm(c)} on BidLane for ${gbp(p)}.`)}
   }else if(l.my>0){log(`Outbid on ${full(c)} (BidLane).`)}
  }
@@ -1946,7 +1946,16 @@ function brLoad(i){const b=S.br.list[i];const d=b.data||brFresh();for(const k of
 const brD=i=>i===S.br.cur?S:S.br.list[i].data;
 const brName=i=>i===0?'Head office':S.br.list[i].town;
 const brPrem=d=>d.prem===3&&d.boutique?BOUT:PREM[d.prem];
-function brTick(){if(!S.br)return;S.br.list.forEach((b,i)=>{if(i===S.br.cur||!b.mgr||!b.data)return;const d=b.data;const sp=(d.staff&&d.staff.sales?1.4:1)*(1+d.prem*.2)*(1+(d.ads||0)*.15);
+
+const buyT=()=>{if(!S.br||S.br.buyFor==null||S.br.buyFor===S.br.cur||!S.br.list[S.br.buyFor])return null;return S.br.buyFor};
+const brCap=d=>brPrem(d).cap+(d.branch2?BRANCH.cap:0);
+const roomBuy=()=>{const t=buyT();if(t==null)return held()<cap();const d=brD(t);return d.stock.length<brCap(d)};
+function brSwitch(where){if(!S.br||S.br.list.length<2)return '';const bf=S.br.buyFor==null||!S.br.list[S.br.buyFor]?S.br.cur:S.br.buyFor;
+ return `<div class="card brsw" style="margin-bottom:10px">${where==='home'?`<div class="small mute" style="margin-bottom:4px">You’re at</div><div class="row" style="gap:6px;flex-wrap:wrap">${S.br.list.map((b,i)=>`<button class="chip ${i===S.br.cur?'on':''}" data-a="br_go" data-id="${i}">${esc(brName(i))}</button>`).join('')}</div>`:''}
+ <div class="small mute" style="margin:${where==='home'?'10px':'0'} 0 4px">Cars you buy go to</div><div class="row" style="gap:6px;flex-wrap:wrap">${S.br.list.map((b,i)=>{const d=brD(i);return `<button class="chip ${i===bf?'on':''}" data-a="br_for" data-id="${i}">${esc(brName(i))} <span class="small" style="opacity:.7">${d.stock.length}/${brCap(d)}</span></button>`}).join('')}</div></div>`}
+function brMgrBuy(b,d){if(!b.autoBuy)return;const P=brPrem(d);if(d.stock.length>=Math.floor(brCap(d)*.75)||!chance(.4))return;const c=lotCar({vmin:P.bud[0],vmax:P.bud[1]})||genCar({vmax:P.bud[1]});if(!c)return;
+ const price=r50(trade(c)*rnd(.95,1.04));const fee=r10(Math.max(150,price*.03));if(S.cash-price-fee<(b.keep||20000))return;S.cash-=price+fee;S.week.out+=price+fee;c.costs=[{l:'Purchase',a:price},{l:'Manager sourcing fee',a:fee}];c.st='transit';c.arr=S.day+2;c.days=0;c.src='bought by your manager';c.sf=0;c.hpi=true;c.catKnown=true;c.finKnown=true;c.fin=0;c.ask=charm(retail(c)*1.05);c.ask0=c.ask;c.boughtDay=S.day;d.stock.push(c);S.st.bought++;b.bought=(b.bought||0)+1;log(`${b.town} manager bought a ${full(c)} for ${gbp(price)}.`)}
+function brTick(){if(!S.br)return;S.br.list.forEach((b,i)=>{if(i===S.br.cur||!b.data)return;const d=b.data;for(const c of d.stock)if(c.st==='transit'&&c.arr<=S.day){c.st='stock';c.days=0}if(!b.mgr)return;brMgrBuy(b,d);const sp=(d.staff&&d.staff.sales?1.4:1)*(1+d.prem*.2)*(1+(d.ads||0)*.15);
  for(const c of d.stock.filter(c=>c.st==='stock')){if(!chance(.05*sp))continue;const p=r10(retail(c)*rnd(.91,.98));const pr=p-costOf(c);d.stock=d.stock.filter(x=>x!==c);c.st='sold';S.cash+=p;S.week.inc=(S.week.inc||0)+p;b.sold=(b.sold||0)+1;b.prof=(b.prof||0)+pr;log(`${b.town} branch sold the ${nm(c)} for ${gbp(p)} (${pr>=0?'+':'−'}${gbp(Math.abs(pr))}).`)}})}
 function brCosts(){if(!S.br)return[];const o=[];S.br.list.forEach((b,i)=>{if(i===S.br.cur)return;const d=b.data;if(!d)return;const P=brPrem(d);let t=(d.freehold===d.prem?0:P.rent)+P.ins+45+d.prem*40;for(const k in STAFF)if(d.staff&&d.staff[k])t+=d.staff[k].w;if(d.ads)t+=ADS[d.ads].c;if(b.mgr)t+=BRC.mgr;o.push([`${brName(i)}: rent, staff & bills`,Math.round(t)])});if(S.br.cur!==0&&S.br.list[S.br.cur].mgr)o.push([`${brName(S.br.cur)} manager`,BRC.mgr]);return o}
 function vBranches(){brInit();const L=S.br.list;
@@ -1956,7 +1965,7 @@ function vBranches(){brInit();const L=S.br.list;
   <div class="small mute" style="margin:2px 0 8px">${P.n} · ${cars.length}/${P.cap+(d.branch2?BRANCH.cap:0)} cars · stock worth ${gbp(val)}${b.sold?` · sold ${b.sold} while you were away (${b.prof>=0?'+':'−'}${gbp(Math.abs(b.prof))})`:''}</div>
   ${cars.length?`<details><summary class="small"><b>See the cars</b></summary><div style="margin-top:6px">${cars.map(c=>`<div class="row small" style="padding:4px 0;border-top:1px solid rgba(128,128,128,.2)"><span style="flex:1">${esc(nm(c))}</span><b>${gbp(c.ask||retail(c))}</b></div>`).join('')}</div></details>`:'<div class="small mute">No cars yet.</div>'}
   <div class="row" style="margin-top:10px;gap:6px;flex-wrap:wrap">${here?'':`<button class="btn y" data-a="br_go" data-id="${i}">Go to this branch</button>`}<button class="btn" data-a="br_mgr" data-id="${i}">${b.mgr?'Let the manager go':'Hire a manager'}</button>${i&&!here?`<button class="btn r" data-a="br_close" data-id="${i}">Close branch</button>`:''}</div>
-  ${b.mgr?'<div class="small mute" style="margin-top:6px">Manager in charge: sells stock while you’re elsewhere.</div>':''}</div>`}).join('');
+  ${b.mgr?`<div class="row" style="margin-top:8px;align-items:center"><span class="small" style="flex:1">Manager buys stock too${b.bought?` (bought ${b.bought})`:''}<br><span class="mute">Fills up to 75% full, keeps £20k in the bank, 3% sourcing fee</span></span><button class="chip ${b.autoBuy?'on':''}" data-a="br_auto" data-id="${i}">${b.autoBuy?'On':'Off'}</button></div><div class="small mute" style="margin-top:6px">Sells and buys while you’re at another branch.</div>`:''}</div>`}).join('');
  const ok=S.rep>=BRC.rep&&L.length<BRC.max;
  h+=`<div class="card"><b style="font-size:20px">Open a new branch</b><p class="small mute" style="margin:4px 0 8px">Starts as a lock-up in a new town with no stock or staff. Grow it the same way as your first site. Set-up ${gbp(BRC.cost)} · needs ${BRC.rep} reputation · up to ${BRC.max} sites.</p><button class="btn y" data-a="br_open" ${ok&&S.cash>=BRC.cost?'':'disabled'}>Open a branch (${gbp(BRC.cost)})</button></div>`;
  return h}
@@ -2600,7 +2609,7 @@ function vHome(){
  const waiting=S.vis.filter(v=>!v.done).length;
  const wx=S.wx?S.wx.t.toLowerCase():'';const vs=S.vis.filter(v=>!v.done&&!(v.car&&fs.some(c=>c.id===v.car)));
  const ph=dayPhase();const wcl=S.wx?({Rain:' wet',Snow:' snowy',Sunny:ph==='day'?' sunny':''}[S.wx.t]||''):'';
- return `${S.br&&S.br.list.length>1?`<div class="chips" style="margin-bottom:10px">${S.br.list.map((b,i)=>`<button class="chip ${i===S.br.cur?'on':''}" data-a="br_go" data-id="${i}">${esc(brName(i))}</button>`).join('')}</div>`:''}<section class="yard p${S.prem}${S.up.led?' led':''}${SHOW?' showroom':(ph!=='day'?' '+ph:'')+wcl}">${SHOW?hallScene():scene()}<div class="wx ${wx}"></div><div class="sign"><div><div class="small" style="color:#c6ccd3">${S.br&&S.br.list.length>1?`<b style="color:var(--y)!important">${esc(brName(S.br.cur))}</b> · `:''}${PRM().n} · ${S.wx?S.wx.t+' '+S.wx.temp+'°':''}</div><h1>${esc(S.name||'Your forecourt')}</h1></div><div class="small" style="text-align:right;color:#c6ccd3">Stock value<br><b style="color:#fff;font-size:20px">${gbp(fs.reduce((s,c)=>s+retail(c),0))}</b></div></div>${(S.coll||[]).some(c=>c.show)?`<div class="cshow"><div class="small" style="color:#e8d2a0;margin-bottom:2px">THE COLLECTION · NOT FOR SALE</div><div class="row" style="justify-content:center;gap:4px">${S.coll.filter(c=>c.show).map(c=>`<div class="plinth" role="button" data-a="collview" data-id="${c.id}" style="cursor:pointer">${(q=>`<span class="cph${q.cls}"><img src="${esc(q.src)}" alt="" decoding="async" onerror="this.parentNode.classList.add('nop')">${sprite(c,104)}</span>`)(photoCar(c))}<small>${c.year} ${esc(c.md)}</small></div>`).join('')}</div></div>`:''}<div class="bays">${bays.join('')}</div>${pavement()}<div class="peeps">${vs.length?vs.map(v=>`<button class="peep" data-a="vis" data-id="${v.id}">${figure(v)}<small>${esc(v.name.split(' ')[0])}</small></button>`).join('')+'<span class="small" style="color:#c6ccd3;align-self:center">Waiting at the office</span>':(S.vis.some(v=>!v.done)?'<span class="small" style="color:#c6ccd3">Tap a customer by a car to serve them</span>':'<span class="small" style="color:#8d949b">No customers on the forecourt</span>')}</div></section>
+ return `${brSwitch('home')}<section class="yard p${S.prem}${S.up.led?' led':''}${SHOW?' showroom':(ph!=='day'?' '+ph:'')+wcl}">${SHOW?hallScene():scene()}<div class="wx ${wx}"></div><div class="sign"><div><div class="small" style="color:#c6ccd3">${S.br&&S.br.list.length>1?`<b style="color:var(--y)!important">${esc(brName(S.br.cur))}</b> · `:''}${PRM().n} · ${S.wx?S.wx.t+' '+S.wx.temp+'°':''}</div><h1>${esc(S.name||'Your forecourt')}</h1></div><div class="small" style="text-align:right;color:#c6ccd3">Stock value<br><b style="color:#fff;font-size:20px">${gbp(fs.reduce((s,c)=>s+retail(c),0))}</b></div></div>${(S.coll||[]).some(c=>c.show)?`<div class="cshow"><div class="small" style="color:#e8d2a0;margin-bottom:2px">THE COLLECTION · NOT FOR SALE</div><div class="row" style="justify-content:center;gap:4px">${S.coll.filter(c=>c.show).map(c=>`<div class="plinth" role="button" data-a="collview" data-id="${c.id}" style="cursor:pointer">${(q=>`<span class="cph${q.cls}"><img src="${esc(q.src)}" alt="" decoding="async" onerror="this.parentNode.classList.add('nop')">${sprite(c,104)}</span>`)(photoCar(c))}<small>${c.year} ${esc(c.md)}</small></div>`).join('')}</div></div>`:''}<div class="bays">${bays.join('')}</div>${pavement()}<div class="peeps">${vs.length?vs.map(v=>`<button class="peep" data-a="vis" data-id="${v.id}">${figure(v)}<small>${esc(v.name.split(' ')[0])}</small></button>`).join('')+'<span class="small" style="color:#c6ccd3;align-self:center">Waiting at the office</span>':(S.vis.some(v=>!v.done)?'<span class="small" style="color:#c6ccd3">Tap a customer by a car to serve them</span>':'<span class="small" style="color:#8d949b">No customers on the forecourt</span>')}</div></section>
  <div class="grid" style="margin-top:14px">
 
  ${S.tut?tutCard():''}
@@ -2686,7 +2695,7 @@ function vBuy(){
  if(t==='imp')body=`<p class="small mute">Classics and Japanese performance cars from abroad. Prices include shipping, duty and VAT, and UK registration. They take weeks to arrive and the odd surprise comes out of the container. Cars over 30 years old pay just 5% import VAT.</p>${S.prem<1?'<div class="empty">Imports open up once you move to a small forecourt.</div>':`<div class="grid">${S.imps.map(l=>carRow(l.car,`<span class="price">${gbp(l.price+l.ship+l.tax+l.reg)}</span><span class="small mute">landed from ${l.origin}</span>`,badges(l.car),'imp',l.id)).join('')}</div>`}`;
  if(t==='fleet')body=`<p class="small mute">Ex-lease and company cars sold in batches: one owner, full history, HPI clear, at a discount to trade. You have to take the whole batch.</p>${S.fleet.length?`<div class="grid">${S.fleet.map(f=>{const c=f.cars[0];const ms=f.cars.map(x=>x.miles);return `<div class="card"><div class="row">${carPic(c,120)}<div style="flex:1"><div style="font:700 20px/1.1 'Barlow Condensed',Barlow,sans-serif">${f.cars.length} × ${c.mk} ${c.md}</div><div class="small mute">${f.seller} · ${Math.min(...f.cars.map(x=>x.year))}–${Math.max(...f.cars.map(x=>x.year))} · ${mi(Math.min(...ms))} to ${mi(Math.max(...ms))}</div></div></div><div class="row" style="margin-top:8px"><span class="price">${gbp(f.price)}</span><span class="small mute">${gbp(f.price/f.cars.length)} each · trade guide ${gbp(f.tv)} · offer ends ${sdate(f.exp)}</span></div><button class="btn y" style="margin-top:8px" data-a="fleet" data-id="${f.id}">Buy all ${f.cars.length}</button></div>`}).join('')}</div>`:'<div class="empty">No fleet batches this week. New ones come up most Mondays.</div>'}`;
  if(!S.cotm||S.day>S.cotm.until)cotmPick();
-  return `<h1 class="h2" style="font-size:34px">Buy stock</h1><div class="card" style="margin-bottom:12px;border-left:5px solid var(--y)"><b>Car of the month: ${esc(S.cotm.mk+' '+S.cotm.md)}</b><div class="small mute">Buyers pay about 12% more for one until ${sdate(S.cotm.until)}, and they get more interest.</div></div><div class="chips">${chips}</div>${body}`;
+  return `<h1 class="h2" style="font-size:34px">Buy stock</h1>${brSwitch('buy')}<div class="card" style="margin-bottom:12px;border-left:5px solid var(--y)"><b>Car of the month: ${esc(S.cotm.mk+' '+S.cotm.md)}</b><div class="small mute">Buyers pay about 12% more for one until ${sdate(S.cotm.until)}, and they get more interest.</div></div><div class="chips">${chips}</div>${body}`;
 }
 function onlineCur(l){const span=Math.max(1,l.end-l.start+1);const prog=clamp((S.day-l.start+1)/span,0,1);let c=r50(l.ai*(.45+.45*prog));if(l.my&&l.my<=l.ai)c=Math.max(c,Math.min(l.ai,l.my+inc(l.my)));else if(l.my>l.ai)c=Math.max(c,Math.min(l.my,l.ai));return Math.max(100,c)}
 
@@ -2935,7 +2944,7 @@ function winLot(l){const c=l.car;const p=LB.cur;const[a]=curLot();const salv=a.t
 function myBid(mult=1,auto){
  if(!LB||LB.done||LB.lead==='you')return;const[a,l]=curLot();const nx=LB.lead?LB.cur+inc(LB.cur)*mult:LB.cur+(mult>1?inc(LB.cur):0);
  if(auto&&LB.max<nx)return;
- if(held()>=cap()){toast('No space for another car.');return}
+ if(!roomBuy()){toast('No space for another car.');return}
  if(!canAfford(nx+feeOf(a,nx)+200)){toast('You can’t cover that bid plus fees.');return}
  LB.cur=nx;LB.lead='you';LB.who=-1;LB.going=0;LB.mine=true;LB.hist.unshift({t:auto?'You (auto-bid)':'You',p:nx,me:1});
  LB.msg=mult>1?`A jump bid! ${gbp(nx)} with you.`:`${gbp(nx)}, with you!`;snd('bid');buzz(25);
@@ -3292,11 +3301,13 @@ const A={
  cdec:id=>{S.coffers=(S.coffers||[]).filter(x=>x.id!==+id);toast('Declined. Others may still make offers.');render()},
  tocoll:id=>{const c=S.stock.find(x=>x.id===+id);if(!c||c.consign)return;S.stock=S.stock.filter(x=>x!==c);c.st='coll';c.show=(S.coll||[]).filter(x=>x.show).length<SHOWMAX();(S.coll=S.coll||[]).push(c);S.coffers=(S.coffers||[]).filter(o=>o.car!==c.id);closeSheet();toast('Moved to your collection.');render()},
  collview:id=>{const c=(S.coll||[]).find(x=>x.id===+id);if(!c)return;const v=retail(c),p=costOf(c),g=v-p;openSheet(full(c),`<div class="card" style="margin-bottom:10px"><div class="row"><span>Worth <b>${gbp(v)}</b></span><span class="sp"></span><span class="${g>=0?'up':'dn'}">${g>=0?'+':'−'}${gbp(Math.abs(g))} on what you paid (${gbp(p)})</span></div></div><div class="row" style="margin-top:10px;gap:8px;flex-wrap:wrap"><button class="btn" data-a="cshow" data-id="${c.id}">${c.show?'Take off show':'Put on show'}</button><button class="btn y" data-a="cstock" data-id="${c.id}">Put it up for sale</button></div>${details(c)}`)},
-  br_go:i=>{i=+i;brInit();if(i===S.br.cur)return;brSave();brLoad(i);toast(`You’re now at ${brName(i)}.`);S.ui.tab='home';closeSheet();render()},
+  br_go:i=>{i=+i;brInit();if(i===S.br.cur)return;brSave();brLoad(i);S.br.buyFor=i;toast(`You’re now at ${brName(i)}.`);S.ui.tab='home';closeSheet();render()},
+ br_for:i=>{i=+i;brInit();S.br.buyFor=i;toast(`Cars you buy now go to ${brName(i)}.`);render()},
+ br_auto:i=>{i=+i;const b=S.br.list[i];b.autoBuy=!b.autoBuy;toast(b.autoBuy?`${brName(i)} manager will buy stock for you.`:'Manager will only sell now.');render()},
  br_mgr:i=>{i=+i;const b=S.br.list[i];b.mgr=!b.mgr;toast(b.mgr?`Manager hired at ${brName(i)} (${gbp(BRC.mgr)}/wk).`:'Manager let go.');render()},
  br_open:()=>{brInit();if(S.rep<BRC.rep||S.br.list.length>=BRC.max)return;if(!canAfford(BRC.cost)){toast('Not enough funds.');return}S.cash-=BRC.cost;S.week.out+=BRC.cost;const used=S.br.list.map(b=>b.town);const t=pick(TOWNS.filter(x=>!used.includes(x)));S.br.list.push({id:nid(),town:t,mgr:false,data:brFresh(),sold:0,prof:0,left:S.day});log(`Opened a new branch in ${t}.`);toast(`New branch in ${t}. Go there to start buying stock.`);render()},
  br_close:i=>{i=+i;const b=S.br.list[i];if(!b||!i||i===S.br.cur)return;const d=b.data;openSheet(`Close ${b.town}?`,`<p>Its ${d.stock.filter(c=>c.st!=='sold').length} cars go to a trade buyer for ${gbp(d.stock.filter(c=>c.st!=='sold').reduce((s,c)=>s+r10(trade(c)*.9),0))}. Its staff are let go and you stop paying its rent and bills.${d.freehold!=null&&d.freehold===d.prem?` You also sell the freehold back for ${gbp(r50(fhCost(d.prem)*.95))}.`:''}</p><button class="btn r" data-a="br_close2" data-id="${i}">Close the branch</button>`)},
- br_close2:i=>{i=+i;const b=S.br.list[i];if(!b||!i||i===S.br.cur)return;const d=b.data;let t=0;for(const c of d.stock)if(c.st!=='sold')t+=r10(trade(c)*.9);if(d.freehold!=null&&d.freehold===d.prem)t+=r50(fhCost(d.prem)*.95);S.cash+=t;S.week.inc=(S.week.inc||0)+t;S.br.list.splice(i,1);if(S.br.cur>i)S.br.cur--;log(`Closed the ${b.town} branch and raised ${gbp(t)}.`);toast(`${b.town} closed. Raised ${gbp(t)}.`);closeSheet();render()},
+ br_close2:i=>{i=+i;const b=S.br.list[i];if(!b||!i||i===S.br.cur)return;const d=b.data;let t=0;for(const c of d.stock)if(c.st!=='sold')t+=r10(trade(c)*.9);if(d.freehold!=null&&d.freehold===d.prem)t+=r50(fhCost(d.prem)*.95);S.cash+=t;S.week.inc=(S.week.inc||0)+t;S.br.list.splice(i,1);if(S.br.cur>i)S.br.cur--;S.br.buyFor=S.br.cur;log(`Closed the ${b.town} branch and raised ${gbp(t)}.`);toast(`${b.town} closed. Raised ${gbp(t)}.`);closeSheet();render()},
 
  cshow:id=>{const c=(S.coll||[]).find(x=>x.id===+id);if(!c)return;if(!c.show&&S.coll.filter(x=>x.show).length>=SHOWMAX()){toast(`You can show ${SHOWMAX()} at once. Bigger premises show more.`);return}c.show=!c.show;closeSheet();render()},
  cstock:id=>{const c=(S.coll||[]).find(x=>x.id===+id);if(!c)return;if(held()>=cap()){toast('You need an empty bay first.');return}S.coll=S.coll.filter(x=>x!==c);c.st='stock';c.show=false;c.hold=false;c.ask=charm(retail(c)*1.05);c.ask0=c.ask;S.stock.push(c);toast('On your forecourt. Collectors will start making offers.');closeSheet();render()},
