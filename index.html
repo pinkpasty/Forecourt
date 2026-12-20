@@ -451,7 +451,7 @@ details.more .feed{background:#f1f2f3}details.more .feed div{color:#333}details.
 <nav id="nav"></nav>
 
 <script>
-const BUILD='20261220-1130';
+const BUILD='20261220-1140';
 try{document.fonts&&document.fonts.load('100px CWPlate').then(f=>{if(f&&f.length)document.documentElement.classList.add('cwok')}).catch(()=>{})}catch(e){}
 (function(){if(location.protocol!=='https:')return;let busy=0;const chk=()=>{if(busy)return;busy=1;fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{busy=0;const m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD){try{save()}catch(e){}location.replace(location.pathname+'?v='+m[1])}}).catch(()=>{busy=0})};addEventListener('load',()=>setTimeout(chk,1500));document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();
 
@@ -3018,7 +3018,8 @@ function vBiz(){
 
 /* ---------- sheet ---------- */
 function openSheet(title,html){$('#sheet').innerHTML=`<div class="sh"><h2>${title}</h2><button class="x" data-a="close" aria-label="Close">✕</button></div><div class="sb">${html}</div>`;$('#sheet').classList.add('on');$('#back').classList.add('on');fillPics()}
-function closeSheet(){if(LB)leaveLot();$('#sheet').classList.remove('on');$('#back').classList.remove('on');SH=null}
+let WELC=false;
+function closeSheet(){if(WELC&&!S.name){toast('Name your dealership first.');const d=$('#dname');if(d){d.focus();d.style.borderColor='#c0392b'}return}WELC=false;if(LB)leaveLot();$('#sheet').classList.remove('on');$('#back').classList.remove('on');SH=null}
 let SH=null; // current sheet re-render fn
 function reSheet(){if(SH)SH()}
 let TT;function toast(t){const e=$('#toast');e.textContent=t;e.style.display='none';void e.offsetWidth;e.style.display='block';clearTimeout(TT);TT=setTimeout(()=>e.style.display='none',2800)}
@@ -3444,7 +3445,7 @@ function welcome(){SH=null;openSheet('Welcome to Forecourt',`<p style="margin:0"
  <label class="small" for="dname"><b>Name your dealership</b></label><input id="dname" class="num" style="width:100%" maxlength="28" placeholder="e.g. Station Road Motors" value="${esc(S.name||'')}">
  <div class="small"><b>Difficulty</b></div>${Object.entries(DIFF).map(([k,d])=>`<button class="btn ${S.diff===k?'y':''}" style="width:100%;text-align:left" data-a="pickdiff" data-id="${k}"><b>${d.n}</b> · ${d.d}${S.day===0?` Start with ${gbp(d.cash)}.`:''}</button>`).join('')}
  <div class="small"><b>Career length</b>${S.day>0?' <span class="mute">(set when you open)</span>':''}</div>${[[false,'Normal career','Progress at the usual pace.'],[true,'Long career','Slower reputation and followers, higher targets, and bigger premises, branches and rare cars take much longer to unlock.']].map(([v,n,d])=>`<button class="btn ${!!S.long===v?'y':''}" style="width:100%;text-align:left" data-a="picklong" data-id="${v?1:0}" ${S.day>0?'disabled':''}><b>${n}</b> · ${d}</button>`).join('')}
- <button class="btn k" style="min-height:52px;font-size:18px" data-a="startgame">${S.day===0?'Open for business':'Save changes'}</button>`)}
+ <button class="btn k" style="min-height:52px;font-size:18px" data-a="startgame">${S.day===0?'Open for business':'Save changes'}</button>`);WELC=true}
 function gameOver(){SH=null;openSheet('The bank has called in the account',`<p>Three weeks over your overdraft limit, and the bank has frozen the account. Forecourt is closing its gates.</p><div class="card"><b>Your run</b><div class="small">${S.day} days trading · ${S.st.sales} cars sold · total profit ${gbp(S.st.profit)} · peak premises: ${PRM().n}</div></div><button class="btn y" data-a="restart">Start again</button>`)}
 
 /* ---------- actions ---------- */
@@ -3637,7 +3638,7 @@ const A={
  tutoff:()=>{S.tut=false;render()},
  picklong:k=>{if(S.day>0)return;const nmv=($('#dname')||{}).value;S.long=k==='1';applyLong();welcome();if(nmv!=null)$('#dname').value=nmv},
  pickdiff:k=>{const nmv=($('#dname')||{}).value;S.diff=k;welcome();if(nmv!=null)$('#dname').value=nmv},
- startgame:()=>{const v=(($('#dname')||{}).value||'').trim().slice(0,28);S.name=v||'Your forecourt';if(S.day===0&&S.st.sales===0&&S.st.bought===0)S.cash=DF().cash;closeSheet();render();if(S.day===0)celebrate('OPEN','Good luck!')},
+ startgame:()=>{const v=(($('#dname')||{}).value||'').trim().slice(0,28);if(!v&&!S.name){toast('Name your dealership first.');const d=$('#dname');if(d){d.focus();d.style.borderColor='#c0392b'}return}if(v)S.name=v;if(S.day===0&&S.st.sales===0&&S.st.bought===0)S.cash=DF().cash;closeSheet();render();if(S.day===0)celebrate('OPEN','Good luck!')},
  rename:()=>welcome(),
  asfloor:p=>{S.autoServe.floor=+p;render()},
  astog:()=>{S.autoServe.on=!S.autoServe.on;toast(S.autoServe.on?'Anyone still waiting at closing time gets served.':'You’ll serve customers yourself.');render()},
