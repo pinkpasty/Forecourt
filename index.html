@@ -607,7 +607,7 @@ details.more .feed{background:#f1f2f3}details.more .feed div{color:#333}details.
 <nav id="nav"></nav>
 
 <script>
-const BUILD='20261221-0250';
+const BUILD='20261221-0300';
 try{document.fonts&&document.fonts.load('100px CWPlate').then(f=>{if(f&&f.length)document.documentElement.classList.add('cwok')}).catch(()=>{})}catch(e){}
 (function(){if(location.protocol!=='https:')return;let busy=0;const chk=()=>{if(busy)return;busy=1;fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{busy=0;const m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD){try{save()}catch(e){}location.replace(location.pathname+'?v='+m[1])}}).catch(()=>{busy=0})};addEventListener('load',()=>setTimeout(chk,1500));document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();
 
@@ -4304,7 +4304,7 @@ window.__fc={sprite,LT:()=>({PREM,RANKS,BRC}),get S(){return S},endDay,A,genCar,
 /* ---------- trade with a mate (codes) ---------- */
 function mHash(t){let h1=0xdeadbeef^7,h2=0x41c6ce57^7;for(let i=0;i<t.length;i++){const ch=t.charCodeAt(i);h1=Math.imul(h1^ch,2654435761);h2=Math.imul(h2^ch,1597334677)}h1=Math.imul(h1^(h1>>>16),2246822507)^Math.imul(h2^(h2>>>13),3266489909);h2=Math.imul(h2^(h2>>>16),2246822507)^Math.imul(h1^(h1>>>13),3266489909);return (4294967296*(2097151&h2)+(h1>>>0)).toString(36)}
 function mPack(k,o){const b=enc(JSON.stringify(o));return `${k}.${b}.${mHash('fc-mate|'+k+'|'+b)}`}
-async function mRead(t){t=String(t||'').replace(/\s+/g,'');const m=/(FCM1|FCM2|FCR1)\.([A-Za-z0-9+/=_-]+)\.([a-z0-9]+)/.exec(t);if(!m)return null;if(mHash('fc-mate|'+m[1]+'|'+m[2])!==m[3])return{bad:1};
+async function mRead(t){t=String(t||'').replace(/\s+/g,'');{const m=/(FC3|FR3)\.([A-Za-z0-9_-]+)\.([a-z0-9]{5})/.exec(t);if(m){if(chk5(m[1]+m[2])!==m[3])return{bad:1};try{return await fc3Read(m[1],m[2])}catch(e){return{bad:1}}}}const m=/(FCM1|FCM2|FCR1)\.([A-Za-z0-9+/=_-]+)\.([a-z0-9]+)/.exec(t);if(!m)return null;if(mHash('fc-mate|'+m[1]+'|'+m[2])!==m[3])return{bad:1};
  try{if(m[1]==='FCM2'){const o=JSON.parse(await mInflate(m[2]));o.car=mFat(o.car);return{k:'FCM1',o}}return{k:m[1],o:JSON.parse(dec(m[2]))}}catch(e){return null}}
 const MNOTE=()=>[...ADV,...FAILS.map(x=>'FAIL: '+x),'Retest: pass'];
 const MDEF={cl:false,cat:null,catKnown:false,fin:0,finKnown:false,clocked:false,clockKnown:false,hpi:false,insp:false,viewed:false,serviced:false,valeted:false,unw:false,motEx:false};
@@ -4324,13 +4324,113 @@ function mFat(c){for(const k in MDEF)if(!(k in c))c[k]=MDEF[k];
  const N=MNOTE();c.mot=(c.mot||[]).map(e=>Array.isArray(e)?{y:e[0],mi:e[1],pass:!!e[2],notes:e[3].map(n=>typeof n==='number'?N[n]:n)}:e);return c}
 async function mDeflate(t){const cs=new CompressionStream('deflate-raw');const w=cs.writable.getWriter();w.write(new TextEncoder().encode(t));w.close();const u=new Uint8Array(await new Response(cs.readable).arrayBuffer());let b='';for(const x of u)b+=String.fromCharCode(x);return btoa(b).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
 async function mInflate(t){t=t.replace(/-/g,'+').replace(/_/g,'/');while(t.length%4)t+='=';const b=atob(t),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);const ds=new DecompressionStream('deflate-raw');const w=ds.writable.getWriter();w.write(u);w.close();return new TextDecoder().decode(await new Response(ds.readable).arrayBuffer())}
-async function mPackCar(o){o=Object.assign({},o,{car:mSlim(o.car)});const j=JSON.stringify(o);if(typeof CompressionStream==='undefined')return mPack('FCM1',Object.assign(o,{car:mFat(o.car)}));const b=await mDeflate(j);return `FCM2.${b}.${mHash('fc-mate|FCM2|'+b)}`}
+/* ---------- FC3 compact trade codes ---------- */
+// byte writer / reader with LEB128 varints
+function BW(){const a=[];const W={
+ u(n){n=Math.max(0,Math.floor(n));while(n>=128){a.push(n%128+128);n=Math.floor(n/128)}a.push(n);return W},
+ z(n){return W.u(n<0?-2*n-1:2*n)},
+ s(t){const b=new TextEncoder().encode(String(t));W.u(b.length);for(const x of b)a.push(x);return W},
+ b(x){a.push(x&255);return W},bytes:()=>new Uint8Array(a)};return W}
+function BR(u){let i=0;const R={
+ u(){let n=0,m=1,x;do{if(i>=u.length)throw 'eof';x=u[i++];n+=(x&127)*m;m*=128}while(x>=128);return n},
+ z(){const n=R.u();return n%2?-(n+1)/2:n/2},
+ s(){const l=R.u();if(i+l>u.length)throw 'eof';const t=new TextDecoder().decode(u.slice(i,i+l));i+=l;return t},
+ b(){if(i>=u.length)throw 'eof';return u[i++]},end:()=>i>=u.length};return R}
+function crc32(u){let c=~0;for(const x of u){c^=x;for(let k=0;k<8;k++)c=c&1?(c>>>1)^0xEDB88320:c>>>1}return ~c>>>0}
+const b64u=u=>{let b='';for(const x of u)b+=String.fromCharCode(x);return btoa(b).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')};
+const ub64=t=>{t=t.replace(/-/g,'+').replace(/_/g,'/');while(t.length%4)t+='=';const b=atob(t),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u};
+const chk5=t=>crc32(new TextEncoder().encode(t)).toString(36).padStart(7,'0').slice(-5);
+// shared catalogues (both games must be on the same version)
+let FC3C=null;
+function fc3Cat(){if(FC3C)return FC3C;const M=[...MODELS,...LEGENDS];const N=[...ADV,...FAILS.map(x=>'FAIL: '+x),'Retest: pass',...FAULTS.filter(f=>f.h).map(f=>f.h)];
+ const K=Object.keys(PHEX),O=OPTS.map(o=>o.k);
+ const sig=crc32(new TextEncoder().encode(M.map(m=>m.mk+'|'+m.md+'|'+m.trims.join(',')).join(';')+'#'+FAULTS.map(f=>f.n).join(';')+'#'+N.join(';')+'#'+K.join('')+'#'+O.join(',')+'#'+Object.keys(ENGS).length))&255;
+ return FC3C={M,N,K,O,sig}}
+const FC3F=['cl','catKnown','finKnown','clocked','clockKnown','hpi','insp','viewed','serviced','valeted','unw','motEx'];
+const REGL='ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+function fc3Car(w,c){const C=fc3Cat();const r=JSON.parse(JSON.stringify(c));
+ const mi=C.M.findIndex(m=>m.mk===c.mk&&m.md===c.md);if(mi<0)throw 'model';const m=C.M[mi];w.u(mi);delete r.mk;delete r.md;
+ for(const k of ['seg','tier','np','dep','body'])if(r[k]===m[k])delete r[k];
+ // flags
+ let f=0;FC3F.forEach((k,i)=>{if(c[k]===true)f|=1<<i;if(typeof c[k]==='boolean')delete r[k]});
+ const B=(i,x)=>{if(x)f+=2**i};
+ B(12,c.gear==='Automatic');if(c.gear==='Automatic'||c.gear==='Manual')delete r.gear;
+ B(13,c.motM!=null);B(14,!!c.cat);B(15,c.fin>0);B(16,c.miles!==c.real);B(17,c.keys===1);
+ const EL=ENGS[c.mk+'|'+c.md]||[];const ei=c.eng?EL.findIndex(e=>e.n===c.eng):-1;B(18,ei>=0);
+ const ci=C.K.findIndex(k=>PHEX[k]===c.hex&&((PAINTS[c.mk]||{})[k]||PGEN[k])===c.col);B(19,ci>=0);
+ const rg=/^([A-Z]{2})(\d\d) ([A-Z]{3})$/.exec(c.reg||'');B(20,!!rg);
+ const sv=['Full','Partial','None'].indexOf(c.svc);
+ w.u(f);
+ w.u(c.year-1900);delete r.year;
+ w.b(('PDHE'.indexOf(c.fuel)+1)*16+(sv+1)*4+(c.ti|0)%4);if('PDHE'.includes(c.fuel))delete r.fuel;if(sv>=0)delete r.svc;if(c.ti===(c.ti|0)%4)delete r.ti;
+ if(r.trim===m.trims[c.ti])delete r.trim;
+ if(ci>=0){w.u(ci);delete r.col;delete r.hex}
+ w.u(Math.round(c.miles/10));if(c.miles%10===0)delete r.miles;
+ if(c.miles!==c.real){w.u(Math.round(c.real/10));if(c.real%10===0)delete r.real}else delete r.real;
+ w.u(c.owners);if(Number.isInteger(c.owners))delete r.owners;
+ if(c.keys===1||c.keys===2)delete r.keys;
+ const cd=c.cond||{};const okc=[cd.b,cd.i,cd.m].every(x=>Number.isInteger(x)&&x>=1&&x<=5)&&Object.keys(cd).length===3;w.b(okc?(cd.b-1)*25+(cd.i-1)*5+(cd.m-1):255);if(okc)delete r.cond;
+ if(c.motM!=null){w.u(c.motM);delete r.motM}else if(c.motM===null)delete r.motM;
+ if(c.cat){w.b(c.cat==='S'?1:2);if(c.cat==='S'||c.cat==='N')delete r.cat}else if(c.cat===null)delete r.cat;
+ if(c.fin>0){w.u(Math.round(c.fin/50));if(c.fin%50===0)delete r.fin}else if(c.fin===0)delete r.fin;
+ if(ei>=0){w.u(ei);delete r.eng;if(r.em===EL[ei].m)delete r.em}
+ let om=0;const okO=(c.opts||[]).every(k=>C.O.includes(k));if(okO){for(const k of c.opts||[])om+=2**C.O.indexOf(k);w.u(om);if(c.opts&&c.opts.join()===C.O.filter(k=>c.opts.includes(k)).join())delete r.opts}else w.u(0);
+ if(rg){const L=rg[1]+rg[3];let n=0;for(const ch of L)n=n*26+REGL.indexOf(ch);w.u(n*100+ +rg[2]);delete r.reg}
+ // faults
+ const fs=c.faults||[];w.u(fs.length);r.faults=[];let fx=false;
+ for(const ft of fs){const fi=FAULTS.findIndex(x=>x.n===ft.n);const cat=fi>=0?FAULTS[fi]:null;
+  const hOk=!!(cat&&cat.h&&cat.h===ft.h);let b=(ft.mot?1:0)|(ft.vis?2:0)|(ft.known?4:0)|(ft.fixed?8:0)|(ft.surf?16:0)|(ft.h!=null?(hOk?32:64):0);
+  w.u(fi+1);if(fi<0)w.s(ft.n);w.u(Math.round((ft.c||0)/10));w.b(b);if(ft.h!=null&&!hOk)w.s(ft.h);
+  const rest=JSON.parse(JSON.stringify(ft));for(const k of ['n','mot','vis','known','fixed','surf','h'])delete rest[k];if(rest.c%10===0)delete rest.c;
+  for(const k of ['mot','vis','known','fixed','surf'])if(ft[k]!==undefined&&typeof ft[k]!=='boolean')rest[k]=ft[k];
+  r.faults.push(rest);if(Object.keys(rest).length)fx=true}
+ if(!fx)delete r.faults;
+ // MOT history
+ const mt=c.mot||[];w.u(mt.length);r.mot=[];let mx=false;let py=c.year+2,pm=0;
+ for(const e of mt.slice().reverse()){w.z(e.y-py-1);py=e.y;w.z(Math.round((e.mi-pm)/10));pm=Math.round(e.mi/10)*10;const ns=e.notes||[];w.u((e.pass?1:0)+ns.length*2);
+  for(const n of ns){const i=C.N.indexOf(n);w.u(i+1);if(i<0)w.s(n)}
+  const rest={};if(e.mi%10)rest.mi=e.mi;for(const k in e)if(!['y','mi','pass','notes'].includes(k))rest[k]=e[k];r.mot.unshift(rest);if(Object.keys(rest).length)mx=true}
+ if(!mx)delete r.mot;
+ delete r.src;
+ const ex=Object.keys(r).length?JSON.stringify(r):'';w.s(ex);
+}
+function fc3CarR(R){const C=fc3Cat();const mi=R.u();const m=C.M[mi];if(!m)throw 'model';
+ const c={mk:m.mk,md:m.md,seg:m.seg,tier:m.tier,np:m.np,dep:m.dep,body:m.body};const f=R.u();const B=i=>Math.floor(f/2**i)%2===1;
+ FC3F.forEach((k,i)=>c[k]=B(i));c.gear=B(12)?'Automatic':'Manual';
+ c.year=R.u()+1900;const by=R.b();c.fuel='PDHE'[Math.floor(by/16)-1];c.svc=['Full','Partial','None'][Math.floor(by/4)%4-1];c.ti=by%4;c.trim=m.trims[c.ti];
+ if(B(19)){const k=C.K[R.u()];c.col=(PAINTS[c.mk]||{})[k]||PGEN[k];c.hex=PHEX[k]}
+ c.miles=R.u()*10;c.real=B(16)?R.u()*10:c.miles;c.owners=R.u();c.keys=B(17)?1:2;
+ const cd=R.b();if(cd!==255)c.cond={b:Math.floor(cd/25)+1,i:Math.floor(cd/5)%5+1,m:cd%5+1};
+ c.motM=B(13)?R.u():null;c.cat=B(14)?(R.b()===1?'S':'N'):null;c.fin=B(15)?R.u()*50:0;
+ if(B(18)){const EL=ENGS[c.mk+'|'+c.md]||[];const e=EL[R.u()];if(e){c.eng=e.n;c.em=e.m}}
+ const om=R.u();c.opts=C.O.filter((k,i)=>Math.floor(om/2**i)%2===1);
+ if(B(20)){let n=R.u();const d=n%100;n=Math.floor(n/100);let L='';for(let i=0;i<5;i++){L=REGL[n%26]+L;n=Math.floor(n/26)}c.reg=`${L.slice(0,2)}${String(d).padStart(2,'0')} ${L.slice(2)}`}
+ const nf=R.u();c.faults=[];for(let i=0;i<nf;i++){const fi=R.u();const n=fi>0?FAULTS[fi-1].n:R.s();const cost=R.u()*10;const b=R.b();let h=null;if(b&32)h=FAULTS[fi-1].h;if(b&64)h=R.s();
+  c.faults.push({n,c:cost,mot:!!(b&1),h,vis:!!(b&2),known:!!(b&4),fixed:!!(b&8),surf:!!(b&16)})}
+ const nm_=R.u();const mot=[];let py=c.year+2,pm=0;for(let i=0;i<nm_;i++){const y=py+1+R.z();py=y;const mi=pm+R.z()*10;pm=mi;const x=R.u();const notes=[];for(let j=0;j<Math.floor(x/2);j++){const k=R.u();notes.push(k>0?C.N[k-1]:R.s())}mot.unshift({y,mi,pass:x%2===1,notes})}c.mot=mot;
+ const ex=R.s();if(ex){const r=JSON.parse(ex);
+  if(r.faults){r.faults.forEach((x,i)=>c.faults[i]&&Object.assign(c.faults[i],x));delete r.faults}
+  if(r.mot){r.mot.forEach((x,i)=>c.mot[i]&&Object.assign(c.mot[i],x));delete r.mot}
+  Object.assign(c,r)}
+ return c}
+async function fc3Wrap(kind,bytes){let u=bytes,z=0;if(typeof CompressionStream!=='undefined'&&bytes.length>40){try{const cs=new CompressionStream('deflate-raw');const wr=cs.writable.getWriter();wr.write(bytes);wr.close();const d=new Uint8Array(await new Response(cs.readable).arrayBuffer());if(d.length+1<bytes.length){u=d;z=1}}catch(e){}}
+ const p=b64u(new Uint8Array([z,...u]));return `${kind}.${p}.${chk5(kind+p)}`}
+async function fc3Unwrap(p){const u=ub64(p);let b=u.slice(1);if(u[0]===1){const ds=new DecompressionStream('deflate-raw');const wr=ds.writable.getWriter();wr.write(b);wr.close();b=new Uint8Array(await new Response(ds.readable).arrayBuffer())}return b}
+const gidN=()=>crc32(new TextEncoder().encode(mGid()));
+async function fc3Offer(o){const C=fc3Cat();const w=BW();w.b(C.sig);w.u(o.o);w.u(o.g);w.u(o.p);w.s(String(o.n).slice(0,30));fc3Car(w,o.car);return fc3Wrap('FC3',w.bytes())}
+async function fc3Receipt(o){const w=BW();w.u(o.o);w.u(o.p);w.s(String(o.b).slice(0,30));return fc3Wrap('FR3',w.bytes())}
+async function fc3Read(kind,p){const b=await fc3Unwrap(p);const R=BR(b);
+ if(kind==='FR3')return{k:'FCR1',o:{o:R.u(),p:R.u(),b:R.s()}};
+ const sig=R.b();if(sig!==fc3Cat().sig)return{ver:1};const o={o:R.u(),g:R.u(),p:R.u(),n:R.s()};o.car=fc3CarR(R);return{k:'FCM1',o}}
+
+const fcNorm=x=>JSON.stringify(x,(k,v)=>v&&typeof v==='object'&&!Array.isArray(v)?Object.fromEntries(Object.keys(v).sort().map(q=>[q,v[q]])):v);
+async function mPackCar(o){if(typeof o.o==='number'){if(Array.isArray(o.car.opts)){const C=fc3Cat();if(o.car.opts.every(k=>C.O.includes(k)))o.car.opts=C.O.filter(k=>o.car.opts.includes(k))}try{const code=await fc3Offer(o);const m=/^FC3\.([A-Za-z0-9_-]+)\./.exec(code);const back=await fc3Read('FC3',m[1]);const a=JSON.parse(JSON.stringify(o.car));delete a.src;if(back.o&&fcNorm(back.o.car)===fcNorm(a)&&back.o.p===o.p&&back.o.o===o.o)return code}catch(e){}}o=Object.assign({},o,{car:mSlim(o.car)});const j=JSON.stringify(o);if(typeof CompressionStream==='undefined')return mPack('FCM1',Object.assign(o,{car:mFat(o.car)}));const b=await mDeflate(j);return `FCM2.${b}.${mHash('fc-mate|FCM2|'+b)}`}
 const mGid=()=>S.gid||(S.gid=Math.random().toString(36).slice(2,10));
 const mNum=v=>+String(v||'').replace(/[^\d]/g,'');
 let MATEP=null;
 function mateCard(c,id){return `<div class="card" style="border-left:5px solid #7aa7d6"><b>Sell to a friend</b><p class="small mute" style="margin:4px 0 8px">Set a price and send your friend a code. They paste it into Buy → Friend Trades in their game, then send you a payment code so you can collect.</p><div class="row" style="flex-wrap:nowrap;align-items:center"><span>£</span><input class="num" id="mateP" inputmode="numeric" value="${(c.ask||retail(c)).toLocaleString('en-GB')}" aria-label="Price for your friend"><button class="btn y" data-a="mate_mk" data-id="${id}">Make code</button></div></div>`}
-function mateStatus(c,id){const m=c.mate;return `<div class="card" data-stat style="border-left:5px solid #7aa7d6"><b>Offered to a friend for ${gbp(m.p)}</b><p class="small mute" style="margin:4px 0 8px">Send them this trade code. It’s off sale here until they buy it or you cancel.</p><textarea class="mcode" readonly rows="3">${m.code}</textarea><div class="bgrid" style="margin-top:8px"><button class="btn" data-a="mate_copy" data-id="${id}">Copy trade code</button>${navigator.share?`<button class="btn" data-a="mate_share" data-id="${id}">Share…</button>`:''}</div><p class="small" style="margin:12px 0 6px"><b>Got their payment code?</b> Enter it here to collect payment.</p><textarea class="mcode" id="mateR" rows="2" placeholder="Enter payment code"></textarea><button class="btn y" style="width:100%;margin-top:8px" data-a="mate_rc" data-id="${id}">Collect payment</button><button class="btn ghost" style="width:100%;margin-top:6px" data-a="mate_cancel" data-id="${id}">Cancel the offer</button></div>`}
-function mateBody(){const out=S.stock.filter(c=>c.st==='mate');return `<div class="card"><b>Friend Trades</b><p class="small mute" style="margin:4px 0 8px">Enter a trade code a friend sent you to see their car and buy it. If you sold a car to a friend, enter their payment code here to collect payment.</p><textarea class="mcode" id="mateIn" rows="4" placeholder="Enter trade code"></textarea><button class="btn y" style="width:100%;margin-top:8px" data-a="mate_open">View car</button></div>${out.length?`<div class="card" style="margin-top:12px"><b>Your active listings</b>${out.map(c=>`<button class="btn" style="width:100%;margin-top:8px;justify-content:space-between" data-a="car" data-id="${c.id}">${esc(nm(c))}<span>${gbp(c.mate.p)}</span></button>`).join('')}</div>`:''}`}
+function mateStatus(c,id){const m=c.mate;return `<div class="card" data-stat style="border-left:5px solid #7aa7d6"><b>Offered to a friend for ${gbp(m.p)}</b><p class="small mute" style="margin:4px 0 8px">Send them this trade code. It’s off sale here until they buy it or you cancel.</p><textarea class="mcode" readonly rows="3">${m.code}</textarea><div class="bgrid" style="margin-top:8px"><button class="btn" data-a="mate_copy" data-id="${id}">Copy trade code</button>${navigator.share?`<button class="btn" data-a="mate_share" data-id="${id}">Share…</button>`:''}</div><p class="small" style="margin:12px 0 6px"><b>Got their payment code?</b> Enter it here to collect payment.</p><textarea class="mcode" id="mateR" rows="2" placeholder="Enter payment code"></textarea><div class="bgrid" style="margin-top:8px"><button class="btn" data-a="mate_rpaste" data-id="${id}">Paste</button><button class="btn y" data-a="mate_rc" data-id="${id}">Collect payment</button></div><button class="btn ghost" style="width:100%;margin-top:6px" data-a="mate_cancel" data-id="${id}">Cancel the offer</button></div>`}
+function mateBody(){const out=S.stock.filter(c=>c.st==='mate');return `<div class="card"><b>Friend Trades</b><p class="small mute" style="margin:4px 0 8px">Enter a trade code a friend sent you to see their car and buy it. If you sold a car to a friend, enter their payment code here to collect payment.</p><textarea class="mcode" id="mateIn" rows="3" placeholder="Enter trade code"></textarea><div class="bgrid" style="margin-top:8px"><button class="btn" data-a="mate_paste">Paste</button><button class="btn y" data-a="mate_open">View car</button></div></div>${out.length?`<div class="card" style="margin-top:12px"><b>Your active listings</b>${out.map(c=>`<button class="btn" style="width:100%;margin-top:8px;justify-content:space-between" data-a="car" data-id="${c.id}">${esc(nm(c))}<span>${gbp(c.mate.p)}</span></button>`).join('')}</div>`:''}`}
 async function mateGetPaid(code){const r=await mRead(code);if(!r){toast('That isn’t a Forecourt code. Check you copied all of it.');return false}if(r.bad){toast('That code has been changed or cut short. Ask your friend to send it again.');return false}
  if(r.k!=='FCR1'){toast('That’s a trade code, not a payment code. Paste it in Buy → Friend Trades.');return false}
  const c=S.stock.find(x=>x.st==='mate'&&x.mate&&x.mate.oid===r.o.o);if(!c){toast((S.mateDone||[]).includes(r.o.o)?'You’ve already been paid for that one.':'That payment code doesn’t match any car you’ve offered.');return false}
@@ -4339,28 +4439,32 @@ async function mateGetPaid(code){const r=await mRead(code);if(!r){toast('That is
 Object.assign(A,{
  mate_mk:async id=>{const c=S.stock.find(x=>x.id===+id);if(!c||c.st!=='stock')return;const p=mNum(($('#mateP')||{}).value);if(p<50){toast('Enter a price of at least £50.');return}
   const car=JSON.parse(JSON.stringify(c));for(const k of ['id','st','ask','ask0','sf','promo','res','wk','costs','days','listed','aucDay','aucRes','posted','mate','hold','srcJob','consign','plate','feat','hire','boughtDay','bsrc','arr','mine','expq','optHid','noV5','imp'])delete car[k];
-  const oid=Math.random().toString(36).slice(2,9);
-  const code=await mPackCar({o:oid,g:mGid(),n:S.name||'A friend',p,car});if(c.st!=='stock')return;c.mate={oid,p,d:S.day,code};c.st='mate';if(S.cotw===c.id)S.cotw=null;
+  const oid=Math.floor(Math.random()*4294967295)+1;
+  const code=await mPackCar({o:oid,g:gidN(),n:S.name||'A friend',p,car});if(c.st!=='stock')return;c.mate={oid,p,d:S.day,code};c.st='mate';if(S.cotw===c.id)S.cotw=null;
   log(`Offered the ${nm(c)} to a friend for ${gbp(p)}.`);reSheet();toast('Code made. Copy it and send it to your friend.')},
  mate_copy:id=>{const c=S.stock.find(x=>x.id===+id);if(!c||!c.mate)return;try{navigator.clipboard.writeText(c.mate.code).then(()=>toast('Copied. Paste it into a message to your friend.'),()=>{const t=$('.mcode');t&&t.select();toast('Select the code and copy it.')})}catch(e){const t=$('.mcode');t&&t.select();toast('Select the code and copy it.')}},
  mate_share:id=>{const c=S.stock.find(x=>x.id===+id);if(!c||!c.mate)return;try{navigator.share({text:`Fancy my ${nm(c)} for ${gbp(c.mate.p)}? Enter this in Forecourt → Buy → Friend Trades:\n\n${c.mate.code}`}).catch(()=>{})}catch(e){}},
  mate_cancel:id=>{const c=S.stock.find(x=>x.id===+id);if(!c||!c.mate)return;(S.mateDone=S.mateDone||[]).push(c.mate.oid);delete c.mate;c.st='stock';log(`Cancelled the friend offer on the ${nm(c)}. It’s back on sale.`);reSheet();toast('Offer cancelled. If your friend already bought it, you won’t be paid for it now.')},
  mate_rc:id=>{mateGetPaid(($('#mateR')||{}).value)},
+ mate_paste:async()=>{try{const t=await navigator.clipboard.readText();const f=$('#mateIn');if(f)f.value=t;if(t.trim())A.mate_open();else toast('Nothing to paste. Copy the code from your message first.')}catch(e){toast('Tap and hold the box, then choose Paste.')}},
+ mate_rpaste:async id=>{try{const t=await navigator.clipboard.readText();const f=$('#mateR');if(f)f.value=t;if(t.trim())mateGetPaid(t);else toast('Nothing to paste. Copy the code from your message first.')}catch(e){toast('Tap and hold the box, then choose Paste.')}},
  mate_open:async()=>{const t=($('#mateIn')||{}).value;const r=await mRead(t);if(!r){toast('That isn’t a Forecourt code. Check you copied all of it.');return}if(r.bad){toast('That code has been changed or cut short. Ask your friend to send it again.');return}
+  if(r.ver){toast('That code is from a different version of Forecourt. Both of you reload the game, then make a new code.');return}
   if(r.k==='FCR1'){mateGetPaid(t);return}
-  const o=r.o;if(o.g===mGid()){toast('That’s your own car. Send the code to a friend.');return}if((S.mateUsed||[]).includes(o.o)){toast('You’ve already bought the car from that code.');return}
+  const o=r.o;if(o.g===mGid()||o.g===gidN()){toast('That’s your own car. Send the code to a friend.');return}if((S.mateUsed||[]).includes(o.o)){toast('You’ve already bought the car from that code.');return}
   MATEP=o;const car=Object.assign(JSON.parse(JSON.stringify(o.car)),{id:-1,costs:[],st:'view'});
   openSheet(full(car),`${cashBar()}${details(car)}<div class="card" data-stat style="border-left:5px solid #7aa7d6"><b>From ${esc(o.n)}</b><p class="small mute" style="margin:4px 0 8px">Your friend wants ${gbp(o.p)}. It arrives tomorrow. There’s no warranty: it’s a sale between friends.</p><button class="btn y" style="width:100%" data-a="mate_buy">Buy it for ${gbp(o.p)}</button></div>`)},
- mate_buy:()=>{const o=MATEP;if(!o)return;if((S.mateUsed||[]).includes(o.o)){toast('You’ve already bought this one.');return}
+ mate_buy:async()=>{const o=MATEP;if(!o)return;if((S.mateUsed||[]).includes(o.o)){toast('You’ve already bought this one.');return}
   const car=JSON.parse(JSON.stringify(o.car));car.id=nid();car.hpi=true;
   if(!buy(car,o.p,[],`${o.n} (your friend)`,1))return;(S.mateUsed=S.mateUsed||[]).push(o.o);MATEP=null;
-  const rc=mPack('FCR1',{o:o.o,p:o.p,b:(S.name||'Your friend').slice(0,30)});
+  const rc=typeof o.o==='number'?await fc3Receipt({o:o.o,p:o.p,b:S.name||'Your friend'}):mPack('FCR1',{o:o.o,p:o.p,b:(S.name||'Your friend').slice(0,30)});
   openSheet('Send your payment code',`<div class="card" data-stat><b>Bought: ${esc(nm(car))}</b><p class="small mute" style="margin:4px 0 8px">Send this payment code to ${esc(o.n)} so they get paid and the car leaves their yard.</p><textarea class="mcode" readonly rows="2">${rc}</textarea><div class="bgrid" style="margin-top:8px"><button class="btn y" data-a="mate_rcopy">Copy payment code</button>${navigator.share?`<button class="btn" data-a="mate_rshare">Share…</button>`:''}</div><button class="btn ghost" style="width:100%;margin-top:8px" data-a="close">Done</button></div>`);S._rc=rc;render()},
  mate_rcopy:()=>{try{navigator.clipboard.writeText(S._rc).then(()=>toast('Copied. Send it to your friend.'),()=>{const t=$('.mcode');t&&t.select();toast('Select the code and copy it.')})}catch(e){const t=$('.mcode');t&&t.select();toast('Select the code and copy it.')}},
  mate_rshare:()=>{try{navigator.share({text:`Paid for the car. Enter this payment code in Forecourt → Buy → Friend Trades:\n\n${S._rc}`}).catch(()=>{})}catch(e){}}
 });
 
-window.__fcm={mPackCar,mRead};
+document.addEventListener('input',e=>{const t=e.target;if(!t||!/^(mateIn|mateR)$/.test(t.id))return;if(!/F(C3|R3|CM\d|CR\d)\.[A-Za-z0-9+/=_-]{8,}\.[a-z0-9]{5,}/.test(t.value.replace(/\s+/g,'')))return;if(t.id==='mateIn')A.mate_open();else mateGetPaid(t.value)});
+window.__fcm={mPackCar,mRead,fc3Offer,fc3Read};
 if(!load()){fresh();applyLong()}
 try{const hd=document.querySelector('header');const sh=()=>document.documentElement.style.setProperty('--hdh',hd.offsetHeight+'px');sh();new ResizeObserver(sh).observe(hd)}catch(e){}
 render();
