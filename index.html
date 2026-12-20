@@ -522,7 +522,7 @@ details.more .feed{background:#f1f2f3}details.more .feed div{color:#333}details.
 <nav id="nav"></nav>
 
 <script>
-const BUILD='20261220-1840';
+const BUILD='20261220-1850';
 try{document.fonts&&document.fonts.load('100px CWPlate').then(f=>{if(f&&f.length)document.documentElement.classList.add('cwok')}).catch(()=>{})}catch(e){}
 (function(){if(location.protocol!=='https:')return;let busy=0;const chk=()=>{if(busy)return;busy=1;fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{busy=0;const m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD){try{save()}catch(e){}location.replace(location.pathname+'?v='+m[1])}}).catch(()=>{busy=0})};addEventListener('load',()=>setTimeout(chk,1500));document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();
 
@@ -2102,7 +2102,7 @@ function genVisitors(){prepTick();
   if(rs.ok)S.vis.push({id:nid(),name:rs.name,p:rs.p,budget:rs.price*1.1,seg:c.seg,mood:1,stretch:1,pat:3,stage:'collect',collect:true,car:c.id,price:rs.price,dep:rs.dep,chat:[],pen:0,disc:true,done:false});
   else{c.st='stock';delete c.res;S.st.profit+=rs.dep;log(`${rs.name} never came back for the ${nm(c)}. You keep the ${gbp(rs.dep)} deposit and it’s back on sale.`)}}
  const back=S.returns.filter(r=>r.day<=S.day);S.returns=S.returns.filter(r=>r.day>S.day);
- for(const r of back){const c=S.stock.find(x=>x.id===r.v.car&&x.st==='stock');if(c){const v=r.v;Object.assign(v,{id:nid(),stage:'intro',ret:true,pat:Math.max(2,v.pat),wtp:null,offer:null,chat:[],done:false,pen:0});S.vis.push(v)}}
+ for(const r of back){const c=S.stock.find(x=>x.id===r.v.car&&x.st==='stock');if(c){const v=r.v;Object.assign(v,{id:nid(),stage:'intro',ret:true,seen:false,pat:Math.max(2,v.pat),wtp:null,offer:null,chat:[],done:false,pen:0});S.vis.push(v)}}
  const n=Math.min(10,poisson(base*mult));
  for(let i=0;i<n;i++)newVisitor(fs);
  promoVisitors(fs);
@@ -2843,7 +2843,7 @@ function render(){
  if(!S)return;
  $('#kpis').innerHTML=`<span><b>${sdate(S.day)}</b></span><span>${S.cash<0?'Overdraft':'Cash'} <b class="${S.cash<0?'dn':''}">${S.cash<0?gbp(-S.cash):gbp(S.cash)}</b></span>${S.wx?`<span>${S.wx.t} <b>${S.wx.temp}°</b></span>`:''}<span>Rep <b>${Math.round(S.rep)}</b></span>${S.reviews.length?`<span>Rating <b>${rating().toFixed(1)}★</b></span>`:''}<span>Stock <b>${held()}/${cap()}</b></span>`;
  const tabs=[['home','Home'],['buy','Buy'],['stock','Stock'],['show','Showroom'],['biz','Business'],['life','Lifestyle']];
- const badge={home:S.dec.length,show:S.vis.filter(v=>!v.done).length};
+ const badge={home:S.dec.length,show:S.vis.filter(v=>!v.done&&!v.seen).length};
  $('#nav').innerHTML=tabs.map(([k,n])=>`<button class="${S.ui.tab===k?'on':''}" data-a="tab" data-id="${k}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="${ICON[k]}"/></svg>${n}${badge[k]?`<span class="dot">${badge[k]}</span>`:''}</button>`).join('');
  const V={home:vHome,buy:vBuy,stock:vStock,show:vShow,biz:vBiz,life:vLife}[S.ui.tab];
  if(S.cash<0)S.st.od=1;else if(S.st.od&&S.cash>0)S.st.odBack=1;
@@ -3119,7 +3119,7 @@ function vShow(){
   const qs=S.src.filter(q=>q.st==='offer'||q.st==='active');
   body=qs.length?`<div class="grid">${qs.map(q=>{const m=S.stock.filter(c=>c.st==='stock'&&!inWk(c)&&matches(c,q));const ap=q.ok&&!m.some(c=>c.id===q.ok)?findCar(q.ok):null;
    return `<div class="card"><div class="row"><b style="font-size:18px">${q.name}</b>${q.urgent?'<span class="tag r">Urgent</span>':''}<span class="sp"></span><span class="tag ${q.st==='active'?'k':''}">${q.st==='active'?'Active':'Enquiry'}</span></div>
-   <p style="margin:6px 0">Wants <b>${critText(q)}</b>. Will pay <b>${gbp(q.budget)}</b> all-in.</p>${ap?`<p class="small" style="margin:4px 0">They’ve approved the <b>${full(ap.c)}</b> (${ap.where}). ${ap.where==='in transit'?'Deliver it once it arrives.':'Buy it, then deliver it.'}</p>`:''}
+   <p style="margin:6px 0">Wants <b>${critText(q)}</b>. Will pay <b>${gbp(q.budget)}</b> all-in.</p><p class="small mute" style="margin:-2px 0 6px">That’s the total they’ll hand over: your buying costs, fees, delivery and prep all come out of it.</p>${ap?`<p class="small" style="margin:4px 0">They’ve approved the <b>${full(ap.c)}</b> (${ap.where}). ${ap.where==='in transit'?'Deliver it once it arrives.':'Buy it, then deliver it.'}</p>`:''}
    <div class="small mute">${q.st==='offer'?`Reply by ${sdate(q.exp)} · they’d need it by ${sdate(q.dl)}`:`Deadline ${sdate(q.dl)} · deposit held ${gbp(q.dep)}`}</div>
    <div class="row" style="margin-top:10px">${q.st==='offer'?`<button class="btn y" data-a="qacc" data-id="${q.id}">Take the job (${gbp(q.dep)} deposit)</button><button class="btn" data-a="qdec" data-id="${q.id}">Decline</button>`:
    (m.length?m.map(c=>`<button class="btn y" data-a="qdel" data-id="${q.id}" data-v="${c.id}">Deliver ${c.year} ${c.md} (${c.reg}): profit ${gbp(q.budget-costOf(c))}</button>`).join(''):`<span class="small">No matching car in stock yet.</span>`)+`<button class="btn k" data-a="qfind" data-id="${q.id}">Offer a car I’ve found</button>`}</div></div>`}).join('')}</div>`:`<div class="empty">No sourcing enquiries. They come in as your reputation grows, and from walk-ins who can’t find what they want.</div>`;
@@ -3628,7 +3628,7 @@ function openStory(v){const st=v.story;const id=v.id;
  <button class="btn y" data-a="st_show" data-id="${id}" ${st.sel.length?'':'disabled'}>Show them ${st.sel.length||''} car${st.sel.length===1?'':'s'}</button><button class="btn r" data-a="v_bye" data-id="${id}">I’ve nothing for you today</button>`;
  openSheet(v.name,`<div class="stline">“${esc(st.line)}”</div><div class="vprof"><b>${PERS[v.p].n}</b> · ${esc(st.who)} · budget ${gbp(v.budget)}</div><div class="pm vis"><div class="chat">${v.chat.map(([w,t])=>`<div class="say ${w==='me'?'me':w==='sys'?'sys':''}">${t}</div>`).join('')}</div></div><div class="vact">${act}</div>`);
  const sb=$('#sheet');sb.scrollTop=sb.scrollHeight}
-function openVis(id){SH=()=>{const v=S.vis.find(x=>x.id===id);if(!v){closeSheet();return}if(v.stage==='story'||(v.story&&!v.story.done&&v.done)){openStory(v);return}const c=S.stock.find(x=>x.id===v.car&&(x.st==='stock'||v.collect||v.stage==='px'||v.stage==='fin'||v.stage==='warr'));
+function openVis(id){SH=()=>{const v=S.vis.find(x=>x.id===id);if(!v){closeSheet();return}v.seen=true;if(v.stage==='story'||(v.story&&!v.story.done&&v.done)){openStory(v);return}const c=S.stock.find(x=>x.id===v.car&&(x.st==='stock'||v.collect||v.stage==='px'||v.stage==='fin'||v.stage==='warr'));
  if(!c&&v.stage!=='sold'&&v.stage!=='gone'){v.stage='gone';v.done=true;v.chat.push(['sys','The car they came to see has gone. They leave.'])}
  const P=PERS[v.p];
  if(v.stage==='collect'&&!v.chat.length){v.chat.push(['sys',`${v.name} is back to collect the ${nm(c)} and pay the balance of ${gbp(v.price-v.dep)}.`]);v.chat.push(['them','Here as promised!'])}
@@ -3811,7 +3811,7 @@ function vFin(v,a){
   else{v.chat.push(['sys','Declined by the lender.']);v.finDone=true;if(chance(.5)){v.chat.push(['them','Embarrassing. I’ll find the money another way.']);nextStage(v)}else{v.chat.push(['them','Then I can’t do it. Sorry.']);v.stage='gone';v.done=true}}}
  else{v.chat.push(['me','Sorry, it’s cash or bank transfer only.']);v.finDone=true;if(chance(.6)){v.chat.push(['them','Okay, I’ll transfer it.']);nextStage(v)}else{v.chat.push(['them','I really needed monthly payments. I’ll go elsewhere.']);v.stage='gone';v.done=true}}}
 function agree(v,p){v.price=p;
- if(v.p==='kicker'&&chance(.55)){v.chat.push(['them',L('kickerOut',v)]);v.chat.push(['sys','Classic tyre-kicker.']);v.stage='gone';v.done=true;if(chance(.2))S.returns.push({day:S.day+ri(2,5),v:JSON.parse(JSON.stringify(v))});return}
+ if(v.p==='kicker'&&chance(.55)){v.chat.push(['sys','You go to shake hands. They hesitate…']);v.chat.push(['them',L('kickerOut',v)]);v.chat.push(['sys','Classic tyre-kicker.']);v.stage='gone';v.done=true;if(chance(.2))S.returns.push({day:S.day+ri(2,5),v:JSON.parse(JSON.stringify(v))});return}
  v.chat.push(['sys',`Agreed at ${gbp(p)}.`]);
  if(!v.ret&&!v.collect&&chance(.15)){v.resIn=ri(2,5);v.stage='res';v.chat.push(['them',L('depAsk',v,{day:DOW[dateOf(S.day+v.resIn).getDay()]})]);return}
  nextStage(v)}
@@ -3833,7 +3833,7 @@ function vW(v,m){const c=S.stock.find(x=>x.id===v.car);if(!c)return;
  {const cc=JSON.parse(JSON.stringify(c));delete cc.mot;S.clients.push({n:v.name,p:v.p,car:cc,day:S.day,price:v.price,happy:true});if(S.clients.length>80)S.clients.shift();if(chance(.15+S.rep/400))S.refs.push({day:S.day+ri(3,12),from:v.name})}
  if(v.collect){S.cash-=v.dep;S.week.inc-=v.dep}
  if(pxa||(v.px&&v.pxAllow!=null)){S.cash-=pxa;S.week.inc-=pxa;takePX(v.px,pxa)}
- if(!AUTO)celebrate('SOLD',`${r.profit>=0?'+':''}${gbp(r.profit)} profit`);
+ if(!AUTO)celebrate('SOLD',`${r.profit>=0?'+':'−'}${gbp(Math.abs(r.profit))} profit${w&&w.free?`<br><small>after the ${gbp(w.c)} free warranty</small>`:''}`);
  if(v.told)S.st.honest=(S.st.honest||0)+1;if(v.story)S.st.story=1;
  v.stage='sold';v.done=true;v.chat.push(['them',L('bye',v)]);v.chat.push(['sys',`Sold for ${gbp(v.price)}${w?` + ${m}-month warranty${w.free?` (free, cost you ${gbp(w.c)})`:''}`:''}${v.comm?` + ${gbp(v.comm)} finance commission`:''}${pxa?`, with their ${v.px.md} taken in at ${gbp(pxa)}`:''}. ${r.profit>=0?'Profit':'Loss'} on this car: <b>${gbp(r.profit)}</b>.`]);
  checkGoals()}
