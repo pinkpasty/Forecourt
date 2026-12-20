@@ -235,13 +235,19 @@ ul.dbl{list-style:none;margin:0;padding:0}ul.dbl li{padding:7px 0;border-top:1px
 .yard.showroom.showroom.showroom.showroom .sign h1{color:#1a1d22!important}.yard.showroom.showroom.showroom.showroom .sign .small,.yard.showroom.showroom.showroom.showroom .sign b{color:#1a1d22!important}.yard.showroom.showroom.showroom.showroom .sign>div>.small:first-child{background:#fff!important;color:#1a1d22!important;border:1px solid #d9d3c6!important}.yard.showroom.showroom.showroom.showroom .sign{border-bottom:1px solid #e0dacd!important}
 .yard.showroom.showroom.showroom.showroom .bay{background:#fff!important;border:1px solid #e0dacd!important;color:#1a1d22!important;box-shadow:0 1px 4px rgba(0,0,0,.06)}.yard.showroom.showroom.showroom.showroom .bay small{color:#1a1d22!important}.yard.showroom.showroom.showroom.showroom .bay .scol{color:#4a4438!important}
 .yard.showroom.showroom.showroom.showroom .bay .pr{box-shadow:0 1px 4px rgba(0,0,0,.18)!important}
-.yard.showroom.showroom.showroom.showroom .bay.e{background:transparent!important;border:1.5px dashed #cfc8b9!important;box-shadow:none}.yard.showroom.showroom.showroom.showroom .bay.e .bn{color:#cfc8b9!important}.yard.showroom.showroom.showroom.showroom .bay.e .ebl{position:absolute;left:0;right:0;top:calc(50% + 24px);text-align:center;font-size:13px;color:#a39b8a}
+.yard.showroom.showroom.showroom.showroom .bay.e{background:transparent!important;border:1.5px dashed #cfc8b9!important;box-shadow:none}.yard.showroom.showroom.showroom.showroom .bay.e .bn{color:#cfc8b9!important}.yard.showroom.showroom.showroom.showroom .bay.e .ebl{position:absolute;left:0;right:0;top:calc(50% + 24px);text-align:center;font-size:13px;color:#8f8778;font-weight:600}
 .yard.showroom.showroom.showroom.showroom .peeps,.yard.showroom.showroom.showroom.showroom .peeps .small{color:#6b6458!important}.yard.showroom.showroom.showroom.showroom .peep small{color:#1a1d22!important}
 .yard.showroom.showroom.showroom.showroom .bay .pr.n{background:#fff7d6!important;color:#8a6a00!important;border:1px solid #e8c95a!important}.yard.showroom.showroom.showroom.showroom .bay.inc .pr.n{background:#e6f0fb!important;color:#1f5fa3!important;border-color:#9cc3ea!important}
 .yard.showroom.showroom.showroom.showroom .ssign{background:#fdecea!important;color:#b0392e!important;border:1px solid #e6b3ad!important}
 .yard.showroom.showroom.showroom.showroom .vtog{background:#fff!important;border:1px solid #d9d3c6!important;color:#1a1d22!important}
 .chips:not(.sm):not(.seg){background:#f4f1ea!important;border:1px solid #e0dacd!important;border-radius:12px!important;padding:0 4px!important}
 .chips:not(.sm)::before{background:linear-gradient(90deg,#f4f1ea,rgba(244,241,234,0))!important}.chips:not(.sm)::after{background:linear-gradient(270deg,#f4f1ea,rgba(244,241,234,0))!important}
+.yard.showroom.showroom.showroom.showroom .bays{grid-auto-rows:1fr}
+.yard.showroom.showroom.showroom.showroom .bay.e{aspect-ratio:auto!important;min-height:0!important;padding:30px 6px 10px!important;display:flex;flex-direction:column}
+.bay.e .esp{display:block;width:100%;aspect-ratio:4/3;margin-bottom:56px;pointer-events:none}
+.yard.showroom.showroom.showroom.showroom .bay.e .bn{position:absolute!important;left:50%!important;top:46%!important;bottom:auto!important;transform:translate(-50%,-50%)!important;font-size:44px!important;line-height:1}
+.yard.showroom.showroom.showroom.showroom .bay.e .ebl{top:calc(46% + 30px)!important}
+.chtrk{background:rgba(0,0,0,.04)!important;height:2px!important}.chtrk i{background:#d3ccbe!important}
 </style>
 </head>
 <body>
@@ -592,7 +598,7 @@ details.more .feed{background:#f1f2f3}details.more .feed div{color:#333}details.
 <nav id="nav"></nav>
 
 <script>
-const BUILD='20261221-0125';
+const BUILD='20261221-0130';
 try{document.fonts&&document.fonts.load('100px CWPlate').then(f=>{if(f&&f.length)document.documentElement.classList.add('cwok')}).catch(()=>{})}catch(e){}
 (function(){if(location.protocol!=='https:')return;let busy=0;const chk=()=>{if(busy)return;busy=1;fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{busy=0;const m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD){try{save()}catch(e){}location.replace(location.pathname+'?v='+m[1])}}).catch(()=>{busy=0})};addEventListener('load',()=>setTimeout(chk,1500));document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();
 
@@ -3078,7 +3084,7 @@ function vHome(){
  const lamp='<span class="lamp"></span>';const SHOW=true;const carEl=c=>{const q=photoCar(c);return `<span class="car${q.cls}" data-src="${esc(q.src)}"><img class="sr" src="${esc(q.src)}" alt="" decoding="async" onerror="this.parentNode.classList.add('nop')">${sprite(c,118)}</span>`};const arrSet=new Set(ARRIVED);let ak=0;
  const st=S.staff||{};const valC=st.valeter?(fs.find(c=>c.st==='stock'&&!c.valeted&&!inWk(c))||fs.find(c=>c.st==='stock'&&!inWk(c))):null;const mechC=st.mechanic?fs.find(c=>inWk(c)):null;
  for(let i=0;i<cap();i++){const c=ord[i];const fl=i%2===1;if(!c&&soldToday.length){const r=soldToday.shift();bays.push(`<div class="bay sold${fl?' fl':''}">${lamp}<span class="pr soldb">SOLD</span>${carEl(r.car)}<small>${r.car.year} ${r.car.md}</small></div>`);continue}
-  if(!c){bays.push(`<div class="bay e">${lamp}<b class="bn">${i+1}</b><span class="ebl">Empty bay</span>${!SHOW&&(i*7+S.prem)%5===2?`<span style="position:absolute;left:8px;bottom:0">${CONE}</span>`:''}</div>`);continue}
+  if(!c){bays.push(`<div class="bay e">${lamp}<b class="bn">${i+1}</b><span class="esp"></span><span class="ebl">Empty bay</span>${!SHOW&&(i*7+S.prem)%5===2?`<span style="position:absolute;left:8px;bottom:0">${CONE}</span>`:''}</div>`);continue}
   const inc=c.st==='transit';const arr=arrSet.has(c.id);
   const stf=c===valC?`<span class="staffer">${staffFig('valeter')}</span>`:c===mechC?`<span class="staffer">${staffFig('mechanic')}</span>`:'';
   bays.push(`<button class="bay${fl?' fl':''}${inc?' inc':''}${arr?' arr':''}${c.id===S.cotw?' cotw'+(S.up.turntable?' tt':''):''}${c.valeted&&c.st==='stock'?' shine':''}"${arr?` style="--d:${(ak++)*.6}s"`:''} data-a="car" data-id="${c.id}">${lamp}${sticker(c)}${peepsAt(c)}${stf}${inc?`<span style="position:absolute;left:4px;bottom:0">${CONE}</span><span style="position:absolute;right:4px;bottom:0">${CONE}</span>`:sellSign(c)}${arr?'<span class="puff"></span>':''}<span class="pr ${c.st!=='stock'||inWk(c)?'n':''}">${inc?(c.imp?'On the ship':'Arriving '+(c.arr<=S.day+1?'tomorrow':sdate(c.arr).split(' ')[0])):c.st==='auction'?'At auction':c.st==='reserved'?'Reserved':inWk(c)?'Workshop':c.ask?gbp(c.ask):'No price'}</span>${carEl(c)}${c.id===S.cotw?'<small class="cotwt">Car of the Week</small>':`<small>${c.year} ${c.md}</small>`}${c.hex&&SHOW?`<span class="scol"><i style="background:${c.hex}"></i>${esc(c.col)}</span>`:''}</button>`)}
