@@ -101,6 +101,11 @@ button{cursor:pointer}
 .fq{position:absolute;left:0;top:0;width:1000px;height:750px;transform-origin:0 0;pointer-events:none}.fqp{position:absolute;left:0;top:0;width:520px;height:111px;transform-origin:0 0;display:block}.fqp svg{width:520px;height:111px;display:block}
 .gonepic{display:flex;align-items:center;justify-content:center;text-align:center;width:120px;min-width:120px;aspect-ratio:4/3;border-radius:12px;background:#2a2e34;color:#ff8a65;font:800 20px/1.05 "Barlow Condensed",Barlow,sans-serif;letter-spacing:2px;border:3px dashed #ff8a65;box-sizing:border-box;transform:rotate(-3deg)}
 .brbar{background:#1a1d22;border-radius:14px;padding:6px;margin-bottom:10px}.brseg{display:flex;gap:4px;overflow-x:auto}.brseg button{flex:1;min-width:0;border:0;border-radius:10px;padding:8px 6px;background:transparent;color:#c6ccd3;font:700 15px Barlow,sans-serif;white-space:nowrap;display:flex;flex-direction:column;align-items:center;gap:1px}.brseg button small{font-size:11px;opacity:.7;font-weight:600}.brseg button.on{background:var(--y);color:#111}.brto{display:flex;align-items:center;gap:6px;width:100%;border:0;background:transparent;color:#9aa1a9;font:500 13px Barlow,sans-serif;padding:6px 8px 2px;text-align:left}.brto b{color:#fff}.brto span{margin-left:auto;color:var(--y);font-weight:700}.brseg+.brto{border-top:1px solid #2a2f36;margin-top:6px}
+.pm{background:var(--bg,#efece6);border-radius:14px;padding:10px 10px 12px;margin-top:12px}
+.pm .hd{display:flex;align-items:center;gap:8px;font-size:14px;margin:0 2px 8px}.pm .hd b{font-size:15px}.pm .hd .ty{margin-left:auto;font-size:12px;color:var(--mute);font-weight:600;text-transform:uppercase;letter-spacing:.04em}
+.pm .chat{gap:6px}.pm .say{font-size:15px;line-height:1.35;padding:7px 11px;max-width:82%;border:0;box-shadow:0 1px 1px rgba(0,0,0,.06)}.pm .say.sys{font-size:13px;box-shadow:none;padding:2px 8px;font-style:italic}
+.qc{display:flex;gap:6px;margin-top:8px}.qc button{flex:1;border:1px solid var(--line);background:var(--card);border-radius:18px;padding:6px 0;font-weight:600;font-size:14px;min-height:36px}
+.ofr{display:flex;gap:8px;margin-top:8px}.ofr input{flex:1;min-width:0}.ofr .btn{flex:none}
 </style>
 </head>
 <body>
@@ -451,7 +456,7 @@ details.more .feed{background:#f1f2f3}details.more .feed div{color:#333}details.
 <nav id="nav"></nav>
 
 <script>
-const BUILD='20261220-1205';
+const BUILD='20261220-1210';
 try{document.fonts&&document.fonts.load('100px CWPlate').then(f=>{if(f&&f.length)document.documentElement.classList.add('cwok')}).catch(()=>{})}catch(e){}
 (function(){if(location.protocol!=='https:')return;let busy=0;const chk=()=>{if(busy)return;busy=1;fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{busy=0;const m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD){try{save()}catch(e){}location.replace(location.pathname+'?v='+m[1])}}).catch(()=>{busy=0})};addEventListener('load',()=>setTimeout(chk,1500));document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();
 
@@ -3144,10 +3149,10 @@ function openPriv(id){SH=()=>{const l=S.priv.find(x=>x.id===id);if(!l||l.gone){c
  <div class="card"><div class="row"><span class="price">${gbp(l.ask)}</span><span class="small mute">asking · private seller ${l.seller} · ${l.miles} miles away</span></div>
  <div class="row" style="margin-top:10px">${!c.hpi?`<button class="btn" data-a="p_hpi" data-id="${id}">History check £20</button>`:''}${!c.viewed?`<button class="btn" data-a="p_view" data-id="${id}">Go and view it (${gbp(15+Math.round(l.miles*.4))})</button>`:'<span class="tag g">Viewed</span>'}${c.viewed&&!c.insp?`<button class="btn" data-a="p_insp" data-id="${id}">Bring a mechanic ${mech?'(free)':'£120'}</button>`:''}</div>
  ${ni.length&&!l.raised?`<div class="card" style="margin-top:12px;border-left:5px solid var(--red)"><b>You’ve found problems the seller didn’t mention</b><p class="small" style="margin:4px 0 8px">${ni.map(x=>x.charAt(0).toUpperCase()+x.slice(1)).join('. ')}.</p><button class="btn y" data-a="p_raise" data-id="${id}">Point it out and ask for money off</button></div>`:''}
- <div style="margin-top:12px"><div class="row"><b>Messages with ${fn}</b><span class="tag">${T.n}</span></div><div class="chat">${l.msgs.slice(-8).map(([w,t])=>`<div class="say ${w==='me'?'me':w==='sys'?'sys':''}">${t}</div>`).join('')}</div></div>
+ <div class="pm"><div class="hd"><b>${fn}</b><span class="ty">${T.n}</span></div><div class="chat">${l.msgs.slice(-8).map(([w,t])=>`<div class="say ${w==='me'?'me':w==='sys'?'sys':''}">${t}</div>`).join('')}</div></div>
  ${l.dead?'<p class="dn">The seller has stopped replying to you.</p>':l.yes?`<div style="margin-top:12px"><p style="margin:0 0 8px">${fn} has agreed to <b>${gbp(l.yes)}</b>.</p><button class="btn y" style="width:100%" data-a="p_yes" data-id="${id}">Buy it for ${gbp(l.yes)}</button><div class="small mute" style="margin-top:8px">You’ll collect it tomorrow.</div></div>`:l.pend?`<p class="small mute" style="margin-top:12px">Offer of <b>${gbp(l.pend.p)}</b> sent. Waiting for ${fn} to reply…</p>`:`<div style="margin-top:12px"><b>Make an offer</b>${l.counter?`<p style="margin:6px 0">${fn} would take <b>${gbp(l.counter)}</b>.</p><button class="btn y" data-a="p_take" data-id="${id}">Accept ${gbp(l.counter)}</button>`:''}
- <div class="row" style="margin-top:8px"><input class="num" id="offin" inputmode="numeric" value="${r50(l.ask*.88)}" aria-label="Your offer"><button class="btn k" data-a="p_offer" data-id="${id}">Send offer</button></div>
- <div class="row" style="margin-top:6px">${[.95,.9,.85,.8].map(p=>`<button class="chip" data-a="p_q" data-id="${id}" data-v="${r50(l.ask*p)}">${gbp(r50(l.ask*p))}</button>`).join('')}</div>
+ <div class="ofr"><input class="num" id="offin" inputmode="numeric" value="${r50(l.ask*.88)}" aria-label="Your offer"><button class="btn k" data-a="p_offer" data-id="${id}">Send</button></div>
+ <div class="qc">${[.95,.9,.85,.8].map(p=>`<button data-a="p_q" data-id="${id}" data-v="${r50(l.ask*p)}">${gbp(r50(l.ask*p))}</button>`).join('')}</div>
  <div class="small mute" style="margin-top:8px">${c.viewed?'Viewed in person.':'Buying unseen is a gamble.'} You’ll collect it tomorrow.</div></div>`}</div>`)};SH()}
 
 function openTrade(id){SH=()=>{const l=S.trade.find(x=>x.id===id);if(!l){closeSheet();return}const c=l.car;
