@@ -106,6 +106,12 @@ button{cursor:pointer}
 .pm .chat{gap:6px}.pm .say{font-size:15px;line-height:1.35;padding:7px 11px;max-width:82%;border:0;box-shadow:0 1px 1px rgba(0,0,0,.06)}.pm .say.sys{font-size:13px;box-shadow:none;padding:2px 8px;font-style:italic}
 .qc{display:flex;gap:6px;margin-top:8px}.qc button{flex:1;border:1px solid var(--line);background:var(--card);border-radius:18px;padding:6px 0;font-weight:600;font-size:14px;min-height:36px}
 .ofr{display:flex;gap:8px;margin-top:8px}.ofr input{flex:1;min-width:0}.ofr .btn{flex:none}
+.att{position:sticky;top:var(--hdh,0px);z-index:15;background:var(--bg);display:flex;gap:6px;overflow-x:auto;padding:8px 2px 10px;margin:-4px 0 6px;scrollbar-width:none}.att::-webkit-scrollbar{display:none}
+.att button{flex:none;display:flex;align-items:center;gap:6px;border:0;border-radius:20px;padding:8px 13px;font-weight:700;font-size:14px;background:#f5c518;color:#1b1d21;box-shadow:0 2px 6px rgba(0,0,0,.18);animation:attp 2.2s ease-in-out infinite}
+.att button.r{background:#d8342a;color:#fff}.att button.k{background:#1b1d21;color:#fff}
+.att button i{font-style:normal;background:rgba(0,0,0,.18);border-radius:10px;padding:0 7px;font-size:13px}
+@keyframes attp{0%,100%{transform:none}50%{transform:translateY(-1px)}}
+.attc{box-shadow:0 0 0 3px #f5c518}
 </style>
 </head>
 <body>
@@ -456,7 +462,7 @@ details.more .feed{background:#f1f2f3}details.more .feed div{color:#333}details.
 <nav id="nav"></nav>
 
 <script>
-const BUILD='20261220-1210';
+const BUILD='20261220-1225';
 try{document.fonts&&document.fonts.load('100px CWPlate').then(f=>{if(f&&f.length)document.documentElement.classList.add('cwok')}).catch(()=>{})}catch(e){}
 (function(){if(location.protocol!=='https:')return;let busy=0;const chk=()=>{if(busy)return;busy=1;fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{busy=0;const m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD){try{save()}catch(e){}location.replace(location.pathname+'?v='+m[1])}}).catch(()=>{busy=0})};addEventListener('load',()=>setTimeout(chk,1500));document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();
 
@@ -2836,14 +2842,13 @@ function vHome(){
  const waiting=S.vis.filter(v=>!v.done).length;
  const wx=S.wx?S.wx.t.toLowerCase():'';const vs=S.vis.filter(v=>!v.done&&!(v.car&&fs.some(c=>c.id===v.car)));
  const ph=dayPhase();const wcl=S.wx?({Rain:' wet',Snow:' snowy',Sunny:ph==='day'?' sunny':''}[S.wx.t]||''):'';
- return `${brSwitch('home')}<section class="yard p${S.prem}${S.up.led?' led':''}${SHOW?' showroom':(ph!=='day'?' '+ph:'')+wcl}">${SHOW?hallScene():scene()}<div class="wx ${wx}"></div><div class="sign"><div><div class="small" style="color:#c6ccd3">${PRM().n} · ${S.wx?S.wx.t+' '+S.wx.temp+'°':''}</div><h1>${esc(S.name||'Your forecourt')}</h1></div><div class="small" style="text-align:right;color:#c6ccd3">Stock value<br><b style="color:#fff;font-size:20px">${gbp(fs.reduce((s,c)=>s+retail(c),0))}</b></div></div>${(S.coll||[]).some(c=>c.show)?`<div class="cshow"><div class="small" style="color:#e8d2a0;margin-bottom:2px">THE COLLECTION · NOT FOR SALE</div><div class="row" style="justify-content:center;gap:4px">${S.coll.filter(c=>c.show).map(c=>`<div class="plinth" role="button" data-a="collview" data-id="${c.id}" style="cursor:pointer">${(q=>`<span class="cph${q.cls}"><img src="${esc(q.src)}" alt="" decoding="async" onerror="this.parentNode.classList.add('nop')">${sprite(c,104)}</span>`)(photoCar(c))}<small>${c.year} ${esc(c.md)}</small></div>`).join('')}</div></div>`:''}<div class="bays">${bays.join('')}</div>${pavement()}<div class="peeps">${vs.length?vs.map(v=>`<button class="peep" data-a="vis" data-id="${v.id}">${figure(v)}<small>${esc(v.name.split(' ')[0])}</small></button>`).join('')+'<span class="small" style="color:#c6ccd3;align-self:center">Waiting at the office</span>':(S.vis.some(v=>!v.done)?'<span class="small" style="color:#c6ccd3">Tap a customer by a car to serve them</span>':'<span class="small" style="color:#8d949b">No customers on the forecourt</span>')}</div></section>
+ return `${attBar()}${brSwitch('home')}<section class="yard p${S.prem}${S.up.led?' led':''}${SHOW?' showroom':(ph!=='day'?' '+ph:'')+wcl}">${SHOW?hallScene():scene()}<div class="wx ${wx}"></div><div class="sign"><div><div class="small" style="color:#c6ccd3">${PRM().n} · ${S.wx?S.wx.t+' '+S.wx.temp+'°':''}</div><h1>${esc(S.name||'Your forecourt')}</h1></div><div class="small" style="text-align:right;color:#c6ccd3">Stock value<br><b style="color:#fff;font-size:20px">${gbp(fs.reduce((s,c)=>s+retail(c),0))}</b></div></div>${(S.coll||[]).some(c=>c.show)?`<div class="cshow"><div class="small" style="color:#e8d2a0;margin-bottom:2px">THE COLLECTION · NOT FOR SALE</div><div class="row" style="justify-content:center;gap:4px">${S.coll.filter(c=>c.show).map(c=>`<div class="plinth" role="button" data-a="collview" data-id="${c.id}" style="cursor:pointer">${(q=>`<span class="cph${q.cls}"><img src="${esc(q.src)}" alt="" decoding="async" onerror="this.parentNode.classList.add('nop')">${sprite(c,104)}</span>`)(photoCar(c))}<small>${c.year} ${esc(c.md)}</small></div>`).join('')}</div></div>`:''}<div class="bays">${bays.join('')}</div>${pavement()}<div class="peeps">${vs.length?vs.map(v=>`<button class="peep" data-a="vis" data-id="${v.id}">${figure(v)}<small>${esc(v.name.split(' ')[0])}</small></button>`).join('')+'<span class="small" style="color:#c6ccd3;align-self:center">Waiting at the office</span>':(S.vis.some(v=>!v.done)?'<span class="small" style="color:#c6ccd3">Tap a customer by a car to serve them</span>':'<span class="small" style="color:#8d949b">No customers on the forecourt</span>')}</div></section>
  <div class="grid" style="margin-top:14px">
-
+ ${privReplies()}<div id="att-dec" style="display:contents">${S.dec.map(decCard).join('')}</div>
  ${S.tut?tutCard():''}
  ${S.reports[0]&&S.reports[0].unread?`<div class="card" style="border-left:5px solid var(--y)"><h3 style="font-size:20px">Your ${S.reports[0].title} report is ready</h3><div class="row" style="margin-top:8px"><span class="small mute">${S.reports[0].n} sold · profit ${gbp(S.reports[0].profit)}</span><span class="sp"></span><button class="btn y" data-a="report" data-id="${S.reports[0].id}">Read it</button></div></div>`:''}
  ${S.staff.buyer&&S.picks&&S.picks.length?`<div class="card" style="border-left:5px solid var(--y)"><h3 style="font-size:20px">${esc(S.staff.buyer.name.split(' ')[0])} has ${S.picks.length} car${S.picks.length>1?'s':''} for you</h3><p class="small mute" style="margin:4px 0 8px">Best one: ${(()=>{const p=S.picks[0];const f=findPick(p);return f.l?esc(full(f.l.car))+', est. profit '+gbp(p.profit):''})()}</p><button class="btn y" data-a="gopicks">See the suggestions</button></div>`:''}
  ${collCards()}
- ${S.dec.map(decCard).join('')}
  <div class="card"><h2 class="h2">Today</h2>
   <div class="row"><b>${waiting}</b> customer${waiting===1?'':'s'} waiting<span class="sp"></span>${waiting?`<button class="btn y" data-a="tab" data-id="show">Go to showroom</button>`:''}</div>
   ${today.map(a=>`<div class="row" style="margin-top:8px"><span class="tag r">LIVE</span> <b>${a.name}</b><span class="sp"></span><button class="btn k" data-a="auc" data-id="${a.id}">Enter sale</button></div>`).join('')}
@@ -3137,11 +3142,19 @@ function privApply(l,p,out,late){const T=sellT(l),first=l.seller.split(' ')[0];
  else if(out==='dead'){l.dead=true;l.msgs.push(['them',pSay(l,'dead')]);l.msgs.push(['sys','The seller has stopped replying.']);if(late)log(`${first} has stopped replying about the ${nm(l.car)}.`);else toast('The seller has stopped replying. Lowballed one too many times.')}
  else{l.msgs.push(['them',pSay(l,'no')]);if(late)log(`${first} turned down your offer on the ${nm(l.car)}.`);else toast(`${first}: “${l.msgs[l.msgs.length-1][1]}”`)}
  return false}
+function attBar(){const it=[];const un=S.priv.filter(l=>l.unread&&!l.gone);const w=S.vis.filter(v=>!v.done);const dc=S.dec.length;const live=S.auc.filter(a=>a.day===S.day);const yes=S.priv.filter(l=>l.yes&&!l.gone&&!l.unread);
+ if(dc)it.push(`<button class="r" data-a="attgo" data-id="att-dec">⚠️ Decision${dc>1?'s':''} <i>${dc}</i></button>`);
+ if(un.length)it.push(`<button data-a="attgo" data-id="att-rep">📩 Seller replies <i>${un.length}</i></button>`);
+ if(yes.length)it.push(`<button data-a="prv" data-id="${yes[0].id}">✅ Ready to buy <i>${yes.length}</i></button>`);
+ if(w.length)it.push(`<button data-a="tab" data-id="show">🙋 Customers <i>${w.length}</i></button>`);
+ for(const a of live)it.push(`<button class="k" data-a="auc" data-id="${a.id}">🔴 Live auction</button>`);
+ return it.length?`<div class="att" role="region" aria-label="Needs your attention">${it.join('')}</div>`:''}
+function privReplies(){const ls=S.priv.filter(l=>l.unread&&!l.gone);if(!ls.length)return '';return `<div class="card attc" id="att-rep"><b style="font-size:17px">📩 ${ls.length} seller${ls.length>1?'s':''} replied</b>${ls.map(l=>{const m=l.msgs[l.msgs.length-1];return `<button class="btn" style="width:100%;text-align:left;margin-top:8px;display:block" data-a="prv" data-id="${l.id}"><b>${esc(l.seller.split(' ')[0])}</b> · ${nm(l.car)}<div class="small mute" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:400">${m[0]==='sys'?m[1]:'“'+m[1]+'”'}</div></button>`}).join('')}</div>`}
 function privTick(){for(const l of S.priv){if(!l.pend||l.gone||l.pend.day>S.day)continue;const p=l.pend.p;l.pend=null;
-  if(chance(.06)){l.dead=true;l.msgs.push(['sys','Seen. No reply. They’ve gone quiet on you.']);continue}
+  if(chance(.06)){l.dead=true;l.unread=true;l.msgs.push(['sys','Seen. No reply. They’ve gone quiet on you.']);continue}
   if(chance(.07)){l.gone=true;log(`${l.seller.split(' ')[0]} sold the ${nm(l.car)} to someone else before replying.`);continue}
-  privApply(l,p,privDecide(l,p),true)}}
-function openPriv(id){SH=()=>{const l=S.priv.find(x=>x.id===id);if(!l||l.gone){closeSheet();return}const c=l.car;const T=sellT(l),fn=l.seller.split(' ')[0];
+  privApply(l,p,privDecide(l,p),true);l.unread=true}}
+function openPriv(id){SH=()=>{const l=S.priv.find(x=>x.id===id);if(!l||l.gone){closeSheet();return}const c=l.car;const T=sellT(l),fn=l.seller.split(' ')[0];l.unread=false;
  if(!l.decl){l.decl=c.faults.filter(f=>f.known&&!f.foundByYou).map(f=>f.n);l.catDecl=c.catKnown;l.clkDecl=c.clockKnown}
  const ni=newIssues(l);
  const mech=S.staff.mechanic;
@@ -3606,6 +3619,7 @@ const A={
  tab:k=>{S.ui.tab=k;render();scrollTo(0,0)},
  buytab:k=>{S.ui.buy=k;render()},srctab:k=>{S.ui.src=k;render()},biztab:k=>{S.ui.biz=k;render()},
  endDay:()=>{closeSheet();endDay()},
+ attgo:id=>{let e=document.getElementById(id);if(e&&getComputedStyle(e).display==='contents')e=e.firstElementChild;if(e){e.scrollIntoView({behavior:'smooth',block:'center'});e.classList.add('attc');setTimeout(()=>e.classList.remove('attc'),1600)}},
  car:id=>openCar(+id),prv:id=>openPriv(+id),trd:id=>openTrade(+id),onl:id=>openOnline(+id),auc:id=>openAuc(+id),
  vis:id=>openVis(+id),
  lot:(a,l)=>startLot(+a,+l),mybid:()=>myBid(),aucback:id=>{leaveLot(true);if(+id<0){closeSheet();render()}else{openAuc(+id);render()}},
@@ -3861,6 +3875,7 @@ document.addEventListener('submit',e=>{e.preventDefault();if(e.target.id==='bsf'
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSheet()});
 window.__fc={sprite,LT:()=>({PREM,RANKS,BRC}),get S(){return S},endDay,A,genCar,retail,trade,MODELS,LEGENDS,localSrc,fresh};
 if(!load()){fresh();applyLong()}
+try{const hd=document.querySelector('header');const sh=()=>document.documentElement.style.setProperty('--hdh',hd.offsetHeight+'px');sh();new ResizeObserver(sh).observe(hd)}catch(e){}
 render();
 if(!S.name)welcome();
 }
