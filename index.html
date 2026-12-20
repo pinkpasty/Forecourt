@@ -153,7 +153,7 @@ input.num{text-align:center;font-weight:700;font-size:18px}
 .lsb{padding:10px 12px 12px}.lsb>.card,.lsb .grid>.card{box-shadow:none}
 #view::after{content:'';display:block;height:28px}
 .lc .cap{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;box-sizing:border-box}
-.att{display:block!important;overflow:visible!important;padding:8px 0 10px!important;box-shadow:0 6px 8px -6px rgba(0,0,0,.12)}.atts{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:2px 4px 4px 2px}.atts.ovf{padding-right:24px;-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}.atts::-webkit-scrollbar{display:none}
+.att{display:block!important;overflow:visible!important;padding:8px 0 10px!important;box-shadow:0 6px 8px -6px rgba(0,0,0,.12)}.atts{display:flex;flex-wrap:wrap;gap:6px;padding:2px 2px 4px}.atts.ovf{padding-right:24px;-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}.atts::-webkit-scrollbar{display:none}
 .att .pl button{font-size:13px;padding:6px 3px 6px 11px}.att .pl button.x{padding:6px 10px 6px 4px;font-size:15px}
 .estp{margin-top:8px;padding:8px 10px;border-radius:10px;font-size:14px;display:flex;justify-content:space-between;gap:8px;background:#eef8f0}.estp.r{background:#fdeeee}.estp b.up{color:var(--up)}
 .lxg>.card:last-child:nth-child(odd){grid-column:1/-1}.lxg>.card:last-child:nth-child(odd) .nplate{max-width:220px;display:block;margin:0 auto}
@@ -547,7 +547,7 @@ details.more .feed{background:#f1f2f3}details.more .feed div{color:#333}details.
 <nav id="nav"></nav>
 
 <script>
-const BUILD='20261220-2050';
+const BUILD='20261220-2100';
 try{document.fonts&&document.fonts.load('100px CWPlate').then(f=>{if(f&&f.length)document.documentElement.classList.add('cwok')}).catch(()=>{})}catch(e){}
 (function(){if(location.protocol!=='https:')return;let busy=0;const chk=()=>{if(busy)return;busy=1;fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{busy=0;const m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD){try{save()}catch(e){}location.replace(location.pathname+'?v='+m[1])}}).catch(()=>{busy=0})};addEventListener('load',()=>setTimeout(chk,1500));document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();
 
@@ -2313,7 +2313,7 @@ function endDay(){if(S.day>0&&S.day%30===0&&(!S.lastBackup||Date.now()-S.lastBac
  genVisitors();
  checkGoals();
  S.tdCash=S.cash;
- render();var RCPNOW=S.recap&&!S.recap.seen&&S.recapAuto!==false&&!$('#sheet').classList.contains('on');if(RCPNOW)openRecap();
+ STAT=null;CEL=null;render();var RCPNOW=S.recap&&!S.recap.seen&&S.recapAuto!==false&&!$('#sheet').classList.contains('on');if(RCPNOW)openRecap();
  const nv=S.vis.length;
  if(!RCPNOW)toast(`${fdate(S.day)}: ${nv} customer${nv===1?'':'s'} on the forecourt${S.dec.length?`, ${S.dec.length} issue${S.dec.length>1?'s':''} to deal with`:''}.${S.evt?' '+S.evt:''}`);
 }
@@ -3307,7 +3307,7 @@ function newIssues(l){const c=l.car;const a=[];for(const f of c.faults)if(f.know
 /* ---------- private seller conversations ---------- */
 const SELLT={
  chatty:{n:'Chatty',slow:.12,why:['Selling because we’ve had a baby and need something bigger. Lovely car, sad to see it go!','Only selling as I’ve got a company car now. It’s never let me down.','It was my dad’s, he’s stopped driving. Always garaged, he adored it.','Moving abroad next month so it has to go. Any questions, just ask!'],
-  yes:['Ah brilliant, that’s fine by me! When can you come?','Go on then, you’ve got a deal! I’ll give it a wash for you.','Lovely, deal! My husband says I’m too soft but there we go.'],
+  yes:['Ah brilliant, that’s fine by me! When can you come?','Go on then, you’ve got a deal! I’ll give it a wash for you.','Lovely, deal! My other half says I’m too soft but there we go.'],
   ctr:['Ooh, that’s a bit low. Could you meet me at {n}?','I’d be happier at {n} if that works for you?','I can’t quite do that, but {n} and it’s yours.'],
   no:['Sorry, that’s too low for me. Hope you understand!','Ah, I can’t go that low, sorry.','I’ve had people offer more than that, sorry!'],
   dead:['I think we’re too far apart, sorry. Good luck with your search!']},
@@ -3381,7 +3381,7 @@ function openPriv(id){SH=()=>{const l=S.priv.find(x=>x.id===id)||(PRIVDONE&&PRIV
  <div class="pm"><div class="hd"><b>${fn}</b><span class="ty">${T.n}</span></div><div class="chat">${l.msgs.slice(-8).map(([w,t])=>`<div class="say ${w==='me'?'me':w==='sys'?'sys':''}">${t}</div>`).join('')}${l.pend?`<div class="st">Delivered</div>`:''}${l.pend&&l.pend.day===S.day&&!l.pendSlow?'':''}</div></div>
  ${l.won?`<div class="sent"><span class="ic">✓</span><div><b>Bought for ${gbp(l.won)}</b><div class="small">${l.wonMsg||'You collect it tomorrow.'} It’s in Stock as arriving.</div></div></div><button class="btn k" style="width:100%;margin-top:10px" data-a="close">Done</button>`:l.dead?'<p class="dn">The seller has stopped replying to you.</p>':l.yes?`<div style="margin-top:12px"><p style="margin:0 0 8px">${fn} has agreed to <b>${gbp(l.yes)}</b>.</p><button class="btn y" style="width:100%" data-a="p_yes" data-id="${id}">Buy it for ${gbp(l.yes)}</button><div class="small mute" style="margin-top:8px">You’ll collect it tomorrow.</div></div>`:l.pend?`<div class="sent"><span class="ic">✓</span><div><b>Offer sent: ${gbp(l.pend.p)}</b><div class="small">${fn} hasn’t replied yet. You’ll see their answer at the top of the screen after you end the day.</div></div></div>`:`<div style="margin-top:12px"><b>Make an offer</b>${l.counter?`<p style="margin:6px 0">${fn} would take <b>${gbp(l.counter)}</b>.</p><button class="btn y" data-a="p_take" data-id="${id}">Accept ${gbp(l.counter)}</button>`:''}
  <div class="ofr"><input class="num" id="offin" inputmode="numeric" value="${r50(l.ask*.88)}" aria-label="Your offer"><button class="btn k" data-a="p_offer" data-id="${id}">Send</button></div>
- <div class="qc">${[.95,.9,.85,.8].map(p=>`<button data-a="p_q" data-id="${id}" data-v="${r50(l.ask*p)}">${gbp(r50(l.ask*p))}</button>`).join('')}</div>
+ <div class="qc">${[.95,.9,.85,.8].map(p=>`<button data-a="p_q" data-id="${id}" data-v="${r50(l.ask*p)}">${gbp(r50(l.ask*p))}</button>`).join('')}</div><button class="btn y" style="width:100%;margin-top:8px" data-a="p_full" data-id="${id}">Pay the full ${gbp(l.ask)} asking price</button>
  <div class="small mute" style="margin-top:8px">${c.viewed?'Viewed in person.':'Buying unseen is a gamble.'} You’ll collect it tomorrow.</div></div>`}</div>`)};SH()}
 
 function openTrade(id){SH=()=>{const l=S.trade.find(x=>x.id===id);if(!l){closeSheet();return}const c=l.car;
@@ -3699,7 +3699,7 @@ const DLG={
  arrive:['is looking round the {car}','has wandered over to the {car}','is peering through the window of the {car}','is circling the {car} slowly','has stopped dead in front of the {car}','is crouched by the front wheel of the {car}','has been eyeing up the {car} for a few minutes'],
  open:{
   haggler:['How much is the {md}? And don’t give me the sticker price.','Saw one of these online for a lot less, you know.','What’s the real price on this, not the made-up one?','Right. What’s wrong with it, and how much are you knocking off?','I’ll be honest, I’m only here because the other place was shut.','How long’s this been sat here? Must be costing you.'],
-  friendly:['Morning! Gorgeous day for it. Tell me about this {md}?','Hiya! My neighbour bought from you, said you were sound.','Ooh, I do like this one. Is it still available?','Hello! Sorry, I’m early. Couldn’t wait. Is the {md} the one in the advert?','This is exactly what I’ve been after. Can you tell me a bit about it?','Lovely colour. My wife would kill me if I came home in it. Tell me more.'],
+  friendly:['Morning! Gorgeous day for it. Tell me about this {md}?','Hiya! My neighbour bought from you, said you were sound.','Ooh, I do like this one. Is it still available?','Hello! Sorry, I’m early. Couldn’t wait. Is the {md} the one in the advert?','This is exactly what I’ve been after. Can you tell me a bit about it?','Lovely colour. My other half would kill me if I came home in it. Tell me more.'],
   cautious:['Hello. I’ve a few questions about the {md}, if that’s alright.','Before we start, is the price negotiable or fixed?','I’ve read up on these. I know what to look for.','Morning. Has it ever been in an accident?','How many owners, and do you have the paperwork for all of them?','I’ll need to see the V5 and service book before anything else.'],
   impulsive:['I want it. How much?','This is the one. I can feel it.','I saw it on the way past and literally did a U-turn.','Don’t let anyone else buy this, alright?','How quickly can I drive it home?','Okay, I’m in love. Talk me into it.'],
   kicker:['Just having a look, really.','How much is it? Just out of interest.','Not buying today, just browsing.','Would you take a swap for my bike?','My mate’s got one of these. Is yours faster?','What’s the most expensive car you’ve got?']},
@@ -3789,7 +3789,7 @@ const DLG={
 function L(k,v,t={}){const e=DLG[k];let a=Array.isArray(e)?e:((v&&e[v.p])||e._||[]);const rec=(L.rec=L.rec||[]);let s='';for(let i=0;i<8;i++){s=pick(a)||'';if(!rec.includes(s)||a.length<3)break}rec.push(s);if(rec.length>120)rec.shift();return s.replace(/\{(\w+)\}/g,(m,x)=>t[x]!=null?t[x]:m)}
 const VJOB={haggler:['a scaffolder','runs a car wash','a market trader','self-employed builder','a taxi driver','buys and sells on eBay'],friendly:['a primary school teacher','a nurse on night shifts','a retired postman','just had a baby','a hairdresser','a new dad'],cautious:['an accountant','a retired engineer','first car in 15 years','a solicitor','an IT contractor','has been burnt before'],impulsive:['just got a pay rise','a footballer’s cousin','a recent lottery winner (small)','newly single','just passed their test','a DJ'],kicker:['a student','on their lunch break','waiting for a bus','between jobs','“in crypto”','here with their mate']};
 const VWHY={haggler:['Need something cheap to run for the van-less days.','My missus wants an automatic. I want a bargain.','Last one got written off. Not my fault.'],friendly:['Our old car finally died on the M6, so here we are!','We’ve got another little one on the way, need more room.','Just got a new job across town, so I need wheels.','My daughter’s learning to drive, so it needs to be safe.'],cautious:['I need something reliable. I can’t be doing with breakdowns.','I’ll be honest, I’ve been ripped off before.','It’s for my mum, so it has to be right.'],impulsive:['Mine’s fine, honestly, I just fancy a change.','I saw it on my way to work and couldn’t stop thinking about it.','Treating myself. Life’s too short.'],kicker:['Not looking to buy yet, maybe next year.','Just pricing things up for my mate.','I’ve got like £300 but I’m getting a loan, maybe.']};
-const VASIDE=['Their phone rings. “Sorry, it’s the wife.” They take it outside for a minute.','They spend a while getting the seat exactly right.','They take a photo and send it to someone. You hear a voice note come back.','Their kid asks if the car has a PlayStation in it.','They ask if you’ll throw in a set of mats. You don’t answer yet.','They open and shut the boot three times, nodding.','They google the car on their phone right in front of you.','They tell you about their uncle who “had one of these”.','They pat the roof like it’s a horse.','They ask what the insurance group is. You guess.'];
+const VASIDE=['Their phone rings. “Sorry, it’s home.” They take it outside for a minute.','They spend a while getting the seat exactly right.','They take a photo and send it to someone. You hear a voice note come back.','Their kid asks if the car has a PlayStation in it.','They ask if you’ll throw in a set of mats. You don’t answer yet.','They open and shut the boot three times, nodding.','They google the car on their phone right in front of you.','They tell you about their uncle who “had one of these”.','They pat the roof like it’s a horse.','They ask what the insurance group is. You guess.'];
 function vWho(v){if(!v.job)v.job=pick(VJOB[v.p]||VJOB.friendly);return v.job}
 function vHint(v){if(!v.hint)v.hint=pick(DLG.hint[v.p]||DLG.hint.friendly);return v.hint}
 
@@ -3963,6 +3963,9 @@ const A={
   l.msgs.push(['me',pick(MYOFFER).replace('{p}',gbp(p)).replace('{md}',l.car.md)]);l.counter=null;
   const sl=SELLT[l.sp].slow;if(chance(sl)){const dd=chance(.2)?2:1;l.pend={p,day:S.day+dd};l.exp=Math.max(l.exp,S.day+dd+1);toast(`Offer sent. ${l.seller.split(' ')[0]} hasn’t read it yet.`);after();return}
   privApply(l,p,privDecide(l,p),false)||after()},
+ p_full:id=>{const l=S.priv.find(x=>x.id===+id);if(!l||l.pend||l.dead)return;sellT(l);l.msgs.push(['me',pick(['I’ll take it at {p}. When can I collect?','Full asking, {p}. Deal?','No haggling from me: {p} and it’s mine.']).replace('{p}',gbp(l.ask))]);l.counter=null;
+  if(chance(SELLT[l.sp].slow)){l.pend={p:l.ask,day:S.day+1};l.exp=Math.max(l.exp,S.day+2);toast(`Offer sent. ${l.seller.split(' ')[0]} hasn’t read it yet.`);after();return}
+  privApply(l,l.ask,'yes',false)||after()},
  p_vask:id=>{const l=S.priv.find(x=>x.id===+id);if(!l||l.dead||l.vAsk||l.vOk)return;sellT(l);l.msgs.push(['me',pick(['Hi, is it ok if I come and have a look at it today?','Hi, could I come and view the {md}? I’m about {mi} miles away.','Morning, still available? Would love to come and see it.','Hiya, any chance of a viewing today?']).replace('{md}',l.car.md).replace('{mi}',l.miles)]);
   if(chance(SELLT[l.sp].slow)){l.vAsk={day:S.day+1};l.exp=Math.max(l.exp,S.day+2);toast(`Message sent. ${l.seller.split(' ')[0]} hasn’t read it yet.`)}else privViewReply(l,false);after()},
  pullout:id=>{const c=S.stock.find(x=>x.id===+id);if(!c||c.st!=='transit'||!c.pull)return;const paid=costOf(c)-(c.sf||0);S.cash+=paid;S.week.out-=paid;c.sf=0;S.stock=S.stock.filter(x=>x!==c);S.st.bought=Math.max(0,S.st.bought-1);S.rep=clamp(S.rep-1,0,100);log(`Pulled out of buying the ${full(c)} from ${c.pull.who}. Money returned.`);toast(`You pulled out. ${c.pull.who}: “${pick(['Charming. Thanks for wasting my time.','Fine, I’ll sell it to someone else.','Unbelievable.','Ok, no worries.'])}”`);closeSheet();render()},
