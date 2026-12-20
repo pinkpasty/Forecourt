@@ -565,7 +565,7 @@ details.more .feed{background:#f1f2f3}details.more .feed div{color:#333}details.
 <nav id="nav"></nav>
 
 <script>
-const BUILD='20261220-2330';
+const BUILD='20261220-2340';
 try{document.fonts&&document.fonts.load('100px CWPlate').then(f=>{if(f&&f.length)document.documentElement.classList.add('cwok')}).catch(()=>{})}catch(e){}
 (function(){if(location.protocol!=='https:')return;let busy=0;const chk=()=>{if(busy)return;busy=1;fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{busy=0;const m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD){try{save()}catch(e){}location.replace(location.pathname+'?v='+m[1])}}).catch(()=>{busy=0})};addEventListener('load',()=>setTimeout(chk,1500));document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();
 
@@ -2264,7 +2264,7 @@ function buildRecap(){const day=S.day;const sold=S.sold.filter(r=>r.day===day);
  const old=S.stock.filter(c=>c.st==='stock'&&(c.days||0)>=45).map(c=>({n:nm(c),d:c.days,i:(c.costs.find(x=>x.l==='Stocking finance interest')||{}).a||0}));
  const intr=S.stock.reduce((a,c)=>a+(c.sf>0?Math.round(c.sf*.00035):0),0);
  const goneX=(S.tdStock||[]).filter(x=>!S.stock.some(c=>c.id===x.id)&&!sold.some(r=>r.car&&r.car.id===x.id)&&!(S.coll||[]).some(c=>c.id===x.id)&&!(S.life&&S.life.car&&S.life.car.id===x.id)).map(x=>{const lg=S.log.find(l=>l.d===day&&(l.t.includes(x.f)||l.t.includes(x.n)));return {n:x.n,why:lg?lg.t:'No reason was recorded. Please screenshot this and tell me.'}});
- S.recap={gone:goneX,day,sold:sold.map(r=>({n:nm(r.car),p:r.price,pr:r.profit,cust:r.cust,w:r.w})),bought:(S.tdB||[]).slice(),spent:(S.tdX||[]).slice(),walked,res,old,intr,cash0:S.tdCash??S.cash,cash1:S.cash,seen:false};S.tdB=[];S.tdX=[];S._pre=S.stock.map(c=>({id:c.id,n:nm(c),f:full(c)}))}
+ S.recap={gone:goneX,day,sold:sold.map(r=>({n:nm(r.car),p:r.price,pr:r.profit,cust:r.cust,w:r.w})),bought:(S.tdB||[]).slice(),spent:(S.tdX||[]).slice(),walked,res,old,intr,cash0:S.tdCash??S.cash,cash1:S.cash,seen:false};S.tdB=[];S.tdX=[];S._logMark=S.log[0]||null;S._pre=S.stock.map(c=>({id:c.id,n:nm(c),f:full(c)}))}
 function openRecap(){const R_=S.recap;if(!R_)return;R_.seen=true;const pf=R_.sold.reduce((a,r)=>a+r.pr,0);const dc=R_.cash1-R_.cash0;
  openSheet('Day recap: '+sdate(R_.day),`<div class="rcp">
  <div class="rtop"><div><b>${R_.sold.length}</b><small>sold</small></div><div><b class="${pf>=0?'up':'dn'}">${pf<0?'−':''}${gbp(Math.abs(pf))}</b><small>profit</small></div><div><b>${R_.walked.length}</b><small>said no</small></div><div><b class="${dc>=0?'up':'dn'}">${dc<0?'−':'+'}${gbp(Math.abs(dc))}</b><small>cash in/out</small></div></div>
@@ -2283,7 +2283,6 @@ function endDay(){if(S.day>0&&S.day%30===0&&(!S.lastBackup||Date.now()-S.lastBac
  if(LB)leaveLot(true);
  for(const v of S.vis)if(!v.done&&v.collect){const c=S.stock.find(x=>x.id===v.car);if(c&&c.res)c.res.day=S.day+1}
  if(S.autoServe.on&&S.staff.sales){const r=autoServeWrap();if(r&&(r.sold||r.walked))log(`${r.name} served the forecourt: ${r.sold} sold (${gbp(r.profit)} profit), ${r.walked} walked away${r.left?`, ${r.left} left for you`:''}.`)}
- buildRecap();
  const left=S.vis.filter(v=>!v.done&&!v.collect).length;
  if(left){S.rep=clamp(S.rep-.25*left,0,100);log(`${left} customer${left>1?'s':''} left without being seen.`)}
  // finalise today's auctions
@@ -2291,12 +2290,13 @@ function endDay(){if(S.day>0&&S.day%30===0&&(!S.lastBackup||Date.now()-S.lastBac
  for(const c of S.stock.slice())if(c.st==='auction'&&c.aucDay===S.day){
   const tv=trade(c);const ms=[];for(let k=ri(2,6)+(S.rivalOn?1:0);k>0;k--)ms.push(tv*rnd(.78,1.08));ms.sort((a,b)=>b-a);
   const top=ms[0],sec=ms[1]||top*.85,resv=c.aucRes||0;
-  if(top>=resv){const p=r50(Math.min(top,Math.max(resv,sec+inc(sec))));const sf=Math.round(fee(p)*.8);sell(c,p-sf,'buyer at Shire Motor Auctions',{trade:true});log(`Your ${full(c)} sold at auction for ${gbp(p)} (seller’s fee ${gbp(sf)}).`)}
-  else{c.st='stock';log(`Your ${full(c)} didn’t reach its ${gbp(resv)} reserve at auction. It’s back on your forecourt.`)}
+  if(top>=resv){const p=r50(Math.min(top,Math.max(resv,sec+inc(sec))));const sf=Math.round(fee(p)*.8);sell(c,p-sf,'buyer at Shire Motor Auctions',{trade:true});log(`Your ${full(c)} sold at auction for ${gbp(p)} (seller’s fee ${gbp(sf)}).`);pin(`🔨 Sold at auction: ${nm(c)} for ${gbp(p)}`,'daybook')}
+  else{c.st='stock';log(`Your ${full(c)} didn’t reach its ${gbp(resv)} reserve at auction. It’s back on your forecourt.`);pin(`Unsold at auction: ${nm(c)} is back on your forecourt`,'car:'+c.id)}
  }
  for(const sh of S.shows)if(sh.day===S.day&&sh.booked&&!sh.done){sh.done=true;let n=0;
-  for(const c of S.stock.slice())if(c.st==='stock'&&!inWk(c)&&(c.cl||c.seg==='sports'||c.seg==='perf')&&chance(.35)){const p=r50(retail(c)*rnd(1,1.08));sell(c,p,'buyer at the '+sh.name);n++}
+  for(const c of S.stock.slice())if(c.st==='stock'&&!inWk(c)&&(c.cl||c.seg==='sports'||c.seg==='perf')&&chance(.35)){const p=r50(retail(c)*rnd(1,1.08));const r=sell(c,p,'buyer at the '+sh.name);n++;pin(`🎪 Sold at ${sh.name}: ${nm(c)} for ${gbp(p)}${r&&r.profit!=null?` (${r.profit>=0?'+':'−'}${gbp(Math.abs(r.profit))} profit)`:''}`,'daybook')}
   S.rep=clamp(S.rep+2,0,100);log(`${sh.name}: your stand sold ${n} car${n===1?'':'s'}${n?'':', but plenty of people took your card'}.`)}
+ buildRecap();
  S.day++;
  const d=dateOf(S.day),dw=d.getDay();
  for(const c of S.stock){if(c.st==='transit'&&c.arr<=S.day&&c.imp&&!c.impDone){c.impDone=1;const r=R();
@@ -2334,7 +2334,7 @@ function endDay(){if(S.day>0&&S.day%30===0&&(!S.lastBackup||Date.now()-S.lastBac
  S.evt=null;randomEvent();
  genVisitors();
  checkGoals();
- if(S.recap){S.recap.news=S.log.filter(l=>l.d===S.day).map(l=>l.t).slice(0,10)}
+ if(S.recap){const mi=S._logMark?S.log.indexOf(S._logMark):-1;S.recap.news=(mi>=0?S.log.slice(0,mi):S.log.filter(l=>l.d===S.day)).map(l=>l.t).slice(0,12)}
  if(S.recap&&S._pre){const og=S._pre.filter(x=>!S.stock.some(c=>c.id===x.id)&&!S.sold.some(r=>r.car&&r.car.id===x.id)&&!(S.coll||[]).some(c=>c.id===x.id)&&!(S.life&&S.life.car&&S.life.car.id===x.id)).map(x=>{const lg=S.log.find(l=>l.d>=S.day-1&&(l.t.includes(x.f)||l.t.includes(x.n)));return {n:x.n+' (overnight)',why:lg?lg.t:'No reason was recorded. Please screenshot this and tell me.'}});S.recap.gone=(S.recap.gone||[]).concat(og)}
  S.tdCash=S.cash;S.tdStock=S.stock.map(c=>({id:c.id,n:nm(c),f:full(c)}));
  STAT=null;CEL=null;render();var RCPNOW=S.recap&&!S.recap.seen&&S.recapAuto!==false&&!$('#sheet').classList.contains('on');if(RCPNOW)openRecap();
