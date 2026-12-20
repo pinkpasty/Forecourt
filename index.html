@@ -126,6 +126,10 @@ button{cursor:pointer}
 .vact .row{width:100%;flex-wrap:nowrap;gap:8px;margin:0}.vact .row input{flex:1;min-width:0}.vact .row .btn{flex:none}.vact .row .chip{flex:1 1 0;width:auto;min-width:0;min-height:40px;padding:6px 4px;font-size:14px;white-space:nowrap}#cbctr{text-align:center}.sheet .vact .row:not(:has(>:not(.btn,.chip))){display:flex!important}
 .wgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.wgrid .wl{grid-column:1/-1;text-align:center;font-size:13px;font-weight:700;color:var(--mute);text-transform:uppercase;letter-spacing:.05em;margin-top:2px}
 .wgrid .btn{margin:0;display:flex;flex-direction:column;align-items:center;gap:1px;padding:8px}.wgrid .btn small{font-size:13px;font-weight:600;opacity:.75}
+input.num{text-align:center;font-weight:700;font-size:18px}
+.olv{text-align:center}.olv .big{font:800 44px Barlow,sans-serif;margin:6px 0}.olv .st{font-weight:700;padding:6px 12px;border-radius:20px;display:inline-block}.olv .st.me{background:#2fa35a;color:#fff}.olv .st.th{background:#d8342a;color:#fff}
+.olv .tbar{height:8px;border-radius:4px;background:var(--line);overflow:hidden;margin:12px 0}.olv .tbar i{display:block;height:100%;background:var(--y);transition:width .3s linear}
+.olv .feed{background:none!important;padding:0!important;text-align:center;font-size:14px;color:var(--ink);min-height:60px;display:grid;gap:2px;margin:8px 0}
 </style>
 </head>
 <body>
@@ -476,7 +480,7 @@ details.more .feed{background:#f1f2f3}details.more .feed div{color:#333}details.
 <nav id="nav"></nav>
 
 <script>
-const BUILD='20261220-1325';
+const BUILD='20261220-1430';
 try{document.fonts&&document.fonts.load('100px CWPlate').then(f=>{if(f&&f.length)document.documentElement.classList.add('cwok')}).catch(()=>{})}catch(e){}
 (function(){if(location.protocol!=='https:')return;let busy=0;const chk=()=>{if(busy)return;busy=1;fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{busy=0;const m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD){try{save()}catch(e){}location.replace(location.pathname+'?v='+m[1])}}).catch(()=>{busy=0})};addEventListener('load',()=>setTimeout(chk,1500));document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();
 
@@ -2694,7 +2698,7 @@ function chipScroll(){for(const b of document.querySelectorAll('.chips')){if(b.s
  const up=()=>{const max=b.scrollWidth-b.clientWidth,f=max?b.scrollLeft/max:0,w=b.clientWidth/b.scrollWidth;th.style.width=(w*100)+'%';th.style.left=(f*(1-w)*100)+'%';b.classList.toggle('end',f>.97);b.classList.toggle('mid',f>.03&&f<=.97)};up();b.addEventListener('scroll',up,{passive:true})}}
 function render(){
  if(!S)return;
- $('#kpis').innerHTML=`<span><b>${sdate(S.day)}</b></span><span>Cash <b class="${S.cash<0?'dn':''}">${gbp(S.cash)}</b></span>${S.wx?`<span>${S.wx.t} <b>${S.wx.temp}°</b></span>`:''}<span>Rep <b>${Math.round(S.rep)}</b></span>${S.reviews.length?`<span>Rating <b>${rating().toFixed(1)}★</b></span>`:''}<span>Stock <b>${held()}/${cap()}</b></span>`;
+ $('#kpis').innerHTML=`<span><b>${sdate(S.day)}</b></span><span>${S.cash<0?'Overdraft':'Cash'} <b class="${S.cash<0?'dn':''}">${S.cash<0?gbp(-S.cash):gbp(S.cash)}</b></span>${S.wx?`<span>${S.wx.t} <b>${S.wx.temp}°</b></span>`:''}<span>Rep <b>${Math.round(S.rep)}</b></span>${S.reviews.length?`<span>Rating <b>${rating().toFixed(1)}★</b></span>`:''}<span>Stock <b>${held()}/${cap()}</b></span>`;
  const tabs=[['home','Home'],['buy','Buy'],['stock','Stock'],['show','Showroom'],['biz','Business'],['life','Lifestyle']];
  const badge={home:S.dec.length,show:S.vis.filter(v=>!v.done).length};
  $('#nav').innerHTML=tabs.map(([k,n])=>`<button class="${S.ui.tab===k?'on':''}" data-a="tab" data-id="${k}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="${ICON[k]}"/></svg>${n}${badge[k]?`<span class="dot">${badge[k]}</span>`:''}</button>`).join('');
@@ -2919,7 +2923,7 @@ function vBuy(){
  if(t==='auc'){
   body=`<div class="card" style="margin-bottom:12px"><b>Car mix</b> <span class="small mute">${(MIX[S.mix]||MIX.enthusiast).d}</span><div class="chips sm" style="margin-top:6px">${Object.keys(MIX).map(k=>`<button class="chip ${S.mix===k?'on':''}" data-a="mix" data-id="${k}">${MIX[k].n}</button>`).join('')}</div></div>`+S.auc.map(a=>{const live=a.day===S.day;return `<div class="card" style="margin-bottom:12px"><div class="row"><div><h2 style="font-size:24px">${a.name}</h2><div class="small mute">${fdate(a.day)} · ${a.lots.length} lots · ${a.t==='classic'?'12.5% buyer’s premium':a.t==='police'?'seized by the police · no reserves · sold as seen, often one key and no history':'buyer’s fee from £150 · HPI checked'}</div></div><span class="sp"></span>${live?`<button class="btn y" data-a="auc" data-id="${a.id}">Enter sale (live)</button>`:`<button class="btn" data-a="auc" data-id="${a.id}">View catalogue</button>`}</div></div>`}).join('')||'<div class="empty">No sales scheduled.</div>';
  }
- if(t==='online')body=`<p class="small mute">BidLane timed auctions. Set a maximum bid and the system bids for you. Lots close at the end of the day shown. Bids are binding.</p><div class="grid">${S.online.filter(l=>true).map(l=>{const c=l.car;const cur=onlineCur(l);return carRow(c,`<span class="price">${gbp(cur)}</span><span class="small mute">current bid · ends ${l.end===S.day?'<b class="dn">today</b>':sdate(l.end)}</span>`,badges(c)+(l.my?`<span class="tag k">Your max ${gbp(l.my)}</span>`:''),'onl',l.id)}).join('')}</div>`;
+ if(t==='online')body=`<p class="small mute">BidLane timed auctions. Set a maximum bid and the system bids for you. Lots close at the end of the day shown. Bids are binding.</p><div class="grid">${S.online.filter(l=>true).map(l=>{const c=l.car;const cur=onlineCur(l);return carRow(c,`<span class="price">${gbp(cur)}</span><span class="small mute">current bid · ends ${l.end===S.day?'<b class="dn">today</b>':sdate(l.end)}</span>`,badges(c)+(l.my?(l.my>=cur&&l.my>l.ai?`<span class="tag g">Winning · max ${gbp(l.my)}</span>`:`<span class="tag r">Outbid · your max ${gbp(l.my)}</span>`):'')+(l.end===S.day?`<span class="tag y">Ends today · join live</span>`:''),'onl',l.id)}).join('')}</div>`;
  if(t==='priv')body=`<p class="small mute">AutoFind private sellers. Cheaper than trade, but no history check is done for you: check for finance, write-offs and clocking yourself.</p><div class="grid">${S.priv.filter(l=>!l.gone).map(l=>carRow(l.car,`<span class="price">${gbp(l.ask)}</span><span class="small mute">${l.seller.split(' ')[0]} · ${l.miles} mi away</span>`,badges(l.car)+(l.dead?'<span class="tag">Seller stopped replying</span>':''),'prv',l.id)).join('')}</div>`;
  if(t==='trade')body=`<p class="small mute">Other dealers moving on part-exchanges. Fixed price, HPI clear, sold as seen between traders.</p><div class="grid">${S.trade.map(l=>carRow(l.car,`<span class="price">${gbp(l.price)}</span><span class="small mute">${l.dealer} · trade guide ${gbp(trade(l.car))}</span>`,badges(l.car),'trd',l.id)).join('')}</div>`;
  if(t==='shady')body=vShady();
@@ -3087,6 +3091,7 @@ function openCar(id){SH=()=>{const c=S.stock.find(x=>x.id===id);if(!c){closeShee
   if(!c.valeted)acts.push(`<button class="btn" data-a="s_valet" data-id="${id}">Valet ${valetCost(c)?gbp(valetCost(c)):'(free)'}</button>`);
   if(!c.insp)acts.push(`<button class="btn" data-a="s_insp" data-id="${id}">Workshop inspection ${mech?'(free)':gbp(120)}</button>`);
   if(!c.serviced){const g=gain(c,x=>{x.serviced=true;if(x.svc==='None')x.svc='Partial'});acts.push(`<button class="btn" data-a="s_serv" data-id="${id}">Service ${gbp(servCost(c))} · 1 day <span class="up">+${gbp(g)} value</span></button>`)}
+  if(!c.serviced&&c.motM!=null&&c.motM<12&&!c.motFail){const g=gain(c,x=>{x.serviced=true;if(x.svc==='None')x.svc='Partial';x.motM=12});acts.unshift(`<button class="btn y" data-a="s_motserv" data-id="${id}">MOT & service ${gbp(servCost(c)+(mech?0:55))} <span class="up">+${gbp(g)} value</span></button>`)}
   if(c.motM!=null&&c.motM<12&&!c.motFail){const g=gain(c,x=>x.motM=12);acts.push(`<button class="btn" data-a="s_mot" data-id="${id}">MOT test ${mech?'(free)':'£55'} <span class="up">+${gbp(g)} value</span></button>`)}
   if(c.cond.b<5)acts.push(`<button class="btn" data-a="s_smart" data-id="${id}">SMART body repair ${gbp(r10(160*sc))} · 1 day</button>`);
   if(c.cl&&!c.restored&&(c.cond.b+c.cond.i+c.cond.m)/3<4.4)acts.push(`<button class="btn k" data-a="s_resto" data-id="${id}">Full restoration ${gbp(restoCost(c))} · ${S.up.ramp?24:28} days</button>`);
@@ -3170,6 +3175,7 @@ function attBar(){const dis=new Set(S.nDis||[]);const it=[];const P=(cls,act,id,
  const tr=S.stock.filter(c=>c.st==='transit');const tm=tr.filter(c=>c.arr<=S.day+1),tl=tr.filter(c=>c.arr>S.day+1);if(tm.length&&!dis.has('tm:'+S.day))P('g','attnav','stock:','🚚 Arriving tomorrow'+(tm.length===1?': '+esc(tm[0].md):''),tm.length>1?tm.length:null,'tm:'+S.day);if(tl.length&&!dis.has('tl:'+S.day))P('','attnav','stock:','⏳ Waiting to collect',tl.length,'tl:'+S.day);
  const arr=S.stock.filter(c=>ARRIVED.includes(c.id));if(arr.length&&!dis.has('ar:'+S.day))P('g','attnav','stock:','📦 Arrived'+(arr.length===1?': '+esc(arr[0].md):''),arr.length>1?arr.length:null,'ar:'+S.day);
  const w=S.vis.filter(v=>!v.done);if(w.length&&!dis.has('cust:'+S.day+':'+w.length))P('','attnav','show:vis','🙋 Customers',w.length,'cust:'+S.day+':'+w.length);
+ const ol=S.online.filter(l=>l.end===S.day&&l.my>0&&!dis.has('ol:'+l.id));if(ol.length)P('k','onl',ol[0].id,'🔴 BidLane ends today'+(ol.length===1?': '+esc(ol[0].car.md):''),ol.length>1?ol.length:null,ol.map(l=>'ol:'+l.id).join(','));
  for(const a of S.auc.filter(a=>a.day===S.day&&!dis.has('auc:'+a.id)))P('k','auc',a.id,'🔴 Live: '+esc(a.name.split(':')[0]),null,'auc:'+a.id);
  return it.length?`<div class="att" role="region" aria-label="Needs your attention">${it.join('')}</div>`:''}
 function privReplies(){const ls=S.priv.filter(l=>l.unread&&!l.gone);if(!ls.length)return '';return `<div class="card attc" id="att-rep"><b style="font-size:17px">📩 ${ls.length} seller${ls.length>1?'s':''} replied</b>${ls.map(l=>{const m=l.msgs[l.msgs.length-1];return `<button class="btn" style="width:100%;text-align:left;margin-top:8px;display:block" data-a="prv" data-id="${l.id}"><b>${esc(l.seller.split(' ')[0])}</b> · ${nm(l.car)}<div class="small mute" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:400">${m[0]==='sys'?m[1]:'“'+m[1]+'”'}</div></button>`}).join('')}</div>`}
@@ -3189,7 +3195,7 @@ function openPriv(id){SH=()=>{const l=S.priv.find(x=>x.id===id);if(!l||l.gone){c
  const mech=S.staff.mechanic;
  openSheet(full(c),`${details(c)}
  <div class="card"><div class="row"><span class="price">${gbp(l.ask)}</span><span class="small mute">asking · private seller ${l.seller} · ${l.miles} miles away</span></div>
- <div class="row" style="margin-top:10px">${!c.hpi?`<button class="btn" data-a="p_hpi" data-id="${id}">History check £20</button>`:''}${c.viewed?'<span class="tag g">Viewed</span>':l.vOk?`<button class="btn y" data-a="p_view" data-id="${id}">Go and view it (${gbp(15+Math.round(l.miles*.4))})</button>`:l.vAsk?'<span class="tag">Viewing requested</span>':l.vNo||l.dead?'':`<button class="btn" data-a="p_vask" data-id="${id}">Ask to view</button>`}${c.viewed&&!c.insp?`<button class="btn" data-a="p_insp" data-id="${id}">Bring a mechanic ${mech?'(free)':'£120'}</button>`:''}</div>
+ <div class="row" style="margin-top:10px">${!c.hpi?`<button class="btn" data-a="p_hpi" data-id="${id}">History check £20</button>`:''}${c.viewed?'<span class="tag g">✓ Seen in person</span>':l.vOk?`<button class="btn y" data-a="p_view" data-id="${id}">Go and view it (${gbp(15+Math.round(l.miles*.4))})</button>`:l.vAsk?'<span class="tag">Viewing requested</span>':l.vNo||l.dead?'':`<button class="btn" data-a="p_vask" data-id="${id}">Ask to view</button>`}${c.viewed&&!c.insp?`<button class="btn" data-a="p_insp" data-id="${id}">Bring a mechanic ${mech?'(free)':'£120'}</button>`:''}</div>
  ${ni.length&&!l.raised?`<div class="card" style="margin-top:12px;border-left:5px solid var(--red)"><b>You’ve found problems the seller didn’t mention</b><p class="small" style="margin:4px 0 8px">${ni.map(x=>x.charAt(0).toUpperCase()+x.slice(1)).join('. ')}.</p><button class="btn y" data-a="p_raise" data-id="${id}">Point it out and ask for money off</button></div>`:''}
  <div class="pm"><div class="hd"><b>${fn}</b><span class="ty">${T.n}</span></div><div class="chat">${l.msgs.slice(-8).map(([w,t])=>`<div class="say ${w==='me'?'me':w==='sys'?'sys':''}">${t}</div>`).join('')}${l.pend?`<div class="st">Delivered</div>`:''}${l.pend&&l.pend.day===S.day&&!l.pendSlow?'':''}</div></div>
  ${l.dead?'<p class="dn">The seller has stopped replying to you.</p>':l.yes?`<div style="margin-top:12px"><p style="margin:0 0 8px">${fn} has agreed to <b>${gbp(l.yes)}</b>.</p><button class="btn y" style="width:100%" data-a="p_yes" data-id="${id}">Buy it for ${gbp(l.yes)}</button><div class="small mute" style="margin-top:8px">You’ll collect it tomorrow.</div></div>`:l.pend?`<div class="sent"><span class="ic">✓</span><div><b>Offer sent: ${gbp(l.pend.p)}</b><div class="small">${fn} hasn’t replied yet. You’ll see their answer at the top of the screen after you end the day.</div></div></div>`:`<div style="margin-top:12px"><b>Make an offer</b>${l.counter?`<p style="margin:6px 0">${fn} would take <b>${gbp(l.counter)}</b>.</p><button class="btn y" data-a="p_take" data-id="${id}">Accept ${gbp(l.counter)}</button>`:''}
@@ -3202,11 +3208,34 @@ function openTrade(id){SH=()=>{const l=S.trade.find(x=>x.id===id);if(!l){closeSh
  <div class="row" style="margin-top:10px">${!c.insp?`<button class="btn" data-a="t_insp" data-id="${id}">Independent inspection ${S.staff.mechanic?'(free)':'£120'}</button>`:''}<button class="btn y" data-a="t_buy" data-id="${id}">Buy now (+ delivery ${gbp(trDel(c))})</button></div></div>`)};SH()}
 const trDel=c=>r10(60*Math.sqrt(scale(c))+40);
 
+
+/* BidLane live finish */
+let OLT=null;
+function openOnlLive(id){const l=S.online.find(x=>x.id===id);if(!l)return;const c=l.car;if(OLT)clearInterval(OLT);
+ const c0=onlineCur(l);const st={cur:c0,lead:(l.my>0&&l.my>=c0&&l.my>l.ai)?'me':'them',end:Date.now()+20000,feed:['Lot opened for the live finish. '+ri(6,24)+' watching.'],done:false};
+ const draw=()=>{if(st.done)return;const left=Math.max(0,st.end-Date.now());const nx=st.cur+inc(st.cur);
+  SH=draw;openSheet('Live: '+nm(c),`${cashBar()}<div class="card olv"><div class="small mute">${full(c)} · trade guide ${gbp(trade(c))}</div><div class="big">${gbp(st.cur)}</div><span class="st ${st.lead==='me'?'me':'th'}">${st.lead==='me'?'You’re the highest bidder':'Another bidder leads'}</span>
+  <div class="tbar"><i style="width:${left/200}%"></i></div><div class="small"><b>${Math.ceil(left/1000)}s</b> left · any bid adds time</div>
+  <div class="feed">${st.feed.slice(-3).map(f=>`<div>${f}</div>`).join('')}</div>
+  <button class="btn y" style="width:100%" data-a="o_lbid" data-id="${id}" ${st.lead==='me'?'disabled':''}>Bid ${gbp(nx)} <small>+ fee ${gbp(fee(nx))}</small></button>
+  <button class="btn" style="width:100%;margin-top:8px" data-a="o_lleave" data-id="${id}">Leave (your max of ${gbp(l.my||0)} still stands)</button></div>`)};
+ l._live=st;draw();
+ OLT=setInterval(()=>{if(!S.online.includes(l)||st.done){clearInterval(OLT);return}if(!$('#sheet').classList.contains('on')){clearInterval(OLT);OLT=null;return}
+  const now=Date.now();
+  if(st.lead==='me'){const nx=st.cur+inc(st.cur);if(nx<=l.ai&&chance(.45)){st.cur=nx;st.lead='them';st.feed.push(pick(['Online bidder: ','Bidder in Leeds: ','Trade bidder: ','Room bid: '])+gbp(nx));st.end=Math.max(st.end,now+7000)}}
+  else if(l.my>st.cur&&l.my>=st.cur+inc(st.cur)){st.cur=st.cur+inc(st.cur);st.lead='me';st.feed.push('Your max bid: '+gbp(st.cur))}
+  if(now>=st.end){st.done=true;clearInterval(OLT);OLT=null;finishOnlLive(l,st);return}draw()},1000)}
+function finishOnlLive(l,st){const c=l.car;S.online=S.online.filter(x=>x!==l);
+ if(st.lead==='me'&&st.cur>=l.res){const p=st.cur;if(!roomBuy()||!canAfford(p+fee(p)+90)){log(`You won ${full(c)} live but couldn’t complete. BidLane fined you £100.`);S.cash-=100;S.rep=clamp(S.rep-2,0,100);toast('Won, but you couldn’t pay. £100 fine.')}
+  else{buy(c,p,[{l:'Buyer’s fee',a:fee(p)},{l:'Transport',a:r10(rnd(70,150)*Math.sqrt(scale(c)))}],'BidLane live',1);toast(`Hammer! The ${nm(c)} is yours for ${gbp(p)}.`)}}
+ else if(st.lead==='me'){log(`${full(c)} didn’t meet its reserve on BidLane.`);toast('Bidding ended below the reserve. Not sold.')}
+ else{log(`Lost ${full(c)} on BidLane at ${gbp(st.cur)}.`);toast(`Sold to another bidder for ${gbp(st.cur)}.`)}
+ closeSheet();render()}
 function openOnline(id){SH=()=>{const l=S.online.find(x=>x.id===id);if(!l){closeSheet();return}const c=l.car;const cur=onlineCur(l);
  openSheet(full(c),`${cashBar()}${details(c)}<div class="card"><div class="row"><span class="price">${gbp(cur)}</span><span class="small mute">current bid · closes end of ${l.end===S.day?'today':sdate(l.end)} · buyer’s fee ${gbp(fee(cur))}</span></div>
  ${l.my?`<p class="small">Your maximum: <b>${gbp(l.my)}</b>${l.my>l.ai?' · <span class="up">You’re currently the highest bidder</span>':' · <span class="dn">You’ve been outbid</span>'}</p>`:''}
  <div class="row" style="margin-top:8px"><input class="num" id="maxin" inputmode="numeric" value="${r50(Math.max(cur+inc(cur),l.my+inc(l.my||cur)))}" aria-label="Maximum bid"><button class="btn y" data-a="o_bid" data-id="${id}">Set maximum bid</button></div>
- <p class="small mute">Trade guide ${gbp(trade(c))}${c.unw?'. Mileage unwarranted: the other bidders will be cautious.':''}</p></div>`)};SH()}
+ <p class="small mute">Trade guide ${gbp(trade(c))}${c.unw?'. Mileage unwarranted: the other bidders will be cautious.':''}</p>${l.end===S.day?`<button class="btn k" style="width:100%;margin-top:8px" data-a="o_live" data-id="${id}">🔴 Join the live finish</button><div class="small mute" style="text-align:center;margin-top:4px">Bid against the room in the closing seconds.</div>`:''}</div>`)};SH()}
 
 /* auction catalogue */
 function openAuc(id){SH=()=>{const a=S.auc.find(x=>x.id===id);if(!a){closeSheet();return}const live=a.day===S.day;
@@ -3391,7 +3420,7 @@ function pxPanel(v){const px=v.px;const g=(n,x,k)=>`${n} ${condPct(px,k)}%`;
  return `<div class="card"><b>Their part-exchange</b><div class="row" style="margin-top:6px">${carPic(px,120)}<div class="small" style="flex:1"><b>${full(px)}</b> <span class="plate" style="font-size:12px">${px.reg}</span><br>${mi(px.miles)} · ${FUELN[px.fuel]} · ${px.svc} history · ${g('body',0,'b')}, ${g('interior',0,'i')}<br>${known(px).map(f=>f.n).join(', ')||'No faults you can see'}${px.hpi?`<br>History check: ${px.fin>0?'<span class="dn">finance '+gbp(px.fin)+'</span>':'no finance'}, ${px.cat?'<span class="dn">Cat '+px.cat+'</span>':'no write-off'}${px.clocked?', <span class="dn">mileage discrepancy</span>':''}`:''}</div></div>
  <div class="small mute" style="margin-top:6px">Trade guide ${gbp(trade(px))} · retail guide ${gbp(retail(px))}</div>
  ${v.stage==='px'&&pxIssues(v).length?`<div style="margin-top:10px"><b class="small">Point out a problem</b><div class="row" style="margin-top:6px">${pxIssues(v).map(x=>`<button class="chip" data-a="v_pxiss" data-id="${v.id}" data-v="${x.k}">${esc(x.n)}</button>`).join('')}</div></div>`:''}<div class="row" style="margin-top:8px">${!v.pxLook?`<button class="btn" data-a="v_pxlook" data-id="${v.id}">Look it over</button>`:''}${!px.hpi?`<button class="btn" data-a="v_pxhpi" data-id="${v.id}">History check £20</button>`:''}</div></div>`}
-function cashBar(){return `<div class="cashbar"><span>Cash <b class="${S.cash<0?'dn':''}">${gbp(S.cash)}</b></span><span class="small" style="opacity:.75">Can spend ${gbp(Math.max(0,S.cash+od()))}</span></div>`}
+function cashBar(){return `<div class="cashbar"><span>${S.cash<0?'Overdraft':'Cash'} <b class="${S.cash<0?'dn':''}">${S.cash<0?gbp(-S.cash):gbp(S.cash)}</b></span><span class="small" style="opacity:.75">Can spend ${gbp(Math.max(0,S.cash+od()))}</span></div>`}
 function costBox(c,off){const all=costOf(c);const p=c.costs.find(x=>x.l==='Purchase'||x.l==='Part-exchange allowance'||x.l.startsWith('Bought'));const paid=p?p.a:all;const extra=all-paid;const pr=off!=null?off-all:null;
  return `<div class="cbox" data-all="${all}"><div><small>You paid</small><b>${gbp(paid)}</b></div><div><small>All-in cost</small><b>${gbp(all)}</b>${extra>0?`<i>+${gbp(extra)} prep & fees</i>`:''}</div>${pr!=null?`<div><small>Profit at ${gbp(off)}</small><b class="${pr>=0?'up':'dn'}">${pr>=0?'':'−'}${gbp(Math.abs(pr))}</b></div>`:`<div><small>Asking</small><b>${gbp(c.ask)}</b></div>`}</div>${off!=null?`<div class="small" id="cbctr" data-all="${all}" style="margin:-4px 0 8px"></div>`:''}`}
 function cbCtr(){const e=document.getElementById('cbctr'),i=document.getElementById('ctr');if(!e||!i)return;const v=+String(i.value).replace(/[^0-9.]/g,'');const p=v-(+e.dataset.all);e.innerHTML=v?`At your counter of ${gbp(v)}: <b class="${p>=0?'up':'dn'}">${p>=0?'':'−'}${gbp(Math.abs(p))}</b> profit`:''}
@@ -3656,9 +3685,10 @@ const A={
  ndis:k=>{if(k==='rep'){for(const l of S.priv)l.unread=false}else{S.nDis=(S.nDis||[]).concat(k.split(',')).slice(-200)}render()},
  attnav:id=>{const[a,b]=id.split(':');S.ui.tab=a;if(a==='buy')S.ui.buy=b;if(a==='show')S.ui.src=b;render();scrollTo(0,0)},
  attgo:id=>{if(S.ui.tab!=='home'){S.ui.tab='home';render()}let e=document.getElementById(id);if(e&&getComputedStyle(e).display==='contents')e=e.firstElementChild;if(e){e.scrollIntoView({behavior:'smooth',block:'center'});e.classList.add('attc');setTimeout(()=>e.classList.remove('attc'),1600)}},
- car:id=>openCar(+id),prv:id=>openPriv(+id),trd:id=>openTrade(+id),onl:id=>openOnline(+id),auc:id=>openAuc(+id),
+ car:id=>openCar(+id),prv:id=>openPriv(+id),trd:id=>openTrade(+id),onl:id=>openOnline(+id),o_live:id=>openOnlLive(+id),o_lbid:id=>{const l=S.online.find(x=>x.id===+id);if(!l||!l._live||l._live.done)return;const st=l._live,nx=st.cur+inc(st.cur);if(!canAfford(nx+fee(nx)+90)){toast('Not enough money for that bid.');return}st.cur=nx;st.lead='me';l.my=Math.max(l.my||0,nx);st.feed.push('You: '+gbp(nx));st.end=Math.max(st.end,Date.now()+7000)},o_lleave:id=>{if(OLT){clearInterval(OLT);OLT=null}const l=S.online.find(x=>x.id===+id);if(l&&l._live){if(l._live.lead==='me')l.my=Math.max(l.my||0,l._live.cur);delete l._live}closeSheet();render()},auc:id=>openAuc(+id),
  vis:id=>openVis(+id),
  lot:(a,l)=>startLot(+a,+l),mybid:()=>myBid(),aucback:id=>{leaveLot(true);if(+id<0){closeSheet();render()}else{openAuc(+id);render()}},
+ s_motserv:id=>{A.s_mot(id);const c=S.stock.find(x=>x.id===+id);if(c&&!c.serviced&&!c.motFail)A.s_serv(id)},
  s_prov:id=>{const c=S.stock.find(x=>x.id===+id);if(!c||!c.prov||c.prov.chk)return;const k=provCost(c);if(S.cash<k){toast('Not enough cash.');return}S.cash-=k;S.week.out+=k;c.costs.push({l:'Provenance check',a:k});c.prov.chk=true;if(c.prov.fake){toast(`The expert's verdict: the “${c.prov.n}” story doesn't stand up. The paperwork is forged, so the premium's gone.`);log(`Provenance check on the ${full(c)}: the famous history is fake.`)}else{toast(`Verified! The ${full(c)} really is: ${c.prov.n}. Customers will pay the full premium.`);log(`Provenance verified on the ${full(c)}: ${c.prov.n}.`)}if(c.st==='stock'&&c.ask)c.ask=charm(retail(c)*priceM());after()},
  s_hpi:id=>{const c=S.stock.find(x=>x.id===+id);hpiCheck(c);if(c.fin>0&&!c.finFlag){c.finFlag=true;S.dec.push({id:nid(),t:'fin',car:c.id,amt:c.fin})}after()},
  s_valet:id=>{const c=S.stock.find(x=>x.id===+id);if(valetCost(c))addCost(c,'Valet',valetCost(c));c.valeted=true;c.cond.i=Math.min(5,c.cond.i+(S.staff.valeter&&S.staff.valeter.trait==='Perfectionist'?2:1));toast('Valeted. It looks a different car.');after()},
