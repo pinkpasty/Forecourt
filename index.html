@@ -140,6 +140,11 @@ input.num{text-align:center;font-weight:700;font-size:18px}
 .rcp .rtop{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;background:#1a1d22;color:#fff;border-radius:12px;padding:12px 6px;text-align:center;margin-bottom:10px}.rcp .rtop b{display:block;font:800 19px Barlow,sans-serif}.rcp .rtop small{font-size:12px;color:#aab}.rcp .rtop .up{color:#5ad17f}.rcp .rtop .dn{color:#ff7a6e}
 .rcp .card{margin-bottom:10px}.rcp .rl{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-top:1px solid var(--line);font-size:15px}.rcp .rl:first-of-type{border-top:0}.rcp .rl small{display:block;font-size:12.5px;color:var(--mute)}.rcp .rl>span:last-child{text-align:right;white-space:nowrap}
 .rcp .rw{padding:7px 0;border-top:1px solid var(--line);font-size:14.5px}.rcp .rw:first-of-type{border-top:0}.rcp .rw div{color:var(--mute);font-size:14px;margin-top:2px}
+.gonepic.stp{color:#f5c518;border-color:#f5c518;transform:rotate(2deg)}
+.stline{background:#fff7d6;border-left:4px solid #f5c518;border-radius:8px;padding:10px 12px;font:600 16px/1.35 Barlow,sans-serif;color:#1a1d22;margin-bottom:6px}
+.stpick{display:grid;gap:8px}.stc{display:flex;align-items:center;gap:10px;text-align:left;background:var(--card,#fff);border:2px solid var(--line);border-radius:12px;padding:6px 10px 6px 6px;font:inherit;color:inherit}.stc.on{border-color:#f5c518;background:#fffbe8}
+.stc span{flex:1;min-width:0}.stc b{display:block;font:700 16px/1.15 'Barlow Condensed',Barlow,sans-serif}.stc small{display:block;font-size:12.5px;color:var(--mute);margin-top:2px}.stc i{font-style:normal;width:26px;height:26px;border-radius:50%;border:2px solid var(--line);display:flex;align-items:center;justify-content:center;font-weight:800;flex:none}.stc.on i{background:#f5c518;border-color:#f5c518;color:#1a1d22}
+.stc .pic{flex:none}.stc .pstrip b{display:none}.stc .pstrip{min-height:10px;padding:2px}.stc .pstrip .ball{width:8px;height:8px}
 </style>
 </head>
 <body>
@@ -490,7 +495,7 @@ details.more .feed{background:#f1f2f3}details.more .feed div{color:#333}details.
 <nav id="nav"></nav>
 
 <script>
-const BUILD='20261220-1610';
+const BUILD='20261220-1655';
 try{document.fonts&&document.fonts.load('100px CWPlate').then(f=>{if(f&&f.length)document.documentElement.classList.add('cwok')}).catch(()=>{})}catch(e){}
 (function(){if(location.protocol!=='https:')return;let busy=0;const chk=()=>{if(busy)return;busy=1;fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{busy=0;const m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD){try{save()}catch(e){}location.replace(location.pathname+'?v='+m[1])}}).catch(()=>{busy=0})};addEventListener('load',()=>setTimeout(chk,1500));document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();
 
@@ -2064,8 +2069,9 @@ function genVisitors(){prepTick();
  const n=Math.min(10,poisson(base*mult));
  for(let i=0;i<n;i++)newVisitor(fs);
  promoVisitors(fs);
+ if(fs.filter(c=>c.ask).length>=2&&chance(.3+Math.min(.25,S.prem*.08)))S.vis.push(genStory());
  const due=S.refs.filter(r=>r.day<=S.day);S.refs=S.refs.filter(r=>r.day>S.day);for(const r of due)newVisitor(fs,{ref:r.from});
- for(const cl of S.clients)if(cl.happy&&!cl.back&&S.day-cl.day>=150&&chance(.006)){cl.back=true;newVisitor(fs,{client:cl});break}
+ for(const cl of S.clients)if(cl.happy&&!cl.back&&S.day-cl.day>=60&&chance(.02)){cl.back=true;newVisitor(fs,{client:cl});break}
  if(S.deliv)for(let k=poisson(.5+S.prem*.3);k>0;k--)newVisitor(fs,{remote:true});
 }
 function promoVisitors(fs){
@@ -2092,6 +2098,7 @@ let AUTO=false;
 function autoServe(){
  const sp=S.staff.sales;if(!sp)return null;let sold=0,walked=0,profit=0,left=0;
  for(const v of S.vis){if(v.done)continue;const c=S.stock.find(x=>x.id===v.car&&(x.st==='stock'||(x.st==='reserved'&&v.collect)));
+  if(v.stage==='story'){left++;continue}
   if(!c){v.done=true;v.stage='gone';continue}
   if(v.collect){v.stage='warr';const r0=S.st.profit;vW(v,0);profit+=S.st.profit-r0;sold++;continue}
    if(c.mine||(S.autoServe.cap&&c.ask>S.autoServe.cap)){left++;continue}
@@ -2155,7 +2162,7 @@ const reqFor=c=>S.src.find(q=>q.st==='active'&&matches(c,q));
 /* ---------- day cycle ---------- */
 
 /* ---------- end-of-day recap ---------- */
-function whyNo(v){const c=S.stock.find(x=>x.id===v.car)||{};const t=v.chat.map(x=>x[1]).join(' | ');const cn=v.carN||(c.md?nm(c):'the car');
+function whyNo(v){if(v.whyNo)return v.whyNo;if(v.story&&!v.story.done&&!v.done)return `Wanted help finding a car but nobody showed them anything.`;const c=S.stock.find(x=>x.id===v.car)||{};const t=v.chat.map(x=>x[1]).join(' | ');const cn=v.carN||(c.md?nm(c):'the car');
  if(!v.done)return 'Left without being seen. Nobody served them.';
  if(/Classic tyre-kicker/.test(t))return 'Tyre-kicker. Never really meant to buy.';
  if(/has gone/.test(t))return 'The car they came for had already sold.';
@@ -3063,7 +3070,7 @@ function vShow(){
  if(t==='vis'){
   const vs=S.vis.filter(v=>!v.done);
   const sp=S.staff.sales;
-  body=(sp?`<div class="card" style="margin-bottom:12px"><div class="row"><b style="flex:1">${esc(sp.name)} can serve customers for you</b></div><p class="small mute" style="margin:4px 0 8px">They’ll go no lower than this below the asking price, and always tell buyers about known faults.</p><div class="chips sm">${[3,5,8,10].map(p=>`<button class="chip ${S.autoServe.floor===p?'on':''}" data-a="asfloor" data-id="${p}">${p}% off max</button>`).join('')}</div><div class="small" style="margin-top:10px"><b>Cars they can sell</b></div><div class="chips sm" style="margin-top:4px">${[0,10000,20000,30000,50000].map(p=>`<button class="chip ${(S.autoServe.cap||0)===p?'on':''}" data-a="ascap" data-id="${p}">${p?'Under '+gbp(p):'All cars'}</button>`).join('')}</div><div class="small mute" style="margin-top:4px">To keep a single car for yourself, open it and tap “I’ll sell this one myself”.</div><div class="row" style="margin-top:8px">${vs.length?`<button class="btn y" data-a="asnow">Let ${esc(sp.name.split(' ')[0])} serve everyone now</button>`:''}<button class="btn ${S.autoServe.on?'r':''}" data-a="astog">${S.autoServe.on?'Stop serving at closing time':'Serve anyone left at closing time'}</button></div></div>`:'')+(vs.length?`<div class="grid">${vs.map(v=>{let c=S.stock.find(x=>x.id===v.car);if(c&&c.st==='sold'&&!v.collect)c=null;return `<button class="card lc" data-a="vis" data-id="${v.id}">${c?carPic(c,120):'<span class="gonepic">CAR<br>SOLD</span>'}<div><div class="t">${v.name}${v.loyal?' <span class="tag y">Returning customer</span>':''}${v.refBy?` <span class="tag">Recommended by ${v.refBy.split(' ')[0]}</span>`:''}${v.remote?` <span class="tag">Remote buyer · delivery ${gbp(v.dlv)}</span>`:''}${v.social?' <span class="tag">Saw it on social media</span>':''}${v.ret?' <span class="tag y">Came back</span>':''}${v.collect?' <span class="tag y">Collecting</span>':''}${v.px?' <span class="tag">Has a part-exchange</span>':''}</div><div class="m">${v.collect?`Back to collect the ${c?nm(c):'car'}`:c?`Looking at the ${nm(c)} (${gbp(c.ask)})`:'<b class="dn">Car sold</b>. The one they came for has gone, but you could show them something else.'}</div><div class="small" style="margin-top:4px">${v.collect?'Deposit paid. Ready to complete.':vHint(v)}</div></div></button>`}).join('')}</div>`:`<div class="empty">Nobody on the forecourt right now. More stock, photos and advertising bring more people in. Saturdays are busiest.</div>`);
+  body=(sp?`<div class="card" style="margin-bottom:12px"><div class="row"><b style="flex:1">${esc(sp.name)} can serve customers for you</b></div><p class="small mute" style="margin:4px 0 8px">They’ll go no lower than this below the asking price, and always tell buyers about known faults.</p><div class="chips sm">${[3,5,8,10].map(p=>`<button class="chip ${S.autoServe.floor===p?'on':''}" data-a="asfloor" data-id="${p}">${p}% off max</button>`).join('')}</div><div class="small" style="margin-top:10px"><b>Cars they can sell</b></div><div class="chips sm" style="margin-top:4px">${[0,10000,20000,30000,50000].map(p=>`<button class="chip ${(S.autoServe.cap||0)===p?'on':''}" data-a="ascap" data-id="${p}">${p?'Under '+gbp(p):'All cars'}</button>`).join('')}</div><div class="small mute" style="margin-top:4px">To keep a single car for yourself, open it and tap “I’ll sell this one myself”.</div><div class="row" style="margin-top:8px">${vs.length?`<button class="btn y" data-a="asnow">Let ${esc(sp.name.split(' ')[0])} serve everyone now</button>`:''}<button class="btn ${S.autoServe.on?'r':''}" data-a="astog">${S.autoServe.on?'Stop serving at closing time':'Serve anyone left at closing time'}</button></div></div>`:'')+(vs.length?`<div class="grid">${vs.map(v=>{let c=S.stock.find(x=>x.id===v.car);if(c&&c.st==='sold'&&!v.collect)c=null;return `<button class="card lc" data-a="vis" data-id="${v.id}">${c?carPic(c,120):v.story?'<span class="gonepic stp">NEEDS<br>A CAR</span>':'<span class="gonepic">CAR<br>SOLD</span>'}<div><div class="t">${v.name}${v.story&&!c?' <span class="tag y">Looking for help</span>':''}${v.loyal?' <span class="tag y">Returning customer</span>':''}${v.refBy?` <span class="tag">Recommended by ${v.refBy.split(' ')[0]}</span>`:''}${v.remote?` <span class="tag">Remote buyer · delivery ${gbp(v.dlv)}</span>`:''}${v.social?' <span class="tag">Saw it on social media</span>':''}${v.ret?' <span class="tag y">Came back</span>':''}${v.collect?' <span class="tag y">Collecting</span>':''}${v.px?' <span class="tag">Has a part-exchange</span>':''}</div><div class="m">${v.collect?`Back to collect the ${c?nm(c):'car'}`:c?`Looking at the ${nm(c)} (${gbp(c.ask)})`:'<b class="dn">Car sold</b>. The one they came for has gone, but you could show them something else.'}</div><div class="small" style="margin-top:4px">${v.collect?'Deposit paid. Ready to complete.':vHint(v)}</div></div></button>`}).join('')}</div>`:`<div class="empty">Nobody on the forecourt right now. More stock, photos and advertising bring more people in. Saturdays are busiest.</div>`);
   const seen=S.vis.filter(v=>v.done);if(seen.length)body+=`<p class="small mute">Already seen today: ${seen.map(v=>v.name).join(', ')}.</p>`;
  }else{
   const qs=S.src.filter(q=>q.st==='offer'||q.st==='active');
@@ -3522,7 +3529,61 @@ function costBox(c,off){const all=costOf(c);const p=c.costs.find(x=>x.l==='Purch
  return `<div class="cbox" data-all="${all}"><div><small>You paid</small><b>${gbp(paid)}</b></div><div><small>All-in cost</small><b>${gbp(all)}</b>${extra>0?`<i>+${gbp(extra)} prep & fees</i>`:''}</div>${pr!=null?`<div><small>Profit at ${gbp(off)}</small><b class="${pr>=0?'up':'dn'}">${pr>=0?'':'−'}${gbp(Math.abs(pr))}</b></div>`:`<div><small>Asking</small><b>${gbp(c.ask)}</b></div>`}</div>${off!=null?`<div class="small" id="cbctr" data-all="${all}" style="margin:-4px 0 8px"></div>`:''}`}
 function cbCtr(){const e=document.getElementById('cbctr'),i=document.getElementById('ctr');if(!e||!i)return;const v=+String(i.value).replace(/[^0-9.]/g,'');const p=v-(+e.dataset.all);e.innerHTML=v?`At your counter of ${gbp(v)}: <b class="${p>=0?'up':'dn'}">${p>=0?'':'−'}${gbp(Math.abs(p))}</b> profit`:''}
 document.addEventListener('input',e=>{if(e.target&&e.target.id==='ctr')cbCtr()});
-function openVis(id){SH=()=>{const v=S.vis.find(x=>x.id===id);if(!v){closeSheet();return}const c=S.stock.find(x=>x.id===v.car&&(x.st==='stock'||v.collect||v.stage==='px'||v.stage==='fin'||v.stage==='warr'));
+
+/* ---------- customer stories ---------- */
+const CSTORY=[
+{k:'newdriver',who:['a mum and her daughter','a dad and his son','a nervous new driver and her mum'],line:['My {kid} has just passed {their} driving test. We need something small, cheap to insure and reliable. Under {b}, really.','First car for my {kid}. Small, safe, cheap insurance. We’ve got {b} and not a penny more.'],b:[2500,5000],seg:['city','supermini'],ins:true,mot:true,svc:true},
+{k:'family',who:['a young couple with a toddler','a pregnant woman and her husband'],line:['Baby number two is on the way and the boot’s full already. Five doors, decent boot, Isofix. Up to {b}.','We need something the pushchair actually fits in. About {b}.'],b:[5000,12000],seg:['family','suv','exec'],svc:true},
+{k:'commuter',who:['a sales rep in a suit','a nurse on long shifts'],line:['I do 80 motorway miles a day. Comfortable and economical, ideally a diesel or a hybrid. Budget {b}.','My commute is killing my current car. Something frugal under {b}.'],b:[4000,11000],fuel:['D','H'],svc:true},
+{k:'retiree',who:['a retired couple','a recently retired teacher'],line:['Just retired. Something comfy and automatic, nothing flashy. Around {b}.','My knee can’t take a clutch any more. A nice automatic, about {b}.'],b:[5000,14000],gear:'Automatic',mot:true},
+{k:'ulez',who:['a cabbie from London','a delivery driver'],line:['My old car isn’t ULEZ compliant and the daily charge is killing me. Something compliant under {b}.','I need to get into the Clean Air Zone without paying every day. Under {b}.'],b:[3000,9000],ulez:true},
+{k:'treat',who:['a fifty-something empty-nester','a man who just got a big bonus'],line:['Kids have left home. Time for something fun with a bit of spec. Up to {b}.','I’ve earned it. Something quick that makes me smile, with all the toys. {b} tops.'],b:[8000,25000],seg:['sports','perf','exec'],spec:true},
+{k:'trade',who:['a plumber in work gear','a self-employed electrician'],line:['I need something that just works. I’m on the road all day. Under {b}, cash.','Reliable runabout for work. No faults, no faff. {b} cash.'],b:[2500,7000],mot:true,faults:true},
+{k:'dogs',who:['a couple with two muddy Labradors','a dog walker'],line:['We’ve got two big dogs. Estate or SUV, big boot, under {b}.','The dogs need room. Big boot, wipe-clean if possible. About {b}.'],b:[4000,12000],seg:['family','suv']},
+{k:'eco',who:['a young professional','a teacher who cycles to work'],line:['I want to go electric or at least hybrid. What have you got under {b}?','Petrol and diesel are out for me. Hybrid or EV, up to {b}.'],b:[7000,20000],fuel:['E','H']}];
+const ulezOk=c=>c.fuel==='E'||c.fuel==='H'||(c.fuel==='P'&&c.year>=2006)||(c.fuel==='D'&&c.year>=2016);
+function genStory(){const T=pick(CSTORY);const mult=1+S.prem*.5;const b=niceBudget(ri(T.b[0],T.b[1])*mult);const kid=pick(['daughter','son']);
+ const v={id:nid(),name:person(),p:pick(['friendly','cautious','friendly','haggler','impulsive']),budget:b,seg:(T.seg||['family'])[0],mood:rnd(.98,1.05),stretch:rnd(1,1.05),pat:4+(S.up.coffee?1:0),stage:'story',chat:[],pen:0,disc:true,done:false,story:{k:T.k,who:pick(T.who),line:pick(T.line).replace('{b}',gbp(b)).replace('{kid}',kid).replace('{their}',kid==='son'?'his':'her'),sel:[],shown:[],round:0}};
+ v.wantFin=chance(.3);return v}
+const STQ=[[c=>'How many owners has it had?',c=>`${c.owners} owner${c.owners>1?'s':''} from new.`],[c=>'Is there any service history?',c=>c.svc==='Full'?'Full service history, all stamped.':c.svc==='Partial'?'Some history, a few gaps.':'No history with it, I’m afraid.'],
+ [c=>'How long’s left on the MOT?',c=>c.motM==null?'It’s too new to need one yet.':c.motM===0?'It’s due now, honestly.':`${c.motM} months.`],[c=>'Does it come with two keys?',c=>c.keys>1?'Yes, both keys.':'Just the one key.'],[c=>'What’s it like on fuel?',c=>c.fuel==='E'?'No fuel at all, it’s electric.':c.fuel==='H'?'Very good, it’s a hybrid.':c.fuel==='D'?'Great on a run, it’s a diesel.':'Not bad for a petrol.'],[c=>'Has it been in any accidents?',c=>c.cat&&c.catKnown?`It’s a Category ${c.cat}, repaired properly.`:'Not that we know of.']];
+function storyEval(v,c){const T=CSTORY.find(t=>t.k===v.story.k)||{};const out={c,ok:false,score:0};const iq=pick(STQ);out.q=iq[0](c);out.a=iq[1](c);
+ const fails=(c.mot||[]).filter(e=>!e.pass);const ks=known(c);const ap=c.ask||retail(c);
+ const no=t=>{out.r=t;return out};
+ if(ap>v.budget*1.12)return no(`It’s lovely, but ${gbp(ap)} is way over what we’ve got.`);
+ if(T.seg&&!T.seg.includes(c.seg))return no({newdriver:'It’s too big for a first car. They’d never park it.',family:'The boot’s nowhere near big enough for a pushchair.',dogs:'The dogs would never fit in there.',treat:'It’s a bit sensible. I wanted something fun.'}[T.k]||'Not really the kind of car we’re after.');
+ if(T.fuel&&!T.fuel.includes(c.fuel))return no(`It’s a ${FUELN[c.fuel].toLowerCase()}. I really wanted ${T.fuel.map(f=>FUELN[f].toLowerCase()).join(' or ')}.`);
+ if(T.gear&&c.gear!==T.gear)return no('It’s a manual. I did say automatic.');
+ if(T.ulez&&!ulezOk(c))return no(`A ${c.year} ${FUELN[c.fuel].toLowerCase()} isn’t ULEZ compliant. That’s the whole reason I’m here!`);
+ if(T.ins&&(c.tier>=2||c.seg==='perf'||c.seg==='sports'))return no('We got an insurance quote for one of these on the way here. It was silly money for a new driver.');
+ if(T.mot&&fails.length&&(fails.length>=2||c.mot[0]===fails[0]))return no(`I looked up the MOT history on my phone. It failed in ${fails[0].y} for ${fails[0].notes[0].replace('FAIL: ','').toLowerCase()}${fails.length>1?`, and again in ${fails[1].y}`:''}. Not for us.`);
+ if((T.faults||T.mot)&&ks.length)return no(`You said it needs ${ks[0].n.toLowerCase()}. I don’t want to be fixing things.`);
+ if(T.svc&&c.svc==='None')return no('No service history at all? That really worries me.');
+ if(T.k!=='commuter'&&c.miles>130000)return no(`${mi(c.miles)}? That’s a lot of miles for us.`);
+ if(T.spec&&(c.opts||[]).length<2)return no('It’s a bit basic for the money. I wanted the toys.');
+ out.ok=true;const avg=(c.cond.b+c.cond.i+c.cond.m)/3;
+ out.score=avg+(c.svc==='Full'?1:0)+(c.opts||[]).length*.3-Math.abs(ap/v.budget-.85)*4+(c.valeted?.5:0)+R()*.8;
+ out.r=pick(['Ooh, I like this one.','This is more like it.','Now that’s nice.','I could see us in this.','This ticks a lot of boxes.']);return out}
+function storyShow(v){const st=v.story;const cars=st.sel.map(id=>S.stock.find(c=>c.id===id)).filter(Boolean);if(!cars.length)return;
+ st.sel=[];const ev=cars.map(c=>storyEval(v,c));st.shown.push(...cars.map(c=>c.id));
+ for(const e of ev){v.chat.push(['me',`This is the ${nm(e.c)}, ${gbp(e.c.ask)}.`]);v.chat.push(['them',e.q]);v.chat.push(['me',e.a]);v.chat.push(['them',e.r])}
+ const ok=ev.filter(e=>e.ok).sort((a,b)=>b.score-a.score);
+ if(ok.length){const b=ok[0];if(ok.length>1)v.chat.push(['them',`It’s between the ${b.c.md} and the ${ok[1].c.md}… ${pick(['Let’s go with','I think it has to be','My heart says'])} the ${b.c.md}.`]);
+  v.chat.push(['them',`Can we talk about the price on the ${nm(b.c)}?`]);v.car=b.c.id;v.mood*=ok.length>1?1.02:1.04;v.stage='intro';st.done=true;return}
+ st.round++;
+ const more=S.stock.some(c=>c.st==='stock'&&!inWk(c)&&!c.hold&&c.ask&&!st.shown.includes(c.id));
+ if(st.round<2&&more&&v.pat>1){v.pat--;v.chat.push(['them',pick(['Hmm. Have you got anything else?','None of those are quite right. Anything else out the back?','Not quite. What else have you got?'])])}
+ else{v.chat.push(['them',pick(['Thanks for your time, but nothing’s quite right.','I think we’ll keep looking. Thanks anyway.','Not today. Nothing’s really jumped out.'])]);v.chat.push(['sys',`${v.name} left without buying.`]);v.stage='gone';v.done=true;
+  v.whyNo=`Showed them ${st.shown.length} car${st.shown.length>1?'s':''}, none suited. “${ev[0].r}”`}}
+function openStory(v){const st=v.story;const id=v.id;
+ if(!v.chat.length){v.chat.push(['sys',`${v.name}, ${st.who}, ${pick(['wanders in looking around','comes in out of the cold','walks over from the gate','arrives with a list on their phone'])}.`]);v.chat.push(['them',st.line])}
+ const av=S.stock.filter(c=>c.st==='stock'&&!inWk(c)&&!c.hold&&c.ask&&!st.shown.includes(c.id));
+ const act=v.done?`<button class="btn k" data-a="close">Done</button>`:`<div class="small mute" style="text-align:center">Pick up to 3 cars to show them (${st.sel.length}/3)</div>
+ <div class="stpick">${av.length?av.map(c=>`<button class="stc ${st.sel.includes(c.id)?'on':''}" data-a="st_sel" data-id="${id}" data-v="${c.id}">${carPic(c,90)}<span><b>${esc(nm(c))}</b><small>${gbp(c.ask)} · ${c.miles>=10000?Math.round(c.miles/1000)+'k':c.miles} mi · ${c.fuel==='E'?'EV':FUELN[c.fuel]} · ${c.gear==='Automatic'?'Auto':'Manual'}</small></span><i>${st.sel.includes(c.id)?'✓':''}</i></button>`).join(''):'<p class="mute" style="text-align:center">Nothing else on sale to show them.</p>'}</div>
+ <button class="btn y" data-a="st_show" data-id="${id}" ${st.sel.length?'':'disabled'}>Show them ${st.sel.length||''} car${st.sel.length===1?'':'s'}</button><button class="btn r" data-a="v_bye" data-id="${id}">I’ve nothing for you today</button>`;
+ openSheet(v.name,`<div class="stline">“${esc(st.line)}”</div><div class="vprof"><b>${PERS[v.p].n}</b> · ${esc(st.who)} · budget ${gbp(v.budget)}</div><div class="pm vis"><div class="chat">${v.chat.map(([w,t])=>`<div class="say ${w==='me'?'me':w==='sys'?'sys':''}">${t}</div>`).join('')}</div></div><div class="vact">${act}</div>`);
+ const sb=$('#sheet');sb.scrollTop=sb.scrollHeight}
+function openVis(id){SH=()=>{const v=S.vis.find(x=>x.id===id);if(!v){closeSheet();return}if(v.stage==='story'||(v.story&&!v.story.done&&v.done)){openStory(v);return}const c=S.stock.find(x=>x.id===v.car&&(x.st==='stock'||v.collect||v.stage==='px'||v.stage==='fin'||v.stage==='warr'));
  if(!c&&v.stage!=='sold'&&v.stage!=='gone'){v.stage='gone';v.done=true;v.chat.push(['sys','The car they came to see has gone. They leave.'])}
  const P=PERS[v.p];
  if(v.stage==='collect'&&!v.chat.length){v.chat.push(['sys',`${v.name} is back to collect the ${nm(c)} and pay the balance of ${gbp(v.price-v.dep)}.`]);v.chat.push(['them','Here as promised!'])}
@@ -3783,7 +3844,7 @@ const A={
  attnav:id=>{const[a,b]=id.split(':');S.ui.tab=a;if(a==='buy')S.ui.buy=b;if(a==='show')S.ui.src=b;render();scrollTo(0,0)},
  attgo:id=>{if(S.ui.tab!=='home'){S.ui.tab='home';render()}let e=document.getElementById(id);if(e&&getComputedStyle(e).display==='contents')e=e.firstElementChild;if(e){e.scrollIntoView({behavior:'smooth',block:'center'});e.classList.add('attc');setTimeout(()=>e.classList.remove('attc'),1600)}},
  car:id=>openCar(+id),prv:id=>openPriv(+id),trd:id=>openTrade(+id),onl:id=>openOnline(+id),recap:()=>openRecap(),o_live:id=>openOnlLive(+id),o_lbid:id=>{const l=S.online.find(x=>x.id===+id);if(!l||!l._live||l._live.done)return;const st=l._live,nx=st.cur+inc(st.cur);if(!canAfford(nx+fee(nx)+90)){toast('Not enough money for that bid.');return}st.cur=nx;st.lead='me';l.my=Math.max(l.my||0,nx);st.feed.push('You: '+gbp(nx));st.end=Math.max(st.end,Date.now()+7000)},o_lleave:id=>{if(OLT){clearInterval(OLT);OLT=null}const l=S.online.find(x=>x.id===+id);if(l&&l._live){if(l._live.lead==='me')l.my=Math.max(l.my||0,l._live.cur);delete l._live}closeSheet();render()},auc:id=>openAuc(+id),
- vis:id=>openVis(+id),
+ vis:id=>openVis(+id),st_sel:(id,c)=>{const v=S.vis.find(x=>x.id===+id);const st=v.story;c=+c;if(st.sel.includes(c))st.sel=st.sel.filter(x=>x!==c);else if(st.sel.length<3)st.sel.push(c);else toast('Three cars is plenty. Untick one first.');SH()},st_show:id=>{const v=S.vis.find(x=>x.id===+id);storyShow(v);after()},
  lot:(a,l)=>startLot(+a,+l),mybid:()=>myBid(),aucback:id=>{leaveLot(true);if(+id<0){closeSheet();render()}else{openAuc(+id);render()}},
  s_motserv:id=>{A.s_mot(id);const c=S.stock.find(x=>x.id===+id);if(c&&!c.serviced&&!c.motFail)A.s_serv(id)},
  s_prov:id=>{const c=S.stock.find(x=>x.id===+id);if(!c||!c.prov||c.prov.chk)return;const k=provCost(c);if(S.cash<k){toast('Not enough cash.');return}S.cash-=k;S.week.out+=k;c.costs.push({l:'Provenance check',a:k});c.prov.chk=true;if(c.prov.fake){toast(`The expert's verdict: the “${c.prov.n}” story doesn't stand up. The paperwork is forged, so the premium's gone.`);log(`Provenance check on the ${full(c)}: the famous history is fake.`)}else{toast(`Verified! The ${full(c)} really is: ${c.prov.n}. Customers will pay the full premium.`);log(`Provenance verified on the ${full(c)}: ${c.prov.n}.`)}if(c.st==='stock'&&c.ask)c.ask=charm(retail(c)*priceM());after()},
