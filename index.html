@@ -552,7 +552,7 @@ details.more .feed{background:#f1f2f3}details.more .feed div{color:#333}details.
 <nav id="nav"></nav>
 
 <script>
-const BUILD='20261220-2130';
+const BUILD='20261220-2140';
 try{document.fonts&&document.fonts.load('100px CWPlate').then(f=>{if(f&&f.length)document.documentElement.classList.add('cwok')}).catch(()=>{})}catch(e){}
 (function(){if(location.protocol!=='https:')return;let busy=0;const chk=()=>{if(busy)return;busy=1;fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{busy=0;const m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD){try{save()}catch(e){}location.replace(location.pathname+'?v='+m[1])}}).catch(()=>{busy=0})};addEventListener('load',()=>setTimeout(chk,1500));document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();
 
@@ -2131,7 +2131,7 @@ function genVisitors(){prepTick();
  S.vis=[];
  for(const c of S.stock)if(c.st==='reserved'&&c.res&&c.res.day<=S.day){const rs=c.res;
   if(rs.ok)S.vis.push({id:nid(),name:rs.name,p:rs.p,budget:rs.price*1.1,seg:c.seg,mood:1,stretch:1,pat:3,stage:'collect',collect:true,car:c.id,price:rs.price,dep:rs.dep,chat:[],pen:0,disc:true,done:false});
-  else{c.st='stock';delete c.res;S.st.profit+=rs.dep;log(`${rs.name} never came back for the ${nm(c)}. You keep the ${gbp(rs.dep)} deposit and it’s back on sale.`)}}
+  else{c.st='stock';delete c.res;S.st.profit+=rs.dep;log(`${rs.name} never came back for the ${nm(c)}. You keep the ${gbp(rs.dep)} deposit and it’s back on sale.`);pin(`💷 ${rs.name.split(' ')[0]} didn’t collect the ${c.md}: deposit kept, back on sale`)}}
  const back=S.returns.filter(r=>r.day<=S.day);S.returns=S.returns.filter(r=>r.day>S.day);
  for(const r of back){const c=S.stock.find(x=>x.id===r.v.car&&x.st==='stock');if(c){const v=r.v;Object.assign(v,{id:nid(),stage:'intro',ret:true,seen:false,pat:Math.max(2,v.pat),wtp:null,offer:null,chat:[],done:false,pen:0});S.vis.push(v)}}
  const n=Math.min(10,poisson(base*mult));
@@ -2257,6 +2257,7 @@ function openRecap(){const R_=S.recap;if(!R_)return;R_.seen=true;const pf=R_.sol
  <div class="rtop"><div><b>${R_.sold.length}</b><small>sold</small></div><div><b class="${pf>=0?'up':'dn'}">${pf<0?'−':''}${gbp(Math.abs(pf))}</b><small>profit</small></div><div><b>${R_.walked.length}</b><small>said no</small></div><div><b class="${dc>=0?'up':'dn'}">${dc<0?'−':'+'}${gbp(Math.abs(dc))}</b><small>cash in/out</small></div></div>
  ${R_.sold.length?`<div class="card"><b>Sold</b>${R_.sold.map(r=>`<div class="rl"><span>${esc(r.n)}<small>${esc(String(r.cust||'').split(' ').slice(0,2).join(' '))}${r.w?` · ${r.w}-month warranty`:''}</small></span><span>${gbp(r.p)}<small class="${r.pr>=0?'up':'dn'}">${r.pr>=0?'+':'−'}${gbp(Math.abs(r.pr))}</small></span></div>`).join('')}</div>`:''}
  ${R_.bought.length?`<div class="card"><b>Bought</b>${R_.bought.map(b=>`<div class="rl"><span>${esc(b.n)}<small>Bought ${/auction|BidLane/i.test(b.src)?'at '+esc(b.src):'from '+esc(b.src.replace(/^private sale/,'a private seller').replace(/^trade, /,''))}</small></span><span>${gbp(b.p)}</span></div>`).join('')}</div>`:''}
+ ${R_.news&&R_.news.length?`<div class="card" style="border-left:4px solid #f5c518"><b>Overnight & this morning</b><ul class="dbl" style="margin-top:4px">${R_.news.map(t=>`<li>${t}</li>`).join('')}</ul></div>`:''}
  ${R_.gone&&R_.gone.length?`<div class="card" style="border-left:4px solid var(--red)"><b>Gone from your stock</b>${R_.gone.map(g=>`<div class="rw"><b>${esc(g.n)}</b><div>${esc(g.why)}</div></div>`).join('')}</div>`:''}
  ${R_.spent&&R_.spent.length?`<div class="card"><b>Paid out</b>${R_.spent.map(x=>`<div class="rl"><span>${esc(x.l)}<small>${esc(x.n)}</small></span><span class="dn">−${gbp(x.a)}</span></div>`).join('')}</div>`:''}
  ${R_.walked.length?`<div class="card"><b>Why they said no</b>${R_.walked.map(w=>`<div class="rw"><b>${esc(w.n)}</b>${w.car?` <span class="mute">· ${esc(w.car)}</span>`:''}<div>${esc(w.why)}</div></div>`).join('')}</div>`:''}
@@ -2320,6 +2321,7 @@ function endDay(){if(S.day>0&&S.day%30===0&&(!S.lastBackup||Date.now()-S.lastBac
  S.evt=null;randomEvent();
  genVisitors();
  checkGoals();
+ if(S.recap){S.recap.news=S.log.filter(l=>l.d===S.day).map(l=>l.t).slice(0,10)}
  if(S.recap&&S._pre){const og=S._pre.filter(x=>!S.stock.some(c=>c.id===x.id)&&!S.sold.some(r=>r.car&&r.car.id===x.id)&&!(S.coll||[]).some(c=>c.id===x.id)&&!(S.life&&S.life.car&&S.life.car.id===x.id)).map(x=>{const lg=S.log.find(l=>l.d>=S.day-1&&(l.t.includes(x.f)||l.t.includes(x.n)));return {n:x.n+' (overnight)',why:lg?lg.t:'No reason was recorded. Please screenshot this and tell me.'}});S.recap.gone=(S.recap.gone||[]).concat(og)}
  S.tdCash=S.cash;S.tdStock=S.stock.map(c=>({id:c.id,n:nm(c),f:full(c)}));
  STAT=null;CEL=null;render();var RCPNOW=S.recap&&!S.recap.seen&&S.recapAuto!==false&&!$('#sheet').classList.contains('on');if(RCPNOW)openRecap();
@@ -2427,7 +2429,8 @@ function weekly(){
   else S.dec.push({id:nid(),t:'bank',n:S.strikes})}
  else S.strikes=0;
 }
-function ev(t){log(t);S.evt=t}
+function ev(t){log(t);S.evt=t;pin((/thie|stole|seiz|reposs|vandal|flood|fire|crash|damage/i.test(t)?'⚠️ ':'📣 ')+t)}
+function pin(t){(S.pins=S.pins||[]).unshift({id:nid(),t:String(t)});S.pins=S.pins.slice(0,6)}
 function randomEvent(){
  if(!chance(.07))return;
  const fs=S.stock.filter(c=>c.st==='stock'&&!inWk(c));const r=R();
@@ -3354,7 +3357,7 @@ function privApply(l,p,out,late){const T=sellT(l),first=l.seller.split(' ')[0];
  else{l.msgs.push(['them',pSay(l,'no')]);if(late)log(`${first} turned down your offer on the ${nm(l.car)}.`);else toast(`${first}: “${l.msgs[l.msgs.length-1][1]}”`)}
  return false}
 function attBar(){const dis=new Set(S.nDis||[]);const it=[];const P=(cls,act,id,lab,n,keys)=>it.push(`<span class="pl ${cls}"><button data-a="${act}" data-id="${id}">${lab}${n!=null?` <i>${n}</i>`:''}</button>${keys?`<button class="x" data-a="ndis" data-id="${keys}" aria-label="Clear">×</button>`:''}</span>`);
- for(const p of (S.pins||[]).filter(p=>!dis.has('pin:'+p.id)).slice(0,3))P('g','ndis','pin:'+p.id,esc(p.t.length>46?p.t.slice(0,44)+'…':p.t),null,'pin:'+p.id);
+ for(const p of (S.pins||[]).filter(p=>!dis.has('pin:'+p.id)).slice(0,4))P(/^⚠️/.test(p.t)?'r':/^💷/.test(p.t)?'':'g','ndis','pin:'+p.id,esc(p.t.length>52?p.t.slice(0,50)+'…':p.t),null,'pin:'+p.id);
  if(S.recap&&!dis.has('rcp:'+S.recap.day))P('','recap',0,'📋 Day recap',null,'rcp:'+S.recap.day);
  const dc=S.dec.length;if(dc)P('r','attgo','att-dec','⚠️ Decision'+(dc>1?'s':''),dc,null);
  const un=S.priv.filter(l=>l.unread&&!l.gone);if(un.length)P('','attgo','att-rep','📩 Seller replies',un.length,'rep');
