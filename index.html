@@ -172,6 +172,12 @@ ul.feed.dbk{list-style:none;margin:8px 0 0;padding:0!important;background:none!i
 .bay.e .bn{top:50%!important;bottom:auto!important;transform:translate(-50%,-50%)!important}
 .gsr{position:sticky;top:calc(var(--hdh,0px) + 4px);z-index:6;background:var(--bg);padding:8px 0 4px;margin-top:8px}.gsr input{width:100%;box-sizing:border-box;font:inherit;font-size:16px;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--card,#fff)}.gsr .chips{margin:8px 0 2px}
 @keyframes tup{from{opacity:0;transform:translate(-50%,10px)}to{opacity:1;transform:translateX(-50%)}}
+.ledger{background:#fbf6e9;border:1px solid #e3d5b4;border-radius:12px;padding:4px 12px 10px;margin-top:8px;box-shadow:inset 0 1px 0 #fff;color:#2b2620}
+.ledger .lhd{display:flex;justify-content:space-between;font:700 12px Barlow,sans-serif;letter-spacing:.04em;text-transform:uppercase;color:#8a7a57;padding:8px 0 6px;border-bottom:2px solid #e3d5b4;margin-bottom:4px}
+.lsay{display:grid;grid-template-columns:62px 1fr;gap:8px;padding:7px 0;border-bottom:1px dashed #e8dcc0;font-size:15px;line-height:1.4}
+.lsay b{font:800 12px Barlow,sans-serif;text-transform:uppercase;letter-spacing:.03em;color:#7a5c1c;padding-top:2px}
+.lsay.me b{color:#1a1d22}.lsay.me span{background:#fff1bf;border-radius:6px;padding:2px 6px;margin:-2px -6px}
+.lnote{font-style:italic;font-size:14px;color:#6c6250;text-align:center;padding:8px 6px;margin:4px -12px;background:repeating-linear-gradient(90deg,transparent 0 6px,rgba(0,0,0,.025) 6px 12px),#f3ead4;border-top:1px solid #e3d5b4;border-bottom:1px solid #e3d5b4}
 </style>
 </head>
 <body>
@@ -522,7 +528,7 @@ details.more .feed{background:#f1f2f3}details.more .feed div{color:#333}details.
 <nav id="nav"></nav>
 
 <script>
-const BUILD='20261220-1850';
+const BUILD='20261220-1900';
 try{document.fonts&&document.fonts.load('100px CWPlate').then(f=>{if(f&&f.length)document.documentElement.classList.add('cwok')}).catch(()=>{})}catch(e){}
 (function(){if(location.protocol!=='https:')return;let busy=0;const chk=()=>{if(busy)return;busy=1;fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{busy=0;const m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD){try{save()}catch(e){}location.replace(location.pathname+'?v='+m[1])}}).catch(()=>{busy=0})};addEventListener('load',()=>setTimeout(chk,1500));document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();
 
@@ -3626,8 +3632,11 @@ function openStory(v){const st=v.story;const id=v.id;
  const act=v.done?`<button class="btn k" data-a="close">Done</button>`:`<div class="small mute" style="text-align:center">Pick up to 3 cars to show them (${st.sel.length}/3)</div>
  <div class="stpick">${av.length?av.map(c=>`<button class="stc ${st.sel.includes(c.id)?'on':''}" data-a="st_sel" data-id="${id}" data-v="${c.id}">${carPic(c,90)}<span><b>${esc(nm(c))}</b><small>${gbp(c.ask)} · ${c.miles>=10000?Math.round(c.miles/1000)+'k':c.miles} mi · ${c.fuel==='E'?'EV':FUELN[c.fuel]} · ${c.gear==='Automatic'?'Auto':'Manual'}</small></span><i>${st.sel.includes(c.id)?'✓':''}</i></button>`).join(''):'<p class="mute" style="text-align:center">Nothing else on sale to show them.</p>'}</div>
  <button class="btn y" data-a="st_show" data-id="${id}" ${st.sel.length?'':'disabled'}>Show them ${st.sel.length||''} car${st.sel.length===1?'':'s'}</button><button class="btn r" data-a="v_bye" data-id="${id}">I’ve nothing for you today</button>`;
- openSheet(v.name,`<div class="stline">“${esc(st.line)}”</div><div class="vprof"><b>${PERS[v.p].n}</b> · ${esc(st.who)} · budget ${gbp(v.budget)}</div><div class="pm vis"><div class="chat">${v.chat.map(([w,t])=>`<div class="say ${w==='me'?'me':w==='sys'?'sys':''}">${t}</div>`).join('')}</div></div><div class="vact">${act}</div>`);
+ openSheet(v.name,`<div class="stline">“${esc(st.line)}”</div><div class="vprof"><b>${PERS[v.p].n}</b> · ${esc(st.who)} · budget ${gbp(v.budget)}</div>${vTrans(v)}<div class="vact">${act}</div>`);
  const sb=$('#sheet');sb.scrollTop=sb.scrollHeight}
+function vTrans(v){if(v.remote)return `<div class="pm vis"><div class="small mute" style="text-align:center;margin-bottom:6px">📱 Online enquiry · they’re buying remotely</div><div class="chat">${v.chat.map(([w,t])=>`<div class="say ${w==='me'?'me':w==='sys'?'sys':''}">${t}</div>`).join('')}</div></div>`;
+ const fn=esc(String(v.name).split(' ')[0]);const wx=S.wx?`${S.wx.t} ${S.wx.temp}°`:'';const bay=(()=>{const i=S.stock.findIndex(c=>c.id===v.car);return i>=0?`Bay ${i+1}`:'Forecourt'})();
+ return `<div class="ledger"><div class="lhd"><span>🅿️ ${bay} · ${v.story?'Walk-in with a story':v.loyal||v.ret?'Returning customer':v.refBy?'Recommended':'Walk-in'}</span><span>${wx}</span></div>${v.chat.map(([w,t])=>w==='sys'?`<div class="lnote">${t}</div>`:`<div class="lsay${w==='me'?' me':''}"><b>${w==='me'?'You':fn}</b><span>${t}</span></div>`).join('')}</div>`}
 function openVis(id){SH=()=>{const v=S.vis.find(x=>x.id===id);if(!v){closeSheet();return}v.seen=true;if(v.stage==='story'||(v.story&&!v.story.done&&v.done)){openStory(v);return}const c=S.stock.find(x=>x.id===v.car&&(x.st==='stock'||v.collect||v.stage==='px'||v.stage==='fin'||v.stage==='warr'));
  if(!c&&v.stage!=='sold'&&v.stage!=='gone'){v.stage='gone';v.done=true;v.chat.push(['sys','The car they came to see has gone. They leave.'])}
  const P=PERS[v.p];
@@ -3640,7 +3649,7 @@ function openVis(id){SH=()=>{const v=S.vis.find(x=>x.id===id);if(!v){closeSheet(
   else if(v.q==='drive')act=`<button class="btn y" data-a="v_ans" data-id="${id}" data-v="drive">Of course, here are the keys</button><button class="btn" data-a="v_ans" data-id="${id}" data-v="nodrive">Not today, sorry</button>`;
   else act=`<button class="btn y" data-a="v_ans" data-id="${id}" data-v="hist">Show them the paperwork</button>`;
  }
- if(v.stage==='offer')act=`<button class="btn y" data-a="v_acc" data-id="${id}">Accept ${gbp(v.offer)}</button><div class="row" style="width:100%"><input class="num" id="ctr" inputmode="numeric" value="${r50((v.offer+c.ask)/2)}" aria-label="Your counter-offer"><button class="btn k" data-a="v_ctr" data-id="${id}">Counter</button></div><div class="row">${[c.ask,r50((v.offer+c.ask)/2),r50(v.offer+(c.ask-v.offer)*.25)].filter((x,i,a)=>x>v.offer&&a.indexOf(x)===i).map(p=>`<button class="chip" data-a="v_ctrq" data-id="${id}" data-v="${p}">${p===c.ask?'Hold ':''}${gbp(p)}</button>`).join('')}</div><button class="btn r" data-a="v_bye" data-id="${id}">Show them the door</button>`;
+ if(v.stage==='offer')act=`<button class="btn y" data-a="v_acc" data-id="${id}">🤝 Shake on ${gbp(v.offer)}</button><div class="row" style="width:100%"><input class="num" id="ctr" inputmode="numeric" value="${r50((v.offer+c.ask)/2)}" aria-label="Your counter-offer"><button class="btn k" data-a="v_ctr" data-id="${id}">Counter</button></div><div class="row">${[c.ask,r50((v.offer+c.ask)/2),r50(v.offer+(c.ask-v.offer)*.25)].filter((x,i,a)=>x>v.offer&&a.indexOf(x)===i).map(p=>`<button class="chip" data-a="v_ctrq" data-id="${id}" data-v="${p}">${p===c.ask?'Hold ':''}${gbp(p)}</button>`).join('')}</div><button class="btn r" data-a="v_bye" data-id="${id}">Show them the door</button>`;
  if(v.stage==='collect')act=`<button class="btn y" data-a="v_collect" data-id="${id}">Take payment & hand over the keys</button>`;
  if(v.stage==='res')act=`<button class="btn y" data-a="v_res" data-id="${id}" data-v="take">Take a ${gbp(v.price>20000?500:200)} deposit and hold it</button><button class="btn" data-a="v_res" data-id="${id}" data-v="now">I need payment today</button>`;
  if(v.stage==='px'){const tg=trade(v.px);act=`${pxPanel(v)}${v.pxCounter?`<button class="btn y" data-a="v_pxok" data-id="${id}">Agree ${gbp(v.pxCounter)} for it</button>`:''}<div class="row" style="width:100%"><input class="num" id="pxin" inputmode="numeric" value="${r50(tg*.9)}" aria-label="Part-exchange allowance"><button class="btn k" data-a="v_px" data-id="${id}">Offer this allowance</button></div><div class="row">${[.8,.9,1,1.1].map(k=>`<button class="chip" data-a="v_pxq" data-id="${id}" data-v="${r50(tg*k)}">${gbp(r50(tg*k))}</button>`).join('')}</div><button class="btn r" data-a="v_pxno" data-id="${id}">I don’t want it: cash deal only</button>`}
@@ -3649,7 +3658,7 @@ function openVis(id){SH=()=>{const v=S.vis.find(x=>x.id===id);if(!v){closeSheet(
  if(v.stage==='sold'||v.stage==='gone')act=`<button class="btn k" data-a="close">Done</button>`;
  openSheet(v.name,`${c?`<div class="card lc" style="cursor:default">${carPic(c,120)}<div><div class="t">${full(c)}</div><div class="m">Asking ${gbp(c.ask)} · cost to you ${gbp(costOf(c))}</div></div></div>`:''}
  <div class="vprof"><b>${P.n}</b> · ${v.ret?'returning customer':'walk-in'} · ${vWho(v)}${v.taste==='auto'?' · <b>only drives automatics</b>':v.taste==='spec'?' · <b>wants a high spec</b>':''}</div>
- <div class="pm vis"><div class="chat">${v.chat.map(([w,t])=>`<div class="say ${w==='me'?'me':w==='sys'?'sys':''}">${t}</div>`).join('')}</div></div>${c&&!v.done&&v.stage!=='sold'&&v.stage!=='warr'?costBox(c,v.stage==='offer'?v.offer:null):''}${(setTimeout(cbCtr,0),'')}<div class="vact">${act}</div>`);
+ ${vTrans(v)}${c&&!v.done&&v.stage!=='sold'&&v.stage!=='warr'?costBox(c,v.stage==='offer'?v.offer:null):''}${(setTimeout(cbCtr,0),'')}<div class="vact">${act}</div>`);
  const sb=$('#sheet');sb.scrollTop=sb.scrollHeight;};SH()}
 /* ---------- sales floor dialogue ---------- */
 const DLG={
