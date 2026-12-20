@@ -160,7 +160,7 @@ input.num{text-align:center;font-weight:700;font-size:18px}
 .lsw .lsec i.lk{opacity:.55;background:transparent!important}
 .rost .pm.g{background:#e9f7ee!important;color:#1a1d22!important;border:0!important;font-weight:600}.rost .pm.g b{color:#137a3a}.rost .pm.r{background:#fdecea!important;color:#1a1d22!important;border:0!important;font-weight:600}.rost .pm.r b{color:#c0392b}
 .bdrs{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 26px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 26px),transparent);padding-right:20px!important}
-.cashbar{top:var(--shh,60px)!important;box-shadow:0 -14px 0 var(--bg),0 4px 10px -4px rgba(0,0,0,.25)}.sh{z-index:5!important}
+.cashbar{position:static!important;box-shadow:none!important;margin-top:0!important}.sh{z-index:5!important}
 </style>
 </head>
 <body>
@@ -511,7 +511,7 @@ details.more .feed{background:#f1f2f3}details.more .feed div{color:#333}details.
 <nav id="nav"></nav>
 
 <script>
-const BUILD='20261220-1700';
+const BUILD='20261220-1710';
 try{document.fonts&&document.fonts.load('100px CWPlate').then(f=>{if(f&&f.length)document.documentElement.classList.add('cwok')}).catch(()=>{})}catch(e){}
 (function(){if(location.protocol!=='https:')return;let busy=0;const chk=()=>{if(busy)return;busy=1;fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{busy=0;const m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD){try{save()}catch(e){}location.replace(location.pathname+'?v='+m[1])}}).catch(()=>{busy=0})};addEventListener('load',()=>setTimeout(chk,1500));document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();
 
