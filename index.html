@@ -451,7 +451,7 @@ details.more .feed{background:#f1f2f3}details.more .feed div{color:#333}details.
 <nav id="nav"></nav>
 
 <script>
-const BUILD='20261220-1120';
+const BUILD='20261220-1130';
 try{document.fonts&&document.fonts.load('100px CWPlate').then(f=>{if(f&&f.length)document.documentElement.classList.add('cwok')}).catch(()=>{})}catch(e){}
 (function(){if(location.protocol!=='https:')return;let busy=0;const chk=()=>{if(busy)return;busy=1;fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{busy=0;const m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD){try{save()}catch(e){}location.replace(location.pathname+'?v='+m[1])}}).catch(()=>{busy=0})};addEventListener('load',()=>setTimeout(chk,1500));document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();
 
@@ -2643,7 +2643,7 @@ function empireTick(){S.dec=S.dec.filter(d=>!(d.t==='site'&&d.exp<S.day));
  // inspections
  if(S.st.sales>=5&&chance(.008)){const bad=S.stock.filter(c=>c.st==='stock'&&!c.hold&&!c.hire&&!c.consign&&(!c.hpi||c.motFail));
   if(bad.length){const f=Math.min(5000,500*bad.length);S.cash-=f;S.week.out+=f;S.rep=clamp(S.rep-3,0,100);log(`Trading Standards inspection: ${bad.length} car${bad.length>1?'s':''} on sale without a history check or with a failed MOT. Fined ${gbp(f)}.`);toast(`Trading Standards fined you ${gbp(f)}.`)}
-  else{S.rep=clamp(S.rep+2,0,100);S.st.insp=(S.st.insp||0)+1;addFame(500,'Passed a Trading Standards inspection');toast('Trading Standards inspection: all clear!')}}
+  else{S.rep=clamp(S.rep+2,0,100);S.st.insp=(S.st.insp||0)+1;addFame(r10(60+(S.fame||0)*.01),'Passed a Trading Standards inspection');toast('Trading Standards inspection: all clear!')}}
  else if(S.st.sales>=5&&chance(.006)){if(S.staff.sales&&rating()>=4){S.rep=clamp(S.rep+2,0,100);log('A mystery shopper gave your team top marks.')}else{S.rep=clamp(S.rep-1,0,100);log('A mystery shopper wasn’t impressed: no one greeted them properly.')}}
  // rival buyout offers
  if(S.prem>=2&&(S.sites||[]).length<5&&!S.dec.some(d=>d.t==='site')&&chance(.006)){const used=(S.sites||[]).map(x=>x.n);const n=pick(SITEN.filter(x=>!used.includes(x)));const price=r50(rnd(120000,600000)*(1+.3*(S.sites||[]).length));S.dec.push({id:nid(),t:'site',n,price,wk:r10(price/rnd(70,110)),exp:S.day+5});log(`${n} is struggling and the owner wants to sell to you. Check your decisions.`)}
@@ -3597,7 +3597,7 @@ const A={
  life_sellh:()=>{const H=S.life.home;if(!H)return;const back=r50(homeVal()*.98);S.cash+=back;log(`Sold your ${HOMES[H.i].n.toLowerCase()} for ${gbp(back)} after the agent’s fee.`);toast(`Sold for ${gbp(back)}.`);S.life.home=null;render()},
  life_buyb:i=>lifeBuyToy('boat',BOATS,+i,.06),life_sellb:()=>lifeSellToy('boat',BOATS,.06),life_buyj:i=>lifeBuyToy('jet',JETS,+i,.07),life_sellj:()=>lifeSellToy('jet',JETS,.07),
  life_hol:i=>{const x=HOLS[+i];if(S.cash<x.c){toast('Not enough cash.');return}S.cash-=x.c;S.week.out+=x.c;log(`Went on holiday: ${x.n.toLowerCase()} for ${x.days} days.`);const was=S.autoServe.on;S.autoServe.on=true;for(let d=0;d<x.days&&!S.over;d++)endDay();S.autoServe.on=was;S.rep=clamp(S.rep+x.r,0,100);S.life.glow={until:S.day+14,b:x.b};log(`Back from the ${x.n.toLowerCase()}, refreshed. Buyers pay about ${(x.b*100).toFixed(1)}% more for the next two weeks.`);celebrate('WELCOME BACK',`+${(x.b*100).toFixed(1)}% sale prices for 2 weeks`);render()},
- life_vid:()=>{if(S.day-(S.lastVid??-99)<7)return;if(S.cash<250){toast('Not enough cash.');return}S.cash-=250;S.week.out+=250;S.lastVid=S.day;const best=S.stock.filter(c=>c.st==='stock').sort((a,b)=>retail(b)-retail(a))[0];const bv=best?retail(best):5000;const n=r10(ri(100,600)*(1+Math.min(bv,150000)/75000)*(1+fameL()*.25)*(chance(.05)?5:1));addFame(n,best?`Your video of the ${nm(best)}`:'Your forecourt tour video');if(n>5000)toast('Your video went viral!');render()},
+ life_vid:()=>{if(S.day-(S.lastVid??-99)<7)return;if(S.cash<250){toast('Not enough cash.');return}S.cash-=250;S.week.out+=250;S.lastVid=S.day;const best=S.stock.filter(c=>c.st==='stock').sort((a,b)=>retail(b)-retail(a))[0];const bv=best?retail(best):5000;const n=Math.max(2,Math.round((ri(5,30)+(S.fame||0)*rnd(.015,.05))*(1+Math.min(bv,150000)/60000)*(chance(.03)?8:1)));addFame(n,best?`Your video of the ${nm(best)}`:'Your forecourt tour video');if(n>5000)toast('Your video went viral!');render()},
  hire_on:id=>{const c=S.stock.find(x=>x.id===+id);if(!c)return;c.hire=true;c.hold=true;if(S.cotw===c.id)S.cotw=null;toast('On the hire fleet. It earns every day until you take it off.');after()},
  hire_off:id=>{const c=S.stock.find(x=>x.id===+id);if(!c)return;c.hire=false;toast('Off hire. It’s back in prep.');after()},
  mycar:id=>{const c=S.stock.find(x=>x.id===+id);if(!c)return;if(S.life.car){const o=S.life.car;o.st='stock';o.hold=true;S.stock.push(o)}S.stock=S.stock.filter(x=>x!==c);c.hire=false;if(S.cotw===c.id)S.cotw=null;c.st='mine';S.life.car=c;log(`You’re now driving the ${full(c)} yourself.`);toast('Enjoy it!');closeSheet();render()},
