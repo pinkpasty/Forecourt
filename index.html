@@ -197,6 +197,11 @@ ul.feed.dbk{list-style:none;margin:8px 0 0;padding:0!important;background:none!i
 .bgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.bgrid>.btn,.bgrid>label.btn{width:100%;margin:0;text-align:center;justify-content:center;display:flex;align-items:center}.bgrid>.full,.bgrid>.btn:only-child{grid-column:1/-1}
 .sheet>.sb{grid-auto-rows:max-content}.sheet>.sb>*{min-height:min-content}
 .lstd{margin-top:8px;padding:9px 12px;border-radius:10px;background:#e9f7ee;color:#137a3a;font-weight:700;font-size:14px}
+.cin{display:flex;align-items:center;width:100%;box-sizing:border-box;border:1px solid var(--line);border-radius:14px;background:var(--card,#fff);padding:4px 4px 4px 12px;gap:6px}.cin span{font-weight:800;font-size:18px;color:var(--mute)}.cin input{flex:1;min-width:0;border:0!important;background:transparent!important;box-shadow:none!important;outline:none;padding:8px 0!important;font-size:19px!important;text-align:left!important}.cin .btn{flex:none;margin:0;border-radius:10px;min-height:42px}
+.vact .row .chip{background:transparent!important;border:1px solid var(--line)!important;color:var(--ink)!important;min-height:36px!important;font-size:14px!important}
+.btn.ghost{background:transparent;border:1px solid var(--line);color:var(--mute);font-weight:600}.vact .btn.ghost{color:#b0392e;border-color:#e6c4bf}
+.dbd{font:700 12px Barlow,sans-serif;text-transform:uppercase;letter-spacing:.05em;color:var(--mute);margin:12px 0 2px}.dbd:first-child{margin-top:6px}
+ul.dbl{list-style:none;margin:0;padding:0}ul.dbl li{padding:7px 0;border-top:1px solid var(--line);font-size:14px;line-height:1.35}ul.dbl li:first-child{border-top:0}
 </style>
 </head>
 <body>
@@ -547,7 +552,7 @@ details.more .feed{background:#f1f2f3}details.more .feed div{color:#333}details.
 <nav id="nav"></nav>
 
 <script>
-const BUILD='20261220-2112';
+const BUILD='20261220-2120';
 try{document.fonts&&document.fonts.load('100px CWPlate').then(f=>{if(f&&f.length)document.documentElement.classList.add('cwok')}).catch(()=>{})}catch(e){}
 (function(){if(location.protocol!=='https:')return;let busy=0;const chk=()=>{if(busy)return;busy=1;fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{busy=0;const m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD){try{save()}catch(e){}location.replace(location.pathname+'?v='+m[1])}}).catch(()=>{busy=0})};addEventListener('load',()=>setTimeout(chk,1500));document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();
 
@@ -2001,6 +2006,7 @@ function vGuide(){
  <div class="gsr"><input id="gq" type="search" placeholder="Search make or model…" value="${esc(GQ)}" oninput="GQ=this.value;gFilter()" autocomplete="off"><div class="chips sm">${[['all','All'],['sold','Sold'],['new','Not sold yet']].map(([k,n])=>`<button class="chip ${GF===k?'on':''}" onclick="GF='${k}';document.querySelectorAll('.gsr .chip').forEach(b=>b.classList.toggle('on',b===this));gFilter()">${n}</button>`).join('')}</div><div class="small mute" id="gcount"></div></div>${(setTimeout(gFilter,0),'')}
  ${makes.map(mk=>{const ms=all.filter(m=>m.mk===mk);const sd=ms.filter(m=>seen[m.mk+'|'+m.md]).length;return `<details class="card gmk" style="margin-top:8px"><summary><b>${esc(mk)}</b> <span class="small mute">${ms.length} model${ms.length>1?'s':''} · sold ${sd}</span></summary>${ms.map(m=>{const E=ENGS[m.mk+'|'+m.md]||[];const G=GEN[m.md]||[];return `<div class="gmd" data-n="${esc((m.mk+' '+m.md).toLowerCase())}" data-s="${seen[m.mk+'|'+m.md]?1:0}" style="border-top:1px solid var(--line);padding:8px 0"><div class="row"><b>${seen[m.mk+'|'+m.md]?'✓ ':''}${esc(m.md)}</b><span class="sp"></span><span class="small mute">${m.y0}–${m.y1>=2025?'now':m.y1}${m.rt?' · rare':''}</span></div>${G.length?`<div class="small mute">Generations: ${G.map(g=>`${String(g[1]).toUpperCase()} (${g[0]})`).join(', ')}</div>`:''}${E.length?`<div class="small">${E.map(e=>`${esc(e.n)}${e.f==='D'?' diesel':e.f==='H'?' hybrid':e.f==='E'?' electric':''}`).join(' · ')}</div>`:''}<div class="small mute">Trims: ${m.trims.map(esc).join(', ')} · ${derivs(m)} versions</div></div>`}).join('')}</details>`}).join('')}`;
 }
+function dbkHTML(L){let out='',d=null;for(const l of L){if(l.d!==d){if(d!==null)out+='</ul>';d=l.d;out+=`<div class="dbd">${sdate(l.d)}</div><ul class="dbl">`}out+=`<li>${l.t}</li>`}return out+(d!==null?'</ul>':'')}
 function vCareer(){
  const r=S.rank||0,k=RANKS[r],nx=RANKS[r+1];
  const bar=(n,v,t,f)=>`<div class="small" style="margin-top:6px">${n}: <b>${f(v)}</b> / ${f(t)}</div><div style="height:8px;background:var(--line);border-radius:4px;overflow:hidden"><div style="height:100%;width:${Math.min(100,v/t*100)}%;background:${v>=t?'#2f9e5b':'var(--y)'}"></div></div>`;
@@ -3049,7 +3055,7 @@ function vHome(){
  </div>
  <div class="card"><h2 class="h2">Next milestone</h2>${g?`<div class="goal"><span class="plate">Step ${S.goals+1} of ${GOALS.length}</span><b>${g.n}</b></div>`:'<b>All milestones complete. You’re a motor trade legend.</b>'}
   <div class="small mute" style="margin-top:8px">${S.st.sales} sold · total profit ${gbp(S.st.profit)} · turnover ${gbp(S.st.turn)}</div></div>
- <div class="card" style="grid-column:1/-1"><h2 class="h2">Daybook</h2><ul class="feed dbk">${S.log.slice(0,14).map(l=>`<li><b class="small">${sdate(l.d)}</b> ${l.t}</li>`).join('')}</ul></div>
+ <div class="card" style="grid-column:1/-1"><h2 class="h2">Daybook</h2>${dbkHTML(S.log.slice(0,6))}${S.log.length>6?'<button class="btn ghost" style="width:100%;margin-top:8px" data-a="daybook">View full daybook ›</button>':''}</div>
  </div>`;
 }
 function tutCard(){
@@ -3677,7 +3683,7 @@ function openVis(id){SH=()=>{const v=S.vis.find(x=>x.id===id);if(!v){closeSheet(
   else if(v.q==='drive')act=`<button class="btn y" data-a="v_ans" data-id="${id}" data-v="drive">Of course, here are the keys</button><button class="btn" data-a="v_ans" data-id="${id}" data-v="nodrive">Not today, sorry</button>`;
   else act=`<button class="btn y" data-a="v_ans" data-id="${id}" data-v="hist">Show them the paperwork</button>`;
  }
- if(v.stage==='offer')act=`<button class="btn y" data-a="v_acc" data-id="${id}">🤝 Shake on ${gbp(v.offer)}</button><div class="row" style="width:100%"><input class="num" id="ctr" inputmode="numeric" value="${r50((v.offer+c.ask)/2)}" aria-label="Your counter-offer"><button class="btn k" data-a="v_ctr" data-id="${id}">Counter</button></div><div class="row">${[c.ask,r50((v.offer+c.ask)/2),r50(v.offer+(c.ask-v.offer)*.25)].filter((x,i,a)=>x>v.offer&&a.indexOf(x)===i).map(p=>`<button class="chip" data-a="v_ctrq" data-id="${id}" data-v="${p}">${p===c.ask?'Hold ':''}${gbp(p)}</button>`).join('')}</div><button class="btn r" data-a="v_bye" data-id="${id}">Show them the door</button>`;
+ if(v.stage==='offer')act=`<button class="btn y" data-a="v_acc" data-id="${id}">Accept ${gbp(v.offer)}</button><div class="cin"><span>£</span><input class="num" id="ctr" inputmode="numeric" value="${r50((v.offer+c.ask)/2)}" aria-label="Your counter-offer"><button class="btn k" data-a="v_ctr" data-id="${id}">Counter</button></div><div class="row">${[c.ask,r50((v.offer+c.ask)/2),r50(v.offer+(c.ask-v.offer)*.25)].filter((x,i,a)=>x>v.offer&&a.indexOf(x)===i).map(p=>`<button class="chip" data-a="v_ctrq" data-id="${id}" data-v="${p}">${p===c.ask?'Hold ':''}${gbp(p)}</button>`).join('')}</div><button class="btn ghost" data-a="v_bye" data-id="${id}">Show them the door</button>`;
  if(v.stage==='collect')act=`<button class="btn y" data-a="v_collect" data-id="${id}">Take payment & hand over the keys</button>`;
  if(v.stage==='res')act=`<button class="btn y" data-a="v_res" data-id="${id}" data-v="take">Take a ${gbp(v.price>20000?500:200)} deposit and hold it</button><button class="btn" data-a="v_res" data-id="${id}" data-v="now">I need payment today</button>`;
  if(v.stage==='px'){const tg=trade(v.px);act=`${pxPanel(v)}${v.pxCounter?`<button class="btn y" data-a="v_pxok" data-id="${id}">Agree ${gbp(v.pxCounter)} for it</button>`:''}<div class="row" style="width:100%"><input class="num" id="pxin" inputmode="numeric" value="${r50(tg*.9)}" aria-label="Part-exchange allowance"><button class="btn k" data-a="v_px" data-id="${id}">Offer this allowance</button></div><div class="row">${[.8,.9,1,1.1].map(k=>`<button class="chip" data-a="v_pxq" data-id="${id}" data-v="${r50(tg*k)}">${gbp(r50(tg*k))}</button>`).join('')}</div><button class="btn r" data-a="v_pxno" data-id="${id}">I don’t want it: cash deal only</button>`}
@@ -3925,7 +3931,7 @@ const A={
  ndis:k=>{if(k==='rep'){for(const l of S.priv)l.unread=false}else{S.nDis=(S.nDis||[]).concat(k.split(',')).slice(-200)}render()},
  attnav:id=>{const[a,b]=id.split(':');S.ui.tab=a;if(a==='buy')S.ui.buy=b;if(a==='show')S.ui.src=b;render();scrollTo(0,0)},
  attgo:id=>{if(S.ui.tab!=='home'){S.ui.tab='home';render()}let e=document.getElementById(id);if(e&&getComputedStyle(e).display==='contents')e=e.firstElementChild;if(e){e.scrollIntoView({behavior:'smooth',block:'center'});e.classList.add('attc');setTimeout(()=>e.classList.remove('attc'),1600)}},
- car:id=>openCar(+id),prv:id=>openPriv(+id),trd:id=>openTrade(+id),onl:id=>openOnline(+id),recap:()=>openRecap(),o_live:id=>openOnlLive(+id),o_lbid:id=>{const l=S.online.find(x=>x.id===+id);if(!l||!l._live||l._live.done)return;const st=l._live,nx=st.cur+inc(st.cur);if(!canAfford(nx+fee(nx)+90)){toast('Not enough money for that bid.');return}st.cur=nx;st.lead='me';l.my=Math.max(l.my||0,nx);st.feed.push('You: '+gbp(nx));st.end=Math.max(st.end,Date.now()+7000)},o_lleave:id=>{if(OLT){clearInterval(OLT);OLT=null}const l=S.online.find(x=>x.id===+id);if(l&&l._live){if(l._live.lead==='me')l.my=Math.max(l.my||0,l._live.cur);delete l._live}closeSheet();render()},auc:id=>openAuc(+id),
+ car:id=>openCar(+id),prv:id=>openPriv(+id),trd:id=>openTrade(+id),onl:id=>openOnline(+id),daybook:()=>{SH=null;openSheet('Daybook',dbkHTML(S.log.slice(0,200)))},recap:()=>openRecap(),o_live:id=>openOnlLive(+id),o_lbid:id=>{const l=S.online.find(x=>x.id===+id);if(!l||!l._live||l._live.done)return;const st=l._live,nx=st.cur+inc(st.cur);if(!canAfford(nx+fee(nx)+90)){toast('Not enough money for that bid.');return}st.cur=nx;st.lead='me';l.my=Math.max(l.my||0,nx);st.feed.push('You: '+gbp(nx));st.end=Math.max(st.end,Date.now()+7000)},o_lleave:id=>{if(OLT){clearInterval(OLT);OLT=null}const l=S.online.find(x=>x.id===+id);if(l&&l._live){if(l._live.lead==='me')l.my=Math.max(l.my||0,l._live.cur);delete l._live}closeSheet();render()},auc:id=>openAuc(+id),
  vis:id=>openVis(+id),st_sel:(id,c)=>{const v=S.vis.find(x=>x.id===+id);const st=v.story;c=+c;if(st.sel.includes(c))st.sel=st.sel.filter(x=>x!==c);else if(st.sel.length<3)st.sel.push(c);else toast('Three cars is plenty. Untick one first.');SH()},st_show:id=>{const v=S.vis.find(x=>x.id===+id);storyShow(v);after()},
  lot:(a,l)=>startLot(+a,+l),mybid:()=>myBid(),aucback:id=>{leaveLot(true);if(+id<0){closeSheet();render()}else{openAuc(+id);render()}},
  s_motserv:id=>{A.s_mot(id);const c=S.stock.find(x=>x.id===+id);if(c&&!c.serviced&&!c.motFail)A.s_serv(id)},
