@@ -557,7 +557,7 @@ details.more .feed{background:#f1f2f3}details.more .feed div{color:#333}details.
 <nav id="nav"></nav>
 
 <script>
-const BUILD='20261220-2220';
+const BUILD='20261220-2230';
 try{document.fonts&&document.fonts.load('100px CWPlate').then(f=>{if(f&&f.length)document.documentElement.classList.add('cwok')}).catch(()=>{})}catch(e){}
 (function(){if(location.protocol!=='https:')return;let busy=0;const chk=()=>{if(busy)return;busy=1;fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{busy=0;const m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD){try{save()}catch(e){}location.replace(location.pathname+'?v='+m[1])}}).catch(()=>{busy=0})};addEventListener('load',()=>setTimeout(chk,1500));document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();
 
@@ -2136,7 +2136,7 @@ function genVisitors(){prepTick();
  S.vis=[];
  for(const c of S.stock)if(c.st==='reserved'&&c.res&&c.res.day<=S.day){const rs=c.res;
   if(rs.ok)S.vis.push({id:nid(),name:rs.name,p:rs.p,budget:rs.price*1.1,seg:c.seg,mood:1,stretch:1,pat:3,stage:'collect',collect:true,car:c.id,price:rs.price,dep:rs.dep,chat:[],pen:0,disc:true,done:false});
-  else{c.st='stock';delete c.res;S.st.profit+=rs.dep;log(`${rs.name} never came back for the ${nm(c)}. You keep the ${gbp(rs.dep)} deposit and it’s back on sale.`);pin(`💷 ${rs.name.split(' ')[0]} didn’t collect the ${c.md}: deposit kept, back on sale`)}}
+  else{c.st='stock';delete c.res;S.st.profit+=rs.dep;log(`${rs.name} never came back for the ${nm(c)}. You keep the ${gbp(rs.dep)} deposit and it’s back on sale.`);pin(`💷 ${rs.name.split(' ')[0]} didn’t collect the ${c.md}: deposit kept, back on sale`,'car:'+c.id)}}
  const back=S.returns.filter(r=>r.day<=S.day);S.returns=S.returns.filter(r=>r.day>S.day);
  for(const r of back){const c=S.stock.find(x=>x.id===r.v.car&&x.st==='stock');if(c){const v=r.v;Object.assign(v,{id:nid(),stage:'intro',ret:true,seen:false,pat:Math.max(2,v.pat),wtp:null,offer:null,chat:[],done:false,pen:0});S.vis.push(v)}}
  const n=Math.min(10,poisson(base*mult));
@@ -2435,8 +2435,9 @@ function weekly(){
  else S.strikes=0;
 }
 const lcf=t=>String(t).split(/(\s+)/).map((w,i)=>{const x=w.replace(/[^A-Za-z0-9-]/g,'');return /^[A-Z0-9-]+$/.test(x)&&/[A-Z]/.test(x)&&(x.length>1||i>0)?w:w.toLowerCase()}).join('');
-function ev(t){log(t);S.evt=t;pin((/thie|stole|seiz|reposs|vandal|flood|fire|crash|damage/i.test(t)?'⚠️ ':'📣 ')+t)}
-function pin(t){(S.pins=S.pins||[]).unshift({id:nid(),t:String(t)});S.pins=S.pins.slice(0,6)}
+function ev(t){log(t);S.evt=t;pinEv((/thie|stole|seiz|reposs|vandal|flood|fire|crash|damage/i.test(t)?'⚠️ ':'📣 ')+t)}
+function pinEv(t){pin(t,'daybook')}
+function pin(t,go){(S.pins=S.pins||[]).unshift({id:nid(),t:String(t),go:go||null,d:S.day});S.pins=S.pins.slice(0,6)}
 function randomEvent(){
  if(!chance(.07))return;
  const fs=S.stock.filter(c=>c.st==='stock'&&!inWk(c));const r=R();
@@ -3242,7 +3243,7 @@ function closeSheet(){if(WELC&&!S.name){toast('Name your dealership first.');con
 let SH=null; // current sheet re-render fn
 function reSheet(){if(SH)SH()}
 let TT,STAT=null;
-function toast(t){if(t==null||t==='')return;t=String(t);if(/Trophy|^Milestone/.test(t)&&S){(S.pins=S.pins||[]).unshift({id:nid(),t});S.pins=S.pins.slice(0,5);if($('#view'))render();return}STAT={t,at:Date.now()};paintStat(true)}
+function toast(t){if(t==null||t==='')return;t=String(t);if(/Trophy|^Milestone/.test(t)&&S){pin(t,/Trophy/.test(t)?'trophy':'home');if($('#view'))render();return}STAT={t,at:Date.now()};paintStat(true)}
 function paintStat(fresh){document.querySelectorAll('.istat').forEach(e=>e.remove());const now=Date.now();const cel=CEL&&now-CEL.at<5000;const st=STAT&&now-STAT.at<6500;if(!cel&&!st)return;
  const d=document.createElement('div');d.className='istat'+(fresh?' nw':'')+(cel?' cel':'');d.setAttribute('role','status');if(cel){d.innerHTML=`<b>${CEL.big}</b><span>${CEL.sub||''}</span>`;if(st&&STAT.at>CEL.at){const x=document.createElement('div');x.className='istx';x.textContent=STAT.t;d.appendChild(x)}}else d.textContent=STAT.t;
  const sh=$('#sheet');if(sh&&sh.classList.contains('on')){const sb=sh.querySelector('.sb');if(!sb)return;const va=sb.querySelector('.vact');const pms=sb.querySelectorAll('.pm');const an=sb.querySelector('[data-stat]');if(va)va.before(d);else if(an)an.before(d);else if(pms.length)pms[pms.length-1].after(d);else{const cb=sb.querySelector('.cashbar');cb?cb.after(d):sb.prepend(d)}}
@@ -3363,7 +3364,7 @@ function privApply(l,p,out,late){const T=sellT(l),first=l.seller.split(' ')[0];
  else{l.msgs.push(['them',pSay(l,'no')]);if(late)log(`${first} turned down your offer on the ${nm(l.car)}.`);else toast(`${first}: “${l.msgs[l.msgs.length-1][1]}”`)}
  return false}
 function attBar(){const dis=new Set(S.nDis||[]);const it=[];const P=(cls,act,id,lab,n,keys)=>it.push(`<span class="pl ${cls}"><button data-a="${act}" data-id="${id}">${lab}${n!=null?` <i>${n}</i>`:''}</button>${keys?`<button class="x" data-a="ndis" data-id="${keys}" aria-label="Clear">×</button>`:''}</span>`);
- for(const p of (S.pins||[]).filter(p=>!dis.has('pin:'+p.id)).slice(0,4))P(/^⚠️/.test(p.t)?'r':/^💷/.test(p.t)?'':'g','ndis','pin:'+p.id,esc(p.t.length>52?p.t.slice(0,50)+'…':p.t),null,'pin:'+p.id);
+ for(const p of (S.pins||[]).filter(p=>!dis.has('pin:'+p.id)).slice(0,4))P(/^⚠️/.test(p.t)?'r':/^💷/.test(p.t)?'':'g','pinopen',p.id,esc(p.t.length>52?p.t.slice(0,50)+'…':p.t),null,'pin:'+p.id);
  if(S.recap&&!dis.has('rcp:'+S.recap.day))P('','recap',0,'📋 Day recap',null,'rcp:'+S.recap.day);
  const dc=S.dec.length;if(dc)P('r','attgo','att-dec','⚠️ Decision'+(dc>1?'s':''),dc,null);
  const un=S.priv.filter(l=>l.unread&&!l.gone);if(un.length)P('','attgo','att-rep','📩 Seller replies',un.length,'rep');
@@ -3944,7 +3945,7 @@ const A={
  ndis:k=>{if(k==='rep'){for(const l of S.priv)l.unread=false}else{S.nDis=(S.nDis||[]).concat(k.split(',')).slice(-200)}render()},
  attnav:id=>{const[a,b]=id.split(':');S.ui.tab=a;if(a==='buy')S.ui.buy=b;if(a==='show')S.ui.src=b;render();scrollTo(0,0)},
  attgo:id=>{if(S.ui.tab!=='home'){S.ui.tab='home';render()}let e=document.getElementById(id);if(e&&getComputedStyle(e).display==='contents')e=e.firstElementChild;if(e){e.scrollIntoView({behavior:'smooth',block:'center'});e.classList.add('attc');setTimeout(()=>e.classList.remove('attc'),1600)}},
- car:id=>openCar(+id),prv:id=>openPriv(+id),trd:id=>openTrade(+id),onl:id=>openOnline(+id),daybook:()=>{SH=null;openSheet('Daybook',dbkHTML(S.log.slice(0,200)))},recap:()=>openRecap(),o_live:id=>openOnlLive(+id),o_lbid:id=>{const l=S.online.find(x=>x.id===+id);if(!l||!l._live||l._live.done)return;const st=l._live,nx=st.cur+inc(st.cur);if(!canAfford(nx+fee(nx)+90)){toast('Not enough money for that bid.');return}st.cur=nx;st.lead='me';l.my=Math.max(l.my||0,nx);st.feed.push('You: '+gbp(nx));st.end=Math.max(st.end,Date.now()+7000)},o_lleave:id=>{if(OLT){clearInterval(OLT);OLT=null}const l=S.online.find(x=>x.id===+id);if(l&&l._live){if(l._live.lead==='me')l.my=Math.max(l.my||0,l._live.cur);delete l._live}closeSheet();render()},auc:id=>openAuc(+id),
+ car:id=>openCar(+id),prv:id=>openPriv(+id),trd:id=>openTrade(+id),onl:id=>openOnline(+id),pinopen:id=>{const p=(S.pins||[]).find(x=>x.id===+id);if(!p)return;SH=null;openSheet('Notification',`<div class="card"><p style="margin:0;font-size:16px;line-height:1.4">${esc(p.t)}</p>${p.d!=null?`<p class="small mute" style="margin:8px 0 0">${sdate(p.d)}</p>`:''}</div><div class="bgrid">${p.go?`<button class="btn y full" data-a="pingo" data-id="${p.id}">${p.go==='trophy'?'Open the trophy cabinet':p.go==='daybook'?'Open the daybook':p.go.startsWith('car:')?'Open the car':'Go there'} ›</button>`:''}<button class="btn full" data-a="pindis" data-id="${p.id}">Clear this notification</button></div>`)},pindis:id=>{S.nDis=(S.nDis||[]).concat('pin:'+id).slice(-200);closeSheet();render()},pingo:id=>{const p=(S.pins||[]).find(x=>x.id===+id);if(!p)return;S.nDis=(S.nDis||[]).concat('pin:'+id).slice(-200);closeSheet();const g=p.go;if(g==='trophy'){S.ui.tab='life';(S.ui.lsec=S.ui.lsec||{}).Trophycabinet=true;render();setTimeout(()=>{const e=document.querySelector('.trophies');if(e)e.scrollIntoView({block:'start'})},50)}else if(g==='daybook'){render();A.daybook()}else if(g&&g.startsWith('car:')){render();const c=S.stock.find(x=>x.id===+g.slice(4));if(c)openCar(c.id)}else{S.ui.tab='home';render()}},daybook:()=>{SH=null;openSheet('Daybook',dbkHTML(S.log.slice(0,200)))},recap:()=>openRecap(),o_live:id=>openOnlLive(+id),o_lbid:id=>{const l=S.online.find(x=>x.id===+id);if(!l||!l._live||l._live.done)return;const st=l._live,nx=st.cur+inc(st.cur);if(!canAfford(nx+fee(nx)+90)){toast('Not enough money for that bid.');return}st.cur=nx;st.lead='me';l.my=Math.max(l.my||0,nx);st.feed.push('You: '+gbp(nx));st.end=Math.max(st.end,Date.now()+7000)},o_lleave:id=>{if(OLT){clearInterval(OLT);OLT=null}const l=S.online.find(x=>x.id===+id);if(l&&l._live){if(l._live.lead==='me')l.my=Math.max(l.my||0,l._live.cur);delete l._live}closeSheet();render()},auc:id=>openAuc(+id),
  vis:id=>openVis(+id),st_sel:(id,c)=>{const v=S.vis.find(x=>x.id===+id);const st=v.story;c=+c;if(st.sel.includes(c))st.sel=st.sel.filter(x=>x!==c);else if(st.sel.length<3)st.sel.push(c);else toast('Three cars is plenty. Untick one first.');SH()},st_show:id=>{const v=S.vis.find(x=>x.id===+id);storyShow(v);after()},
  lot:(a,l)=>startLot(+a,+l),mybid:()=>myBid(),aucback:id=>{leaveLot(true);if(+id<0){closeSheet();render()}else{openAuc(+id);render()}},
  s_motserv:id=>{A.s_mot(id);const c=S.stock.find(x=>x.id===+id);if(c&&!c.serviced&&!c.motFail)A.s_serv(id)},
