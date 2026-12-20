@@ -163,6 +163,8 @@ input.num{text-align:center;font-weight:700;font-size:18px}
 .cashbar{position:static!important;box-shadow:none!important;margin-top:0!important}.sh{z-index:5!important}
 .trophies>.tro:last-child:nth-child(3n+1){grid-column:2}
 .tro small{display:block;font-size:11px;line-height:1.2;color:var(--mute);margin-top:3px}
+.bays{grid-auto-rows:1fr}.bays:has(.bay:not(.e)) .bay.e{aspect-ratio:auto!important;min-height:0!important}
+ul.feed.dbk{list-style:none;margin:8px 0 0;padding:0!important;background:none!important;display:grid;gap:6px;text-align:left;min-height:0}ul.feed.dbk li{background:#f4f3ef;border-radius:8px;padding:8px 10px;font-size:14px;line-height:1.35;color:var(--ink)}ul.feed.dbk li b{display:block;margin-bottom:1px;color:#1a1d22}
 </style>
 </head>
 <body>
@@ -513,7 +515,7 @@ details.more .feed{background:#f1f2f3}details.more .feed div{color:#333}details.
 <nav id="nav"></nav>
 
 <script>
-const BUILD='20261220-1750';
+const BUILD='20261220-1800';
 try{document.fonts&&document.fonts.load('100px CWPlate').then(f=>{if(f&&f.length)document.documentElement.classList.add('cwok')}).catch(()=>{})}catch(e){}
 (function(){if(location.protocol!=='https:')return;let busy=0;const chk=()=>{if(busy)return;busy=1;fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{busy=0;const m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD){try{save()}catch(e){}location.replace(location.pathname+'?v='+m[1])}}).catch(()=>{busy=0})};addEventListener('load',()=>setTimeout(chk,1500));document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();
 
@@ -2706,7 +2708,7 @@ function vLife(){if(!S.life)S.life={home:null,items:[],auc:null};
  const row=(a,b)=>`<div class="row"><span class="small">${a}</span><span class="sp"></span><b>${b}</b></div>`;
  let h=`<h1 class="h2" style="font-size:34px">Lifestyle</h1>
  <div class="card"><div class="small mute">Net worth</div><div style="font-size:34px;font-weight:800">${gbp(nw.tot)}</div>${row('Cash',gbp(nw.cash))}${row('Stock (trade value)',gbp(nw.st))}${nw.co?row('Car collection',gbp(nw.co)):''}${nw.home?row('Home',gbp(nw.home)):''}${nw.lx?row('Valuables',gbp(nw.lx)):''}${nw.toys?row('Boat, jet, sites, plates & your car',gbp(nw.toys)):''}${nw.debt?row('Loans still to pay','−'+gbp(nw.debt)):''}</div>`;
- h+=(()=>{const L=fameL(),f=S.fame||0,nx=FAMEL[L+1];const vidOk=S.day-(S.lastVid??-99)>=7;return `<div class="card" style="margin-top:12px"><div class="row"><b style="font-size:18px">Your profile</b><span class="sp"></span><span class="tag y">${FAMEL[L][1]}</span></div><div style="font-size:28px;font-weight:800">${kf(f)} <span class="small mute">followers</span></div>${nx?`<div class="small mute">Next: ${nx[1]} at ${kf(nx[0])}</div>`:''}<p class="small" style="margin:6px 0">Fame brings more customers, more invitations (podcasts, YouTubers, events, awards, commission sales)${f>=5000?`, and about <b>${gbp(r10(f*.004))}/wk</b> in YouTube ad revenue`:', and ad revenue once you pass 5k followers'}.</p><button class="btn y" data-a="life_vid" ${vidOk?'':'disabled'}>${vidOk?'Film a video for your channel (£250)':`Next video ${sdate(S.lastVid+7)}`}</button></div>`})();
+ h+=(()=>{const L=fameL(),f=S.fame||0,nx=FAMEL[L+1];const vidOk=S.day-(S.lastVid??-99)>=7;return `<div class="card" style="margin-top:12px"><div class="row"><b style="font-size:18px">Your profile</b><span class="sp"></span><span class="tag y">${FAMEL[L][1]}</span></div><div style="font-size:28px;font-weight:800">${kf(f)} <span class="small mute">followers</span></div>${nx?`<div class="small mute">Next: ${nx[1]} at ${kf(nx[0])}</div>`:''}<p class="small" style="margin:6px 0">Fame brings more customers, more invitations (podcasts, YouTubers, events, awards, commission sales)${f>=5000?`, and about <b>${gbp(r10(f*.004))}/wk</b> in YouTube ad revenue`:', and ad revenue once you pass 5k followers'}.</p><button class="btn y" style="display:block;width:100%;text-align:center" data-a="life_vid" ${vidOk?'':'disabled'}>${vidOk?'Film a video for your channel (£250)':`Next video ${sdate(S.lastVid+7)}`}</button></div>`})();
 h+=`<h2 class="h2" style="margin-top:18px">Your home</h2>`;
  if(H){const v=homeVal(),g=v-H.paid;h+=`<div class="card" style="padding:0;overflow:hidden"><img src="life/h-${hd.k}.jpg" alt="" style="width:100%;aspect-ratio:16/9;object-fit:cover;display:block"><div style="padding:12px"><b style="font-size:20px">${hd.n}</b>${row('Worth now',gbp(v))}${row('You paid',gbp(H.paid))}${row('Gain',`<span class="${g>=0?'up':'dn'}">${g>=0?'+':'−'}${gbp(Math.abs(g))}</span>`)}${row('Upkeep, bills & council tax',gbp(hd.u)+'/wk')}<button class="btn" style="margin-top:8px" data-a="life_sellh">Sell the house (2% agent fee)</button></div></div>`}
  else h+=`<p class="small mute">You’re still living in the flat above the office. Buy a home below: it costs weekly upkeep, but property usually goes up about 4% a year and your reputation gets a lift when you move in.</p>`;
@@ -3006,11 +3008,11 @@ function vHome(){
   ${today.map(a=>`<div class="row" style="margin-top:8px"><span class="tag r">LIVE</span> <b>${a.name}</b><span class="sp"></span><button class="btn k" data-a="auc" data-id="${a.id}">Enter sale</button></div>`).join('')}
   ${S.shows.filter(x=>!x.done&&x.day>=S.day&&x.day-S.day<=14).map(x=>`<div class="row" style="margin-top:8px"><b>${x.name}</b><span class="small mute">${sdate(x.day)}</span><span class="sp"></span>${x.booked?'<span class="tag y">Stand booked</span>':`<button class="btn" data-a="show" data-id="${x.id}">Book a stand £250</button>`}</div>`).join('')}
   <div class="row small mute" style="margin-top:8px">Next sale: ${(S.auc.find(a=>a.day>S.day)||{}).name||'none scheduled'} ${S.auc.find(a=>a.day>S.day)?'· '+sdate(S.auc.find(a=>a.day>S.day).day):''}</div>
-  ${S.stock.length===0?`<p class="small">Your yard is empty. Head to <b>Buy</b>: classifieds and the Tuesday value auction are where cheap stock is.</p>`:''}
+  ${S.stock.length===0?`<p class="small">Your yard is empty. Private sellers and the Tuesday value auction are where cheap stock is.</p><button class="btn y" style="width:100%;margin-top:6px" data-a="tab" data-id="buy">Browse stock to buy ›</button>`:''}
  </div>
- <div class="card"><h2 class="h2">Next milestone</h2>${g?`<div class="goal"><span class="plate">${S.goals+1}/${GOALS.length}</span><b>${g.n}</b></div>`:'<b>All milestones complete. You’re a motor trade legend.</b>'}
+ <div class="card"><h2 class="h2">Next milestone</h2>${g?`<div class="goal"><span class="plate">Step ${S.goals+1} of ${GOALS.length}</span><b>${g.n}</b></div>`:'<b>All milestones complete. You’re a motor trade legend.</b>'}
   <div class="small mute" style="margin-top:8px">${S.st.sales} sold · total profit ${gbp(S.st.profit)} · turnover ${gbp(S.st.turn)}</div></div>
- <div class="card" style="grid-column:1/-1"><h2 class="h2">Daybook</h2><ul class="feed">${S.log.slice(0,14).map(l=>`<li><span class="mute small">${sdate(l.d)}</span> ${l.t}</li>`).join('')}</ul></div>
+ <div class="card" style="grid-column:1/-1"><h2 class="h2">Daybook</h2><ul class="feed dbk">${S.log.slice(0,14).map(l=>`<li><b class="small">${sdate(l.d)}</b> ${l.t}</li>`).join('')}</ul></div>
  </div>`;
 }
 function tutCard(){
