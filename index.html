@@ -153,7 +153,7 @@ input.num{text-align:center;font-weight:700;font-size:18px}
 .lsb{padding:10px 12px 12px}.lsb>.card,.lsb .grid>.card{box-shadow:none}
 #view::after{content:'';display:block;height:28px}
 .lc .cap{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;box-sizing:border-box}
-.att{display:block!important;overflow:visible!important;padding:8px 0 10px!important;box-shadow:0 6px 8px -6px rgba(0,0,0,.12)}.atts{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:2px 24px 4px 2px;-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}.atts::-webkit-scrollbar{display:none}
+.att{display:block!important;overflow:visible!important;padding:8px 0 10px!important;box-shadow:0 6px 8px -6px rgba(0,0,0,.12)}.atts{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:2px 4px 4px 2px}.atts.ovf{padding-right:24px;-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}.atts::-webkit-scrollbar{display:none}
 .att .pl button{font-size:13px;padding:6px 3px 6px 11px}.att .pl button.x{padding:6px 10px 6px 4px;font-size:15px}
 .estp{margin-top:8px;padding:8px 10px;border-radius:10px;font-size:14px;display:flex;justify-content:space-between;gap:8px;background:#eef8f0}.estp.r{background:#fdeeee}.estp b.up{color:var(--up)}
 .lxg>.card:last-child:nth-child(odd){grid-column:1/-1}.lxg>.card:last-child:nth-child(odd) .nplate{max-width:220px;display:block;margin:0 auto}
@@ -546,7 +546,7 @@ details.more .feed{background:#f1f2f3}details.more .feed div{color:#333}details.
 <nav id="nav"></nav>
 
 <script>
-const BUILD='20261220-2030';
+const BUILD='20261220-2040';
 try{document.fonts&&document.fonts.load('100px CWPlate').then(f=>{if(f&&f.length)document.documentElement.classList.add('cwok')}).catch(()=>{})}catch(e){}
 (function(){if(location.protocol!=='https:')return;let busy=0;const chk=()=>{if(busy)return;busy=1;fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{busy=0;const m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD){try{save()}catch(e){}location.replace(location.pathname+'?v='+m[1])}}).catch(()=>{busy=0})};addEventListener('load',()=>setTimeout(chk,1500));document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();
 
@@ -1605,7 +1605,7 @@ const enc=t=>btoa(unescape(encodeURIComponent(t))),dec=t=>decodeURIComponent(esc
 
 /* ---------- cars ---------- */
 const carAge=c=>Math.max(.15,gy()-(c.year+.45));
-const nm=c=>`${c.year} ${c.mk} ${c.md}`;
+const nm=c=>`${c.year} ${String(c.md).startsWith(c.mk+' ')?'':c.mk+' '}${c.md}`;
 const full=c=>{const t=c.trim&&!(c.eng||'').includes(c.trim)&&!c.md.includes(c.trim)?' '+c.trim:'';return `${nm(c)}${c.eng?' '+c.eng:''}${t}`};
 const fullCap=()=>PRM().cap+(S.branch2?BRANCH.cap:0)+(S.up.ext&&S.prem>=2?6:0);const cap=()=>S.slotCap?Math.min(fullCap(),S.slotCap):fullCap();
 const held=()=>S.stock.length;
@@ -2061,7 +2061,7 @@ function buy(c,price,fees,src,arrive=1){c.bsrc=String(src||'');if(!AUTO)(S.tdB=S
  return true;
 }
 const costOf=c=>c.costs.reduce((s,x)=>s+x.a,0);
-function addCost(c,l,a){c.costs.push({l,a});S.cash-=a;S.week.out+=a}
+function addCost(c,l,a){c.costs.push({l,a});S.cash-=a;S.week.out+=a;if(/^(Repair|Quick fix|Full restoration|Service|MOT|Valet)/.test(l))(S.tdX=S.tdX||[]).push({n:nm(c),l,a})}
 
 /* ---------- selling ---------- */
 function sell(c,price,cust,o={}){
@@ -2243,12 +2243,13 @@ function buildRecap(){const day=S.day;const sold=S.sold.filter(r=>r.day===day);
  const res=S.vis.filter(v=>v.chat.some(x=>/reserved for/.test(x[1]))).map(v=>v.name);
  const old=S.stock.filter(c=>c.st==='stock'&&(c.days||0)>=45).map(c=>({n:nm(c),d:c.days,i:(c.costs.find(x=>x.l==='Stocking finance interest')||{}).a||0}));
  const intr=S.stock.reduce((a,c)=>a+(c.sf>0?Math.round(c.sf*.00035):0),0);
- S.recap={day,sold:sold.map(r=>({n:nm(r.car),p:r.price,pr:r.profit,cust:r.cust,w:r.w})),bought:(S.tdB||[]).slice(),walked,res,old,intr,cash0:S.tdCash??S.cash,cash1:S.cash,seen:false};S.tdB=[]}
+ S.recap={day,sold:sold.map(r=>({n:nm(r.car),p:r.price,pr:r.profit,cust:r.cust,w:r.w})),bought:(S.tdB||[]).slice(),spent:(S.tdX||[]).slice(),walked,res,old,intr,cash0:S.tdCash??S.cash,cash1:S.cash,seen:false};S.tdB=[];S.tdX=[]}
 function openRecap(){const R_=S.recap;if(!R_)return;R_.seen=true;const pf=R_.sold.reduce((a,r)=>a+r.pr,0);const dc=R_.cash1-R_.cash0;
  openSheet('Day recap: '+sdate(R_.day),`<div class="rcp">
- <div class="rtop"><div><b>${R_.sold.length}</b><small>sold</small></div><div><b class="${pf>=0?'up':'dn'}">${pf<0?'−':''}${gbp(Math.abs(pf))}</b><small>profit</small></div><div><b>${R_.walked.length}</b><small>said no</small></div><div><b class="${dc>=0?'up':'dn'}">${dc<0?'−':'+'}${gbp(Math.abs(dc))}</b><small>cash</small></div></div>
+ <div class="rtop"><div><b>${R_.sold.length}</b><small>sold</small></div><div><b class="${pf>=0?'up':'dn'}">${pf<0?'−':''}${gbp(Math.abs(pf))}</b><small>profit</small></div><div><b>${R_.walked.length}</b><small>said no</small></div><div><b class="${dc>=0?'up':'dn'}">${dc<0?'−':'+'}${gbp(Math.abs(dc))}</b><small>cash in/out</small></div></div>
  ${R_.sold.length?`<div class="card"><b>Sold</b>${R_.sold.map(r=>`<div class="rl"><span>${esc(r.n)}<small>${esc(String(r.cust||'').split(' ').slice(0,2).join(' '))}${r.w?` · ${r.w}-month warranty`:''}</small></span><span>${gbp(r.p)}<small class="${r.pr>=0?'up':'dn'}">${r.pr>=0?'+':'−'}${gbp(Math.abs(r.pr))}</small></span></div>`).join('')}</div>`:''}
  ${R_.bought.length?`<div class="card"><b>Bought</b>${R_.bought.map(b=>`<div class="rl"><span>${esc(b.n)}<small>Bought ${/auction|BidLane/i.test(b.src)?'at '+esc(b.src):'from '+esc(b.src.replace(/^private sale/,'a private seller').replace(/^trade, /,''))}</small></span><span>${gbp(b.p)}</span></div>`).join('')}</div>`:''}
+ ${R_.spent&&R_.spent.length?`<div class="card"><b>Paid out</b>${R_.spent.map(x=>`<div class="rl"><span>${esc(x.l)}<small>${esc(x.n)}</small></span><span class="dn">−${gbp(x.a)}</span></div>`).join('')}</div>`:''}
  ${R_.walked.length?`<div class="card"><b>Why they said no</b>${R_.walked.map(w=>`<div class="rw"><b>${esc(w.n)}</b>${w.car?` <span class="mute">· ${esc(w.car)}</span>`:''}<div>${esc(w.why)}</div></div>`).join('')}</div>`:''}
  ${R_.res.length?`<p class="small">Deposits taken today: ${R_.res.map(esc).join(', ')}.</p>`:''}
  ${R_.old.length||R_.intr?`<div class="card"><b>Money tied up</b>${R_.intr?`<p class="small" style="margin:4px 0">Stocking finance cost you ${gbp(R_.intr)} today.</p>`:''}${R_.old.map(o=>`<div class="rl"><span>${esc(o.n)}<small>${o.d} days on the forecourt</small></span><span class="dn">${o.i?gbp(o.i)+' interest':'slow mover'}</span></div>`).join('')}${R_.old.length?'<p class="small mute" style="margin:6px 0 0">Cars that sit lose value and tie up cash. Try a price drop or trade them at auction.</p>':''}</div>`:''}
@@ -2872,7 +2873,7 @@ function render(){
  const V={home:vHome,buy:vBuy,stock:vStock,show:vShow,biz:vBiz,life:vLife}[S.ui.tab];
  if(S.cash<0)S.st.od=1;else if(S.st.od&&S.cash>0)S.st.odBack=1;
  $('#view').innerHTML=attBar()+V();chipScroll();document.querySelectorAll('#sheet .cashbar').forEach(e=>{e.outerHTML=cashBar()});
- save();fillPics();paintStat();
+ {const a=$('#view .atts');if(a&&a.scrollWidth>a.clientWidth+2)a.classList.add('ovf')}save();fillPics();paintStat();
  if(S.over)gameOver();
 }
 function carRow(c,right,extra='',a='',id=''){
@@ -3337,7 +3338,7 @@ const VIEWSCENE=['The seller’s on the drive in slippers, holding a mug of tea.
 const MYOFFER=['Hi, would you take {p} for the {md}?','Hi there, I can offer {p}. Cash, can collect tomorrow.','Morning, is the {md} still available? I could do {p}.','Hi, I’m a trader. {p} today, no messing about?','Would you consider {p}? Can move quickly.'];
 function privDecide(l,p){if(p>=l.min)return'yes';if(p>=l.min*.88)return'ctr';l.rej++;return l.rej>=2?'dead':'no'}
 function privApply(l,p,out,late){const T=sellT(l),first=l.seller.split(' ')[0];
- if(out==='yes'){if(late){l.yes=p;l.exp=Math.max(l.exp,S.day+2);l.msgs.push(['them',pSay(l,'yes')]);log(`${first} replied about the ${nm(l.car)}: they’ll accept ${gbp(p)}. Go to Buy → Private to complete it.`)}else{l.msgs.push(['them',pSay(l,'yes')]);toast(`${first}: “${l.msgs[l.msgs.length-1][1]}”`);buyPriv(l,p);return true}}
+ if(out==='yes'){if(late){l.yes=p;l.exp=Math.max(l.exp,S.day+2);l.msgs.push(['them',pSay(l,'yes')]);log(`${first} replied about the ${nm(l.car)}: they’ll accept ${gbp(p)}. Go to Buy → Private to complete it.`)}else{l.msgs.push(['them',pSay(l,'yes')]);buyPriv(l,p,true);return true}}
  else if(out==='ctr'){l.counter=r50(Math.max(l.min,(p+l.ask)/2));l.msgs.push(['them',pSay(l,'ctr',{n:gbp(l.counter)})]);if(late)log(`${first} replied about the ${nm(l.car)}: they’d do ${gbp(l.counter)}.`);else toast(`${first}: “${l.msgs[l.msgs.length-1][1]}”`)}
  else if(out==='dead'){l.dead=true;l.msgs.push(['them',pSay(l,'dead')]);l.msgs.push(['sys','The seller has stopped replying.']);if(late)log(`${first} has stopped replying about the ${nm(l.car)}.`);else toast('The seller has stopped replying. Lowballed one too many times.')}
  else{l.msgs.push(['them',pSay(l,'no')]);if(late)log(`${first} turned down your offer on the ${nm(l.car)}.`);else toast(`${first}: “${l.msgs[l.msgs.length-1][1]}”`)}
@@ -3368,16 +3369,16 @@ for(const l of S.priv){if(!l.pend||l.gone||l.pend.day>S.day)continue;const p=l.p
   if(chance(.06)){l.dead=true;l.unread=true;l.msgs.push(['sys','Seen. No reply. They’ve gone quiet on you.']);continue}
   if(chance(.07)){l.gone=true;log(`${l.seller.split(' ')[0]} sold the ${nm(l.car)} to someone else before replying.`);continue}
   privApply(l,p,privDecide(l,p),true);l.unread=true}}
-function openPriv(id){SH=()=>{const l=S.priv.find(x=>x.id===id);if(!l||l.gone){closeSheet();return}const c=l.car;const T=sellT(l),fn=l.seller.split(' ')[0];l.unread=false;
+function openPriv(id){SH=()=>{const l=S.priv.find(x=>x.id===id)||(PRIVDONE&&PRIVDONE.id===id?PRIVDONE:null);if(!l||(l.gone&&!l.won)){closeSheet();return}const c=l.car;const T=sellT(l),fn=l.seller.split(' ')[0];l.unread=false;
  if(!l.decl){l.decl=c.faults.filter(f=>f.known&&!f.foundByYou).map(f=>f.n);l.catDecl=c.catKnown;l.clkDecl=c.clockKnown}
  const ni=newIssues(l);
  const mech=S.staff.mechanic;
  openSheet(full(c),`${details(c)}
  <div class="card"><div class="row"><span class="price">${gbp(l.ask)}</span><span class="small mute">asking · private seller ${l.seller} · ${l.miles} miles away</span></div>
- <div class="row" style="margin-top:10px">${!c.hpi?`<button class="btn" data-a="p_hpi" data-id="${id}">History check £20</button>`:''}${c.viewed?'<span class="tag g">✓ Seen in person</span>':l.vOk?`<button class="btn y" data-a="p_view" data-id="${id}">Go and view it (${gbp(15+Math.round(l.miles*.4))})</button>`:l.vAsk?'<span class="tag">Viewing requested</span>':l.vNo||l.dead?'':`<button class="btn" data-a="p_vask" data-id="${id}">Ask to view</button>`}${c.viewed&&!c.insp?`<button class="btn" data-a="p_insp" data-id="${id}">Bring a mechanic ${mech?'(free)':'£120'}</button>`:''}</div>
+ <div class="row" style="margin-top:10px${l.won?';display:none':''}">${!c.hpi?`<button class="btn" data-a="p_hpi" data-id="${id}">History check £20</button>`:''}${c.viewed?'<span class="tag g">✓ Seen in person</span>':l.vOk?`<button class="btn y" data-a="p_view" data-id="${id}">Go and view it (${gbp(15+Math.round(l.miles*.4))})</button>`:l.vAsk?'<span class="tag">Viewing requested</span>':l.vNo||l.dead?'':`<button class="btn" data-a="p_vask" data-id="${id}">Ask to view</button>`}${c.viewed&&!c.insp?`<button class="btn" data-a="p_insp" data-id="${id}">Bring a mechanic ${mech?'(free)':'£120'}</button>`:''}</div>
  ${ni.length&&!l.raised?`<div class="card" style="margin-top:12px;border-left:5px solid var(--red)"><b>You’ve found problems the seller didn’t mention</b><p class="small" style="margin:4px 0 8px">${ni.map(x=>x.charAt(0).toUpperCase()+x.slice(1)).join('. ')}.</p><button class="btn y" data-a="p_raise" data-id="${id}">Point it out and ask for money off</button></div>`:''}
  <div class="pm"><div class="hd"><b>${fn}</b><span class="ty">${T.n}</span></div><div class="chat">${l.msgs.slice(-8).map(([w,t])=>`<div class="say ${w==='me'?'me':w==='sys'?'sys':''}">${t}</div>`).join('')}${l.pend?`<div class="st">Delivered</div>`:''}${l.pend&&l.pend.day===S.day&&!l.pendSlow?'':''}</div></div>
- ${l.dead?'<p class="dn">The seller has stopped replying to you.</p>':l.yes?`<div style="margin-top:12px"><p style="margin:0 0 8px">${fn} has agreed to <b>${gbp(l.yes)}</b>.</p><button class="btn y" style="width:100%" data-a="p_yes" data-id="${id}">Buy it for ${gbp(l.yes)}</button><div class="small mute" style="margin-top:8px">You’ll collect it tomorrow.</div></div>`:l.pend?`<div class="sent"><span class="ic">✓</span><div><b>Offer sent: ${gbp(l.pend.p)}</b><div class="small">${fn} hasn’t replied yet. You’ll see their answer at the top of the screen after you end the day.</div></div></div>`:`<div style="margin-top:12px"><b>Make an offer</b>${l.counter?`<p style="margin:6px 0">${fn} would take <b>${gbp(l.counter)}</b>.</p><button class="btn y" data-a="p_take" data-id="${id}">Accept ${gbp(l.counter)}</button>`:''}
+ ${l.won?`<div class="sent"><span class="ic">✓</span><div><b>Bought for ${gbp(l.won)}</b><div class="small">${l.wonMsg||'You collect it tomorrow.'} It’s in Stock as arriving.</div></div></div><button class="btn k" style="width:100%;margin-top:10px" data-a="close">Done</button>`:l.dead?'<p class="dn">The seller has stopped replying to you.</p>':l.yes?`<div style="margin-top:12px"><p style="margin:0 0 8px">${fn} has agreed to <b>${gbp(l.yes)}</b>.</p><button class="btn y" style="width:100%" data-a="p_yes" data-id="${id}">Buy it for ${gbp(l.yes)}</button><div class="small mute" style="margin-top:8px">You’ll collect it tomorrow.</div></div>`:l.pend?`<div class="sent"><span class="ic">✓</span><div><b>Offer sent: ${gbp(l.pend.p)}</b><div class="small">${fn} hasn’t replied yet. You’ll see their answer at the top of the screen after you end the day.</div></div></div>`:`<div style="margin-top:12px"><b>Make an offer</b>${l.counter?`<p style="margin:6px 0">${fn} would take <b>${gbp(l.counter)}</b>.</p><button class="btn y" data-a="p_take" data-id="${id}">Accept ${gbp(l.counter)}</button>`:''}
  <div class="ofr"><input class="num" id="offin" inputmode="numeric" value="${r50(l.ask*.88)}" aria-label="Your offer"><button class="btn k" data-a="p_offer" data-id="${id}">Send</button></div>
  <div class="qc">${[.95,.9,.85,.8].map(p=>`<button data-a="p_q" data-id="${id}" data-v="${r50(l.ask*p)}">${gbp(r50(l.ask*p))}</button>`).join('')}</div>
  <div class="small mute" style="margin-top:8px">${c.viewed?'Viewed in person.':'Buying unseen is a gamble.'} You’ll collect it tomorrow.</div></div>`}</div>`)};SH()}
@@ -3876,9 +3877,9 @@ function vW(v,m){const c=S.stock.find(x=>x.id===v.car);if(!c)return;
 function decide(id,o){
  const d=S.dec.find(x=>x.id===id);if(!d)return;const rm=()=>S.dec=S.dec.filter(x=>x.id!==id);
  if(d.t==='fault'){const r=S.sold.find(x=>x.id===d.sid);const f=r.car.faults[d.fi];const inW=r.w&&(d.day??S.day)-r.day<=r.w*30;
-  if(o==='repair'){const c=inW?50:repCost(r.car,f);S.cash-=c;S.week.out+=c;r.profit-=c;S.st.profit-=c;f.fixed=true;f.bodge=false;S.rep=clamp(S.rep+1,0,100);if(chance(.6))addReview(r.cust,4,'Had a problem soon after buying, but they fixed it without a fuss.',r.id);log(`Repaired ${f.n.toLowerCase()} on ${r.cust}’s ${nm(r.car)} for ${gbp(c)}.`)}
+  if(o==='repair'){const c=inW?50:repCost(r.car,f);(S.tdX=S.tdX||[]).push({n:nm(r.car),l:`Comeback repair for ${r.cust}${inW?' (warranty excess)':''}`,a:c,cb:1});S.cash-=c;S.week.out+=c;r.profit-=c;S.st.profit-=c;f.fixed=true;f.bodge=false;S.rep=clamp(S.rep+1,0,100);if(chance(.6))addReview(r.cust,4,'Had a problem soon after buying, but they fixed it without a fuss.',r.id);log(`Repaired ${f.n.toLowerCase()} on ${r.cust}’s ${nm(r.car)} for ${gbp(c)}.`)}
   if(o==='refund'){refund(r,f.known&&!r.disc?3:1);if(chance(.6))addReview(r.cust,3,'Car developed a fault and I handed it back. Got my money back, at least.',r.id)}
-  if(o==='refuse'){S.rep=clamp(S.rep-8,0,100);{const cl=S.clients.find(x=>x.n===r.cust);if(cl)cl.happy=false}addReview(r.cust,1,null,r.id);if(chance(.45)){const c=Math.round(repCost(r.car,f)*1.5+150);S.cash-=c;S.week.out+=c;r.profit-=c;S.st.profit-=c;log(`${r.cust} took you to the small claims court and won: ${gbp(c)} including costs.`);toast(`Small claims: you lost and paid ${gbp(c)}.`)}else log(`You refused ${r.cust}’s complaint. They’re telling everyone.`)}
+  if(o==='refuse'){S.rep=clamp(S.rep-8,0,100);{const cl=S.clients.find(x=>x.n===r.cust);if(cl)cl.happy=false}addReview(r.cust,1,null,r.id);if(chance(.45)){const c=Math.round(repCost(r.car,f)*1.5+150);(S.tdX=S.tdX||[]).push({n:nm(r.car),l:`Small claims court: ${r.cust}`,a:c,cb:1});S.cash-=c;S.week.out+=c;r.profit-=c;S.st.profit-=c;log(`${r.cust} took you to the small claims court and won: ${gbp(c)} including costs.`);toast(`Small claims: you lost and paid ${gbp(c)}.`)}else log(`You refused ${r.cust}’s complaint. They’re telling everyone.`)}
  }
  if(d.t==='mis'){const r=S.sold.find(x=>x.id===d.sid);
   if(o==='refund'){refund(r,3);addReview(r.cust,2,'Car turned out to have undeclared history. Refunded, but it shouldn’t have happened.',r.id);if(d.k==='cat')r.car.catKnown=true;else r.car.clockKnown=true;r.car.hpi=true}
@@ -4176,11 +4177,12 @@ function openImp(id){SH=()=>{const l=S.imps.find(x=>x.id===id);if(!l){closeSheet
  <p class="small mute" style="margin:8px 0">Arrives in ${o.d[0]}–${o.d[1]} days. It takes up a space while it’s on the way.</p>${S.prem<1?'<p class="small">Imports open up once you move to a small forecourt.</p>':`<button class="btn y" data-a="impbuy" data-id="${id}">Buy and ship it</button>`}</div>`)};SH()}
 const DEALSAY={chatty:['Brilliant! Lovely doing business with you.','Yay, deal! Thank you so much.'],blunt:['Deal.','Fine. Cash on collection.','Done.'],busy:['Sorry, yes, deal.','Ok great, deal.'],proud:['Very well. Look after it.','Deal. It deserves a good home.'],motivated:['YES. Thank you!','Deal! Honestly, thank you.']};
 const LATECOL=['Deal. Can’t do collection till {day} though, I’m working away.','Ok, deal. Can you collect {day}? It’s at my mum’s till then.','Deal, but I need it till {day} for the school run, sorry.','Deal. Earliest you can have it is {day}, need to empty it out.'];
-function buyPriv(l,p){const c=l.car;sellT(l);const late=chance(.2)?ri(2,3):1;
+var PRIVDONE=null;function buyPriv(l,p,keep){const c=l.car;sellT(l);const late=chance(.2)?ri(2,3):1;
  if(!buy(c,p,[{l:'Collection (fuel & train)',a:r10(20+l.miles*.5)}],'private sale',late))return;
  l.gone=true;const fn=l.seller.split(' ')[0];
  if(late>1){const dn=DOW[dateOf(S.day+late).getDay()];l.msgs.push(['them',pick(LATECOL).replace('{day}',dn)]);c.pull={who:fn,dn};toast(`${fn}: “${l.msgs[l.msgs.length-1][1]}”`);log(`${fn} can’t hand over the ${nm(c)} until ${dn}. You can still pull out before then.`)}
  else{const last=l.msgs[l.msgs.length-1];if(!last||last[0]!=='them'||!/deal|yes|ok|fine|done/i.test(last[1]))l.msgs.push(['them',pick(DEALSAY[l.sp]||DEALSAY.chatty)]);toast(`${fn}: “${l.msgs[l.msgs.length-1][1]}” You collect it tomorrow.`)}
+ if(keep){l.won=p;l.wonMsg=late>1?`${fn} can’t hand it over until ${DOW[dateOf(S.day+late).getDay()]}.`:'You collect it tomorrow.';PRIVDONE=l;render();reSheet();PRIVDONE=null;SH=null;return}
  closeSheet();render()}
 function after(){render();reSheet()}
 document.addEventListener('change',e=>{if(e.target&&e.target.id==='bkfile'){const f=e.target.files&&e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{let t=String(r.result).trim();let x;try{x=JSON.parse(t)}catch(_){x=JSON.parse(dec(t))}if(x&&x.day!=null&&x.stock){if(!confirmLoad())return;S=x;migrate();save();closeSheet();render();toast('Backup loaded.')}else throw 0}catch(_){toast('That file isn’t a Forecourt backup.')}};r.readAsText(f)}});
