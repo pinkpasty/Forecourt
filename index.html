@@ -581,7 +581,7 @@ details.more .feed{background:#f1f2f3}details.more .feed div{color:#333}details.
 <nav id="nav"></nav>
 
 <script>
-const BUILD='20261221-0050';
+const BUILD='20261221-0100';
 try{document.fonts&&document.fonts.load('100px CWPlate').then(f=>{if(f&&f.length)document.documentElement.classList.add('cwok')}).catch(()=>{})}catch(e){}
 (function(){if(location.protocol!=='https:')return;let busy=0;const chk=()=>{if(busy)return;busy=1;fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{busy=0;const m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD){try{save()}catch(e){}location.replace(location.pathname+'?v='+m[1])}}).catch(()=>{busy=0})};addEventListener('load',()=>setTimeout(chk,1500));document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();
 
@@ -3664,7 +3664,7 @@ function cashBar(){return `<div class="cashbar"><span>${S.cash<0?'Overdraft':'Ca
 function costBox(c,off){const all=costOf(c);const p=c.costs.find(x=>x.l==='Purchase'||x.l==='Part-exchange allowance'||x.l.startsWith('Bought'));const paid=p?p.a:all;const extra=all-paid;const pr=off!=null?off-all:null;
  return `<div class="cbox" data-all="${all}"><div><small>You paid</small><b>${gbp(paid)}</b></div><div><small>All-in cost</small><b>${gbp(all)}</b>${extra>0?`<i>+${gbp(extra)} prep & fees</i>`:''}</div>${pr!=null?`<div><small>Profit at ${gbp(off)}</small><b class="${pr>=0?'up':'dn'}">${pr>=0?'':'−'}${gbp(Math.abs(pr))}</b></div>`:`<div><small>Asking</small><b>${gbp(c.ask)}</b></div>`}</div>${off!=null?`<div class="small" id="cbctr" data-all="${all}" style="margin:-4px 0 8px"></div>`:''}`}
 function cbCtr(){const e=document.getElementById('cbctr'),i=document.getElementById('ctr');if(!e||!i)return;const v=+String(i.value).replace(/[^0-9.]/g,'');const p=v-(+e.dataset.all);e.innerHTML=v?`At your counter of ${gbp(v)}: <b class="${p>=0?'up':'dn'}">${p>=0?'':'−'}${gbp(Math.abs(p))}</b> profit`:''}
-document.addEventListener('input',e=>{const t=e.target;if(!t||!t.classList||!t.classList.contains('num'))return;const d=t.value.replace(/[^0-9]/g,'');const f=d?(+d).toLocaleString('en-GB'):'';if(f!==t.value){t.value=f;try{t.setSelectionRange(f.length,f.length)}catch(_){}}});
+document.addEventListener('input',e=>{const t=e.target;if(!t||!t.classList||!t.classList.contains('num')||t.getAttribute('inputmode')!=='numeric')return;const d=t.value.replace(/[^0-9]/g,'');const f=d?(+d).toLocaleString('en-GB'):'';if(f!==t.value){t.value=f;try{t.setSelectionRange(f.length,f.length)}catch(_){}}});
 document.addEventListener('input',e=>{if(e.target&&e.target.id==='ctr')cbCtr()});
 
 /* ---------- customer stories ---------- */
