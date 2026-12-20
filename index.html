@@ -207,6 +207,9 @@ ul.dbl{list-style:none;margin:0;padding:0}ul.dbl li{padding:7px 0;border-top:1px
 .vact .btn.ghost{border:0!important;background:none!important;color:#b0392e!important;font-size:14px!important;min-height:36px!important;font-weight:600;text-decoration:underline;text-underline-offset:3px}
 .vact .btn.stick{background:#1a1d22;color:#fff;border-color:#1a1d22;font-weight:700}
 .istat{border-left:0!important;border:1px solid #2f343b!important;border-radius:14px!important;padding:10px 14px!important}.istat.cel{border:2px solid #f5c518!important}
+.estp2{margin-top:10px;font-size:16px;color:#c6ccd3}.estp2 b.up{color:#5ad17f}.estp2 b.dn{color:#ff7a6e}
+.sst{display:flex;flex-wrap:wrap;align-items:center;gap:2px 8px;margin-top:8px;padding:9px 12px;border-radius:10px;background:#f4f2ec;font-size:14px}.sst .dot{width:9px;height:9px;border-radius:50%;background:#e0a800;flex:none}
+.gch{display:grid;grid-template-columns:repeat(auto-fit,minmax(60px,1fr));gap:6px;margin-top:8px}.gch button{font:inherit;font-weight:700;font-size:13.5px;background:transparent;border:1px solid var(--line);border-radius:9px;padding:5px 2px;color:var(--ink);line-height:1.15}.gch small{display:block;font-weight:500;font-size:11px;color:var(--mute)}
 </style>
 </head>
 <body>
@@ -557,7 +560,7 @@ details.more .feed{background:#f1f2f3}details.more .feed div{color:#333}details.
 <nav id="nav"></nav>
 
 <script>
-const BUILD='20261220-2250';
+const BUILD='20261220-2300';
 try{document.fonts&&document.fonts.load('100px CWPlate').then(f=>{if(f&&f.length)document.documentElement.classList.add('cwok')}).catch(()=>{})}catch(e){}
 (function(){if(location.protocol!=='https:')return;let busy=0;const chk=()=>{if(busy)return;busy=1;fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{busy=0;const m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD){try{save()}catch(e){}location.replace(location.pathname+'?v='+m[1])}}).catch(()=>{busy=0})};addEventListener('load',()=>setTimeout(chk,1500));document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();
 
@@ -2165,7 +2168,7 @@ function newVisitor(fs,o={}){
   let s=(v.taste==='auto'&&c.gear==='Manual'?-4:0)+(c.id===S.cotw?(S.up.turntable?5:2.5):0)+(cotmB(c)>1?3:0)+(c.seg===seg?3:0)+(c.listed?(o.remote?2:1):(o.remote?-5:0))+(c.promo&&c.promo.until>=S.day?2:0)-(S.rh&&S.rh.ign&&S.rh.until>=S.day&&grp(c)===S.rh.grp?2:0)+(1-Math.abs(c.ask/b-.85))+R()*1.5;if(s>bs){bs=s;best=c}}
  if(best&&S.rh&&S.rh.ign&&S.rh.until>=S.day&&grp(best)===S.rh.grp&&chance(.3)){log(`${v.name} went to Kingsway Motor Group for a cheaper ${S.rh.grp}.`);return}
  if(best){v.car=best.id;S.vis.push(v)}
- else if(chance(.33)){const q=genRequest(v);if(q){S.src.push(q);log(`${v.name} couldn’t find anything suitable and asked you to source a car.`)}}
+ else if(chance(.33)){const q=genRequest(v);if(q){q.d=S.day;S.src.push(q);log(`${v.name} couldn’t find anything suitable and asked you to source a car.`)}}
 }
 let AUTO=false;
 function autoServe(){
@@ -2342,8 +2345,8 @@ function resolveOnline(){
   if(l.my>0&&l.my>=l.res&&l.my>l.ai){
    const p=Math.min(l.my,Math.max(l.res,l.ai+inc(l.ai)));
    if(!roomBuy()||!canAfford(p+fee(p)+90)){log(`You won ${full(c)} online but couldn’t complete. Your bid was cancelled and BidLane fined you £100.`);S.cash-=100;S.rep=clamp(S.rep-2,0,100)}
-   else{buy(c,p,[{l:'Buyer’s fee',a:fee(p)},{l:'Transport',a:r10(rnd(70,150)*Math.sqrt(scale(c)))}],'BidLane online',1);toast(`You won the ${nm(c)} on BidLane for ${gbp(p)}.`)}
-  }else if(l.my>0){log(`Outbid on ${full(c)} (BidLane).`)}
+   else{buy(c,p,[{l:'Buyer’s fee',a:fee(p)},{l:'Transport',a:r10(rnd(70,150)*Math.sqrt(scale(c)))}],'BidLane online',1);log(`Won ${full(c)} on BidLane for ${gbp(p)}. It arrives tomorrow.`);pin(`🔨 Won on BidLane: ${nm(c)} for ${gbp(p)}`,'car:'+c.id)}
+  }else if(l.my>0){log(`Outbid on ${full(c)} (BidLane).`);pin(`Outbid on BidLane: ${nm(c)}`,'daybook')}
  }
  S.online=keep;
 }
@@ -2500,7 +2503,7 @@ function sourcingTick(){srcAgent();
   }
  }
  S.src=S.src.filter(q=>q.st==='offer'||q.st==='active'||(S.day-(q.dl||S.day))<7&&q.st!=='gone');
- if(chance(.3+S.rep/300)){const q=genRequest(null);if(q){S.src.push(q);log(`New sourcing enquiry from ${q.name}.`)}}
+ if(chance(.3+S.rep/300)){const q=genRequest(null);if(q){q.d=S.day;S.src.push(q);log(`New sourcing enquiry from ${q.name}.`)}}
 }
 function checkGoals(){try{checkAch()}catch(e){}while(S.goals<GOALS.length&&GOALS[S.goals].t(S)){log('Milestone reached: '+GOALS[S.goals].n);toast('Milestone: '+GOALS[S.goals].n);confetti();S.goals++}}
 
@@ -3244,7 +3247,7 @@ let SH=null; // current sheet re-render fn
 function reSheet(){if(SH)SH()}
 let TT,STAT=null;
 function toast(t){if(t==null||t==='')return;t=String(t);if(/Trophy|^Milestone/.test(t)&&S){pin(t,/Trophy/.test(t)?'trophy':'home');if($('#view'))render();return}STAT={t,at:Date.now()};paintStat(true)}
-function paintStat(fresh){document.querySelectorAll('.istat').forEach(e=>e.remove());const now=Date.now();const cel=CEL&&now-CEL.at<5000;const st=STAT&&now-STAT.at<6500;if(!cel&&!st)return;
+function paintStat(fresh){document.querySelectorAll('.istat').forEach(e=>e.remove());const now=Date.now();const _sh=$('#sheet');const _on=_sh&&_sh.classList.contains('on');const inPm=_on&&_sh.querySelector('.sb .pm:not(.vis)');const inLot=_on&&_sh.querySelector('.rost');const cel=CEL&&now-CEL.at<5000&&!inLot;const st=STAT&&now-STAT.at<6500&&!(inPm&&!/not enough|can’t|cannot|no room|no space|full|need/i.test(STAT.t))&&!inLot;if(!cel&&!st)return;
  const d=document.createElement('div');d.className='istat'+(fresh?' nw':'')+(cel?' cel':'');d.setAttribute('role','status');if(cel){d.innerHTML=`<b>${CEL.big}</b><span>${CEL.sub||''}</span>`;if(st&&STAT.at>CEL.at){const x=document.createElement('div');x.className='istx';x.textContent=STAT.t;d.appendChild(x)}}else d.textContent=STAT.t;
  const sh=$('#sheet');if(sh&&sh.classList.contains('on')){const sb=sh.querySelector('.sb');if(!sb)return;const va=sb.querySelector('.vact');const pms=sb.querySelectorAll('.pm');const an=sb.querySelector('[data-stat]');if(va)va.before(d);else if(an)an.before(d);else if(pms.length)pms[pms.length-1].after(d);else{const cb=sb.querySelector('.cashbar');cb?cb.after(d):sb.prepend(d)}}
  else{const v=$('#view');if(!v)return;const a=v.querySelector('.att');a?a.after(d):v.prepend(d)}
@@ -3297,7 +3300,7 @@ function openCar(id){SH=()=>{const c=S.stock.find(x=>x.id===id);if(!c){closeShee
  const fixes=[];
  if(ready)for(let i=0;i<c.faults.length;i++){const f=c.faults[i];if(f.known&&!f.fixed){const rc=repCost(c,f);fixes.push(`<div style="border-top:1px solid var(--line);padding-top:8px"><b>${f.n}</b><div class="row" style="margin-top:6px"><button class="btn" data-a="s_fix" data-id="${id}" data-v="${i}">Proper repair ${gbp(rc)} · ${wkDays(rc)} day${wkDays(rc)>1?'s':''}</button>${f.vis||f.nob?'':`<button class="btn" data-a="s_bodge" data-id="${id}" data-v="${i}">Quick bodge ${gbp(Math.round(rc*.4))} · today</button>`}</div></div>`)}}
  const profit=c.ask-costOf(c);
- const saleSt=c.st!=='stock'?'':c.hold?`<div style="margin-top:8px;padding:10px 12px;border-radius:8px;background:#fff6d6;border:1px solid #e8c95a;font-weight:600">In Prep · Not On Sale Yet</div>`:`<div class="row" style="margin-top:8px;padding:8px 8px 8px 12px;border-radius:8px;background:#e3f4e6;border:1px solid #8fca9a"><b style="flex:1;color:#17692a">✓ On sale</b><button class="btn" style="min-height:36px;padding:6px 10px;font-size:14px" data-a="hold" data-id="${id}">Take off sale</button></div>`;
+ const saleSt=c.st!=='stock'?'':c.hold?`<div class="sst"><span class="dot"></span><b>In prep · not on sale yet</b>${busy?`<span class="small mute" style="flex-basis:100%;padding-left:17px">In the workshop until ${sdate(c.wk)}</span>`:''}</div>`:`<div class="row" style="margin-top:8px;padding:8px 8px 8px 12px;border-radius:8px;background:#e3f4e6;border:1px solid #8fca9a"><b style="flex:1;color:#17692a">✓ On sale</b><button class="btn" style="min-height:36px;padding:6px 10px;font-size:14px" data-a="hold" data-id="${id}">Take off sale</button></div>`;
  const relBtn=c.st==='stock'&&c.hold?`<button class="btn${c.listed?' y':''}" style="width:100%;margin-top:8px;min-height:48px" data-a="release" data-id="${id}">${c.listed?'Put car on sale':'Put car on sale without listing online'}</button>`:'';
  const nextSale=S.auc.find(a=>a.day>S.day&&(a.t==='value'||a.t==='main'));
  const status=c.st==='auction'?`<div class="card"><b>Entered in auction</b><p class="small" style="margin:4px 0 8px">Going under the hammer on ${sdate(c.aucDay)} ${c.aucRes?`with a ${gbp(c.aucRes)} reserve`:'with no reserve'}.</p><button class="btn" data-a="s_aucout" data-id="${id}">Withdraw it</button></div>`:c.st==='transit'?`<div class="card"><b>In transit</b><p class="small mute" style="margin:4px 0">Arrives ${sdate(c.arr)}.</p>${acts.join('')}</div>`:
@@ -3306,13 +3309,13 @@ function openCar(id){SH=()=>{const c=S.stock.find(x=>x.id===id);if(!c){closeShee
  <div class="card"><b>Costs so far</b><table style="margin-top:6px">${c.costs.map(x=>`<tr><td>${x.l}</td><td class="n">${gbp(x.a)}</td></tr>`).join('')}<tr><th>Total</th><th class="n">${gbp(costOf(c))}</th></tr></table>${c.sf?`<p class="small mute" style="margin:6px 0 0">${gbp(c.sf)} funded by stocking finance, repaid when it sells.</p>`:''}</div>
  ${status}
  ${ready?`<div class="card" data-stat style="border-top:4px solid var(--y)"><b>Prepare</b>${saleSt}${!c.listed?`<button class="btn y" style="width:100%;margin-top:8px;min-height:52px" data-a="s_list" data-id="${id}">Photograph & list online${c.hold?' · puts it on sale':''}</button>`:`<div class="lstd">✓ Listed on AutoFind${c.listedDay===S.day?' · buyers see it from tomorrow':''}</div>`}${relBtn}<div class="row" style="margin-top:8px">${acts.join('')||'<span class="small mute">Nothing left to do.</span>'}</div><details style="margin-top:8px"><summary class="small"><b>What does each one do?</b></summary><ul class="small" style="margin:6px 0 0;padding-left:18px"><li><b>Valet:</b> lifts the interior grade and makes buyers pay a bit more. Takes no time.</li><li><b>Photograph & list:</b> puts it online and on sale on the yard. Unlisted cars get far fewer enquiries.</li><li><b>Inspection:</b> finds hidden faults now, so you can fix them before a buyer finds them and complains.</li><li><b>Service:</b> adds a fresh stamp (a car with no history gets a partial one) and about 3% to its value. Buyers ask about history.</li><li><b>MOT:</b> a fresh 12-month MOT adds value, while a short or expired one knocks it down, up to 7% if expired. The test also exposes brake, tyre, suspension and rust faults, which you have to fix for it to pass. Selling with no valid MOT risks a Trading Standards fine.</li><li><b>Repairs:</b> each known fault knocks more than its repair cost off the price, so fixing usually pays.</li></ul></details></div>`:''}${!ready&&c.st==='stock'?`<div class="card"><b>Sale status</b>${saleSt}${relBtn}</div>`:''}
- ${c.st==='stock'?`${busy?`<div class="card"><b>In the workshop</b><p class="small" style="margin:4px 0">Back on the forecourt ${sdate(c.wk)}. Customers can’t see it until then.</p></div>`:''}
+ ${c.st==='stock'?`${busy&&!c.hold?`<div class="sst" style="margin:0 0 10px"><span class="dot"></span><b>In the workshop</b><span class="small mute" style="margin-left:auto">back ${sdate(c.wk)}</span></div>`:''}
  <div class="card"><b>Asking price</b><div class="row" style="margin-top:8px"><span class="price">${gbp(c.ask)}</span><span class="small ${profit>=0?'up':'dn'}">${profit>=0?'margin':'loss'} ${gbp(profit)}</span></div>
- <div class="row" style="margin-top:8px"><input class="num" id="askin" inputmode="numeric" value="${(c.ask||0).toLocaleString('en-GB')}" aria-label="Asking price"><button class="btn k" data-a="s_ask" data-id="${id}">Set price</button></div>
- <div class="row" style="margin-top:8px">${[['Guide',retail(c)],['Guide +5%',retail(c)*1.05],['Guide −5%',retail(c)*.95],['Guide −10%',retail(c)*.9]].map(([n,v])=>`<button class="chip" data-a="s_askq" data-id="${id}" data-v="${charm(v)}">${n}: ${gbp(charm(v))}</button>`).join('')}</div></div>
+ <div class="cin" style="margin-top:8px"><span>£</span><input class="num" id="askin" inputmode="numeric" value="${(c.ask||0).toLocaleString('en-GB')}" aria-label="Asking price"><button class="btn k" data-a="s_ask" data-id="${id}">Set price</button></div>
+ <div class="gch">${[['Guide',retail(c)],['+5%',retail(c)*1.05],['−5%',retail(c)*.95],['−10%',retail(c)*.9]].filter((x,i,a)=>a.findIndex(y=>charm(y[1])===charm(x[1]))===i).map(([n,v])=>`<button data-a="s_askq" data-id="${id}" data-v="${charm(v)}"><small>${n}</small>${gbp(charm(v))}</button>`).join('')}</div></div>
 
  ${fixes.length?`<div class="card"><b>Repairs</b>${c.motFail?`<div style="margin-top:8px;padding:8px 12px;border-radius:8px;background:#fde8e4;border:1px solid #e9a493;font-weight:600;color:#8a2a14">MOT failed. Fix: ${c.faults.filter(f=>f.mot&&!f.fixed).map(f=>esc(f.n)).join(', ')}. It’s retested free once they’re done.</div>`:''}${(()=>{const L=c.faults.filter(f=>f.known&&!f.fixed);const T=L.reduce((a,f)=>a+repCost(c,f),0);return L.length>1?`<button class="btn y" style="width:100%;min-height:54px;margin-top:8px" data-a="s_fixall" data-id="${id}">Fix all ${L.length} issues properly · ${gbp(T)} · ${Math.min(8,wkDays(T))} day${Math.min(8,wkDays(T))>1?'s':''}</button>`:''})()}<p class="small mute" style="margin:4px 0 0">A proper repair ties the car up in the workshop.${fixes.some(x=>x.includes('s_bodge'))?' A bodge is cheap and quick, but it may come back to bite you after you sell it.':' Visible damage and structural work can’t be bodged.'}</p><div style="display:grid;gap:8px;margin-top:8px">${fixes.join('')}</div></div>`:''}
- ${nextSale?`<div class="card"><b>Sell at auction</b><p class="small mute" style="margin:4px 0 8px">Enter it in the ${nextSale.name.split(': ')[1]} on ${sdate(nextSale.day)}. £40 entry fee, seller’s fee if it sells. Trade guide ${gbp(trade(c))}.</p><div class="row">${[['No reserve',0],['Reserve '+gbp(r50(trade(c)*.9)),r50(trade(c)*.9)],['Reserve '+gbp(r50(trade(c)*1.05)),r50(trade(c)*1.05)]].map(([n,v])=>`<button class="btn" data-a="s_auc" data-id="${id}" data-v="${v}">${n}</button>`).join('')}</div></div>`:''}
+ ${nextSale?`<div class="card"><b>Sell at auction</b><p class="small mute" style="margin:4px 0 8px">Enter it in the ${nextSale.name.split(': ')[1]} on ${sdate(nextSale.day)}. £40 entry fee, seller’s fee if it sells. Trade guide ${gbp(trade(c))}.</p><div class="bgrid">${[['No reserve',0],['Reserve '+gbp(r50(trade(c)*.8)),r50(trade(c)*.8)],['Reserve '+gbp(r50(trade(c)*.9)),r50(trade(c)*.9)],['Reserve '+gbp(r50(trade(c)*1.05)),r50(trade(c)*1.05)]].filter((x,i,a)=>a.findIndex(y=>y[1]===x[1])===i).map(([n,v])=>`<button class="btn" data-a="s_auc" data-id="${id}" data-v="${v}">${n}</button>`).join('')}</div></div>`:''}
  <div class="card"><b>Social media</b>${c.promo&&c.promo.until>=S.day?`<p class="small" style="margin:4px 0 0">${c.promo.lvl>=2?'Paid promotion':c.promo.lvl>=1?'Boosted post':'Posted on your page'} until ${sdate(c.promo.until)}. Extra buyers will come in asking about this car.</p>`:`<p class="small mute" style="margin:4px 0 8px">Struggling to shift it? Put it in front of local buyers. People who message about it come to the showroom asking for this car.</p><div class="row">${c.posted?'':`<button class="btn" data-a="sm" data-id="${id}" data-v="0">Post free · 3 days</button>`}<button class="btn y" data-a="sm" data-id="${id}" data-v="1">Boost £30 · 7 days</button><button class="btn y" data-a="sm" data-id="${id}" data-v="2">Promote £80 · 7 days</button></div>`}</div>
  
   ${S.staff.sales&&c.st==='stock'?`<div class="card"><b>Who sells it</b><p class="small mute" style="margin:4px 0 8px">${c.mine?'Your salesperson leaves customers for this car to you.':'Your salesperson can sell this car when serving the forecourt.'}</p><button class="btn" data-a="mine" data-id="${id}">${c.mine?'Let the salesperson sell it':'I’ll sell this one myself'}</button></div>`:''}
@@ -3369,7 +3372,7 @@ function attBar(){const dis=new Set(S.nDis||[]);const it=[];const P=(cls,act,id,
  const un=S.priv.filter(l=>l.unread&&!l.gone);if(un.length)P('','attgo','att-rep','📩 Seller replies',un.length,'rep');
  const yes=S.priv.filter(l=>l.yes&&!l.gone&&!dis.has('yes:'+l.id));if(yes.length)P('g','prv',yes[0].id,'✅ Offer accepted',yes.length,yes.map(l=>'yes:'+l.id).join(','));
  const ld=(S.leads||[]).filter(l=>!dis.has('lead:'+l.id));if(ld.length)P('p','attnav','buy:rare','💎 Rare find'+(ld.length>1?'s':''),ld.length,ld.map(l=>'lead:'+l.id).join(','));
- const sq=S.src.filter(q=>q.st==='offer'&&!dis.has('src:'+q.id));if(sq.length)P('','srcsum',0,'🔎 Sourcing request'+(sq.length>1?'s':''),sq.length,sq.map(q=>'src:'+q.id).join(','));
+ const sq=S.src.filter(q=>q.st==='offer'&&!dis.has('src:'+q.id)&&(q.d==null||q.d>=S.day-1));if(sq.length)P('','srcsum',0,'🔎 Sourcing request'+(sq.length>1?'s':''),sq.length,sq.map(q=>'src:'+q.id).join(','));
  if(S.staff.buyer&&S.picks&&S.picks.length&&!dis.has('picks:'+S.day))P('','gopicks','','🧾 Buyer’s picks',S.picks.length,'picks:'+S.day);
  const tr=S.stock.filter(c=>c.st==='transit');const tm=tr.filter(c=>c.arr<=S.day+1),tl=tr.filter(c=>c.arr>S.day+1);if(tm.length&&!dis.has('tm:'+S.day))P('g','attnav','stock:','🚚 Arriving tomorrow'+(tm.length===1?': '+esc(tm[0].md):''),tm.length>1?tm.length:null,'tm:'+S.day);if(tl.length&&!dis.has('tl:'+S.day))P('','attnav','stock:','⏳ Waiting to collect',tl.length,'tl:'+S.day);
  const arr=S.stock.filter(c=>ARRIVED.includes(c.id));if(arr.length&&!dis.has('ar:'+S.day))P('g','attnav','stock:','📦 Arrived'+(arr.length===1?': '+esc(arr[0].md):''),arr.length>1?arr.length:null,'ar:'+S.day);
@@ -3489,7 +3492,7 @@ function hammer(){
  LB.done=true;snd(LB.res==='won'?'win':'ham');if(LB.res==='won')buzz([60,40,120]);
 }
 function winLot(l){const c=l.car;const p=LB.cur;const[a]=curLot();const salv=a.t==='salv';const tr=salv?salvRec(l):r10(rnd(70,160)*Math.sqrt(scale(c)));
- if(buy(c,p,[{l:salv?'CrashBid buyer’s fee':'Buyer’s fee',a:feeOf(a,p)},{l:salv?'Recovery truck':'Transport',a:tr}],salv?'salvage auction, '+l.yard:'auction',1)){l.st='won';l.price=p;LB.msg='Sold to you! Hammer price '+gbp(p)+'.';LB.res='won';const h=[...LB.hist].reverse();const fm=h.findIndex(x=>x.me);if(fm>=0&&h.slice(fm+1).some(x=>!x.me&&!x.o&&x.p))S.st.snipe=1}else{l.st='unsold';LB.msg='You couldn’t complete. Lot re-offered later.';LB.res='none'}}
+ if(buy(c,p,[{l:salv?'CrashBid buyer’s fee':'Buyer’s fee',a:feeOf(a,p)},{l:salv?'Recovery truck':'Transport',a:tr}],salv?'salvage auction, '+l.yard:'auction',1)){l.st='won';l.price=p;LB.msg='Bought · hammer price '+gbp(p);LB.res='won';setTimeout(()=>render(),0);const h=[...LB.hist].reverse();const fm=h.findIndex(x=>x.me);if(fm>=0&&h.slice(fm+1).some(x=>!x.me&&!x.o&&x.p))S.st.snipe=1}else{l.st='unsold';LB.msg='You couldn’t complete. Lot re-offered later.';LB.res='none'}}
 function myBid(mult=1,auto){
  if(!LB||LB.done||LB.lead==='you')return;const[a,l]=curLot();const nx=LB.lead?LB.cur+inc(LB.cur)*mult:LB.cur+(mult>1?inc(LB.cur):0);
  if(auto&&LB.max<nx)return;
@@ -3520,7 +3523,7 @@ function renderLot(){
   <div class="small lbl">Current bid <button class="sndb" data-a="snd" aria-label="Sound">${S.snd?'🔊':'🔇'}</button></div>
   <div class="cur${pop?' pop':''}">${gbp(LB.cur)}</div>
   ${LB.done?stamp+`<div class="small" style="color:#c6ccd3">${LB.msg}</div>`:`<div class="callt">${call}</div><div class="tbar"><i style="animation-duration:${LB.next||1200}ms"></i></div>`}
-  <div class="pm ${prof>=0?'g':'r'}">Your profit if you win at ${gbp(atP)}: <b>${prof>=0?'':'−'}${gbp(Math.abs(prof))}</b></div>
+  ${LB.done?(LB.res==='won'?`<div class="estp2">Est. profit: <b class="${prof>=0?'up':'dn'}">${prof>=0?'':'−'}${gbp(Math.abs(prof))}</b></div>`:''):`<div class="pm ${prof>=0?'g':'r'}">Your profit if you win at ${gbp(atP)}: <b>${prof>=0?'':'−'}${gbp(Math.abs(prof))}</b></div>`}
  </div>
  ${LB.done?`<div class="row">${nxt?`<button class="btn y" style="flex:1;min-height:52px" data-a="lot" data-id="${a.id}" data-v="${nxt.id}">Next lot ›</button>`:''}<button class="btn${nxt?'':' k'}" style="${nxt?'':'flex:1;'}min-height:52px" data-a="aucback" data-id="${a.id}">${salv?'Back to CrashBid':'Back to catalogue'}</button></div>`:
  `<div class="bidrow"><button class="btn y bigbid" data-a="mybid" ${LB.lead==='you'?'disabled':''}>${LB.lead==='you'?'You’re winning, wait…':'Bid '+gbp(nx)}</button></div>
@@ -4186,7 +4189,7 @@ function openFind(qid){SH=()=>{const q=S.src.find(x=>x.id===qid);if(!q){closeShe
  for(const a of S.auc)for(const lot of a.lots)if(lot.st==='pending')all.push([lot.car,'auction',trade(lot.car)]);
  const rows=all.map(([c,w,p])=>[c,w,p,fit(c,q)]).filter(r=>r[3]>0||(q.crit.mk?r[0].mk===q.crit.mk:grp(r[0])===q.crit.grp)).sort((a,b)=>b[3]-a[3]||a[2]-b[2]).slice(0,30);
  openSheet('Offer a car to '+q.name.split(' ')[0],`<p style="margin:0">Wants <b>${critText(q)}</b> and will pay <b>${gbp(q.budget)}</b>.</p>
- ${rows.length?rows.map(([c,w,p,f])=>`<div class="card"><div class="row">${carPic(c,110)}<div style="flex:1"><b>${full(c)}</b><div class="small mute">${mi(c.miles)} · ${c.gear} · ${w} · ${gbp(p)}${w==='your stock'?'':' to buy'}</div><span class="tag ${f===2?'y':''}">${f===2?'Exact match':f===1?'Close':'Long shot'}</span></div></div><button class="btn ${f===2?'y':''}" style="margin-top:8px;width:100%" data-a="qoffer" data-id="${q.id}" data-v="${c.id}">Offer this one</button></div>`).join(''):'<div class="empty">Nothing similar on sale right now. Check again after the next day.</div>'}`)};SH()}
+ ${rows.length?rows.map(([c,w,p,f])=>`<div class="card"><div class="row">${carPic(c,110)}<div style="flex:1"><b>${full(c)}</b><div class="small mute">${mi(c.miles)} · ${c.gear} · ${w} · ${gbp(p)}${w==='your stock'?'':' to buy'}</div>${(()=>{const cost=w==='your stock'?costOf(c):p+(w==='auction'||w==='online'?fee(p):0)+120;const pr=q.budget-cost;return `<div class="small" style="margin:2px 0 4px">${w==='your stock'?'Profit':'Est. profit'}: <b class="${pr>=0?'up':'dn'}">${pr<0?'−':''}${gbp(Math.abs(pr))}</b></div>`})()}<span class="tag ${f===2?'y':''}">${f===2?'Exact match':f===1?'Close':'Long shot'}</span></div></div><button class="btn ${f===2?'y':''}" style="margin-top:8px;width:100%" data-a="qoffer" data-id="${q.id}" data-v="${c.id}">Offer this one</button></div>`).join(''):'<div class="empty">Nothing similar on sale right now. Check again after the next day.</div>'}`)};SH()}
 function openSalv(id){SH=()=>{const l=S.salv.find(x=>x.id===id);if(!l){closeSheet();return}const c=l.car;const d=l.dmg;const cur=onlineCur(l);const live=l.end===S.day;
  const row=(a,b)=>`<tr><td class="mute">${a}</td><td><b>${b}</b></td></tr>`;
  openSheet(full(c),`${cashBar()}${details(c)}<div class="card cbhead"><div class="row"><b class="cblogo">Crash<span>Bid</span></b><span class="small" style="flex:1">${l.yard} · ${l.dist} miles away</span></div>
