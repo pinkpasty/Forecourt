@@ -451,7 +451,7 @@ details.more .feed{background:#f1f2f3}details.more .feed div{color:#333}details.
 <nav id="nav"></nav>
 
 <script>
-const BUILD='20261220-1050';
+const BUILD='20261220-1100';
 try{document.fonts&&document.fonts.load('100px CWPlate').then(f=>{if(f&&f.length)document.documentElement.classList.add('cwok')}).catch(()=>{})}catch(e){}
 (function(){if(location.protocol!=='https:')return;let busy=0;const chk=()=>{if(busy)return;busy=1;fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{busy=0;const m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD){try{save()}catch(e){}location.replace(location.pathname+'?v='+m[1])}}).catch(()=>{busy=0})};addEventListener('load',()=>setTimeout(chk,1500));document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();
 
@@ -2049,10 +2049,11 @@ function genRequest(v){
 function critText(q){const c=q.crit;
  if(c.grp){const an=/^[aeiou]/i.test(c.gear||c.grp)?'an':'a';return `${an} ${c.gear?c.gear.toLowerCase()+' ':''}${c.grp} under ${gbp(q.budget)}${c.minYear?`, ${c.minYear} or newer`:''}${c.maxMiles?`, under ${c.maxMiles.toLocaleString('en-GB')} miles`:''}`}
  return `a ${c.minYear} or newer ${c.mk} ${c.md}${c.gear?', '+c.gear.toLowerCase():''}, under ${c.maxMiles.toLocaleString('en-GB')} miles`}
+const QVAL=.7;const qValOk=(c,q)=>retail(c)>=q.budget*QVAL;
 function matches(c,q){if(q.ok===c.id)return true;const k=q.crit;
- return(k.mk?c.mk===k.mk&&c.md===k.md:grp(c)===k.grp)&&(!k.minYear||c.year>=k.minYear)&&(!k.maxMiles||c.miles<=k.maxMiles)&&(!k.gear||c.gear===k.gear)&&!(c.cat&&c.catKnown)}
+ return qValOk(c,q)&&(k.mk?c.mk===k.mk&&c.md===k.md:grp(c)===k.grp)&&(!k.minYear||c.year>=k.minYear)&&(!k.maxMiles||c.miles<=k.maxMiles)&&(!k.gear||c.gear===k.gear)&&!(c.cat&&c.catKnown)}
 function fit(c,q){if(matches(c,q))return 2;const k=q.crit;
- if(c.cat&&c.catKnown)return 0;
+ if(c.cat&&c.catKnown)return 0;if(!qValOk(c,q))return 0;
  const same=k.mk?(c.mk===k.mk&&c.md===k.md):grp(c)===k.grp;
  const near=k.mk?(c.mk===k.mk||grp(c)===grp({md:k.md,cl:false})):false;
  if(!same&&!near)return 0;
@@ -3577,6 +3578,7 @@ const A={
  bclear:()=>{S.ui.bq='';S.ui.bg='';S.ui.bp='';render()},
  qfind:id=>openFind(+id),
  qoffer:(id,cid)=>{const q=S.src.find(x=>x.id===+id);const f=findCar(+cid);if(!q||!f)return;const fs=fit(f.c,q);q.offers=(q.offers||0)+1;
+  if(!qValOk(f.c,q)){toast(`${q.name.split(' ')[0]}: “That’s nowhere near worth ${gbp(q.budget)}. I want something proper for my money.”`);log(`${q.name} turned down the ${full(f.c)}: not worth the money.`);closeSheet();render();return}
   const ok=fs===2||(fs===1&&chance(.6))||(fs===0&&chance(.08));
   if(ok){q.ok=f.c.id;toast(`${q.name.split(' ')[0]}: “${fs===2?'That’s exactly what I want.':'Yes, that’ll do nicely.'}”${f.where==='your stock'?' Deliver it from the Showroom.':' Buy it and it’s theirs.'}`);log(`${q.name} approved the ${full(f.c)} you offered.`)}
   else{toast(`${q.name.split(' ')[0]}: “${fs===1?'Close, but not quite what I’m after.':'No, that’s not what I asked for.'}”`);if(q.offers>=4){S.rep=clamp(S.rep-1,0,100);toast(`${q.name.split(' ')[0]} is getting fed up with the offers.`)}}
