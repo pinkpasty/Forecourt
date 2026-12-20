@@ -565,7 +565,7 @@ details.more .feed{background:#f1f2f3}details.more .feed div{color:#333}details.
 <nav id="nav"></nav>
 
 <script>
-const BUILD='20261221-0010';
+const BUILD='20261221-0020';
 try{document.fonts&&document.fonts.load('100px CWPlate').then(f=>{if(f&&f.length)document.documentElement.classList.add('cwok')}).catch(()=>{})}catch(e){}
 (function(){if(location.protocol!=='https:')return;let busy=0;const chk=()=>{if(busy)return;busy=1;fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{busy=0;const m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD){try{save()}catch(e){}location.replace(location.pathname+'?v='+m[1])}}).catch(()=>{busy=0})};addEventListener('load',()=>setTimeout(chk,1500));document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();
 
@@ -4000,13 +4000,13 @@ const A={
  p_q:(id,v)=>{$('#offin').value=v},
  p_offer:id=>{const l=S.priv.find(x=>x.id===+id);const p=num('#offin');if(!(p>0)||l.pend||l.dead)return;sellT(l);
   l.msgs.push(['me',pick(MYOFFER).replace('{p}',gbp(p)).replace('{md}',l.car.md)]);l.counter=null;
-  const sl=SELLT[l.sp].slow;if(chance(sl)){const dd=chance(.2)?2:1;l.pend={p,day:S.day+dd};l.exp=Math.max(l.exp,S.day+dd+1);toast(`Offer sent. ${l.seller.split(' ')[0]} hasn’t read it yet.`);after();return}
+  const sl=SELLT[l.sp].slow;if((l.away||0)>S.day||chance(sl)){const dd=(l.away||0)>S.day?l.away-S.day:chance(.2)?2:1;l.away=S.day+dd;l.pend={p,day:S.day+dd};l.exp=Math.max(l.exp,S.day+dd+1);toast(`Offer sent. ${l.seller.split(' ')[0]} hasn’t read it yet.`);after();return}
   privApply(l,p,privDecide(l,p),false)||after()},
  p_full:id=>{const l=S.priv.find(x=>x.id===+id);if(!l||l.pend||l.dead)return;sellT(l);l.msgs.push(['me',pick(['I’ll take it at {p}. When can I collect?','Full asking, {p}. Deal?','No haggling from me: {p} and it’s mine.']).replace('{p}',gbp(l.ask))]);l.counter=null;
-  if(chance(SELLT[l.sp].slow)){l.pend={p:l.ask,day:S.day+1};l.exp=Math.max(l.exp,S.day+2);toast(`Offer sent. ${l.seller.split(' ')[0]} hasn’t read it yet.`);after();return}
+  if((l.away||0)>S.day||chance(SELLT[l.sp].slow)){const dd=Math.max(1,(l.away||0)-S.day);l.away=S.day+dd;l.pend={p:l.ask,day:S.day+dd};l.exp=Math.max(l.exp,S.day+2);toast(`Offer sent. ${l.seller.split(' ')[0]} hasn’t read it yet.`);after();return}
   privApply(l,l.ask,'yes',false)||after()},
  p_vask:id=>{const l=S.priv.find(x=>x.id===+id);if(!l||l.dead||l.vAsk||l.vOk)return;sellT(l);l.msgs.push(['me',pick(['Hi, is it ok if I come and have a look at it today?','Hi, could I come and view the {md}? I’m about {mi} miles away.','Morning, still available? Would love to come and see it.','Hiya, any chance of a viewing today?']).replace('{md}',l.car.md).replace('{mi}',l.miles)]);
-  if(chance(SELLT[l.sp].slow)){l.vAsk={day:S.day+1};l.exp=Math.max(l.exp,S.day+2);toast(`Message sent. ${l.seller.split(' ')[0]} hasn’t read it yet.`)}else privViewReply(l,false);after()},
+  if(chance(SELLT[l.sp].slow)){l.vAsk={day:S.day+1};l.away=S.day+1;l.exp=Math.max(l.exp,S.day+2);toast(`Message sent. ${l.seller.split(' ')[0]} hasn’t read it yet.`)}else privViewReply(l,false);after()},
  pullout:id=>{const c=S.stock.find(x=>x.id===+id);if(!c||c.st!=='transit'||!c.pull)return;const paid=costOf(c)-(c.sf||0);S.cash+=paid;S.week.out-=paid;c.sf=0;S.stock=S.stock.filter(x=>x!==c);S.st.bought=Math.max(0,S.st.bought-1);S.rep=clamp(S.rep-1,0,100);log(`Pulled out of buying the ${full(c)} from ${c.pull.who}. Money returned.`);toast(`You pulled out. ${c.pull.who}: “${pick(['Charming. Thanks for wasting my time.','Fine, I’ll sell it to someone else.','Unbelievable.','Ok, no worries.'])}”`);closeSheet();render()},
  p_yes:id=>{const l=S.priv.find(x=>x.id===+id);if(!l||!l.yes)return;l.msgs.push(['me','Great, see you tomorrow to collect.']);buyPriv(l,l.yes)},
  p_take:id=>{const l=S.priv.find(x=>x.id===+id);sellT(l);l.msgs.push(['me',pick(['Go on then, deal at {p}.','Ok, {p} it is. I’ll collect tomorrow.','Deal. {p}.']).replace('{p}',gbp(l.counter))]);buyPriv(l,l.counter)},
