@@ -206,6 +206,7 @@ ul.dbl{list-style:none;margin:0;padding:0}ul.dbl li{padding:7px 0;border-top:1px
 .vact .row .chip{min-height:32px!important;padding:4px 10px!important;font-size:13.5px!important;border-radius:9px!important}.vact .cin+.row{margin-top:-2px!important}
 .vact .btn.ghost{border:0!important;background:none!important;color:#b0392e!important;font-size:14px!important;min-height:36px!important;font-weight:600;text-decoration:underline;text-underline-offset:3px}
 .vact .btn.stick{background:#1a1d22;color:#fff;border-color:#1a1d22;font-weight:700}
+.istat{border-left:0!important;border:1px solid #2f343b!important;border-radius:14px!important;padding:10px 14px!important}.istat.cel{border:2px solid #f5c518!important}
 </style>
 </head>
 <body>
@@ -556,7 +557,7 @@ details.more .feed{background:#f1f2f3}details.more .feed div{color:#333}details.
 <nav id="nav"></nav>
 
 <script>
-const BUILD='20261220-2210';
+const BUILD='20261220-2220';
 try{document.fonts&&document.fonts.load('100px CWPlate').then(f=>{if(f&&f.length)document.documentElement.classList.add('cwok')}).catch(()=>{})}catch(e){}
 (function(){if(location.protocol!=='https:')return;let busy=0;const chk=()=>{if(busy)return;busy=1;fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{busy=0;const m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD){try{save()}catch(e){}location.replace(location.pathname+'?v='+m[1])}}).catch(()=>{busy=0})};addEventListener('load',()=>setTimeout(chk,1500));document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();
 
@@ -3397,7 +3398,7 @@ function openPriv(id){SH=()=>{const l=S.priv.find(x=>x.id===id)||(PRIVDONE&&PRIV
  ${ni.length&&!l.raised?`<div class="card" style="margin-top:12px;border-left:5px solid var(--red)"><b>You’ve found problems the seller didn’t mention</b><p class="small" style="margin:4px 0 8px">${ni.map(x=>x.charAt(0).toUpperCase()+x.slice(1)).join('. ')}.</p><button class="btn y" data-a="p_raise" data-id="${id}">Point it out and ask for money off</button></div>`:''}
  <div class="pm"><div class="hd"><b>${fn}</b><span class="ty">${T.n}</span></div><div class="chat">${l.msgs.slice(-8).map(([w,t])=>`<div class="say ${w==='me'?'me':w==='sys'?'sys':''}">${t}</div>`).join('')}${l.pend?`<div class="st">Delivered</div>`:''}${l.pend&&l.pend.day===S.day&&!l.pendSlow?'':''}</div></div>
  ${l.won?`<div class="sent"><span class="ic">✓</span><div><b>Bought for ${gbp(l.won)}</b><div class="small">${l.wonMsg||'You collect it tomorrow.'} It’s in Stock as arriving.</div></div></div><button class="btn k" style="width:100%;margin-top:10px" data-a="close">Done</button>`:l.dead?'<p class="dn">The seller has stopped replying to you.</p>':l.yes?`<div style="margin-top:12px"><p style="margin:0 0 8px">${fn} has agreed to <b>${gbp(l.yes)}</b>.</p><button class="btn y" style="width:100%" data-a="p_yes" data-id="${id}">Buy it for ${gbp(l.yes)}</button><div class="small mute" style="margin-top:8px">You’ll collect it tomorrow.</div></div>`:l.pend?`<div class="sent"><span class="ic">✓</span><div><b>Offer sent: ${gbp(l.pend.p)}</b><div class="small">${fn} hasn’t replied yet. You’ll see their answer at the top of the screen after you end the day.</div></div></div>`:`<div style="margin-top:12px"><b>Make an offer</b>${l.counter?`<p style="margin:6px 0">${fn} would take <b>${gbp(l.counter)}</b>.</p><button class="btn y" data-a="p_take" data-id="${id}">Accept ${gbp(l.counter)}</button>`:''}
- <div class="ofr"><input class="num" id="offin" inputmode="numeric" value="${(r50(l.ask*.88)).toLocaleString('en-GB')}" aria-label="Your offer"><button class="btn k" data-a="p_offer" data-id="${id}">Send</button></div>
+ <div class="cin" style="margin-top:8px"><span>£</span><input class="num" id="offin" inputmode="numeric" value="${(r50(l.ask*.88)).toLocaleString('en-GB')}" aria-label="Your offer"><button class="btn k" data-a="p_offer" data-id="${id}">Send</button></div>
  <div class="qc">${[.95,.9,.85,.8].map(p=>`<button data-a="p_q" data-id="${id}" data-v="${r50(l.ask*p)}">${gbp(r50(l.ask*p))}</button>`).join('')}</div><button class="btn y" style="width:100%;margin-top:8px" data-a="p_full" data-id="${id}">Pay the full ${gbp(l.ask)} asking price</button>
  <div class="small mute" style="margin-top:8px">${c.viewed?'Viewed in person.':'Buying unseen is a gamble.'} You’ll collect it tomorrow.</div></div>`}</div>`)};SH()}
 
@@ -4199,7 +4200,7 @@ function openImp(id){SH=()=>{const l=S.imps.find(x=>x.id===id);if(!l){closeSheet
  <p class="small mute" style="margin:8px 0">Arrives in ${o.d[0]}–${o.d[1]} days. It takes up a space while it’s on the way.</p>${S.prem<1?'<p class="small">Imports open up once you move to a small forecourt.</p>':`<button class="btn y" data-a="impbuy" data-id="${id}">Buy and ship it</button>`}</div>`)};SH()}
 const DEALSAY={chatty:['Brilliant! Lovely doing business with you.','Yay, deal! Thank you so much.'],blunt:['Deal.','Fine. Cash on collection.','Done.'],busy:['Sorry, yes, deal.','Ok great, deal.'],proud:['Very well. Look after it.','Deal. It deserves a good home.'],motivated:['YES. Thank you!','Deal! Honestly, thank you.']};
 const LATECOL=['Deal. Can’t do collection till {day} though, I’m working away.','Ok, deal. Can you collect {day}? It’s at my mum’s till then.','Deal, but I need it till {day} for the school run, sorry.','Deal. Earliest you can have it is {day}, need to empty it out.'];
-var PRIVDONE=null;function buyPriv(l,p,keep){const c=l.car;sellT(l);const late=chance(.2)?ri(2,3):1;
+var PRIVDONE=null;function buyPriv(l,p,keep){keep=keep||$('#sheet').classList.contains('on');const c=l.car;sellT(l);const late=chance(.2)?ri(2,3):1;
  if(!buy(c,p,[{l:'Collection (fuel & train)',a:r10(20+l.miles*.5)}],'private sale',late))return;
  l.gone=true;const fn=l.seller.split(' ')[0];
  if(late>1){const dn=DOW[dateOf(S.day+late).getDay()];l.msgs.push(['them',pick(LATECOL).replace('{day}',dn)]);c.pull={who:fn,dn};toast(`${fn}: “${l.msgs[l.msgs.length-1][1]}”`);log(`${fn} can’t hand over the ${nm(c)} until ${dn}. You can still pull out before then.`)}
