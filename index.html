@@ -451,7 +451,7 @@ details.more .feed{background:#f1f2f3}details.more .feed div{color:#333}details.
 <nav id="nav"></nav>
 
 <script>
-const BUILD='20261220-1040';
+const BUILD='20261220-1050';
 try{document.fonts&&document.fonts.load('100px CWPlate').then(f=>{if(f&&f.length)document.documentElement.classList.add('cwok')}).catch(()=>{})}catch(e){}
 (function(){if(location.protocol!=='https:')return;let busy=0;const chk=()=>{if(busy)return;busy=1;fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{busy=0;const m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD){try{save()}catch(e){}location.replace(location.pathname+'?v='+m[1])}}).catch(()=>{busy=0})};addEventListener('load',()=>setTimeout(chk,1500));document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();
 
@@ -1488,7 +1488,7 @@ function migrate(){
  for(const k in STAFF){const v=S.staff[k];if(v===1)S.staff[k]={name:person(),skill:3,trait:'Steady',w:STAFF[k].w,wk:0};else if(!v)S.staff[k]=null}
  if(!S.cands)S.cands=genCands();
  for(const r of S.reviews||[])if(!r.id)r.id=nid();
- if(!S.diff)S.diff='normal';
+ if(!S.diff)S.diff='normal';if(S.long==null)S.long=false;try{applyLong()}catch(e){}
  if(S.cands&&!S.cands.buyer)S.cands.buyer=genCands().buyer;if(S.cands&&!S.cands.prep)S.cands.prep=genCands().prep;if(S.cands&&!S.cands.agent)S.cands.agent=genCands().agent;if(S.staff&&S.staff.agent===undefined)S.staff.agent=null;if(S.staff&&S.staff.prep===undefined)S.staff.prep=null;
  if(!S.prepMode)S.prepMode='hold';
  if(!S.seen){S.seen={};for(const r of S.sold||[])if(r.car)S.seen[r.car.mk+'|'+r.car.md]=1}
@@ -1931,7 +1931,7 @@ function sell(c,price,cust,o={}){
  if(!o.trade&&chance(.45))addReview(cust,saleStars(c,price,o),null,rec.id);
  S.turn.push({d:S.day,a:price});
  S.st.sales++;S.st.profit+=profit;S.st.turn+=price;
- if(!o.trade)S.rep=clamp(S.rep+(c.valeted?1.2:.7)*Math.max(.12,1-S.rep/105),0,100);
+ if(!o.trade)S.rep=clamp(S.rep+(c.valeted?1.2:.7)*Math.max(.12,1-S.rep/105)*(isLong()?LONG.gain:1),0,100);
  log(`Sold ${full(c)} to ${cust} for ${gbp(price)}: ${profit>=0?'profit':'loss'} ${gbp(profit)}.`);
  vatCheck();
  return rec;
@@ -2145,6 +2145,13 @@ const cotmB=c=>S.cotm&&c&&c.mk===S.cotm.mk&&c.md===S.cotm.md&&S.day<=S.cotm.unti
 const BRK=['prem','up','staff','autoServe','stock','vis','returns','cotw','picks','picksSkip','freehold','boutique','slotCap','ads','branch2','freehold2'];
 const TOWNS=['Leeds','Bristol','Manchester','Birmingham','Cardiff','Swansea','Newcastle','Glasgow','Norwich','Brighton','Exeter','Nottingham','Sheffield','York','Bath','Chester'];
 const BRC={cost:30000,rep:50,mgr:850,max:6};
+/* Long career: slower progression, applied by scaling unlock thresholds */
+const LONG={gain:.6,fame:.55,rank:2,prem:1.5,rep:6,target:1.25};
+function isLong(){return !!(S&&S.long)}
+function applyLong(){const L=isLong();
+ for(const p of PREM){if(p._b==null)p._b={rep:p.rep,sales:p.sales,cost:p.cost};if(p._b.rep!=null){p.rep=L?Math.min(90,p._b.rep+LONG.rep):p._b.rep;p.sales=L?Math.round(p._b.sales*LONG.prem):p._b.sales;p.cost=L?Math.round(p._b.cost*LONG.prem):p._b.cost}}
+ for(const k of RANKS){if(k._b==null)k._b={s:k.s,p:k.p,rep:k.rep};k.s=L?Math.round(k._b.s*LONG.rank):k._b.s;k.p=L?Math.round(k._b.p*LONG.rank):k._b.p;if(k._b.rep!=null)k.rep=L?Math.min(95,k._b.rep+3):k._b.rep}
+ if(BRC._b==null)BRC._b={cost:BRC.cost,rep:BRC.rep};BRC.cost=L?Math.round(BRC._b.cost*LONG.prem):BRC._b.cost;BRC.rep=L?BRC._b.rep+10:BRC._b.rep}
 function brInit(){if(S.br)return;S.br={cur:0,list:[{id:0,town:'Head office',mgr:false,data:null,sold:0,prof:0}]};
  if(S.branch2){const fh=!!S.freehold2;S.branch2=false;S.freehold2=false;const d=brFresh();d.prem=2;if(fh)d.freehold=2;S.br.list.push({id:1,town:pick(TOWNS),mgr:true,data:d,sold:0,prof:0,left:S.day});log('Your second branch is now a separate site with its own stock and staff.')}}
 function brFresh(){return{prem:0,up:{},staff:{valeter:null,mechanic:null,sales:null},autoServe:{on:false,floor:5},stock:[],vis:[],returns:[],cotw:null,picks:[],picksSkip:[],freehold:null,boutique:false,slotCap:0,ads:0,branch2:false,freehold2:false}}
@@ -2178,7 +2185,7 @@ function vBranches(){brInit();const L=S.br.list;
  h+=`<div class="card"><b style="font-size:20px">Open a new branch</b><p class="small mute" style="margin:4px 0 8px">Starts as a lock-up in a new town with no stock or staff. Grow it the same way as your first site. Set-up ${gbp(BRC.cost)} · needs ${BRC.rep} reputation · up to ${BRC.max} sites.</p><button class="btn y" data-a="br_open" ${ok&&S.cash>=BRC.cost?'':'disabled'}>Open a branch (${gbp(BRC.cost)})</button></div>`;
  return h}
 
-function qtCheck(){if(S.prem<2)return;if(!S.qt){S.qt={start:S.day,base:S.st.profit,target:Math.max(40000,r50(S.st.profit/Math.max(13,S.day/7)*13*1.05))};log(`New quarterly target: make ${gbp(S.qt.target)} profit by ${sdate(S.qt.start+91)}.`);return}
+function qtCheck(){if(S.prem<2)return;if(!S.qt){S.qt={start:S.day,base:S.st.profit,target:Math.max(isLong()?50000:40000,r50(S.st.profit/Math.max(13,S.day/7)*13*1.05*(isLong()?LONG.target:1)))};log(`New quarterly target: make ${gbp(S.qt.target)} profit by ${sdate(S.qt.start+91)}.`);return}
  if(S.day<S.qt.start+91)return;const got=S.st.profit-S.qt.base;const hit=got>=S.qt.target;
  if(hit){S.rep=clamp(S.rep+3,0,100);S.st.qhit=(S.st.qhit||0)+1;log(`Quarterly target hit: ${gbp(got)} profit against ${gbp(S.qt.target)}. Reputation +3.`);celebrate('TARGET HIT',`${gbp(got)} profit this quarter`)}
  else{S.rep=clamp(S.rep-5,0,100);S.st.qmiss=(S.st.qmiss||0)+1;log(`Missed the quarterly target: ${gbp(got)} against ${gbp(S.qt.target)}. Reputation −5.`);toast('Quarterly target missed. Reputation −5.')}
@@ -2567,7 +2574,7 @@ function openLuxLot(id){SH=()=>{const l=S.life.auc.lots.find(x=>x.id===+id);if(!
 const FAMEL=[[0,'Local dealer'],[1000,'Known in the trade'],[10000,'Local celebrity'],[50000,'Regional name'],[250000,'National name'],[1000000,'Motoring icon']];
 const fameL=()=>{const f=S.fame||0;let l=0;for(let i=0;i<FAMEL.length;i++)if(f>=FAMEL[i][0])l=i;return l};
 const kf=n=>n>=1e6?(n/1e6).toFixed(1)+'m':n>=1000?(n/1000).toFixed(n>=1e4?0:1)+'k':String(Math.round(n));
-function addFame(n,why){const l0=fameL();S.fame=Math.round((S.fame||0)+n);if(why)log(`${why}: +${kf(n)} followers.`);const l1=fameL();if(l1>l0){celebrate('YOU’RE GETTING FAMOUS',FAMEL[l1][1]);log(`You’re now a ${FAMEL[l1][1].toLowerCase()}.`)}}
+function addFame(n,why){if(n>0&&isLong())n=Math.round(n*LONG.fame);const l0=fameL();S.fame=Math.round((S.fame||0)+n);if(why)log(`${why}: +${kf(n)} followers.`);const l1=fameL();if(l1>l0){celebrate('YOU’RE GETTING FAMOUS',FAMEL[l1][1]);log(`You’re now a ${FAMEL[l1][1].toLowerCase()}.`)}}
 const PODS=['The Petrolhead Hour','Dealer Talk UK','Torque & Tea','The Forecourt Files','Revs & Receipts'];
 const TUBERS=['Supercar Sam','Dan Drives','Motor Mia','The Car Wizard UK','Shed to Supercar'];
 const FEVENTS=[['Westbury Festival of Speed',6000],['Cotswold Concours',4000],['Northern Supercar Show',2500],['Riverside Cars & Coffee',400]];
@@ -3432,6 +3439,7 @@ function refund(r,repHit){S.cash-=r.price;S.week.out+=r.price;r.refunded=true;r.
 function welcome(){SH=null;openSheet('Welcome to Forecourt',`<p style="margin:0">You’ve got a rented lock-up, a small yard and a phone full of contacts. Buy cars, sell them for more, and build it into the biggest dealership in the county.</p>
  <label class="small" for="dname"><b>Name your dealership</b></label><input id="dname" class="num" style="width:100%" maxlength="28" placeholder="e.g. Station Road Motors" value="${esc(S.name||'')}">
  <div class="small"><b>Difficulty</b></div>${Object.entries(DIFF).map(([k,d])=>`<button class="btn ${S.diff===k?'y':''}" style="width:100%;text-align:left" data-a="pickdiff" data-id="${k}"><b>${d.n}</b> · ${d.d}${S.day===0?` Start with ${gbp(d.cash)}.`:''}</button>`).join('')}
+ <div class="small"><b>Career length</b>${S.day>0?' <span class="mute">(set when you open)</span>':''}</div>${[[false,'Normal career','Progress at the usual pace.'],[true,'Long career','Slower reputation and followers, higher targets, and bigger premises, branches and rare cars take much longer to unlock.']].map(([v,n,d])=>`<button class="btn ${!!S.long===v?'y':''}" style="width:100%;text-align:left" data-a="picklong" data-id="${v?1:0}" ${S.day>0?'disabled':''}><b>${n}</b> · ${d}</button>`).join('')}
  <button class="btn k" style="min-height:52px;font-size:18px" data-a="startgame">${S.day===0?'Open for business':'Save changes'}</button>`)}
 function gameOver(){SH=null;openSheet('The bank has called in the account',`<p>Three weeks over your overdraft limit, and the bank has frozen the account. Forecourt is closing its gates.</p><div class="card"><b>Your run</b><div class="small">${S.day} days trading · ${S.st.sales} cars sold · total profit ${gbp(S.st.profit)} · peak premises: ${PRM().n}</div></div><button class="btn y" data-a="restart">Start again</button>`)}
 
@@ -3622,6 +3630,7 @@ const A={
   ${segs.length?`<div class="card" style="display:grid;gap:8px"><b>Profit by type</b>${segs.map(([k,x])=>`<div class="grade"><span>${k} (${x.n})</span><div class="bar"><i style="width:${Math.abs(x.p)/mx*100}%;background:${x.p>=0?'var(--y)':'var(--red)'}"></i></div><b class="${x.p>=0?'up':'dn'}" style="white-space:nowrap">${gbp(x.p)}</b></div>`).join('')}</div>`:''}
   ${r.best?`<div class="card small"><b>Best deal:</b> ${r.best.n}, <span class="up">${gbp(r.best.p)}</span>${r.worst?`<br><b>Worst deal:</b> ${r.worst.n}, <span class="${r.worst.p>=0?'up':'dn'}">${gbp(r.worst.p)}</span>`:''}</div>`:'<div class="card small mute">No sales this month.</div>'}`);render()},
  tutoff:()=>{S.tut=false;render()},
+ picklong:k=>{if(S.day>0)return;const nmv=($('#dname')||{}).value;S.long=k==='1';applyLong();welcome();if(nmv!=null)$('#dname').value=nmv},
  pickdiff:k=>{const nmv=($('#dname')||{}).value;S.diff=k;welcome();if(nmv!=null)$('#dname').value=nmv},
  startgame:()=>{const v=(($('#dname')||{}).value||'').trim().slice(0,28);S.name=v||'Your forecourt';if(S.day===0&&S.st.sales===0&&S.st.bought===0)S.cash=DF().cash;closeSheet();render();if(S.day===0)celebrate('OPEN','Good luck!')},
  rename:()=>welcome(),
@@ -3653,7 +3662,7 @@ const A={
  v_collect:id=>{const v=S.vis.find(x=>x.id===+id);v.chat.push(['me','All yours. Here are the keys.']);v.stage='warr';after()},
  ads:i=>{S.ads=+i;render()},
  newgame:()=>{SH=null;openSheet('Start a new game?','<p>This wipes your current dealership.</p><div class="row"><button class="btn r" data-a="restart">Yes, start again</button><button class="btn" data-a="close">Keep playing</button></div>')},
- restart:()=>{closeSheet();fresh();render();welcome()},
+ restart:()=>{closeSheet();fresh();applyLong();render();welcome()},
 };
 function findCar(id){
  let c=S.stock.find(x=>x.id===id);if(c)return{c,where:c.st==='transit'?'in transit':'your stock'};
@@ -3691,8 +3700,8 @@ function confirmLoad(){return true}
 document.addEventListener('click',e=>{const t=e.target.closest('[data-a]');if(!t)return;const f=A[t.dataset.a];if(f){e.preventDefault();f(t.dataset.id,t.dataset.v,t)}});
 document.addEventListener('submit',e=>{e.preventDefault();if(e.target.id==='bsf')A.bsearch()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSheet()});
-window.__fc={sprite,get S(){return S},endDay,A,genCar,retail,trade,MODELS,LEGENDS,localSrc,fresh};
-if(!load())fresh();
+window.__fc={sprite,LT:()=>({PREM,RANKS,BRC}),get S(){return S},endDay,A,genCar,retail,trade,MODELS,LEGENDS,localSrc,fresh};
+if(!load()){fresh();applyLong()}
 render();
 if(!S.name)welcome();
 }
