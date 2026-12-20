@@ -210,6 +210,8 @@ ul.dbl{list-style:none;margin:0;padding:0}ul.dbl li{padding:7px 0;border-top:1px
 .estp2{margin-top:10px;font-size:16px;color:#c6ccd3}.estp2 b.up{color:#5ad17f}.estp2 b.dn{color:#ff7a6e}
 .sst{display:flex;flex-wrap:wrap;align-items:center;gap:2px 8px;margin-top:8px;padding:9px 12px;border-radius:10px;background:#f4f2ec;font-size:14px}.sst .dot{width:9px;height:9px;border-radius:50%;background:#e0a800;flex:none}
 .gch{display:grid;grid-template-columns:repeat(auto-fit,minmax(60px,1fr));gap:6px;margin-top:8px}.gch button{font:inherit;font-weight:700;font-size:13.5px;background:transparent;border:1px solid var(--line);border-radius:9px;padding:5px 2px;color:var(--ink);line-height:1.15}.gch small{display:block;font-weight:500;font-size:11px;color:var(--mute)}
+.tdy .tdl{margin:4px 0 10px}.tdy .att{padding:0!important;margin:0!important;background:none!important;box-shadow:none!important}.tdy .atts{flex-direction:column;align-items:stretch;overflow:visible!important;padding:0!important;-webkit-mask-image:none!important;mask-image:none!important;gap:6px}.tdy .pl{width:100%;justify-content:space-between}.tdy .pl button:first-child{flex:1;text-align:left;white-space:normal}
+.tdy .pl{background:#f4f2ec!important;color:var(--ink)!important;box-shadow:none!important;border-radius:10px!important;border-left:4px solid #f5c518}.tdy .pl.g{border-left-color:#2fa35a}.tdy .pl.r{border-left-color:#d8342a}.tdy .pl.k{border-left-color:#1a1d22}.tdy .pl button{color:inherit!important;font-weight:600}.tdy .pl i,.tdy .pl .n{background:#1a1d22;color:#fff}
 </style>
 </head>
 <body>
@@ -560,7 +562,7 @@ details.more .feed{background:#f1f2f3}details.more .feed div{color:#333}details.
 <nav id="nav"></nav>
 
 <script>
-const BUILD='20261220-2310';
+const BUILD='20261220-2320';
 try{document.fonts&&document.fonts.load('100px CWPlate').then(f=>{if(f&&f.length)document.documentElement.classList.add('cwok')}).catch(()=>{})}catch(e){}
 (function(){if(location.protocol!=='https:')return;let busy=0;const chk=()=>{if(busy)return;busy=1;fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{busy=0;const m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD){try{save()}catch(e){}location.replace(location.pathname+'?v='+m[1])}}).catch(()=>{busy=0})};addEventListener('load',()=>setTimeout(chk,1500));document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();
 
@@ -2895,7 +2897,7 @@ function render(){
  $('#nav').innerHTML=tabs.map(([k,n])=>`<button class="${S.ui.tab===k?'on':''}" data-a="tab" data-id="${k}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="${ICON[k]}"/></svg>${n}${badge[k]?`<span class="dot">${badge[k]}</span>`:''}</button>`).join('');
  const V={home:vHome,buy:vBuy,stock:vStock,show:vShow,biz:vBiz,life:vLife}[S.ui.tab];
  if(S.cash<0)S.st.od=1;else if(S.st.od&&S.cash>0)S.st.odBack=1;
- $('#view').innerHTML=attBar()+V();chipScroll();document.querySelectorAll('#sheet .cashbar').forEach(e=>{e.outerHTML=cashBar()});
+ $('#view').innerHTML=V();chipScroll();document.querySelectorAll('#sheet .cashbar').forEach(e=>{e.outerHTML=cashBar()});
  {const a=$('#view .atts');if(a&&a.scrollWidth>a.clientWidth+2)a.classList.add('ovf')}save();fillPics();paintStat();
  if(S.over)gameOver();
 }
@@ -3034,6 +3036,8 @@ function hallScene(){const ri_=roomImg();if(ri_)return `<div class="bld room" st
 function photoCar(c){const src=localSrc({mk:c.mk,md:c.md,y:c.year,cl:c.cl?'1':'0'});const ok=PH.loc[src];
  if(ok===undefined){PH.loc[src]='wait';const im=new Image();im.onload=()=>{PH.loc[src]=true};im.onerror=()=>{PH.loc[src]=false;document.querySelectorAll('.car[data-src="'+src+'"]').forEach(e=>e.classList.add('nop'))};im.src=src}
  return {src,cls:ok===false?' nop':''}}
+function dayRepCard(){const R_=S.recap;if(!R_)return '';const pf=R_.sold.reduce((a,r)=>a+r.pr,0);const dc=R_.cash1-R_.cash0;
+ return `<div class="card"><div class="row" style="align-items:center"><div style="flex:1"><h2 class="h2" style="margin:0">Day report</h2><div class="small mute">${sdate(R_.day)}</div></div><button class="btn" style="min-height:36px;padding:6px 12px" data-a="recap">Full report ›</button></div><div class="rcp" style="margin-top:8px"><div class="rtop" style="margin:0"><div><b>${R_.sold.length}</b><small>sold</small></div><div><b class="${pf>=0?'up':'dn'}">${pf<0?'−':''}${gbp(Math.abs(pf))}</b><small>profit</small></div><div><b>${R_.walked.length}</b><small>said no</small></div><div><b class="${dc>=0?'up':'dn'}">${dc<0?'−':'+'}${gbp(Math.abs(dc))}</b><small>cash in/out</small></div></div></div>${R_.gone&&R_.gone.length?`<p class="small dn" style="margin:8px 0 0">⚠️ ${R_.gone.length} car${R_.gone.length>1?'s':''} left your stock. See the full report.</p>`:''}</div>`}
 function vHome(){
  const fs=S.stock;const bays=[];
  const vby={};for(const v of S.vis)if(!v.done&&v.car)(vby[v.car]=vby[v.car]||[]).push(v);
@@ -3057,21 +3061,23 @@ function vHome(){
  const ph=dayPhase();const wcl=S.wx?({Rain:' wet',Snow:' snowy',Sunny:ph==='day'?' sunny':''}[S.wx.t]||''):'';
  return `${brSwitch('home')}<section class="yard p${S.prem}${S.up.led?' led':''}${SHOW?' showroom':(ph!=='day'?' '+ph:'')+wcl}">${SHOW?hallScene():scene()}<div class="wx ${wx}"></div><div class="sign"><div><div class="small" style="color:#c6ccd3">${PRM().n} · ${S.wx?S.wx.t+' '+S.wx.temp+'°':''}</div><h1>${esc(S.name||'Your forecourt')}</h1></div><div class="small" style="text-align:right;color:#c6ccd3">Stock at retail<br><b style="color:#fff;font-size:20px">${gbp(fs.reduce((s,c)=>s+retail(c),0))}</b></div></div>${(S.coll||[]).some(c=>c.show)?`<div class="cshow"><div class="small" style="color:#e8d2a0;margin-bottom:2px">THE COLLECTION · NOT FOR SALE</div><div class="row" style="justify-content:center;gap:4px">${S.coll.filter(c=>c.show).map(c=>`<div class="plinth" role="button" data-a="collview" data-id="${c.id}" style="cursor:pointer">${(q=>`<span class="cph${q.cls}"><img src="${esc(q.src)}" alt="" decoding="async" onerror="this.parentNode.classList.add('nop')">${sprite(c,104)}</span>`)(photoCar(c))}<small>${c.year} ${esc(c.md)}</small></div>`).join('')}</div></div>`:''}<div class="bays">${bays.join('')}</div>${pavement()}<div class="peeps">${vs.length?vs.map(v=>`<button class="peep" data-a="vis" data-id="${v.id}">${figure(v)}<small>${esc(v.name.split(' ')[0])}</small></button>`).join('')+'<span class="small" style="color:#c6ccd3;align-self:center">Waiting at the office</span>':(S.vis.some(v=>!v.done)?'<span class="small" style="color:#c6ccd3">Tap a customer by a car to serve them</span>':'<span class="small" style="color:#8d949b">No customers on the forecourt</span>')}</div></section>
  <div class="grid" style="margin-top:14px">
- ${privReplies()}<div id="att-dec" style="display:contents">${S.dec.map(decCard).join('')}</div>
- ${S.tut?tutCard():''}
- ${S.reports[0]&&S.reports[0].unread?`<div class="card" style="border-left:5px solid var(--y)"><h3 style="font-size:20px">Your ${S.reports[0].title} report is ready</h3><div class="row" style="margin-top:8px"><span class="small mute">${S.reports[0].n} sold · profit ${gbp(S.reports[0].profit)}</span><span class="sp"></span><button class="btn y" data-a="report" data-id="${S.reports[0].id}">Read it</button></div></div>`:''}
- ${S.staff.buyer&&S.picks&&S.picks.length?`<div class="card" style="border-left:5px solid var(--y)"><h3 style="font-size:20px">${esc(S.staff.buyer.name.split(' ')[0])} has ${S.picks.length} car${S.picks.length>1?'s':''} for you</h3><p class="small mute" style="margin:4px 0 8px">Best one: ${(()=>{const p=S.picks[0];const f=findPick(p);return f.l?esc(full(f.l.car))+', est. profit '+gbp(p.profit):''})()}</p><button class="btn y" data-a="gopicks">See the suggestions</button></div>`:''}
- ${collCards()}
- <div class="card"><h2 class="h2">Today</h2>
+ <div class="card tdy"><h2 class="h2">Today</h2>${(()=>{const h=attBar();return h?`<div class="tdl">${h}</div>`:''})()}
   <div class="row"><b>${waiting}</b> customer${waiting===1?'':'s'} waiting<span class="sp"></span>${waiting?`<button class="btn y" data-a="tab" data-id="show">Go to showroom</button>`:''}</div>
   ${today.map(a=>`<div class="row" style="margin-top:8px"><span class="tag r">LIVE</span> <b>${a.name}</b><span class="sp"></span><button class="btn k" data-a="auc" data-id="${a.id}">Enter sale</button></div>`).join('')}
   ${S.shows.filter(x=>!x.done&&x.day>=S.day&&x.day-S.day<=14).map(x=>`<div class="row" style="margin-top:8px"><b>${x.name}</b><span class="small mute">${sdate(x.day)}</span><span class="sp"></span>${x.booked?'<span class="tag y">Stand booked</span>':`<button class="btn" data-a="show" data-id="${x.id}">Book a stand £250</button>`}</div>`).join('')}
   <div class="row small mute" style="margin-top:8px">Next sale: ${(S.auc.find(a=>a.day>S.day)||{}).name||'none scheduled'} ${S.auc.find(a=>a.day>S.day)?'· '+sdate(S.auc.find(a=>a.day>S.day).day):''}</div>
   ${S.stock.length===0?`<p class="small">Your yard is empty. Private sellers and the Tuesday value auction are where cheap stock is.</p><button class="btn y" style="width:100%;margin-top:6px" data-a="tab" data-id="buy">Browse stock to buy ›</button>`:''}
  </div>
+ ${dayRepCard()}
+
+ ${privReplies()}<div id="att-dec" style="display:contents">${S.dec.map(decCard).join('')}</div>
+ ${S.tut?tutCard():''}
+ ${S.reports[0]&&S.reports[0].unread?`<div class="card" style="border-left:5px solid var(--y)"><h3 style="font-size:20px">Your ${S.reports[0].title} report is ready</h3><div class="row" style="margin-top:8px"><span class="small mute">${S.reports[0].n} sold · profit ${gbp(S.reports[0].profit)}</span><span class="sp"></span><button class="btn y" data-a="report" data-id="${S.reports[0].id}">Read it</button></div></div>`:''}
+ ${S.staff.buyer&&S.picks&&S.picks.length?`<div class="card" style="border-left:5px solid var(--y)"><h3 style="font-size:20px">${esc(S.staff.buyer.name.split(' ')[0])} has ${S.picks.length} car${S.picks.length>1?'s':''} for you</h3><p class="small mute" style="margin:4px 0 8px">Best one: ${(()=>{const p=S.picks[0];const f=findPick(p);return f.l?esc(full(f.l.car))+', est. profit '+gbp(p.profit):''})()}</p><button class="btn y" data-a="gopicks">See the suggestions</button></div>`:''}
+ ${collCards()}
  <div class="card"><h2 class="h2">Next milestone</h2>${g?`<div class="goal"><span class="plate">Step ${S.goals+1} of ${GOALS.length}</span><b>${g.n}</b></div>`:'<b>All milestones complete. You’re a motor trade legend.</b>'}
   <div class="small mute" style="margin-top:8px">${S.st.sales} sold · total profit ${gbp(S.st.profit)} · turnover ${gbp(S.st.turn)}</div></div>
- <div class="card" style="grid-column:1/-1"><div class="row" style="align-items:center"><h2 class="h2" style="flex:1;margin:0">Daybook</h2>${S.src.some(q=>q.st==='offer')?`<button class="btn" style="min-height:36px;padding:6px 10px;margin-right:6px" data-a="srcsum">🔎 ${S.src.filter(q=>q.st==='offer').length}</button>`:''}${S.recap?`<button class="btn" style="min-height:36px;padding:6px 12px" data-a="recap">📋 ${sdate(S.recap.day)} recap</button>`:''}</div>${dbkHTML(S.log.slice(0,6))}${S.log.length>6?'<button class="btn ghost" style="width:100%;margin-top:8px" data-a="daybook">View full daybook ›</button>':''}</div>
+ <div class="card" style="grid-column:1/-1"><div class="row" style="align-items:center"><h2 class="h2" style="flex:1;margin:0">Daybook</h2>${S.src.some(q=>q.st==='offer')?`<button class="btn" style="min-height:36px;padding:6px 10px;margin-right:6px" data-a="srcsum">🔎 ${S.src.filter(q=>q.st==='offer').length}</button>`:''}</div>${dbkHTML(S.log.slice(0,6))}${S.log.length>6?'<button class="btn ghost" style="width:100%;margin-top:8px" data-a="daybook">View full daybook ›</button>':''}</div>
  </div>`;
 }
 function tutCard(){
@@ -3376,9 +3382,9 @@ function attBar(){const dis=new Set(S.nDis||[]);const it=[];const P=(cls,act,id,
  if(S.staff.buyer&&S.picks&&S.picks.length&&!dis.has('picks:'+S.day))P('','gopicks','','🧾 Buyer’s picks',S.picks.length,'picks:'+S.day);
  const tr=S.stock.filter(c=>c.st==='transit');const tm=tr.filter(c=>c.arr<=S.day+1),tl=tr.filter(c=>c.arr>S.day+1);if(tm.length&&!dis.has('tm:'+S.day))P('g','attnav','stock:','🚚 Arriving tomorrow'+(tm.length===1?': '+esc(tm[0].md):''),tm.length>1?tm.length:null,'tm:'+S.day);if(tl.length&&!dis.has('tl:'+S.day))P('','attnav','stock:','⏳ Waiting to collect',tl.length,'tl:'+S.day);
  const arr=S.stock.filter(c=>ARRIVED.includes(c.id));if(arr.length&&!dis.has('ar:'+S.day))P('g','attnav','stock:','📦 Arrived'+(arr.length===1?': '+esc(arr[0].md):''),arr.length>1?arr.length:null,'ar:'+S.day);
- const w=S.vis.filter(v=>!v.done);if(w.length&&!dis.has('cust:'+S.day+':'+w.length))P('','attnav','show:vis','🙋 Customers',w.length,'cust:'+S.day+':'+w.length);
+ const w=S.vis.filter(v=>!v.done);
  const ol=S.online.filter(l=>l.end===S.day&&l.my>0&&!dis.has('ol:'+l.id));if(ol.length)P('k','onl',ol[0].id,'🔴 BidLane ends today'+(ol.length===1?': '+esc(ol[0].car.md):''),ol.length>1?ol.length:null,ol.map(l=>'ol:'+l.id).join(','));
- for(const a of S.auc.filter(a=>a.day===S.day&&!dis.has('auc:'+a.id)))P('k','auc',a.id,'🔴 Live auction',null,'auc:'+a.id);
+ 
  return it.length?`<div class="att" role="region" aria-label="Needs your attention"><div class="atts">${it.join('')}</div></div>`:''}
 function privReplies(){const ls=S.priv.filter(l=>l.unread&&!l.gone);if(!ls.length)return '';return `<div class="card attc" id="att-rep"><b style="font-size:17px">📩 ${ls.length} seller${ls.length>1?'s':''} replied</b>${ls.map(l=>{const m=l.msgs[l.msgs.length-1];return `<button class="btn" style="width:100%;text-align:left;margin-top:8px;display:block" data-a="prv" data-id="${l.id}"><b>${esc(l.seller.split(' ')[0])}</b> · ${nm(l.car)}<div class="small mute" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:400">${m[0]==='sys'?m[1]:'“'+m[1]+'”'}</div></button>`}).join('')}</div>`}
 const VIEWYES={chatty:['Of course! I’m in all day, pop round whenever. I’ll put the kettle on.','Yes no problem! Just text when you’re outside.'],blunt:['Fine. After 5.','Yes. Don’t be late.','Ok. Address is on the advert.'],busy:['Sorry for the slow reply! Yes, my mum’s in, she’ll show you.','Just seen this, yes come whenever.'],proud:['Yes, but please don’t turn up and offer silly money.','You may. Please take your shoes off if you sit in it.'],motivated:['Yes! Come now if you like.','Please do, the sooner the better.']};
