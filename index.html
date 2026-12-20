@@ -607,7 +607,7 @@ details.more .feed{background:#f1f2f3}details.more .feed div{color:#333}details.
 <nav id="nav"></nav>
 
 <script>
-const BUILD='20261221-0220';
+const BUILD='20261221-0230';
 try{document.fonts&&document.fonts.load('100px CWPlate').then(f=>{if(f&&f.length)document.documentElement.classList.add('cwok')}).catch(()=>{})}catch(e){}
 (function(){if(location.protocol!=='https:')return;let busy=0;const chk=()=>{if(busy)return;busy=1;fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{busy=0;const m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD){try{save()}catch(e){}location.replace(location.pathname+'?v='+m[1])}}).catch(()=>{busy=0})};addEventListener('load',()=>setTimeout(chk,1500));document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();
 
@@ -4304,29 +4304,49 @@ window.__fc={sprite,LT:()=>({PREM,RANKS,BRC}),get S(){return S},endDay,A,genCar,
 /* ---------- trade with a mate (codes) ---------- */
 function mHash(t){let h1=0xdeadbeef^7,h2=0x41c6ce57^7;for(let i=0;i<t.length;i++){const ch=t.charCodeAt(i);h1=Math.imul(h1^ch,2654435761);h2=Math.imul(h2^ch,1597334677)}h1=Math.imul(h1^(h1>>>16),2246822507)^Math.imul(h2^(h2>>>13),3266489909);h2=Math.imul(h2^(h2>>>16),2246822507)^Math.imul(h1^(h1>>>13),3266489909);return (4294967296*(2097151&h2)+(h1>>>0)).toString(36)}
 function mPack(k,o){const b=enc(JSON.stringify(o));return `${k}.${b}.${mHash('fc-mate|'+k+'|'+b)}`}
-function mRead(t){t=String(t||'').replace(/\s+/g,'');const m=/(FCM1|FCR1)\.([A-Za-z0-9+/=]+)\.([a-z0-9]+)/.exec(t);if(!m)return null;if(mHash('fc-mate|'+m[1]+'|'+m[2])!==m[3])return{bad:1};try{return{k:m[1],o:JSON.parse(dec(m[2]))}}catch(e){return null}}
+async function mRead(t){t=String(t||'').replace(/\s+/g,'');const m=/(FCM1|FCM2|FCR1)\.([A-Za-z0-9+/=_-]+)\.([a-z0-9]+)/.exec(t);if(!m)return null;if(mHash('fc-mate|'+m[1]+'|'+m[2])!==m[3])return{bad:1};
+ try{if(m[1]==='FCM2'){const o=JSON.parse(await mInflate(m[2]));o.car=mFat(o.car);return{k:'FCM1',o}}return{k:m[1],o:JSON.parse(dec(m[2]))}}catch(e){return null}}
+const MNOTE=()=>[...ADV,...FAILS.map(x=>'FAIL: '+x),'Retest: pass'];
+const MDEF={cl:false,cat:null,catKnown:false,fin:0,finKnown:false,clocked:false,clockKnown:false,hpi:false,insp:false,viewed:false,serviced:false,valeted:false,unw:false,motEx:false};
+const FDEF={mot:false,h:null,vis:false,known:false,fixed:false,surf:false};
+const MKEYS=['seg','tier','np','dep','body'];
+function mModel(c){return [...MODELS,...LEGENDS].find(m=>m.mk===c.mk&&m.md===c.md)}
+function mSlim(c){c=JSON.parse(JSON.stringify(c));for(const k in MDEF)if(c[k]===MDEF[k])delete c[k];
+ const m=mModel(c);if(m)for(const k of MKEYS)if(c[k]===m[k])delete c[k];
+ if(c.miles===c.real)delete c.real;if(typeof c.em==='number')c.em=+c.em.toFixed(4);
+ c.faults=(c.faults||[]).map(f=>{for(const k in FDEF)if(f[k]===FDEF[k])delete f[k];return f});
+ const N=MNOTE();c.mot=(c.mot||[]).map(e=>[e.y,e.mi,e.pass?1:0,e.notes.map(n=>{const i=N.indexOf(n);return i>=0?i:n})]);
+ delete c.src;return c}
+function mFat(c){for(const k in MDEF)if(!(k in c))c[k]=MDEF[k];
+ const m=mModel(c);if(m)for(const k of MKEYS)if(!(k in c))c[k]=m[k];
+ if(c.real==null)c.real=c.miles;
+ c.faults=(c.faults||[]).map(f=>Object.assign({},FDEF,f));
+ const N=MNOTE();c.mot=(c.mot||[]).map(e=>Array.isArray(e)?{y:e[0],mi:e[1],pass:!!e[2],notes:e[3].map(n=>typeof n==='number'?N[n]:n)}:e);return c}
+async function mDeflate(t){const cs=new CompressionStream('deflate-raw');const w=cs.writable.getWriter();w.write(new TextEncoder().encode(t));w.close();const u=new Uint8Array(await new Response(cs.readable).arrayBuffer());let b='';for(const x of u)b+=String.fromCharCode(x);return btoa(b).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
+async function mInflate(t){t=t.replace(/-/g,'+').replace(/_/g,'/');while(t.length%4)t+='=';const b=atob(t),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);const ds=new DecompressionStream('deflate-raw');const w=ds.writable.getWriter();w.write(u);w.close();return new TextDecoder().decode(await new Response(ds.readable).arrayBuffer())}
+async function mPackCar(o){o=Object.assign({},o,{car:mSlim(o.car)});const j=JSON.stringify(o);if(typeof CompressionStream==='undefined')return mPack('FCM1',Object.assign(o,{car:mFat(o.car)}));const b=await mDeflate(j);return `FCM2.${b}.${mHash('fc-mate|FCM2|'+b)}`}
 const mGid=()=>S.gid||(S.gid=Math.random().toString(36).slice(2,10));
 const mNum=v=>+String(v||'').replace(/[^\d]/g,'');
 let MATEP=null;
 function mateCard(c,id){return `<div class="card" style="border-left:5px solid #7aa7d6"><b>Sell to a mate</b><p class="small mute" style="margin:4px 0 8px">Set a price and send your friend a code. They paste it into Buy → From a mate in their game, then send you a receipt code so you get paid.</p><div class="row" style="flex-wrap:nowrap;align-items:center"><span>£</span><input class="num" id="mateP" inputmode="numeric" value="${(c.ask||retail(c)).toLocaleString('en-GB')}" aria-label="Price for your mate"><button class="btn y" data-a="mate_mk" data-id="${id}">Make code</button></div></div>`}
 function mateStatus(c,id){const m=c.mate;return `<div class="card" data-stat style="border-left:5px solid #7aa7d6"><b>Offered to a mate for ${gbp(m.p)}</b><p class="small mute" style="margin:4px 0 8px">Send them this code. It’s off sale here until they buy it or you cancel.</p><textarea class="mcode" readonly rows="3">${m.code}</textarea><div class="bgrid" style="margin-top:8px"><button class="btn" data-a="mate_copy" data-id="${id}">Copy code</button>${navigator.share?`<button class="btn" data-a="mate_share" data-id="${id}">Share…</button>`:''}</div><p class="small" style="margin:12px 0 6px"><b>Got their receipt code?</b> Paste it here to get paid.</p><textarea class="mcode" id="mateR" rows="2" placeholder="Paste the receipt code"></textarea><button class="btn y" style="width:100%;margin-top:8px" data-a="mate_rc" data-id="${id}">Get paid</button><button class="btn ghost" style="width:100%;margin-top:6px" data-a="mate_cancel" data-id="${id}">Cancel the offer</button></div>`}
 function mateBody(){const out=S.stock.filter(c=>c.st==='mate');return `<div class="card"><b>From a mate</b><p class="small mute" style="margin:4px 0 8px">Paste a code a friend sent you to see their car and buy it. If you sold a car to a mate, paste their receipt code here to get paid.</p><textarea class="mcode" id="mateIn" rows="4" placeholder="Paste a code"></textarea><button class="btn y" style="width:100%;margin-top:8px" data-a="mate_open">Open code</button></div>${out.length?`<div class="card" style="margin-top:12px"><b>Your cars offered to mates</b>${out.map(c=>`<button class="btn" style="width:100%;margin-top:8px;justify-content:space-between" data-a="car" data-id="${c.id}">${esc(nm(c))}<span>${gbp(c.mate.p)}</span></button>`).join('')}</div>`:''}`}
-function mateGetPaid(code){const r=mRead(code);if(!r){toast('That isn’t a Forecourt code. Check you copied all of it.');return false}if(r.bad){toast('That code has been changed or cut short. Ask your mate to send it again.');return false}
+async function mateGetPaid(code){const r=await mRead(code);if(!r){toast('That isn’t a Forecourt code. Check you copied all of it.');return false}if(r.bad){toast('That code has been changed or cut short. Ask your mate to send it again.');return false}
  if(r.k!=='FCR1'){toast('That’s a car code, not a receipt. Paste it in Buy → From a mate.');return false}
  const c=S.stock.find(x=>x.st==='mate'&&x.mate&&x.mate.oid===r.o.o);if(!c){toast((S.mateDone||[]).includes(r.o.o)?'You’ve already been paid for that one.':'That receipt doesn’t match any car you’ve offered.');return false}
  const p=c.mate.p;delete c.mate;c.st='stock';sell(c,p,`${r.o.b||'a mate'} (your mate)`,{trade:true});(S.mateDone=S.mateDone||[]).push(r.o.o);
  pin(`🤝 ${r.o.b||'Your mate'} bought the ${nm(c)} for ${gbp(p)}.`,'daybook');closeSheet();render();setTimeout(()=>celebrate('SOLD',`${nm(c)} · ${gbp(p)}`),60);return true}
 Object.assign(A,{
- mate_mk:id=>{const c=S.stock.find(x=>x.id===+id);if(!c||c.st!=='stock')return;const p=mNum(($('#mateP')||{}).value);if(p<50){toast('Enter a price of at least £50.');return}
+ mate_mk:async id=>{const c=S.stock.find(x=>x.id===+id);if(!c||c.st!=='stock')return;const p=mNum(($('#mateP')||{}).value);if(p<50){toast('Enter a price of at least £50.');return}
   const car=JSON.parse(JSON.stringify(c));for(const k of ['id','st','ask','ask0','sf','promo','res','wk','costs','days','listed','aucDay','aucRes','posted','mate','hold','srcJob','consign','plate','feat','hire','boughtDay','bsrc','arr','mine','expq','optHid','noV5','imp'])delete car[k];
-  const oid=mGid()+'-'+Math.random().toString(36).slice(2,9);
-  c.mate={oid,p,d:S.day,code:mPack('FCM1',{o:oid,g:mGid(),n:S.name||'A mate',p,d:S.day,car})};c.st='mate';if(S.cotw===c.id)S.cotw=null;
+  const oid=Math.random().toString(36).slice(2,9);
+  const code=await mPackCar({o:oid,g:mGid(),n:S.name||'A mate',p,car});if(c.st!=='stock')return;c.mate={oid,p,d:S.day,code};c.st='mate';if(S.cotw===c.id)S.cotw=null;
   log(`Offered the ${nm(c)} to a mate for ${gbp(p)}.`);reSheet();toast('Code made. Copy it and send it to your mate.')},
  mate_copy:id=>{const c=S.stock.find(x=>x.id===+id);if(!c||!c.mate)return;try{navigator.clipboard.writeText(c.mate.code).then(()=>toast('Copied. Paste it into a message to your mate.'),()=>{const t=$('.mcode');t&&t.select();toast('Select the code and copy it.')})}catch(e){const t=$('.mcode');t&&t.select();toast('Select the code and copy it.')}},
  mate_share:id=>{const c=S.stock.find(x=>x.id===+id);if(!c||!c.mate)return;try{navigator.share({text:`Fancy my ${nm(c)} for ${gbp(c.mate.p)}? Paste this in Forecourt → Buy → From a mate:\n\n${c.mate.code}`}).catch(()=>{})}catch(e){}},
  mate_cancel:id=>{const c=S.stock.find(x=>x.id===+id);if(!c||!c.mate)return;(S.mateDone=S.mateDone||[]).push(c.mate.oid);delete c.mate;c.st='stock';log(`Cancelled the mate offer on the ${nm(c)}. It’s back on sale.`);reSheet();toast('Offer cancelled. If your mate already bought it, you won’t be paid for it now.')},
  mate_rc:id=>{mateGetPaid(($('#mateR')||{}).value)},
- mate_open:()=>{const t=($('#mateIn')||{}).value;const r=mRead(t);if(!r){toast('That isn’t a Forecourt code. Check you copied all of it.');return}if(r.bad){toast('That code has been changed or cut short. Ask your mate to send it again.');return}
+ mate_open:async()=>{const t=($('#mateIn')||{}).value;const r=await mRead(t);if(!r){toast('That isn’t a Forecourt code. Check you copied all of it.');return}if(r.bad){toast('That code has been changed or cut short. Ask your mate to send it again.');return}
   if(r.k==='FCR1'){mateGetPaid(t);return}
   const o=r.o;if(o.g===mGid()){toast('That’s your own car. Send the code to a friend.');return}if((S.mateUsed||[]).includes(o.o)){toast('You’ve already bought the car from that code.');return}
   MATEP=o;const car=Object.assign(JSON.parse(JSON.stringify(o.car)),{id:-1,costs:[],st:'view'});
@@ -4334,12 +4354,13 @@ Object.assign(A,{
  mate_buy:()=>{const o=MATEP;if(!o)return;if((S.mateUsed||[]).includes(o.o)){toast('You’ve already bought this one.');return}
   const car=JSON.parse(JSON.stringify(o.car));car.id=nid();car.hpi=true;
   if(!buy(car,o.p,[],`${o.n} (your mate)`,1))return;(S.mateUsed=S.mateUsed||[]).push(o.o);MATEP=null;
-  const rc=mPack('FCR1',{o:o.o,p:o.p,b:S.name||'Your mate'});
+  const rc=mPack('FCR1',{o:o.o,p:o.p,b:(S.name||'Your mate').slice(0,30)});
   openSheet('Send your receipt',`<div class="card" data-stat><b>Bought: ${esc(nm(car))}</b><p class="small mute" style="margin:4px 0 8px">Send this receipt code to ${esc(o.n)} so they get paid and the car leaves their yard.</p><textarea class="mcode" readonly rows="2">${rc}</textarea><div class="bgrid" style="margin-top:8px"><button class="btn y" data-a="mate_rcopy">Copy receipt</button>${navigator.share?`<button class="btn" data-a="mate_rshare">Share…</button>`:''}</div><button class="btn ghost" style="width:100%;margin-top:8px" data-a="close">Done</button></div>`);S._rc=rc;render()},
  mate_rcopy:()=>{try{navigator.clipboard.writeText(S._rc).then(()=>toast('Copied. Send it to your mate.'),()=>{const t=$('.mcode');t&&t.select();toast('Select the code and copy it.')})}catch(e){const t=$('.mcode');t&&t.select();toast('Select the code and copy it.')}},
  mate_rshare:()=>{try{navigator.share({text:`Paid for the car. Paste this receipt in Forecourt → Buy → From a mate:\n\n${S._rc}`}).catch(()=>{})}catch(e){}}
 });
 
+window.__fcm={mPackCar,mRead};
 if(!load()){fresh();applyLong()}
 try{const hd=document.querySelector('header');const sh=()=>document.documentElement.style.setProperty('--hdh',hd.offsetHeight+'px');sh();new ResizeObserver(sh).observe(hd)}catch(e){}
 render();
