@@ -250,6 +250,12 @@ ul.dbl{list-style:none;margin:0;padding:0}ul.dbl li{padding:7px 0;border-top:1px
 .chtrk{background:rgba(0,0,0,.04)!important;height:2px!important}.chtrk i{background:#d3ccbe!important}
 .chips:not(.sm):not(.seg) .chip.on{box-shadow:inset 0 -3px 0 #b8860b!important}
 .chips.seg .chip.on,.chips.sm .chip.on,.brseg button.on{box-shadow:0 1px 3px rgba(0,0,0,.12),inset 0 -2px 0 #b8860b!important}
+.chips:not(.sm):not(.seg){padding:4px!important;gap:3px!important}
+.chips:not(.sm):not(.seg) .chip{border-radius:9px!important;min-height:38px!important}
+.chips:not(.sm):not(.seg) .chip.on{box-shadow:none!important;background:#e2dccf!important;color:#1a1d22!important}
+.chips.seg,.chips.sm,.brseg{background:#f4f1ea!important;border:1px solid #e0dacd!important}
+.chips.seg .chip.on,.chips.sm .chip.on,.brseg button.on{box-shadow:none!important;background:#e2dccf!important;color:#1a1d22!important}
+@media (prefers-color-scheme:dark){.chips:not(.sm):not(.seg) .chip.on,.chips.seg .chip.on,.chips.sm .chip.on,.brseg button.on{background:#3a3f46!important;color:#fff!important}}
 </style>
 </head>
 <body>
@@ -600,7 +606,7 @@ details.more .feed{background:#f1f2f3}details.more .feed div{color:#333}details.
 <nav id="nav"></nav>
 
 <script>
-const BUILD='20261221-0140';
+const BUILD='20261221-0145';
 try{document.fonts&&document.fonts.load('100px CWPlate').then(f=>{if(f&&f.length)document.documentElement.classList.add('cwok')}).catch(()=>{})}catch(e){}
 (function(){if(location.protocol!=='https:')return;let busy=0;const chk=()=>{if(busy)return;busy=1;fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{busy=0;const m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD){try{save()}catch(e){}location.replace(location.pathname+'?v='+m[1])}}).catch(()=>{busy=0})};addEventListener('load',()=>setTimeout(chk,1500));document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();
 
