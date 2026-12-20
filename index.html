@@ -464,7 +464,7 @@ details.more .feed{background:#f1f2f3}details.more .feed div{color:#333}details.
 <nav id="nav"></nav>
 
 <script>
-const BUILD='20261220-1235';
+const BUILD='20261220-1245';
 try{document.fonts&&document.fonts.load('100px CWPlate').then(f=>{if(f&&f.length)document.documentElement.classList.add('cwok')}).catch(()=>{})}catch(e){}
 (function(){if(location.protocol!=='https:')return;let busy=0;const chk=()=>{if(busy)return;busy=1;fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{busy=0;const m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD){try{save()}catch(e){}location.replace(location.pathname+'?v='+m[1])}}).catch(()=>{busy=0})};addEventListener('load',()=>setTimeout(chk,1500));document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();
 
@@ -3155,7 +3155,13 @@ function attBar(){const dis=new Set(S.nDis||[]);const it=[];const P=(cls,act,id,
  for(const a of S.auc.filter(a=>a.day===S.day&&!dis.has('auc:'+a.id)))P('k','auc',a.id,'🔴 Live: '+esc(a.name.split(':')[0]),null,'auc:'+a.id);
  return it.length?`<div class="att" role="region" aria-label="Needs your attention">${it.join('')}</div>`:''}
 function privReplies(){const ls=S.priv.filter(l=>l.unread&&!l.gone);if(!ls.length)return '';return `<div class="card attc" id="att-rep"><b style="font-size:17px">📩 ${ls.length} seller${ls.length>1?'s':''} replied</b>${ls.map(l=>{const m=l.msgs[l.msgs.length-1];return `<button class="btn" style="width:100%;text-align:left;margin-top:8px;display:block" data-a="prv" data-id="${l.id}"><b>${esc(l.seller.split(' ')[0])}</b> · ${nm(l.car)}<div class="small mute" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:400">${m[0]==='sys'?m[1]:'“'+m[1]+'”'}</div></button>`}).join('')}</div>`}
-function privTick(){for(const l of S.priv){if(!l.pend||l.gone||l.pend.day>S.day)continue;const p=l.pend.p;l.pend=null;
+const VIEWYES={chatty:['Of course! I’m in all day, pop round whenever. I’ll put the kettle on.','Yes no problem! Just text when you’re outside.'],blunt:['Fine. After 5.','Yes. Don’t be late.','Ok. Address is on the advert.'],busy:['Sorry for the slow reply! Yes, my mum’s in, she’ll show you.','Just seen this, yes come whenever.'],proud:['Yes, but please don’t turn up and offer silly money.','You may. Please take your shoes off if you sit in it.'],motivated:['Yes! Come now if you like.','Please do, the sooner the better.']};
+const VIEWNO=['Sorry, someone’s coming to look at it tonight. If they don’t take it I’ll let you know.','Sorry, it’s sold subject to collection.','Not today sorry, I’m away. Buy it unseen if you want it.'];
+function privViewReply(l,late){const fn=l.seller.split(' ')[0];l.vAsk=null;
+ if(chance(.08)){l.vNo=true;l.msgs.push(['them',pick(VIEWNO)]);if(late){l.unread=true;log(`${fn} can’t do a viewing on the ${nm(l.car)}.`)}else toast(`${fn} can’t do a viewing.`);return}
+ l.vOk=true;l.msgs.push(['them',pick(VIEWYES[l.sp]||VIEWYES.chatty)]);if(late){l.unread=true;log(`${fn} agreed to a viewing on the ${nm(l.car)}.`)}else toast(`${fn} said you can come and view it.`)}
+function privTick(){for(const l of S.priv){if(l.vAsk&&!l.gone&&l.vAsk.day<=S.day){if(chance(.06)){l.vAsk=null;l.dead=true;l.unread=true;l.msgs.push(['sys','Seen. No reply.'])}else privViewReply(l,true)}}
+for(const l of S.priv){if(!l.pend||l.gone||l.pend.day>S.day)continue;const p=l.pend.p;l.pend=null;
   if(chance(.06)){l.dead=true;l.unread=true;l.msgs.push(['sys','Seen. No reply. They’ve gone quiet on you.']);continue}
   if(chance(.07)){l.gone=true;log(`${l.seller.split(' ')[0]} sold the ${nm(l.car)} to someone else before replying.`);continue}
   privApply(l,p,privDecide(l,p),true);l.unread=true}}
@@ -3165,7 +3171,7 @@ function openPriv(id){SH=()=>{const l=S.priv.find(x=>x.id===id);if(!l||l.gone){c
  const mech=S.staff.mechanic;
  openSheet(full(c),`${details(c)}
  <div class="card"><div class="row"><span class="price">${gbp(l.ask)}</span><span class="small mute">asking · private seller ${l.seller} · ${l.miles} miles away</span></div>
- <div class="row" style="margin-top:10px">${!c.hpi?`<button class="btn" data-a="p_hpi" data-id="${id}">History check £20</button>`:''}${!c.viewed?`<button class="btn" data-a="p_view" data-id="${id}">Go and view it (${gbp(15+Math.round(l.miles*.4))})</button>`:'<span class="tag g">Viewed</span>'}${c.viewed&&!c.insp?`<button class="btn" data-a="p_insp" data-id="${id}">Bring a mechanic ${mech?'(free)':'£120'}</button>`:''}</div>
+ <div class="row" style="margin-top:10px">${!c.hpi?`<button class="btn" data-a="p_hpi" data-id="${id}">History check £20</button>`:''}${c.viewed?'<span class="tag g">Viewed</span>':l.vOk?`<button class="btn y" data-a="p_view" data-id="${id}">Go and view it (${gbp(15+Math.round(l.miles*.4))})</button>`:l.vAsk?'<span class="tag">Viewing requested</span>':l.vNo||l.dead?'':`<button class="btn" data-a="p_vask" data-id="${id}">Ask to view</button>`}${c.viewed&&!c.insp?`<button class="btn" data-a="p_insp" data-id="${id}">Bring a mechanic ${mech?'(free)':'£120'}</button>`:''}</div>
  ${ni.length&&!l.raised?`<div class="card" style="margin-top:12px;border-left:5px solid var(--red)"><b>You’ve found problems the seller didn’t mention</b><p class="small" style="margin:4px 0 8px">${ni.map(x=>x.charAt(0).toUpperCase()+x.slice(1)).join('. ')}.</p><button class="btn y" data-a="p_raise" data-id="${id}">Point it out and ask for money off</button></div>`:''}
  <div class="pm"><div class="hd"><b>${fn}</b><span class="ty">${T.n}</span></div><div class="chat">${l.msgs.slice(-8).map(([w,t])=>`<div class="say ${w==='me'?'me':w==='sys'?'sys':''}">${t}</div>`).join('')}${l.pend?`<div class="st">Delivered</div>`:''}${l.pend&&l.pend.day===S.day&&!l.pendSlow?'':''}</div></div>
  ${l.dead?'<p class="dn">The seller has stopped replying to you.</p>':l.yes?`<div style="margin-top:12px"><p style="margin:0 0 8px">${fn} has agreed to <b>${gbp(l.yes)}</b>.</p><button class="btn y" style="width:100%" data-a="p_yes" data-id="${id}">Buy it for ${gbp(l.yes)}</button><div class="small mute" style="margin-top:8px">You’ll collect it tomorrow.</div></div>`:l.pend?`<div class="sent"><span class="ic">✓</span><div><b>Offer sent: ${gbp(l.pend.p)}</b><div class="small">${fn} hasn’t replied yet. You’ll see their answer at the top of the screen after you end the day.</div></div></div>`:`<div style="margin-top:12px"><b>Make an offer</b>${l.counter?`<p style="margin:6px 0">${fn} would take <b>${gbp(l.counter)}</b>.</p><button class="btn y" data-a="p_take" data-id="${id}">Accept ${gbp(l.counter)}</button>`:''}
@@ -3655,7 +3661,7 @@ const A={
   if(fair<l.ask){l.ask=fair;l.min=r50(fair*rnd(.85,.95));l.counter=null;l.rej=0;l.dead=false;l.msgs.push(['them',`Fair enough, I didn’t know about that. I’ll drop it to ${gbp(fair)}.`]);toast(`${nm0}: “Fair enough, I didn’t know about that. I’ll drop it to ${gbp(fair)}.” (was ${gbp(was)})`)}else{l.msgs.push(['them','That’s already priced in, I reckon.']);toast(`${nm0}: “That’s already priced in, I reckon.”`)}
   if(c.fin>0&&c.finKnown)l.finNoted=true;after()},
  p_hpi:id=>{const l=S.priv.find(x=>x.id===+id);hpiCheck(l.car);after()},
- p_view:id=>{const l=S.priv.find(x=>x.id===+id);const c=l.car;const cost=15+Math.round(l.miles*.4);S.cash-=cost;S.week.out+=cost;c.viewed=true;sellT(l);l.msgs.push(['sys','You go and view it. '+pick(VIEWSCENE)]);
+ p_view:id=>{const l=S.priv.find(x=>x.id===+id);const c=l.car;if(!l.vOk||c.viewed)return;const cost=15+Math.round(l.miles*.4);S.cash-=cost;S.week.out+=cost;c.viewed=true;sellT(l);l.msgs.push(['sys','You go and view it. '+pick(VIEWSCENE)]);
   const f=reveal(c,.35,'Viewing');if(c.clocked&&chance(.3)){toast('At the viewing: the wear doesn’t match '+mi(c.miles)+'. Something’s off with the mileage.')}
   if(c.cat&&!c.catKnown&&chance(.35)){c.catKnown=true;toast('At the viewing: the seller admits it’s been in an accident: Cat '+c.cat+'.')}after()},
  p_insp:id=>{const l=S.priv.find(x=>x.id===+id);if(!S.staff.mechanic){S.cash-=120;S.week.out+=120}reveal(l.car,inspP(),'Mechanic');l.car.insp=true;after()},
@@ -3664,6 +3670,8 @@ const A={
   l.msgs.push(['me',pick(MYOFFER).replace('{p}',gbp(p)).replace('{md}',l.car.md)]);l.counter=null;
   const sl=SELLT[l.sp].slow;if(chance(sl)){const dd=chance(.2)?2:1;l.pend={p,day:S.day+dd};l.exp=Math.max(l.exp,S.day+dd+1);toast(`Offer sent. ${l.seller.split(' ')[0]} hasn’t read it yet.`);after();return}
   privApply(l,p,privDecide(l,p),false)||after()},
+ p_vask:id=>{const l=S.priv.find(x=>x.id===+id);if(!l||l.dead||l.vAsk||l.vOk)return;sellT(l);l.msgs.push(['me',pick(['Hi, is it ok if I come and have a look at it today?','Hi, could I come and view the {md}? I’m about {mi} miles away.','Morning, still available? Would love to come and see it.','Hiya, any chance of a viewing today?']).replace('{md}',l.car.md).replace('{mi}',l.miles)]);
+  if(chance(SELLT[l.sp].slow)){l.vAsk={day:S.day+1};l.exp=Math.max(l.exp,S.day+2);toast(`Message sent. ${l.seller.split(' ')[0]} hasn’t read it yet.`)}else privViewReply(l,false);after()},
  p_yes:id=>{const l=S.priv.find(x=>x.id===+id);if(!l||!l.yes)return;l.msgs.push(['me','Great, see you tomorrow to collect.']);buyPriv(l,l.yes)},
  p_take:id=>{const l=S.priv.find(x=>x.id===+id);sellT(l);l.msgs.push(['me',pick(['Go on then, deal at {p}.','Ok, {p} it is. I’ll collect tomorrow.','Deal. {p}.']).replace('{p}',gbp(l.counter))]);buyPriv(l,l.counter)},
  t_insp:id=>{const l=S.trade.find(x=>x.id===+id);if(!S.staff.mechanic){S.cash-=120;S.week.out+=120}reveal(l.car,inspP(),'Inspection');after()},
