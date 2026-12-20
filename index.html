@@ -565,7 +565,7 @@ details.more .feed{background:#f1f2f3}details.more .feed div{color:#333}details.
 <nav id="nav"></nav>
 
 <script>
-const BUILD='20261221-0000';
+const BUILD='20261221-0010';
 try{document.fonts&&document.fonts.load('100px CWPlate').then(f=>{if(f&&f.length)document.documentElement.classList.add('cwok')}).catch(()=>{})}catch(e){}
 (function(){if(location.protocol!=='https:')return;let busy=0;const chk=()=>{if(busy)return;busy=1;fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{busy=0;const m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD){try{save()}catch(e){}location.replace(location.pathname+'?v='+m[1])}}).catch(()=>{busy=0})};addEventListener('load',()=>setTimeout(chk,1500));document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();
 
@@ -2896,7 +2896,7 @@ function render(){
  if(!S)return;
  $('#kpis').innerHTML=`<span><b>${sdate(S.day)}</b></span><span>${S.cash<0?'Overdraft':'Cash'} <b class="${S.cash<0?'dn':''}">${S.cash<0?gbp(-S.cash):gbp(S.cash)}</b></span><span>Rep <b>${Math.round(S.rep)}</b></span>${S.reviews.length?`<span><b>${rating().toFixed(1)}</b>★</span>`:''}<span>Stock <b>${held()}/${cap()}</b></span>`;
  const tabs=[['home','Home'],['buy','Buy'],['stock','Stock'],['show','Showroom'],['biz','Business'],['life','Lifestyle']];
- const badge={home:S.dec.length,show:S.vis.filter(v=>!v.done&&!v.seen).length+S.src.filter(q=>q.st==='offer'&&!q.seen).length};
+ const badge={home:S.dec.length,show:S.vis.filter(v=>!v.done&&!v.seen).length};
  $('#nav').innerHTML=tabs.map(([k,n])=>`<button class="${S.ui.tab===k?'on':''}" data-a="tab" data-id="${k}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="${ICON[k]}"/></svg>${n}${badge[k]?`<span class="dot">${badge[k]}</span>`:''}</button>`).join('');
  const V={home:vHome,buy:vBuy,stock:vStock,show:vShow,biz:vBiz,life:vLife}[S.ui.tab];
  if(S.cash<0)S.st.od=1;else if(S.st.od&&S.cash>0)S.st.odBack=1;
@@ -3957,7 +3957,7 @@ function gameOver(){SH=null;openSheet('The bank has called in the account',`<p>T
 const num=id=>Math.round(+(($(id)||{}).value||'').replace(/[^0-9.]/g,''));
 const A={
  close:()=>closeSheet(),
- tab:k=>{S.ui.tab=k;render();scrollTo(0,0)},
+ tab:k=>{if(k==='show'&&S.ui.tab!=='show')S.ui.src='vis';S.ui.tab=k;render();scrollTo(0,0)},
  buytab:k=>{S.ui.buy=k;render()},srctab:k=>{S.ui.src=k;render()},biztab:k=>{S.ui.biz=k;render()},
  endDay:()=>{closeSheet();endDay()},
  ndis:k=>{if(k==='rep'){for(const l of S.priv)l.unread=false}else{S.nDis=(S.nDis||[]).concat(k.split(',')).slice(-200)}render()},
