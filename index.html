@@ -541,7 +541,7 @@ details.more .feed{background:#f1f2f3}details.more .feed div{color:#333}details.
 <nav id="nav"></nav>
 
 <script>
-const BUILD='20261220-1940';
+const BUILD='20261220-1950';
 try{document.fonts&&document.fonts.load('100px CWPlate').then(f=>{if(f&&f.length)document.documentElement.classList.add('cwok')}).catch(()=>{})}catch(e){}
 (function(){if(location.protocol!=='https:')return;let busy=0;const chk=()=>{if(busy)return;busy=1;fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{busy=0;const m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD){try{save()}catch(e){}location.replace(location.pathname+'?v='+m[1])}}).catch(()=>{busy=0})};addEventListener('load',()=>setTimeout(chk,1500));document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();
 
@@ -2219,7 +2219,7 @@ const reqFor=c=>S.src.find(q=>q.st==='active'&&matches(c,q));
 
 /* ---------- end-of-day recap ---------- */
 function whyNo(v){if(v.whyNo)return v.whyNo;if(v.story&&!v.story.done&&!v.done)return `Wanted help finding a car but nobody showed them anything.`;const c=S.stock.find(x=>x.id===v.car)||{};const t=v.chat.map(x=>x[1]).join(' | ');const cn=v.carN||(c.md?nm(c):'the car');
- if(!v.done)return 'Left without being seen. Nobody served them.';
+ if(!v.done)return v.chat.length?'You started talking, then left them waiting. They gave up.':`Waited on the forecourt${v.car?' by the car':''} but nobody came out to serve them.`;
  if(/Classic tyre-kicker/.test(t))return 'Tyre-kicker. Never really meant to buy.';
  if(/has gone/.test(t))return 'The car they came for had already sold.';
  if(/walked away from the whole deal/.test(t))return 'Your part-exchange offer annoyed them.';
@@ -2234,7 +2234,7 @@ function whyNo(v){if(v.whyNo)return v.whyNo;if(v.story&&!v.story.done&&!v.done)r
  if(v.stage==='gone'&&!v.chat.length)return 'Your salesperson couldn’t agree a price.';
  return 'Decided against it.'}
 function buildRecap(){const day=S.day;const sold=S.sold.filter(r=>r.day===day);
- const walked=S.vis.filter(v=>v.stage!=='sold'&&!(v.chat.some(x=>/reserved for/.test(x[1])))).map(v=>{const c=S.stock.find(x=>x.id===v.car);return {n:v.name,p:PERS[v.p]?PERS[v.p].n:'',car:c?nm(c):'',why:whyNo(v)}});
+ const walked=S.vis.filter(v=>v.stage!=='sold'&&!v.collect&&!(v.chat.some(x=>/reserved for/.test(x[1])))).map(v=>{const c=S.stock.find(x=>x.id===v.car);const bi=S.stock.filter(x=>x.st!=='transit').findIndex(x=>x.id===v.car);return {n:v.name+(bi>=0&&!v.done?` · Bay ${bi+1}`:''),p:PERS[v.p]?PERS[v.p].n:'',car:c?nm(c):'',why:whyNo(v)}});
  const res=S.vis.filter(v=>v.chat.some(x=>/reserved for/.test(x[1]))).map(v=>v.name);
  const old=S.stock.filter(c=>c.st==='stock'&&(c.days||0)>=45).map(c=>({n:nm(c),d:c.days,i:(c.costs.find(x=>x.l==='Stocking finance interest')||{}).a||0}));
  const intr=S.stock.reduce((a,c)=>a+(c.sf>0?Math.round(c.sf*.00035):0),0);
