@@ -145,6 +145,8 @@ input.num{text-align:center;font-weight:700;font-size:18px}
 .stpick{display:grid;gap:8px}.stc{display:flex;align-items:center;gap:10px;text-align:left;background:var(--card,#fff);border:2px solid var(--line);border-radius:12px;padding:6px 10px 6px 6px;font:inherit;color:inherit}.stc.on{border-color:#f5c518;background:#fffbe8}
 .stc span{flex:1;min-width:0}.stc b{display:block;font:700 16px/1.15 'Barlow Condensed',Barlow,sans-serif}.stc small{display:block;font-size:12.5px;color:var(--mute);margin-top:2px}.stc i{font-style:normal;width:26px;height:26px;border-radius:50%;border:2px solid var(--line);display:flex;align-items:center;justify-content:center;font-weight:800;flex:none}.stc.on i{background:#f5c518;border-color:#f5c518;color:#1a1d22}
 .stc .pic{flex:none}.stc .pstrip b{display:none}.stc .pstrip{min-height:10px;padding:2px}.stc .pstrip .ball{width:8px;height:8px}
+.lotact{margin-top:8px;display:flex;justify-content:flex-end}.lotact .btn{width:100%}
+.lbh{display:flex;gap:10px;align-items:center;margin-bottom:8px}.lbh .pic{flex:none}.lbh .small{flex:1}
 </style>
 </head>
 <body>
@@ -495,7 +497,7 @@ details.more .feed{background:#f1f2f3}details.more .feed div{color:#333}details.
 <nav id="nav"></nav>
 
 <script>
-const BUILD='20261220-1655';
+const BUILD='20261220-1605';
 try{document.fonts&&document.fonts.load('100px CWPlate').then(f=>{if(f&&f.length)document.documentElement.classList.add('cwok')}).catch(()=>{})}catch(e){}
 (function(){if(location.protocol!=='https:')return;let busy=0;const chk=()=>{if(busy)return;busy=1;fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{busy=0;const m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD){try{save()}catch(e){}location.replace(location.pathname+'?v='+m[1])}}).catch(()=>{busy=0})};addEventListener('load',()=>setTimeout(chk,1500));document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();
 
@@ -3342,10 +3344,11 @@ function openOnline(id){SH=()=>{const l=S.online.find(x=>x.id===id);if(!l){close
  <p class="small mute">Trade guide ${gbp(trade(c))}${c.unw?'. Mileage unwarranted: the other bidders will be cautious.':''}</p>${l.end===S.day?`<button class="btn k" style="width:100%;margin-top:8px" data-a="o_live" data-id="${id}">🔴 Join the live finish</button><div class="small mute" style="text-align:center;margin-top:4px">Bid against the room in the closing seconds.</div>`:''}</div>`)};SH()}
 
 /* auction catalogue */
+const svcT=c=>c.svc==='None'?'No':c.svc;
 function openAuc(id){SH=()=>{const a=S.auc.find(x=>x.id===id);if(!a){closeSheet();return}const live=a.day===S.day;
  openSheet(a.name,`${cashBar()}<div class="small mute">${fdate(a.day)} · ${live?'<b class="dn">Sale running now</b>: tap a lot to go to the rostrum':'Catalogue: come back on sale day to bid'}</div>
  ${a.lots.map((l,i)=>{const c=l.car;const st=l.st==='pending'?(live?`<button class="btn y" data-a="lot" data-id="${a.id}" data-v="${l.id}">Bid on lot ${i+1}</button>`:''):l.st==='won'?`<span class="tag y">You won: ${gbp(l.price)}</span>`:l.st==='sold'?`<span class="tag">Sold ${gbp(l.price)}</span>`:'<span class="tag">Not sold</span>';
-  return `<div class="card"><div class="row"><span class="plate w">Lot ${i+1}</span><b>${full(c)}</b></div><div class="row" style="margin-top:6px">${carPic(c,120)}<div class="small" style="flex:1">${mi(c.miles)}${c.unw?' <span class="dn">unwarranted</span>':''} · ${FUELN[c.fuel]} · ${c.gear} · ${c.owners} owners · ${c.svc} history · MOT ${c.motM==null?'n/a':c.motM+'m'}<br>Condition ${condAvg(c)}% · ${known(c).map(f=>f.n).join(', ')||'no declared faults'}<br><span class="mute">Trade guide ${gbp(trade(c))}${l.res?'':' · <b>No reserve</b>'}</span>${l.dk&&l.st==='pending'?'<br><span class="dn">Danny Kerr, a big trader, is after this one</span>':''}</div></div><div class="row" style="margin-top:6px">${badges(c)}<span class="sp"></span>${st}</div></div>`}).join('')}`)};SH()}
+  return `<div class="card"><div class="row"><span class="plate w">Lot ${i+1}</span><b>${full(c)}</b></div><div class="row" style="margin-top:6px">${carPic(c,120)}<div class="small" style="flex:1">${mi(c.miles)}${c.unw?' <span class="dn">unwarranted</span>':''} · ${FUELN[c.fuel]} · ${c.gear} · ${c.owners} owners · ${svcT(c)} history · MOT ${c.motM==null?'n/a':c.motM+'m'}<br>Condition ${condAvg(c)}% · ${known(c).map(f=>f.n).join(', ')||'no declared faults'}<br><span class="mute">Trade guide ${gbp(trade(c))}${l.res?'':' · <b>No reserve</b>'}</span>${l.dk&&l.st==='pending'?'<br><span class="dn">Danny Kerr, a big trader, is after this one</span>':''}</div></div><div class="row" style="margin-top:6px">${badges(c)}</div>${st?`<div class="lotact">${st}</div>`:''}</div>`}).join('')}`)};SH()}
 
 /* live bidding */
 let LB=null,LBT=null,AC=null;
@@ -3415,8 +3418,7 @@ function renderLot(){
  const nxt=LB.done&&nextPend();
  const st=LB.done?'':LB.lead==='you'?'<div class="stat win">✓ You’re winning</div>':LB.lead==='ai'?(LB.mine?'<div class="stat lose">✗ You’ve been outbid</div>':'<div class="stat">Another bidder is leading</div>'):'<div class="stat">No bids yet</div>';
  const call=LB.done?'':LB.going===1?'Going once…':LB.going===2?'Going twice… last chance!':LB.lead?'Bidding is open':'Waiting for an opening bid';
- openSheet(salv?`CrashBid live: ${nm(c)}`:`Lot ${i}: ${nm(c)}`,`${cashBar()}<div class="hero">${carPic(c,280,true)}</div>
- <div class="small">${full(c)} · ${mi(c.miles)}${c.unw?' <span class="dn">unwarranted</span>':''}${salv?` · <b>Cat ${c.cat}</b> · ${DMG[l.dmg.p].n} · ${l.dmg.run}${l.dmg.keys?'':' · no keys'}`:` · ${c.svc} history · ${known(c).map(f=>f.n).join(', ')||'no declared faults'}`}</div>
+ openSheet(salv?`CrashBid live: ${nm(c)}`:`Lot ${i}: ${nm(c)}`,`${cashBar()}<div class="lbh">${carPic(c,110)}<div class="small"><b style="font-size:16px">${full(c)}</b><br>${mi(c.miles)}${c.unw?' <span class="dn">unwarranted</span>':''}${salv?` · <b>Cat ${c.cat}</b> · ${DMG[l.dmg.p].n} · ${l.dmg.run}${l.dmg.keys?'':' · no keys'}`:` · ${svcT(c)} history · ${known(c).map(f=>f.n).join(', ')||'no declared faults'}`}</div></div>
  ${LB.mine||LB.done?'':`<div class="howto">Tap <b>Bid</b> to raise the price. If nobody bids again after <b>Going twice</b>, the car is yours.</div>`}
  <div class="rost${salv?' cb':''}${LB.lead==='you'?' you':LB.lead==='ai'?' them':''}">
   ${st}
@@ -3521,7 +3523,7 @@ function vPxIssue(v,k){const it=pxIssues(v).find(x=>x.k===k);if(!it)return;(v.px
  else v.chat.push(['them',pick(['Fair enough, I hadn’t thought about that.','Hmm. OK, I can see that.','I suppose that’s true.','Yeah, I knew you’d spot that.'])]);
  v.chat.push(['sys',`They’ve lowered what they want for it by about ${gbp(cut)}.`])}
 function pxPanel(v){const px=v.px;const g=(n,x,k)=>`${n} ${condPct(px,k)}%`;
- return `<div class="card"><b>Their part-exchange</b><div class="row" style="margin-top:6px">${carPic(px,120)}<div class="small" style="flex:1"><b>${full(px)}</b> <span class="plate" style="font-size:12px">${px.reg}</span><br>${mi(px.miles)} · ${FUELN[px.fuel]} · ${px.svc} history · ${g('body',0,'b')}, ${g('interior',0,'i')}<br>${known(px).map(f=>f.n).join(', ')||'No faults you can see'}${px.hpi?`<br>History check: ${px.fin>0?'<span class="dn">finance '+gbp(px.fin)+'</span>':'no finance'}, ${px.cat?'<span class="dn">Cat '+px.cat+'</span>':'no write-off'}${px.clocked?', <span class="dn">mileage discrepancy</span>':''}`:''}</div></div>
+ return `<div class="card"><b>Their part-exchange</b><div class="row" style="margin-top:6px">${carPic(px,120)}<div class="small" style="flex:1"><b>${full(px)}</b> <span class="plate" style="font-size:12px">${px.reg}</span><br>${mi(px.miles)} · ${FUELN[px.fuel]} · ${svcT(px)} history · ${g('body',0,'b')}, ${g('interior',0,'i')}<br>${known(px).map(f=>f.n).join(', ')||'No faults you can see'}${px.hpi?`<br>History check: ${px.fin>0?'<span class="dn">finance '+gbp(px.fin)+'</span>':'no finance'}, ${px.cat?'<span class="dn">Cat '+px.cat+'</span>':'no write-off'}${px.clocked?', <span class="dn">mileage discrepancy</span>':''}`:''}</div></div>
  <div class="small mute" style="margin-top:6px">Trade guide ${gbp(trade(px))} · retail guide ${gbp(retail(px))}</div>
  ${v.stage==='px'&&pxIssues(v).length?`<div style="margin-top:10px"><b class="small">Point out a problem</b><div class="row" style="margin-top:6px">${pxIssues(v).map(x=>`<button class="chip" data-a="v_pxiss" data-id="${v.id}" data-v="${x.k}">${esc(x.n)}</button>`).join('')}</div></div>`:''}<div class="row" style="margin-top:8px">${!v.pxLook?`<button class="btn" data-a="v_pxlook" data-id="${v.id}">Look it over</button>`:''}${!px.hpi?`<button class="btn" data-a="v_pxhpi" data-id="${v.id}">History check £20</button>`:''}</div></div>`}
 function cashBar(){return `<div class="cashbar"><span>${S.cash<0?'Overdraft':'Cash'} <b class="${S.cash<0?'dn':''}">${S.cash<0?gbp(-S.cash):gbp(S.cash)}</b></span><span class="small" style="opacity:.75">Can spend ${gbp(Math.max(0,S.cash+od()))}</span></div>`}
