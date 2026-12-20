@@ -606,7 +606,7 @@ details.more .feed{background:#f1f2f3}details.more .feed div{color:#333}details.
 <nav id="nav"></nav>
 
 <script>
-const BUILD='20261221-0150';
+const BUILD='20261221-0210';
 try{document.fonts&&document.fonts.load('100px CWPlate').then(f=>{if(f&&f.length)document.documentElement.classList.add('cwok')}).catch(()=>{})}catch(e){}
 (function(){if(location.protocol!=='https:')return;let busy=0;const chk=()=>{if(busy)return;busy=1;fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{busy=0;const m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD){try{save()}catch(e){}location.replace(location.pathname+'?v='+m[1])}}).catch(()=>{busy=0})};addEventListener('load',()=>setTimeout(chk,1500));document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();
 
@@ -1585,8 +1585,10 @@ const PERS={
  friendly:{n:'Friendly',open:.94,w:1.04,pat:3,hint:'Chatty and smiling. Seems to like the place.'},
  cautious:{n:'Cautious',open:.9,w:1.01,pat:3,hint:'Has a printed checklist and a torch.'},
  impulsive:{n:'Impulsive',open:.97,w:1.06,pat:2,hint:'Already sat in the driver’s seat adjusting the mirrors.'},
- kicker:{n:'Tyre-kicker',open:.75,w:.88,pat:2,hint:'“Just having a look,” apparently.'}};
-const PW=[['haggler',.25],['friendly',.25],['cautious',.22],['impulsive',.13],['kicker',.15]];
+ kicker:{n:'Tyre-kicker',open:.75,w:.88,pat:2,hint:'“Just having a look,” apparently.'},
+ cash:{n:'Cash buyer',open:.88,w:1,pat:2,hint:'Keeps patting a fat envelope in his jacket pocket.'},
+ enth:{n:'Enthusiast',open:.93,w:1.03,pat:4,hint:'Knows the model inside out. Already checking the part numbers.'}};
+const PW=[['haggler',.22],['friendly',.23],['cautious',.2],['impulsive',.12],['kicker',.13],['cash',.05],['enth',.05]];
 const EVENTS=[
 {t:'Fuel prices jump 12p a litre: hybrid and electric enquiries rise',fx:{fuel:{H:.06,E:.05,D:-.03}}},
 {t:'Clean air zone expansion announced: older diesels lose appeal',fx:{fuel:{D:-.07}}},
@@ -1692,8 +1694,8 @@ const MIX={everyday:{n:'Everyday',d:'Mostly ordinary cars, like a real used-car 
 function mixPick(pool){const w=(MIX[S.mix]||MIX.enthusiast).w;let t=0;const ws=pool.map(m=>{const x=w[m.seg]||1;t+=x;return x});let r=R()*t;for(let i=0;i<pool.length;i++){r-=ws[i];if(r<=0)return pool[i]}return pool[pool.length-1]}
 function allowed(m,age,p){const mt=PREM[p].maxT;return m.tier<=mt||(m.tier===mt+1&&age>=9)}
 const ENGY=[['eTSI',2020],['e-TSI',2020],['BlueHDi',2014],['PureTech',2012],['EcoBoost',2010],['EcoBlue',2016],['e:HEV',2020],['Skyactiv-X',2019],['Skyactiv',2011],['mHEV',2019],['Mild',2019],['E-Tech',2020],['T-GDi',2015],['DIG-T',2010],['IG-T',2017],['Dualjet',2010],['Boosterjet',2015],['4xe',2020],['Recharge',2020],['PHEV',2012],['Plug-in',2012],['e-Hybrid',2014],['E-Hybrid',2010],['GTE',2014],['TwinAir',2010],['MultiAir',2009],['T-Jet',2007],['D180',2015],['D240',2015],['D250',2019],['D300',2019],['D350',2019],['P250',2017],['P300',2017],['P400',2017],['P400e',2018],['P300e',2020],['P510e',2022],['T8',2015],['B4',2019],['B5',2019],['HEV',2019],['Hybrid4',2012],['SCe',2013],['TCe',2008]];
-const TRY=[['N Line',2019],['ST-Line',2016],['ST Line',2016],['AMG Line',2015],['GT Line',2015],['GT-Line',2015],['Vignale',2015],['GR Sport',2019],['Xcellence',2017],['FR Sport',2019],['Z-Line',2019],['Inscription',2015],['Momentum',2015],['R-Design',2008],['R-Dynamic',2017],['N-Connecta',2015],['Tekna',2007],['Acenta',2007],['Black Edition',2010],['Iconic',2017],['Techno',2021],['Iconic+',2019],['Allure Premium',2021],['Excellence Lux',2020],['Sport Nav',2013],['GT Sport',2014],['Hybrid',2000],['Black Pack',2012],['M Sport Pro',2019],['Edition 1',2017],['Launch Edition',2016]];
-const trimY=n=>{let y=0;for(const [k,v] of TRY)if((n||'').includes(k))y=Math.max(y,v);return y};
+const TRY=[['N Line',2019],['ST-Line',2016],['ST Line',2016],['AMG Line',2015],['GT Line',2015],['GT-Line',2015],['Vignale',2015],['GR Sport',2019],['Xcellence',2017],['FR Sport',2019],['Z-Line',2019],['Inscription',2015],['Momentum',2015],['R-Design',2008],['R-Dynamic',2017],['N-Connecta',2015],['Tekna',2007],['Acenta',2007],['Black Edition',2010],['Iconic',2017],['Techno',2021],['Iconic+',2019],['Allure Premium',2021],['Excellence Lux',2020],['Sport Nav',2013],['GT Sport',2014],['Hybrid',2000],['Black Pack',2012],['M Sport Pro',2019],['Edition 1',2017],['Launch Edition',2016],['Vorsprung',2019],['R-Line',2010],['AMG Line Premium',2017],['AMG Line Premium Plus',2018],['M Sport Plus',2016],['Shine',2015],['Flair',2014],['Feel',2014],['Design',2014],['Icon',2012],['RS Line',2019],['xLine',2014],['Titanium',2006],['Titanium X',2007]];
+const trimY=n=>{let y=0;n=n||'';for(const [k,v] of TRY){const i=n.indexOf(k);if(i===0||(i>0&&n[i-1]===' '))y=Math.max(y,v)}return y};
 const engY=n=>{let y=0;for(const [k,v] of ENGY)if((' '+n+' ').includes(' '+k+' '))y=Math.max(y,v);return y};
 function genCar(o={}){
  const p=o.p??S.prem;
@@ -1730,7 +1732,7 @@ function genCar(o={}){
   if(!cl&&chance(age>2?.045:.01)){c.cat=chance(.4)?'S':'N'}
   if(!cl&&age>5&&chance(.035)){c.clocked=true;c.miles=Math.round(real*rnd(.45,.7)/10)*10}
   c.motEx=cl&&age>40;c.motM=age<3||c.motEx?null:ri(0,11);
-  c.reg=makeReg(year);
+  c.reg=makeReg(year);if(!cl&&age>4&&chance(.07))c.nonOem=pick(['wheels','exhaust','headlights','seats','bumper']);
   genMot(c,age);
   const v=retail(c);
   if(o.vmax&&v>o.vmax)continue;
@@ -1756,7 +1758,13 @@ function genMot(c,age){
  c.mot=h.reverse();
 }
 function season(seg){const m=dateOf(S.day).getMonth();if(seg==='sports'||seg==='classic')return 1+.12*Math.sin((m-1.5)/12*2*Math.PI);if(seg==='suv')return 1+.05*Math.cos(m/12*2*Math.PI);return 1}
-const demand=c=>(S.mkt.seg[c.seg]||1)*(c.cl?1:(S.mkt.fuel[c.fuel]||1)*(plateMonth()?.97:1))*season(c.seg);
+function bodyS(c){if(c.cl)return 1;const m=dateOf(S.day).getMonth();let f=1,st='';try{st=STY[c.md]}catch(e){}
+ if(st==='road')f*=1+.08*Math.cos((m-5)/12*2*Math.PI);
+ if((c.opts||[]).includes('lth')&&(m>=10||m<=1))f*=1.01;
+ if(!ulezC(c))f*=.96;return f}
+function ulezC(c){return c.cl||c.fuel==='E'||c.fuel==='H'||(c.fuel==='P'&&c.year>=2006)||(c.fuel==='D'&&c.year>=2016)}
+function prePlate(){const m=dateOf(S.day).getMonth();return m===1||m===7}
+const demand=c=>(S.mkt.seg[c.seg]||1)*(c.cl?1:(S.mkt.fuel[c.fuel]||1)*(plateMonth()?.97:1))*season(c.seg)*bodyS(c);
 function rareVal(c){const avg=(c.cond.b+c.cond.i+c.cond.m)/3;let v=c.np*Math.pow(1.045,S.day/365)*(S.rareIdx||1)*(.55+.09*avg)*[1,1.04,1.08][c.ti];v*=clamp(1.08-c.miles/250000,.85,1.08);if(c.restored)v*=1.05;return Math.max(20000,v)}
 function classicVal(c){
  if(c.rare)return rareVal(c);
@@ -2112,12 +2120,14 @@ function buy(c,price,fees,src,arrive=1){c.bsrc=String(src||'');if(!AUTO)(S.tdB=S
  const tot=price+fees.reduce((s,f)=>s+f.a,0);
  const fund=S.sf.on?Math.max(0,Math.min(price,sfLimit()-sfUsed())):0;
  if(!canAfford(tot-fund)){toast(`Not enough funds: you need ${gbp(tot-fund)} and your overdraft limit is ${gbp(od())}.`);return false}
- S.cash-=tot-fund;S.week.out+=tot-fund;c.sf=fund;
+ const pre0=S.cash;S.cash-=tot-fund;S.week.out+=tot-fund;c.sf=fund;
  if(c.finKnown&&c.fin>0){c.fin=0;c.finSettled=true}
  c.costs=[{l:'Purchase',a:price},...fees];c.st='transit';c.arr=S.day+arrive;c.days=0;c.src=src;
  c.ask=charm(retail(c)*priceM());c.ask0=c.ask;c.boughtDay=S.day;
  if(bt!=null){brD(bt).stock.push(c);c.ask=charm(retail(c)*1.05);c.ask0=c.ask}else S.stock.push(c);S.st.bought++;
  if(!AUTO)setTimeout(()=>celebrate('BOUGHT',`${c.year} ${c.mk} ${c.md}`),60);
+ if(!AUTO&&pre0>=0&&S.cash<0)setTimeout(()=>toast(`That puts you ${gbp(-S.cash)} into your overdraft. Your limit is ${gbp(od())}.`),90);
+ if(!AUTO&&!c.cl&&!c.rare&&chance(.07)){let t;if(c.keys>=2&&chance(.4)){c.keys=1;t=`Only one key came with the ${nm(c)}. The seller couldn’t find the spare, so buyers will pay a little less.`}else{c.noV5=S.day+ri(4,9);t=`The logbook (V5C) for the ${nm(c)} was missing. You’ve applied to the DVLA for a new one, due in about a week. Buyers will pay a little less until it arrives.`}log(t);pin('📄 '+t,'car:'+c.id)}
  log(`Bought ${full(c)}${bt!=null?' for '+brName(bt):''} (${src}) for ${gbp(price)}${fund?`, ${gbp(fund)} on stocking finance`:''}.`);
  return true;
 }
@@ -2181,7 +2191,7 @@ function genVisitors(){prepTick();
  const stockF=Math.min(1.7,.25+.18*(listed*(S.up.studio?1.25:1)+.4*unl));
  const base=.8+S.prem*1.2+S.rep/35+ADS[S.ads].b+salesV()+(S.branch2?2:0)+(S.up.signage?.5:0)+(S.spons?.6:0)+(S.up.plants?.3:0)+(S.up.led?.6:0)+(S.coll||[]).filter(c=>c.show).length*.45+(S.up.screen?.9:0)+(S.up.cafe?.5:0)+boatL()*.7+fameL()*.4;
  const rf=S.reviews.length>=3?clamp(1+.12*(rating()-3.5),.6,1.25):1;
- const mult=(S.wx?S.wx.mult:1)*dayF*stockF*rf*(plateMonth()?1.15:1)*(S.boost===1?1.8:S.boost===-1?.4:1);S.boost=0;
+ const mult=(S.wx?S.wx.mult:1)*dayF*stockF*rf*(plateMonth()?1.15:prePlate()?.92:1)*(S.boost===1?1.8:S.boost===-1?.4:1);S.boost=0;
  S.vis=[];
  for(const c of S.stock)if(c.st==='reserved'&&c.res&&c.res.day<=S.day){const rs=c.res;
   if(rs.ok)S.vis.push({id:nid(),name:rs.name,p:rs.p,budget:rs.price*1.1,seg:c.seg,mood:1,stretch:1,pat:3,stage:'collect',collect:true,car:c.id,price:rs.price,dep:rs.dep,chat:[],pen:0,disc:true,done:false});
@@ -2203,8 +2213,8 @@ function promoVisitors(fs){
 }
 function newVisitor(fs,o={}){
  const cl=o.client;const p=cl?cl.p:pickPers();const b=cl?r50(cl.price*rnd(1.2,1.6)):o.remote?r50(budget()*rnd(1.2,1.5)):budget();
- const segs=Object.keys(SEGN).filter(k=>k!=='classic'||S.prem>=1);const seg=pick(segs);
- const v={id:nid(),name:person(),p,budget:seg==='classic'?r50(b*1.6):b,seg,mood:rnd(.95,1.05),stretch:rnd(1,1.08),pat:PERS[p].pat+(S.up.coffee?1:0)+(S.up.cafe?1:0),stage:'intro',chat:[],pen:0,disc:true,done:false,wantFin:p!=='kicker'&&chance(.4),taste:chance(.16)?'auto':chance(.14)?'spec':null};
+ const segs=Object.keys(SEGN).filter(k=>k!=='classic'||S.prem>=1);const seg=p==='enth'?pick(segs.filter(k=>k==='sports'||k==='perf'||k==='classic')):pick(segs);
+ const v={id:nid(),name:person(),p,budget:seg==='classic'?r50(b*1.6):b,seg,mood:rnd(.95,1.05),stretch:rnd(1,1.08),pat:PERS[p].pat+(S.up.coffee?1:0)+(S.up.cafe?1:0),stage:'intro',chat:[],pen:0,disc:true,done:false,wantFin:p!=='kicker'&&p!=='cash'&&chance(.4),taste:chance(.16)?'auto':chance(.14)?'spec':null};
  if(cl){v.name=cl.n;v.loyal=true;v.mood=1.06;v.pat+=1;const px=JSON.parse(JSON.stringify(cl.car));const dd=S.day-cl.day;px.id=nid();px.miles+=Math.round(dd*22);px.real+=Math.round(dd*22);for(const k of ['st','ask','sf','promo','res','wk','costs','days','listed','valeted','aucDay','aucRes','posted'])delete px[k];px.hpi=false;v.px=px;v.pxExp=r50(trade(px)*rnd(1,1.15))}
  else if(chance(.3)){const px=genCar({vmax:Math.max(700,b*.45),minAge:4});v.px=px;v.pxExp=r50(trade(px)*rnd(.95,1.15))}
  if(o.ref){v.refBy=o.ref;v.mood=1.03}
@@ -2236,9 +2246,11 @@ function autoServe(){
 function autoServeWrap(){AUTO=true;try{return autoServe()}finally{AUTO=false}
 }
 function tasteM(v,c){if(v.taste==='auto')return c.gear==='Automatic'?1.03:.93;if(v.taste==='spec'){const n=c.optHid?0:optList(c).length;return n>=3?1.05:n>=1?1.01:.95}return 1}
+function advN(c){if(c.cl||c.motM==null||c.motM>=11||!c.mot||!c.mot[0])return 0;return Math.min(2,c.mot[0].notes.filter(x=>ADV.includes(x)).length)}
+function enthM(v,c){if(v.p!=='enth')return 1;let m={Full:1.05,Partial:1,None:.9}[c.svc]||1;if(c.owners===1)m*=1.02;if(c.nonOem)m*=.93;return m}
 function vWtp(v,c){
  const P=PERS[v.p];
- let w=retail(c,v.disc)*tasteM(v,c)*P.w*(c.valeted?1.02:.97)*(c.listed?1:.98)*(1+(S.rep-50)/1000)*salesW()*(S.up.lounge?1.01:1)*(S.up.led?1.01:1)*(S.up.turntable&&c.id===S.cotw?1.03:1)*(c.feat?1.04:1)*cotmB(c)*DF().w*(1+wearB()+glowB()+myCarB())*v.mood-v.pen;
+ let w=retail(c,v.disc)*tasteM(v,c)*enthM(v,c)*(c.noV5>S.day?.96:1)*(1-advN(c)*(v.p==='cautious'||v.p==='enth'?.02:.005))*P.w*(c.valeted?1.02:.97)*(c.listed?1:.98)*(1+(S.rep-50)/1000)*salesW()*(S.up.lounge?1.01:1)*(S.up.led?1.01:1)*(S.up.turntable&&c.id===S.cotw?1.03:1)*(c.feat?1.04:1)*cotmB(c)*DF().w*(1+wearB()+glowB()+myCarB())*v.mood-v.pen;
  return Math.round(Math.min(w,v.budget*v.stretch));
 }
 
@@ -2344,12 +2356,13 @@ function endDay(){if(S.day>0&&S.day%30===0&&(!S.lastBackup||Date.now()-S.lastBac
    if(r<.2){c.faults.push({n:'Transit damage: dented panel',c:r10(350*scale(c)),mot:false,h:null,vis:true,known:true,fixed:false,surf:false});c.cond.b=Math.max(1,c.cond.b-1);log(`Your import from ${c.imp} arrived with transit damage.`)}
    else if(r<.4){const f=c.faults.find(f=>!f.known);if(f){f.known=true;log(`Unpacking the ${full(c)}: it has ${lcf(f.n)} that wasn’t in the advert.`)}else{c.faults.push({n:'Rot in floor pans',c:r10(1400*scale(c)),mot:true,h:null,vis:false,known:true,fixed:false,surf:false});log(`Unpacking the ${full(c)}: there’s rust that wasn’t in the advert.`)}}
    else if(r>.85){c.cond.b=Math.min(5,c.cond.b+1);c.cond.i=Math.min(5,c.cond.i+1);log(`The ${full(c)} from ${c.imp} is even better than described.`)}}}
- ARRIVED=[];for(const c of S.stock){if(c.st==='transit'&&c.arr<=S.day){c.st='stock';delete c.pull;ARRIVED.push(c.id);if((S.prepMode||'hold')!=='now'&&!c.rare)c.hold=true;log(`${full(c)} has arrived${c.hold?'. It’s off sale until it’s prepared':''}.`);const vl=S.staff.valeter;if(vl&&!c.valeted&&!(vl.trait==='Lazy'&&chance(.25))){c.valeted=true;c.cond.i=Math.min(5,c.cond.i+(vl.trait==='Perfectionist'?2:1))}}else if(c.st==='stock')c.days++;
+ ARRIVED=[];for(const c of S.stock){if(c.st==='transit'&&c.arr<=S.day){c.st='stock';delete c.pull;ARRIVED.push(c.id);if((S.prepMode||'hold')!=='now'&&!c.rare)c.hold=true;log(`${full(c)} has arrived${c.hold?'. It’s off sale until it’s prepared':''}.`);const vl=S.staff.valeter;if(vl&&!c.valeted&&!(vl.trait==='Lazy'&&chance(.25))){c.valeted=true;c.cond.i=Math.min(5,c.cond.i+(vl.trait==='Perfectionist'?2:1))}}else if(c.st==='stock'){c.days++;if(c.days===60&&!c.cl&&!c.rare&&!c.mine)pin(`💷 The ${nm(c)} has been in stock 60 days, tying up ${gbp(costOf(c))}. A price cut or an auction would free up the cash.`,'car:'+c.id)}
   if(c.sf>0){const i=Math.round(c.sf*.00035);if(i>0){let e=c.costs.find(x=>x.l==='Stocking finance interest');if(!e){e={l:'Stocking finance interest',a:0};c.costs.push(e)}e.a+=i;S.cash-=i;S.week.out+=i}}}
  for(const cl of S.claims)if(cl.day<=S.day){S.cash+=cl.amt;S.week.inc+=cl.amt;log(`Insurance paid out ${gbp(cl.amt)} for the stolen ${cl.n}.`)}
  S.claims=S.claims.filter(cl=>cl.day>S.day);
  if(d.getDate()===1&&d.getMonth()===0&&S.day>2)makeYear();
  if(d.getDate()===1){makeReport();if(plateMonth()){const t='New registration plates are out: buyers chase new cars, part-exchanges flood in and used values soften about 3%.';S.news.unshift({d:S.day,t});log('Market news: '+t)}}
+ for(const c of S.stock)if(c.noV5&&c.noV5<=S.day+1){delete c.noV5;log(`The new logbook (V5C) for the ${nm(c)} has arrived.`)}
  if(d.getDate()===1)for(const c of S.stock)if(c.motM!=null)c.motM=Math.max(0,c.motM-1);
  resolveOnline();
  privTick();S.priv=S.priv.filter(l=>(l.exp>=S.day||l.pend)&&!l.gone);S.trade=S.trade.filter(l=>l.exp>=S.day);
@@ -2949,7 +2962,7 @@ function carRow(c,right,extra='',a='',id=''){
  return `<button class="card lc" data-a="${a}" data-id="${id}">${carPic(c,120)}<div><div class="t">${full(c)}</div>${(()=>{const t=capLine(c);return t?`<div class="cap">${t}</div>`:(c.optHid?'<div class="cap vague">Short advert, few details</div>':'')})()}<div class="m ic"><i>${c.year}${plateAge(c)?' ('+plateAge(c).replace(' reg','')+')':''}</i> · <i>${c.miles>=10000?Math.round(c.miles/1000)+'k':c.miles.toLocaleString('en-GB')} mi</i> · <i>${c.fuel==='E'?'EV':FUELN[c.fuel]}</i> · <i>${c.gear==='Automatic'?'Auto':'Manual'}</i></div><div class="row" style="margin-top:6px">${right}</div>${extra?`<div class="row" style="margin-top:6px">${extra}</div>`:''}</div></button>`;
 }
 function badges(c){
- let b='';if(S.cotm&&c.mk===S.cotm.mk&&c.md===S.cotm.md)b+=`<span class="tag y">⭐ Car of the month</span>`;if(c.st==='auction')b+=`<span class="tag k">At auction ${sdate(c.aucDay)}</span>`;if(c.promo&&c.promo.until>=S.day)b+=`<span class="tag y">On social media</span>`;if(c.cl)b+=`<span class="tag k">Classic</span>`;if(c.prov)b+=`<span class="tag ${c.prov.chk?(c.prov.fake?'r':'y'):'k'}">★ ${c.prov.chk?(c.prov.fake?'Fake: ':'Verified: '):'Unverified: '}${esc(c.prov.n)}</span>`;if(c.st==='reserved')b+=`<span class="tag y">Reserved: ${c.res.name}</span>`;if(inWk(c))b+=`<span class="tag k">Workshop until ${sdate(c.wk)}</span>`;if(c.sf)b+=`<span class="tag">Stocking finance</span>`;if(c.cat&&c.catKnown)b+=`<span class="tag r">Cat ${c.cat}</span>`;if(c.unw)b+=`<span class="tag r">Mileage unwarranted</span>`;if(c.clockKnown)b+=`<span class="tag r">Clocked</span>`;
+ let b='';if(S.cotm&&c.mk===S.cotm.mk&&c.md===S.cotm.md)b+=`<span class="tag y">⭐ Car of the month</span>`;if(c.st==='auction')b+=`<span class="tag k">At auction ${sdate(c.aucDay)}</span>`;if(c.noV5>S.day)b+=`<span class="tag">Logbook on order</span>`;if(c.nonOemK)b+=`<span class="tag">Non-original ${c.nonOem}</span>`;if(c.promo&&c.promo.until>=S.day)b+=`<span class="tag y">On social media</span>`;if(c.cl)b+=`<span class="tag k">Classic</span>`;if(c.prov)b+=`<span class="tag ${c.prov.chk?(c.prov.fake?'r':'y'):'k'}">★ ${c.prov.chk?(c.prov.fake?'Fake: ':'Verified: '):'Unverified: '}${esc(c.prov.n)}</span>`;if(c.st==='reserved')b+=`<span class="tag y">Reserved: ${c.res.name}</span>`;if(inWk(c))b+=`<span class="tag k">Workshop until ${sdate(c.wk)}</span>`;if(c.sf)b+=`<span class="tag">Stocking finance</span>`;if(c.cat&&c.catKnown)b+=`<span class="tag r">Cat ${c.cat}</span>`;if(c.unw)b+=`<span class="tag r">Mileage unwarranted</span>`;if(c.clockKnown)b+=`<span class="tag r">Clocked</span>`;
  if(c.fin>0&&c.finKnown)b+=`<span class="tag r">Finance ${gbp(c.fin)}</span>`;
  if(c.hpi&&!(c.cat&&c.catKnown)&&!(c.fin>0&&c.finKnown))b+=`<span class="tag g">HPI clear</span>`;
  const k=known(c);if(k.length)b+=`<span class="tag">${k.length} known fault${k.length>1?'s':''}</span>`;
@@ -3270,7 +3283,7 @@ function vBiz(){
  if(t==='mkt'){
   const segs=Object.keys(SEGN).map(k=>{const v=S.mkt.seg[k]*season(k);return `<div class="grade"><span>${SEGN[k]}</span><div class="bar"><i style="width:${clamp((v-.75)/.55*100,3,100)}%;background:${v>=1?'var(--y)':'var(--red)'}"></i></div><b class="${v>=1?'up':'dn'}">${v>=1?'+':''}${Math.round((v-1)*100)}%</b></div>`}).join('');
   const fu=Object.keys(FUELN).map(k=>{const v=S.mkt.fuel[k];return `<div class="grade"><span>${FUELN[k]}</span><div class="bar"><i style="width:${clamp((v-.75)/.55*100,3,100)}%;background:${v>=1?'var(--y)':'var(--red)'}"></i></div><b class="${v>=1?'up':'dn'}">${v>=1?'+':''}${Math.round((v-1)*100)}%</b></div>`}).join('');
-  b=`<div class="grid">${S.cotm?`<div class="card" style="border-left:4px solid #f5c518"><b>⭐ Car of the month: ${esc(S.cotm.mk+' '+S.cotm.md)}</b><p class="small mute" style="margin:4px 0 0">Buyers pay about 12% more for one this month. They’re tagged in the Buy listings.</p></div>`:''}<div class="card"><h2 class="h2">Demand by type</h2><div style="display:grid;gap:8px">${segs}</div><p class="small mute">Includes seasonal swing: convertibles, sports cars and classics peak in late spring, 4x4s in winter. March and September are plate-change months: more customers, but used values dip about 3%.${plateMonth()?' <b>It’s a plate-change month now.</b>':''}</p></div><div class="card"><h2 class="h2">Demand by fuel</h2><div style="display:grid;gap:8px">${fu}</div></div><div class="card"><h2 class="h2">Trade news</h2><ul class="feed">${S.news.map(n=>`<li><span class="small mute">${sdate(n.d)}</span> ${n.t}</li>`).join('')||'<li class="mute">Quiet week.</li>'}</ul></div></div>`;
+  b=`<div class="grid">${S.cotm?`<div class="card" style="border-left:4px solid #f5c518"><b>⭐ Car of the month: ${esc(S.cotm.mk+' '+S.cotm.md)}</b><p class="small mute" style="margin:4px 0 0">Buyers pay about 12% more for one this month. They’re tagged in the Buy listings.</p></div>`:''}<div class="card"><h2 class="h2">Demand by type</h2><div style="display:grid;gap:8px">${segs}</div><p class="small mute">Includes seasonal swing: convertibles, sports cars and classics peak in late spring and summer; SUVs and cars with heated seats do better in winter. Older cars that aren’t ULEZ compliant (petrol before 2006, diesel before 2016) sell for about 4% less. March and September are plate-change months: more customers, but used values dip about 3%. February and August are quieter, as buyers wait for the new plate.${plateMonth()?' <b>It’s a plate-change month now.</b>':prePlate()?' <b>It’s the quiet month before the new plate.</b>':''}</p></div><div class="card"><h2 class="h2">Demand by fuel</h2><div style="display:grid;gap:8px">${fu}</div></div><div class="card"><h2 class="h2">Trade news</h2><ul class="feed">${S.news.map(n=>`<li><span class="small mute">${sdate(n.d)}</span> ${n.t}</li>`).join('')||'<li class="mute">Quiet week.</li>'}</ul></div></div>`;
  }
  if(t==='hist'){
   b=S.sold.length?`<div class="card scroll"><table><tr><th>Date</th><th>Car</th><th>Buyer</th><th class="n">Sold</th><th class="n">Cost</th><th class="n">Profit</th></tr>${S.sold.slice(0,80).map(r=>`<tr><td>${sdate(r.day)}</td><td>${nm(r.car)}${r.w?` <span class="tag">${r.w}m warranty</span>`:''}${r.refunded?' <span class="tag r">Returned</span>':''}</td><td>${r.cust}</td><td class="n">${gbp(r.price)}</td><td class="n">${gbp(r.cost)}</td><td class="n ${r.profit>=0?'up':'dn'}">${gbp(r.profit)}</td></tr>`).join('')}</table></div>`:'<div class="empty">No sales yet.<br><button class="btn y" style="margin-top:10px" data-a="tab" data-id="buy">Browse stock to buy ›</button></div>';
@@ -3774,6 +3787,8 @@ function openVis(id){SH=()=>{const v=S.vis.find(x=>x.id===id);if(!v){closeSheet(
 /* ---------- sales floor dialogue ---------- */
 const DLG={
  hint:{
+  cash:['Keeps patting a fat envelope in his jacket pocket.','Says he wants it sorted today, no finance, no faff.'],
+  enth:['Knows the model inside out. Already checking the part numbers.','Wearing an owners’ club fleece and crouching by the wheels.'],
   haggler:['Arms folded. Already talking about one they saw online for less.','Has three other adverts open on their phone and isn’t hiding it.','Tutting at the price sticker before they’ve even said hello.','Running a thumbnail along every panel gap like they’re looking for an excuse.','Opens with “What’s your best price?” before you’ve said a word.','Kicking the tyres. Literally.','Brought a calculator. An actual calculator.','Wants you to know they’ve “been in the trade”.'],
   friendly:['Chatty and smiling. Seems to like the place.','Complimented your coffee before looking at a single car.','Already told you about their dog, their holiday and their last three cars.','Waving at you from across the forecourt like an old friend.','Taking photos to send to the family group chat.','Laughing at your terrible forecourt bunting. In a nice way.','Brought you a sausage roll. Not sure why. Not complaining.'],
   cautious:['Has a printed checklist and a torch.','Lying on the ground looking underneath. Brought a mat for it.','Asking about cambelt intervals before saying hello.','Reading the tyre date codes out loud.','Has a folder of HPI printouts from other cars they didn’t buy.','Checking every button, switch and window. Twice.','Brought their brother-in-law, who “knows cars”.'],
@@ -3827,6 +3842,8 @@ const DLG={
   impulsive:['Sold. {ask}, done, let’s go.','I don’t even care, {ask} it is.','{ask}? Fine. Where do I sign?'],
   _:['You know what, I’ll take it at {ask}.','Fair price. I’ll pay {ask}.','{ask} it is. No messing about.']},
  offer:{
+  cash:['{offer} in cash, right now, and we’re done. That’s the deal.','I’ve got {offer} in notes on me. Today only.','{offer}, cash. No finance paperwork for you to chase.'],
+  enth:['I know these well. {offer} is fair for this one.','I’d go to {offer}. I’ve been watching prices on these for months.'],
   haggler:['{offer}. Cash. Today. Take it or leave it.','I’ll give you {offer}, and that’s generous.','{offer}, and you’re lucky I’m that high.','Look, the one online was cheaper. {offer} and we’re done.','{offer}. Don’t be greedy.'],
   friendly:['Would you take {offer}? I’m not trying to rob you.','Could you do {offer}? That’d really help us out.','How about {offer}? I’d love to make it work.','{offer} and I’ll tell all my mates about you.'],
   cautious:['Given what we’ve seen, I think {offer} is fair.','I’ve done my research. {offer} is about right.','I could offer {offer}, based on the history.'],
@@ -3870,7 +3887,7 @@ const DLG={
   _:['Thanks, see you around.','Cheers, lovely doing business.']}
 };
 function L(k,v,t={}){const e=DLG[k];let a=Array.isArray(e)?e:((v&&e[v.p])||e._||[]);const rec=(L.rec=L.rec||[]);let s='';for(let i=0;i<8;i++){s=pick(a)||'';if(!rec.includes(s)||a.length<3)break}rec.push(s);if(rec.length>120)rec.shift();return s.replace(/\{(\w+)\}/g,(m,x)=>t[x]!=null?t[x]:m)}
-const VJOB={haggler:['a scaffolder','runs a car wash','a market trader','self-employed builder','a taxi driver','buys and sells on eBay'],friendly:['a primary school teacher','a nurse on night shifts','a retired postman','just had a baby','a hairdresser','a new dad'],cautious:['an accountant','a retired engineer','first car in 15 years','a solicitor','an IT contractor','has been burnt before'],impulsive:['just got a pay rise','a footballer’s cousin','a recent lottery winner (small)','newly single','just passed their test','a DJ'],kicker:['a student','on their lunch break','waiting for a bus','between jobs','“in crypto”','here with their mate']};
+const VJOB={cash:['runs a building firm','a scrap dealer','owns a chippy','a market trader'],enth:['an owners’ club member','restores cars at weekends','a track day regular','a retired mechanic'],haggler:['a scaffolder','runs a car wash','a market trader','self-employed builder','a taxi driver','buys and sells on eBay'],friendly:['a primary school teacher','a nurse on night shifts','a retired postman','just had a baby','a hairdresser','a new dad'],cautious:['an accountant','a retired engineer','first car in 15 years','a solicitor','an IT contractor','has been burnt before'],impulsive:['just got a pay rise','a footballer’s cousin','a recent lottery winner (small)','newly single','just passed their test','a DJ'],kicker:['a student','on their lunch break','waiting for a bus','between jobs','“in crypto”','here with their mate']};
 const VWHY={haggler:['Need something cheap to run for the van-less days.','My missus wants an automatic. I want a bargain.','Last one got written off. Not my fault.'],friendly:['Our old car finally died on the M6, so here we are!','We’ve got another little one on the way, need more room.','Just got a new job across town, so I need wheels.','My daughter’s learning to drive, so it needs to be safe.'],cautious:['I need something reliable. I can’t be doing with breakdowns.','I’ll be honest, I’ve been ripped off before.','It’s for my mum, so it has to be right.'],impulsive:['Mine’s fine, honestly, I just fancy a change.','I saw it on my way to work and couldn’t stop thinking about it.','Treating myself. Life’s too short.'],kicker:['Not looking to buy yet, maybe next year.','Just pricing things up for my mate.','I’ve got like £300 but I’m getting a loan, maybe.']};
 const VASIDE=['Their phone rings. “Sorry, it’s home.” They take it outside for a minute.','They spend a while getting the seat exactly right.','They take a photo and send it to someone. You hear a voice note come back.','Their kid asks if the car has a PlayStation in it.','They ask if you’ll throw in a set of mats. You don’t answer yet.','They open and shut the boot three times, nodding.','They google the car on their phone right in front of you.','They tell you about their uncle who “had one of these”.','They pat the roof like it’s a horse.','They ask what the insurance group is. You guess.'];
 function vWho(v){if(!v.job)v.job=pick(VJOB[v.p]||VJOB.friendly);return v.job}
@@ -3892,7 +3909,10 @@ function vAns(v,a){const c=S.stock.find(x=>x.id===v.car);
  if(a==='nodrive'){v.mood*=.95;v.chat.push(['me',L('noDriveMe',v)]);v.chat.push(['them',L('noDriveBack',v)])}
  if(a==='hist'){v.chat.push(['me',L('histMe',v)]);v.mood*=c.svc==='Full'?1.03:c.svc==='None'?.96:1;v.chat.push(['them',L(c.svc==='Full'?'histFull':c.svc==='None'?'histNone':'histPart',v)])}
  makeOffer(v,c)}
-function makeOffer(v,c){const P=PERS[v.p];if(!v.remote&&chance(.35))v.chat.push(['sys',pick(VASIDE)]);v.wtp=vWtp(v,c);
+function makeOffer(v,c){const P=PERS[v.p];if(!v.remote&&chance(.35))v.chat.push(['sys',pick(VASIDE)]);
+ if(v.p==='enth'&&c.nonOem&&!v.oemSaid){v.oemSaid=1;c.nonOemK=true;v.chat.push(['them',`Those aren’t the factory ${c.nonOem}. Non-original parts knock the value for people like me.`])}
+ else if(v.p==='enth'&&!v.oemSaid&&c.svc==='Full'){v.oemSaid=1;v.chat.push(['them','Full history and all original. That’s what I’ve been looking for.'])}
+ if((v.p==='cautious'||v.p==='enth')&&advN(c)&&!v.advSaid){v.advSaid=1;v.chat.push(['them',`The last MOT had advisories: ${c.mot[0].notes.filter(x=>ADV.includes(x)).join(', ').toLowerCase()}. That knocks it down a bit for me.`])}v.wtp=vWtp(v,c);
  let o=Math.min(c.ask,v.wtp)*P.open;if(v.p==='impulsive'&&c.ask<=v.wtp)o=c.ask;
  o=Math.min(c.ask,r50(o));v.offer=Math.max(50,o);
  if(c.ask>v.wtp*1.3)v.chat.push(['them',L('offerHigh',v,{ask:gbp(c.ask),offer:gbp(v.offer)})]);
@@ -3943,7 +3963,7 @@ function vW(v,m){const c=S.stock.find(x=>x.id===v.car);if(!c)return;
  let w=null;const fr=typeof m==='string'&&m[0]==='f';if(fr)m=+m.slice(1);else m=+m;
  if(fr){const cost=m===3?65:170;w={m,p:0,c:cost,free:1};v.chat.push(['me',`I’ll include a ${m}-month warranty free of charge.`]);v.chat.push(['them',L('warrFree',v)])}
  else if(m>0){const pr=m===3?149:399,cost=m===3?65:170;v.chat.push(['me',`Would you like a ${m}-month warranty for ${gbp(pr)}?`]);
-  const pa={cautious:[.7,.5],friendly:[.45,.3],impulsive:[.4,.25],haggler:[.25,.12],kicker:[.2,.1]}[v.p][m===3?0:1];
+  const pa={cautious:[.7,.5],friendly:[.45,.3],impulsive:[.4,.25],haggler:[.25,.12],kicker:[.2,.1],cash:[.3,.15],enth:[.4,.25]}[v.p][m===3?0:1];
   if(chance(pa)){w={m,p:pr,c:cost};v.chat.push(['them',L('warrYes',v)])}else v.chat.push(['them',L('warrNo',v)])}
  if(!w&&S.autoW){m=S.autoW;w={m:S.autoW,p:0,c:S.autoW===3?65:170,free:1}}
  const pxa=v.px&&v.pxAllow!=null?v.pxAllow:0;
