@@ -178,6 +178,13 @@ ul.feed.dbk{list-style:none;margin:8px 0 0;padding:0!important;background:none!i
 .lsay b{font:800 12px Barlow,sans-serif;text-transform:uppercase;letter-spacing:.03em;color:#7a5c1c;padding-top:2px}
 .lsay.me b{color:#1a1d22}.lsay.me span{background:#fff1bf;border-radius:6px;padding:2px 6px;margin:-2px -6px}
 .lnote{font-style:italic;font-size:14px;color:#6c6250;text-align:center;padding:8px 6px;margin:4px -12px;background:repeating-linear-gradient(90deg,transparent 0 6px,rgba(0,0,0,.025) 6px 12px),#f3ead4;border-top:1px solid #e3d5b4;border-bottom:1px solid #e3d5b4}
+.kpis{flex-wrap:nowrap!important;gap:4px 10px!important;overflow:hidden}.kpis span{white-space:nowrap}
+@media(max-width:430px){.kpis{font-size:12px!important;gap:4px 8px!important}.kpis b{font-size:14.5px!important}}
+.ledger{background:#FAF9F6!important;border:1px solid #E5E1D8!important;color:#1d2126!important;padding:0 12px 8px!important;overflow:hidden}
+.ledger .lhd{background:#1a1d22;color:#fff!important;border:0!important;margin:0 -12px 4px!important;padding:9px 12px!important}.ledger .lhd span:last-child{color:#f5c518}
+.lsay{border-bottom:1px solid #E5E1D8!important}.lsay b{color:#6b6458!important}
+.lsay.me{border-left:3px solid #1a1d22;padding-left:8px;margin-left:-11px;background:#F1F2F4}.lsay.me span{background:none!important;margin:0!important;padding:0!important}.lsay.me b{color:#1a1d22!important}
+.lnote{background:#F4F2EC!important;border-color:#E5E1D8!important;color:#5f5a50!important}
 </style>
 </head>
 <body>
@@ -528,7 +535,7 @@ details.more .feed{background:#f1f2f3}details.more .feed div{color:#333}details.
 <nav id="nav"></nav>
 
 <script>
-const BUILD='20261220-1900';
+const BUILD='20261220-1915';
 try{document.fonts&&document.fonts.load('100px CWPlate').then(f=>{if(f&&f.length)document.documentElement.classList.add('cwok')}).catch(()=>{})}catch(e){}
 (function(){if(location.protocol!=='https:')return;let busy=0;const chk=()=>{if(busy)return;busy=1;fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{busy=0;const m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD){try{save()}catch(e){}location.replace(location.pathname+'?v='+m[1])}}).catch(()=>{busy=0})};addEventListener('load',()=>setTimeout(chk,1500));document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();
 
@@ -2293,9 +2300,9 @@ function endDay(){if(S.day>0&&S.day%30===0&&(!S.lastBackup||Date.now()-S.lastBac
  genVisitors();
  checkGoals();
  S.tdCash=S.cash;
- render();if(S.recap&&!S.recap.seen&&S.recapAuto!==false&&!$('#sheet').classList.contains('on'))openRecap();
+ render();var RCPNOW=S.recap&&!S.recap.seen&&S.recapAuto!==false&&!$('#sheet').classList.contains('on');if(RCPNOW)openRecap();
  const nv=S.vis.length;
- toast(`${fdate(S.day)}: ${nv} customer${nv===1?'':'s'} on the forecourt${S.dec.length?`, ${S.dec.length} issue${S.dec.length>1?'s':''} to deal with`:''}.${S.evt?' '+S.evt:''}`);
+ if(!RCPNOW)toast(`${fdate(S.day)}: ${nv} customer${nv===1?'':'s'} on the forecourt${S.dec.length?`, ${S.dec.length} issue${S.dec.length>1?'s':''} to deal with`:''}.${S.evt?' '+S.evt:''}`);
 }
 function resolveOnline(){
  if(S.rivalOn)for(const l of S.online)if(l.end<S.day&&!l.rv&&chance(.4)){l.rv=1;l.ai=r50(l.ai*1.06)}
@@ -2847,7 +2854,7 @@ function chipScroll(){for(const b of document.querySelectorAll('.chips')){if(b.s
  const up=()=>{const max=b.scrollWidth-b.clientWidth,f=max?b.scrollLeft/max:0,w=b.clientWidth/b.scrollWidth;th.style.width=(w*100)+'%';th.style.left=(f*(1-w)*100)+'%';b.classList.toggle('end',f>.97);b.classList.toggle('mid',f>.03&&f<=.97)};up();b.addEventListener('scroll',up,{passive:true})}}
 function render(){
  if(!S)return;
- $('#kpis').innerHTML=`<span><b>${sdate(S.day)}</b></span><span>${S.cash<0?'Overdraft':'Cash'} <b class="${S.cash<0?'dn':''}">${S.cash<0?gbp(-S.cash):gbp(S.cash)}</b></span>${S.wx?`<span>${S.wx.t} <b>${S.wx.temp}°</b></span>`:''}<span>Rep <b>${Math.round(S.rep)}</b></span>${S.reviews.length?`<span>Rating <b>${rating().toFixed(1)}★</b></span>`:''}<span>Stock <b>${held()}/${cap()}</b></span>`;
+ $('#kpis').innerHTML=`<span><b>${sdate(S.day)}</b></span><span>${S.cash<0?'Overdraft':'Cash'} <b class="${S.cash<0?'dn':''}">${S.cash<0?gbp(-S.cash):gbp(S.cash)}</b></span><span>Rep <b>${Math.round(S.rep)}</b></span>${S.reviews.length?`<span><b>${rating().toFixed(1)}</b>★</span>`:''}<span>Stock <b>${held()}/${cap()}</b></span>`;
  const tabs=[['home','Home'],['buy','Buy'],['stock','Stock'],['show','Showroom'],['biz','Business'],['life','Lifestyle']];
  const badge={home:S.dec.length,show:S.vis.filter(v=>!v.done&&!v.seen).length};
  $('#nav').innerHTML=tabs.map(([k,n])=>`<button class="${S.ui.tab===k?'on':''}" data-a="tab" data-id="${k}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="${ICON[k]}"/></svg>${n}${badge[k]?`<span class="dot">${badge[k]}</span>`:''}</button>`).join('');
