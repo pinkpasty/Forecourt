@@ -565,7 +565,7 @@ details.more .feed{background:#f1f2f3}details.more .feed div{color:#333}details.
 <nav id="nav"></nav>
 
 <script>
-const BUILD='20261221-0020';
+const BUILD='20261221-0030';
 try{document.fonts&&document.fonts.load('100px CWPlate').then(f=>{if(f&&f.length)document.documentElement.classList.add('cwok')}).catch(()=>{})}catch(e){}
 (function(){if(location.protocol!=='https:')return;let busy=0;const chk=()=>{if(busy)return;busy=1;fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{busy=0;const m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD){try{save()}catch(e){}location.replace(location.pathname+'?v='+m[1])}}).catch(()=>{busy=0})};addEventListener('load',()=>setTimeout(chk,1500));document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();
 
@@ -3400,12 +3400,16 @@ function privReplies(){const ls=S.priv.filter(l=>l.unread&&!l.gone);if(!ls.lengt
 const VIEWYES={chatty:['Of course! I’m in all day, pop round whenever. I’ll put the kettle on.','Yes no problem! Just text when you’re outside.'],blunt:['Fine. After 5.','Yes. Don’t be late.','Ok. Address is on the advert.'],busy:['Sorry for the slow reply! Yes, my mum’s in, she’ll show you.','Just seen this, yes come whenever.'],proud:['Yes, but please don’t turn up and offer silly money.','You may. Please take your shoes off if you sit in it.'],motivated:['Yes! Come now if you like.','Please do, the sooner the better.']};
 const VIEWNO=['Sorry, someone’s coming to look at it tonight. If they don’t take it I’ll let you know.','Sorry, it’s sold subject to collection.','Not today sorry, I’m away. Buy it unseen if you want it.'];
 function privViewReply(l,late){const fn=l.seller.split(' ')[0];l.vAsk=null;
- if(chance(.08)){l.vNo=true;l.msgs.push(['them',pick(VIEWNO)]);if(late){l.unread=true;log(`${fn} can’t do a viewing on the ${nm(l.car)}.`)}else toast(`${fn} can’t do a viewing.`);return}
+ if(chance(.08)){l.vNo=true;const vn=pick(VIEWNO);l.msgs.push(['them',vn]);if(/let you know/.test(vn))l.prom={day:S.day+1};if(late){l.unread=true;log(`${fn} can’t do a viewing on the ${nm(l.car)}.`)}else toast(`${fn} can’t do a viewing.`);return}
  l.vOk=true;l.msgs.push(['them',pick(VIEWYES[l.sp]||VIEWYES.chatty)]);if(late){l.unread=true;log(`${fn} agreed to a viewing on the ${nm(l.car)}.`)}else toast(`${fn} said you can come and view it.`)}
-function privTick(){for(const l of S.priv){if(l.vAsk&&!l.gone&&l.vAsk.day<=S.day){if(chance(.06)){l.vAsk=null;l.dead=true;l.unread=true;l.msgs.push(['sys','Seen. No reply.'])}else privViewReply(l,true)}}
+function privTick(){for(const l of S.priv){const fn=l.seller.split(' ')[0];
+ if(l.prom&&!l.gone&&l.prom.day<=S.day){l.prom=null;l.unread=true;if(chance(.55)){l.gone=true;l.msgs.push(['them',pick(['Sorry, the people last night took it. Good luck with your search.','Bad news, it sold last night. Sorry!','They bought it, sorry. Thanks for your interest though.'])]);log(`${fn} sold the ${nm(l.car)} to the people who viewed it last night.`);pin(`${fn} sold the ${nm(l.car)} to last night’s viewer`,'daybook')}else{l.vNo=false;l.vOk=true;l.exp=Math.max(l.exp,S.day+2);l.msgs.push(['them',pick(['They didn’t take it, so it’s still available if you want to come and see it.','Last night’s lot were time-wasters. Still keen? You can view it today.','Still here! They didn’t buy it. Come and have a look whenever.'])]);pin(`📩 ${fn}: the ${l.car.md} is still available, you can view it`,'daybook')}}
+ if(!l.gone&&!l.pend&&!l.won&&l.exp<S.day&&(l.msgs||[]).some(m=>m[0]==='me')){l.gone=true;log(`${fn} sold the ${nm(l.car)} to someone else.`);pin(`${fn} sold the ${nm(l.car)} to someone else`,'daybook')}
+}
+for(const l of S.priv){if(l.vAsk&&!l.gone&&l.vAsk.day<=S.day){if(chance(.06)){l.vAsk=null;l.dead=true;l.unread=true;l.msgs.push(['sys','Seen. No reply.'])}else privViewReply(l,true)}}
 for(const l of S.priv){if(!l.pend||l.gone||l.pend.day>S.day)continue;const p=l.pend.p;l.pend=null;
   if(chance(.06)){l.dead=true;l.unread=true;l.msgs.push(['sys','Seen. No reply. They’ve gone quiet on you.']);continue}
-  if(chance(.07)){l.gone=true;log(`${l.seller.split(' ')[0]} sold the ${nm(l.car)} to someone else before replying.`);continue}
+  if(chance(.07)){l.gone=true;log(`${l.seller.split(' ')[0]} sold the ${nm(l.car)} to someone else before replying.`);pin(`${l.seller.split(' ')[0]} sold the ${nm(l.car)} before replying to you`,'daybook');continue}
   privApply(l,p,privDecide(l,p),true);l.unread=true}}
 function openPriv(id){SH=()=>{const l=S.priv.find(x=>x.id===id)||(PRIVDONE&&PRIVDONE.id===id?PRIVDONE:null);if(!l||(l.gone&&!l.won)){closeSheet();return}const c=l.car;const T=sellT(l),fn=l.seller.split(' ')[0];l.unread=false;
  if(!l.decl){l.decl=c.faults.filter(f=>f.known&&!f.foundByYou).map(f=>f.n);l.catDecl=c.catKnown;l.clkDecl=c.clockKnown}
