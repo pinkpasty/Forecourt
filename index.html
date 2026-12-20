@@ -130,6 +130,10 @@ input.num{text-align:center;font-weight:700;font-size:18px}
 .olv{text-align:center}.olv .big{font:800 44px Barlow,sans-serif;margin:6px 0}.olv .st{font-weight:700;padding:6px 12px;border-radius:20px;display:inline-block}.olv .st.me{background:#2fa35a;color:#fff}.olv .st.th{background:#d8342a;color:#fff}
 .olv .tbar{height:8px;border-radius:4px;background:var(--line);overflow:hidden;margin:12px 0}.olv .tbar i{display:block;height:100%;background:var(--y);transition:width .3s linear}
 .olv .feed{background:none!important;padding:0!important;text-align:center;font-size:14px;color:var(--ink);min-height:60px;display:grid;gap:2px;margin:8px 0}
+.lc .cap{font:700 12px/1.25 Barlow,sans-serif;letter-spacing:.02em;color:#1a1d22;background:#ffe9a6;border-radius:4px;padding:2px 6px;margin:4px 0 2px;display:inline-block}.lc .cap.vague{background:var(--line);color:var(--mute);font-weight:600}
+.lc .m.ic{display:flex;flex-wrap:wrap;gap:2px 10px;font-size:13px;margin-top:3px}
+.optl{display:flex;flex-wrap:wrap;gap:6px}.optl span{font-size:13px;background:var(--line);border-radius:12px;padding:3px 9px}
+.pbd div{display:flex;justify-content:space-between;gap:10px;font-size:15px;padding:2px 0}.pbd div span:last-child{white-space:nowrap}.pbd .tot{border-top:1px solid var(--line);margin-top:4px;padding-top:6px;font-weight:700}
 </style>
 </head>
 <body>
@@ -480,7 +484,7 @@ details.more .feed{background:#f1f2f3}details.more .feed div{color:#333}details.
 <nav id="nav"></nav>
 
 <script>
-const BUILD='20261220-1430';
+const BUILD='20261220-1520';
 try{document.fonts&&document.fonts.load('100px CWPlate').then(f=>{if(f&&f.length)document.documentElement.classList.add('cwok')}).catch(()=>{})}catch(e){}
 (function(){if(location.protocol!=='https:')return;let busy=0;const chk=()=>{if(busy)return;busy=1;fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{busy=0;const m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD){try{save()}catch(e){}location.replace(location.pathname+'?v='+m[1])}}).catch(()=>{busy=0})};addEventListener('load',()=>setTimeout(chk,1500));document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();
 
@@ -1584,6 +1588,7 @@ function genCar(o={}){
   const c={id:nid(),cl,mk:m.mk,md:m.md,seg:m.seg,tier:m.tier,np:m.np,dep:m.dep,body:m.body,ti:ri(0,2),year,fuel,gear,col:col[0],hex:col[1],real,miles:real,
    owners:clamp(1+Math.floor(age/rnd(2.5,5)),1,9),keys:chance(.86)?2:1,cat:null,catKnown:false,fin:0,finKnown:false,clocked:false,clockKnown:false,hpi:false,insp:false,viewed:false,serviced:false,valeted:false,listed:false,unw:false};
   c.trim=m.trims[c.ti];if(eng){c.eng=eng;c.em=em}
+  c.opts=genOpts(c,age);
   const sv=R(),fullP=age<3?.85:clamp(.62-age*.025,.15,.6);
   c.svc=sv<fullP?'Full':sv<fullP+.3?'Partial':'None';
   if(cl){c.owners=ri(3,12);c.svc=chance(.3)?'Full':chance(.65)?'Partial':'None'}
@@ -1634,6 +1639,51 @@ function classicVal(c){
  if(c.restored)v*=1.08;v*=demand(c);
  return Math.max(800,v);
 }
+
+/* ---------- spec & factory options ---------- */
+const OPTS=[
+{k:'pan',n:'Panoramic roof',s:'PANROOF',v:.035,y:2007,seg:/family|exec|suv|lux|supermini/},
+{k:'lth',n:'Heated leather seats',s:'HEATED LEATHER',v:.025,y:2003,seg:/family|exec|suv|lux|perf|sports/},
+{k:'nav',n:'Sat nav',s:'SAT NAV',v:.012,y:2006},
+{k:'cam',n:'Reversing camera',s:'REVERSE CAM',v:.012,y:2012},
+{k:'cp',n:'Apple CarPlay / Android Auto',s:'CARPLAY',v:.012,y:2016},
+{k:'acc',n:'Adaptive cruise control',s:'ADAPTIVE CRUISE',v:.018,y:2013,t:2},
+{k:'hud',n:'Head-up display',s:'HUD',v:.012,y:2013,t:2},
+{k:'snd',n:'Premium sound system',s:'PREMIUM AUDIO',v:.016,y:2005,t:2},
+{k:'kl',n:'Keyless entry',s:'KEYLESS',v:.008,y:2010},
+{k:'tow',n:'Tow bar',s:'TOW BAR',v:.015,y:1990,seg:/family|exec|suv/},
+{k:'hs',n:'Heated steering wheel',s:'HEATED WHEEL',v:.008,y:2012},
+{k:'msp',n:'Sport styling pack',s:'SPORT PACK',v:.03,y:2004,seg:/supermini|family|exec|suv/},
+{k:'whl',n:'Upgraded alloy wheels',s:'UPGRADED ALLOYS',v:.012,y:2000},
+{k:'msg',n:'Massage seats',s:'MASSAGE SEATS',v:.015,y:2010,t:3,seg:/exec|suv|lux/},
+{k:'air',n:'Air suspension',s:'AIR SUSPENSION',v:.02,y:2008,t:3,seg:/suv|lux|exec/},
+{k:'kit',n:'Body styling upgrades',s:'BODY UPGRADES',v:.03,y:2010,t:3,seg:/suv|lux/},
+{k:'exh',n:'Sports exhaust',s:'SPORTS EXHAUST',v:.025,y:2005,seg:/perf|sports/},
+{k:'cer',n:'Carbon-ceramic brakes',s:'CARBON CERAMICS',v:.04,y:2006,t:3,seg:/perf|sports/},
+{k:'cfp',n:'Carbon fibre pack',s:'CARBON PACK',v:.035,y:2008,t:3,seg:/perf|sports|lux/},
+{k:'lift',n:'Front axle lift',s:'NOSE LIFT',v:.02,y:2010,t:4,seg:/perf|sports/},
+{k:'bkt',n:'Carbon bucket seats',s:'BUCKET SEATS',v:.025,y:2008,t:3,seg:/perf|sports/}];
+const OPTK=Object.fromEntries(OPTS.map(o=>[o.k,o]));
+const OCAP=[0,.05,.07,.09,.11,.12];
+function genOpts(c,age){if(c.cl)return [];const L=OPTS.filter(o=>c.year>=o.y&&(!o.t||c.tier>=o.t)&&(!o.seg||o.seg.test(c.seg)));
+ let n=Math.min(L.length,poisson(.5+c.tier*.55+c.ti*.5+(age<6?.6:0)));const out=[];
+ while(out.length<n){const o=pick(L);if(!out.includes(o.k))out.push(o.k)}return out}
+const optList=c=>(c.opts||[]).map(k=>OPTK[k]).filter(Boolean).sort((a,b)=>b.v-a.v);
+// diminishing returns, tier cap, options depreciate faster than the car
+function optM(c,age){if(c.cl||c.optHid||!c.opts||!c.opts.length)return 1;let t=0;optList(c).forEach((o,i)=>t+=o.v*Math.pow(.65,i));
+ t=Math.min(t,OCAP[c.tier]||.08)*Math.max(.25,1-age*.07);return 1+t}
+function gearM(c,age){if(c.cl||c._ng)return 1;const sp=c.seg==='perf'||c.seg==='sports';
+ if(sp)return c.gear==='Manual'&&age>8&&c.tier>=2?1.04:1;
+ if(c.gear==='Automatic')return c.tier<=1?1.05:c.tier===2?1.03:1;return c.tier>=3?.96:1}
+function capLine(c){if(c.cl)return '';const a=c.optHid?[]:optList(c).slice(0,2).map(o=>o.s);
+ if(c.gear==='Automatic'&&c.tier<=2&&c.seg!=='perf'&&c.seg!=='sports')a.push('AUTO');if(c.gear==='Manual'&&(c.seg==='perf'||c.seg==='sports')&&carAge(c)>8)a.push('MANUAL');
+ if(c.svc==='Full')a.push('FULL S/H');if(c.keys>=2&&a.length<4)a.push('2 KEYS');if(c.owners===1&&a.length<4)a.push('1 OWNER');
+ return a.slice(0,4).join(' + ')}
+const plateAge=c=>{const m=/^[A-Z]{2}(\d\d)/.exec(c.reg||'');return m?m[1]+' reg':''};
+function priceParts(c){const r=retail(c);if(c.cl)return null;
+ const noO=retail({...c,opts:[]}),noG=retail({...c,opts:[],_ng:true});
+ const flt=c.faults.filter(f=>!f.fixed&&f.known).reduce((a,f)=>a+f.c*1.15,0);
+ const auto=noO-noG,opt=r-noO;const base=r-auto-opt+flt;return {base,auto,opt,flt,r}}
 function baseVal(c,miles){
  if(c.cl)return classicVal(c);
  const age=carAge(c);
@@ -1645,7 +1695,7 @@ function baseVal(c,miles){
  v*=.75+.06*(c.cond.b+c.cond.i+c.cond.m)/3;
  v*={Full:1.03,Partial:.96,None:.88}[c.svc];
  v*=1-Math.min(.08,Math.max(0,c.owners-2)*.015);
- v*=FUELM[c.fuel];if(c.gear==='Automatic'&&c.tier<=1)v*=1.04;
+ v*=FUELM[c.fuel]*gearM(c,age)*optM(c,age);
  if(c.motM!=null)v*=c.motM===0?.93:c.motM<3?.96:c.motM<6?.985:c.motM>=11?1.02:1;
  if(c.serviced)v*=1.03;if(c.keys<2)v*=.98;
  v*=demand(c);
@@ -1696,6 +1746,7 @@ function lotCar(o={}){const c=genCar(o);c.hpi=true;c.fin=0;c.catKnown=true;if(c.
 function genPrivate(){
  const c=S.prem>=1&&chance(.08)?genCar({pool:CLASSIC,vmax:vcap()*1.2}):genCar({vmax:vcap()*.9});
  if(c.cat&&chance(.5))c.catKnown=true;
+ if((c.opts||[]).length>=2&&chance(.15))c.optHid=true;
  const ask=charm(retail(c,false)*rnd(.74,.97));
  return{id:nid(),car:c,ask,min:r50(ask*rnd(.83,.95)),seller:person(),exp:S.day+ri(1,4),rej:0,counter:null,dead:false,miles:ri(4,60),decl:c.faults.filter(f=>f.known).map(f=>f.n),catDecl:c.catKnown,clkDecl:c.clockKnown,firm:chance(.2)};
 }
@@ -1924,7 +1975,7 @@ function vShady(){const os=S.shady||[];
  <div class="row" style="margin-top:8px">${o.asked?'':`<button class="btn" data-a="sh_ask" data-id="${o.id}">Ask questions</button>`}${o.hpi?'':`<button class="btn" data-a="sh_hpi" data-id="${o.id}">History check £20</button>`}${o.vin?'':`<button class="btn" data-a="sh_vin" data-id="${o.id}">Check the VINs £60</button>`}</div>
  <div class="row" style="margin-top:6px"><button class="btn y" data-a="sh_buy" data-id="${o.id}">Buy it for ${gbp(o.price)}</button><button class="btn" data-a="sh_pol" data-id="${o.id}">Tip off the police</button><button class="btn" data-a="sh_no" data-id="${o.id}">Walk away</button></div></div>`}).join('')}</div>`:'<div class="empty">Nobody’s called with anything dodgy lately.</div>'}${S.raids?`<p class="small mute" style="margin-top:10px">Police visits so far: ${S.raids}</p>`:''}`}
 /* ---------- buying ---------- */
-function buy(c,price,fees,src,arrive=1){
+function buy(c,price,fees,src,arrive=1){if(c.optHid){delete c.optHid;log(`${full(c)} turned out to have ${optList(c).map(o=>o.n.toLowerCase()).join(', ')} the advert never mentioned.`)}
  const bt=buyT();if(!roomBuy()){toast(bt!=null?`No space at ${brName(bt)}.`:'No space. Sell or trade out a car, or move to bigger premises.');return false}
  const tot=price+fees.reduce((s,f)=>s+f.a,0);
  const fund=S.sf.on?Math.max(0,Math.min(price,sfLimit()-sfUsed())):0;
@@ -2019,7 +2070,7 @@ function promoVisitors(fs){
 function newVisitor(fs,o={}){
  const cl=o.client;const p=cl?cl.p:pickPers();const b=cl?r50(cl.price*rnd(1.2,1.6)):o.remote?r50(budget()*rnd(1.2,1.5)):budget();
  const segs=Object.keys(SEGN).filter(k=>k!=='classic'||S.prem>=1);const seg=pick(segs);
- const v={id:nid(),name:person(),p,budget:seg==='classic'?r50(b*1.6):b,seg,mood:rnd(.95,1.05),stretch:rnd(1,1.08),pat:PERS[p].pat+(S.up.coffee?1:0)+(S.up.cafe?1:0),stage:'intro',chat:[],pen:0,disc:true,done:false,wantFin:p!=='kicker'&&chance(.4)};
+ const v={id:nid(),name:person(),p,budget:seg==='classic'?r50(b*1.6):b,seg,mood:rnd(.95,1.05),stretch:rnd(1,1.08),pat:PERS[p].pat+(S.up.coffee?1:0)+(S.up.cafe?1:0),stage:'intro',chat:[],pen:0,disc:true,done:false,wantFin:p!=='kicker'&&chance(.4),taste:chance(.16)?'auto':chance(.14)?'spec':null};
  if(cl){v.name=cl.n;v.loyal=true;v.mood=1.06;v.pat+=1;const px=JSON.parse(JSON.stringify(cl.car));const dd=S.day-cl.day;px.id=nid();px.miles+=Math.round(dd*22);px.real+=Math.round(dd*22);for(const k of ['st','ask','sf','promo','res','wk','costs','days','listed','valeted','aucDay','aucRes','posted'])delete px[k];px.hpi=false;v.px=px;v.pxExp=r50(trade(px)*rnd(1,1.15))}
  else if(chance(.3)){const px=genCar({vmax:Math.max(700,b*.45),minAge:4});v.px=px;v.pxExp=r50(trade(px)*rnd(.95,1.15))}
  if(o.ref){v.refBy=o.ref;v.mood=1.03}
@@ -2049,9 +2100,10 @@ function autoServe(){
 }
 function autoServeWrap(){AUTO=true;try{return autoServe()}finally{AUTO=false}
 }
+function tasteM(v,c){if(v.taste==='auto')return c.gear==='Automatic'?1.03:.93;if(v.taste==='spec'){const n=c.optHid?0:optList(c).length;return n>=3?1.05:n>=1?1.01:.95}return 1}
 function vWtp(v,c){
  const P=PERS[v.p];
- let w=retail(c,v.disc)*P.w*(c.valeted?1.02:.97)*(c.listed?1:.98)*(1+(S.rep-50)/1000)*salesW()*(S.up.lounge?1.01:1)*(S.up.led?1.01:1)*(S.up.turntable&&c.id===S.cotw?1.03:1)*(c.feat?1.04:1)*cotmB(c)*DF().w*(1+wearB()+glowB()+myCarB())*v.mood-v.pen;
+ let w=retail(c,v.disc)*tasteM(v,c)*P.w*(c.valeted?1.02:.97)*(c.listed?1:.98)*(1+(S.rep-50)/1000)*salesW()*(S.up.lounge?1.01:1)*(S.up.led?1.01:1)*(S.up.turntable&&c.id===S.cotw?1.03:1)*(c.feat?1.04:1)*cotmB(c)*DF().w*(1+wearB()+glowB()+myCarB())*v.mood-v.pen;
  return Math.round(Math.min(w,v.budget*v.stretch));
 }
 
@@ -2708,7 +2760,7 @@ function render(){
  if(S.over)gameOver();
 }
 function carRow(c,right,extra='',a='',id=''){
- return `<button class="card lc" data-a="${a}" data-id="${id}">${carPic(c,120)}<div><div class="t">${full(c)}</div><div class="m">${mi(c.miles)} · ${FUELN[c.fuel]} · ${c.gear} · ${c.owners} owner${c.owners>1?'s':''}</div><div class="row" style="margin-top:6px">${right}</div>${extra?`<div class="row" style="margin-top:6px">${extra}</div>`:''}</div></button>`;
+ return `<button class="card lc" data-a="${a}" data-id="${id}">${carPic(c,120)}<div><div class="t">${full(c)}</div>${(()=>{const t=capLine(c);return t?`<div class="cap">${t}</div>`:(c.optHid?'<div class="cap vague">Short advert, few details</div>':'')})()}<div class="m ic"><span>📅 ${c.year}${plateAge(c)?' ('+plateAge(c)+')':''}</span><span>🛣️ ${mi(c.miles)}</span><span>⛽ ${FUELN[c.fuel]}</span><span>⚙️ ${c.gear==='Automatic'?'Auto':'Manual'}</span></div><div class="row" style="margin-top:6px">${right}</div>${extra?`<div class="row" style="margin-top:6px">${extra}</div>`:''}</div></button>`;
 }
 function badges(c){
  let b='';if(c.st==='auction')b+=`<span class="tag k">At auction ${sdate(c.aucDay)}</span>`;if(c.promo&&c.promo.until>=S.day)b+=`<span class="tag y">On social media</span>`;if(c.cl)b+=`<span class="tag k">Classic</span>`;if(c.prov)b+=`<span class="tag ${c.prov.chk?(c.prov.fake?'r':'y'):'k'}">★ ${c.prov.chk?(c.prov.fake?'Fake: ':'Verified: '):'Unverified: '}${esc(c.prov.n)}</span>`;if(c.st==='reserved')b+=`<span class="tag y">Reserved: ${c.res.name}</span>`;if(inWk(c))b+=`<span class="tag k">Workshop until ${sdate(c.wk)}</span>`;if(c.sf)b+=`<span class="tag">Stocking finance</span>`;if(c.cat&&c.catKnown)b+=`<span class="tag r">Cat ${c.cat}</span>`;if(c.unw)b+=`<span class="tag r">Mileage unwarranted</span>`;if(c.clockKnown)b+=`<span class="tag r">Clocked</span>`;
@@ -3067,6 +3119,8 @@ function details(c,opt={}){
  return `<div class="hero">${carPic(c,300,true)}</div>
  <div class="row"><span class="plate">${c.reg}</span><span class="small mute">${c.col} · ${SEGN[c.seg]}</span><span class="sp"></span>${badges(c)}</div>
  <div class="spec"><div><b>Mileage</b>${mi(c.miles)}${c.unw?' <span class="dn">(unwarranted)</span>':''}</div><div><b>Year</b>${c.year} (${age.toFixed(1)} yrs)</div><div><b>Fuel / gearbox</b>${FUELN[c.fuel]} · ${c.gear}</div><div><b>Owners</b>${c.owners}</div><div><b>Service history</b>${c.svc}${c.serviced?' + fresh service':''}</div><div><b>MOT</b>${c.motEx?'Exempt (historic vehicle)':c.motM==null?'Not due yet':c.motM===0?'<span class="dn">Expired / due now</span>':c.motM+' months left'}</div><div><b>Keys</b>${c.keys}</div><div><b>Retail / trade guide</b>${gbp(retail(c))} / ${gbp(trade(c))}</div></div>
+ ${c.cl?'':`<div class="card"><b>Spec</b>${c.optHid?'<p class="small mute" style="margin:4px 0 0">The advert doesn’t list the spec. View it to find out what it has.</p>':optList(c).length?`<div class="optl" style="margin-top:6px">${optList(c).map(o=>`<span>${o.n}</span>`).join('')}</div>`:'<p class="small mute" style="margin:4px 0 0">Standard spec, no extras.</p>'}</div>`}
+ ${S.stock.includes(c)&&!c.cl?(()=>{const p=priceParts(c);const f=x=>(x<0?'−':'+')+gbp(Math.abs(Math.round(x)));return `<div class="card pbd"><b>How your price is built</b><div><span>Base value (age, miles, condition)</span><span>${gbp(Math.round(p.base))}</span></div>${Math.abs(p.auto)>=10?`<div><span>${c.gear==='Automatic'?'Automatic gearbox':'Manual gearbox'}</span><span class="${p.auto>0?'up':'dn'}">${f(p.auto)}</span></div>`:''}${p.opt>=10?`<div><span>Factory options (${optList(c).length})</span><span class="up">${f(p.opt)}</span></div>`:''}${p.flt>0?`<div><span>Known faults</span><span class="dn">${f(-p.flt)}</span></div>`:''}<div class="tot"><span>Retail guide</span><span>${gbp(p.r)}</span></div><p class="small mute" style="margin:4px 0 0">Options lose value faster than the car, and each extra adds less than the one before.</p></div>`})():''}
  <div class="card" style="display:grid;gap:6px"><b>Condition</b>${g('Bodywork','b')}${g('Interior','i')}${g('Mechanical','m')}</div>
  <div class="card"><b>Known faults</b>${k.length?`<ul style="margin:6px 0 0;padding-left:18px">${k.map(f=>`<li>${f.fixed?'<s>':''}${f.n} · repair ~${gbp(f.c)}${f.fixed?'</s> fixed':''}</li>`).join('')}</ul>`:'<div class="small mute">None declared. That doesn’t mean there aren’t any.</div>'}</div>
  <div class="card"><b>History check</b><div class="small" style="margin-top:4px">${c.hpi?`Outstanding finance: <b>${c.fin>0?gbp(c.fin):c.finSettled?'settled':'none'}</b> · Write-off: <b>${c.cat?'Category '+c.cat:'none recorded'}</b> · Mileage: <b>${c.clocked?'<span class="dn">discrepancy found</span>':'no discrepancy'}</b>`:'Not checked. Unknown finance, write-off and mileage status.'}</div></div>
@@ -3445,7 +3499,7 @@ function openVis(id){SH=()=>{const v=S.vis.find(x=>x.id===id);if(!v){closeSheet(
  if(v.stage==='warr')act=`<div class="wgrid"><div class="wl">Sell a warranty</div><button class="btn y" data-a="v_w" data-id="${id}" data-v="3"><b>3 months</b><small>£149</small></button><button class="btn y" data-a="v_w" data-id="${id}" data-v="12"><b>12 months</b><small>£399</small></button>${S.autoW?'':`<div class="wl">Or give one free</div><button class="btn" data-a="v_w" data-id="${id}" data-v="f3"><b>3 months free</b><small>costs you £65</small></button><button class="btn" data-a="v_w" data-id="${id}" data-v="f12"><b>12 months free</b><small>costs you £170</small></button>`}</div><button class="btn k" data-a="v_w" data-id="${id}" data-v="0">${S.autoW?`Do the paperwork (free ${S.autoW}-month warranty included)`:'No warranty, do the paperwork'}</button>`;
  if(v.stage==='sold'||v.stage==='gone')act=`<button class="btn k" data-a="close">Done</button>`;
  openSheet(v.name,`${c?`<div class="card lc" style="cursor:default">${carPic(c,120)}<div><div class="t">${full(c)}</div><div class="m">Asking ${gbp(c.ask)} · cost to you ${gbp(costOf(c))}</div></div></div>`:''}
- <div class="vprof"><b>${P.n}</b> · ${v.ret?'returning customer':'walk-in'} · ${vWho(v)}</div>
+ <div class="vprof"><b>${P.n}</b> · ${v.ret?'returning customer':'walk-in'} · ${vWho(v)}${v.taste==='auto'?' · <b>only drives automatics</b>':v.taste==='spec'?' · <b>wants a high spec</b>':''}</div>
  <div class="pm vis"><div class="chat">${v.chat.map(([w,t])=>`<div class="say ${w==='me'?'me':w==='sys'?'sys':''}">${t}</div>`).join('')}</div></div>${c&&!v.done&&v.stage!=='sold'&&v.stage!=='warr'?costBox(c,v.stage==='offer'?v.offer:null):''}${(setTimeout(cbCtr,0),'')}<div class="vact">${act}</div>`);
  const sb=$('#sheet');sb.scrollTop=sb.scrollHeight;};SH()}
 /* ---------- sales floor dialogue ---------- */
@@ -3714,7 +3768,7 @@ const A={
   if(fair<l.ask){l.ask=fair;l.min=r50(fair*rnd(.85,.95));l.counter=null;l.rej=0;l.dead=false;l.msgs.push(['them',`Fair enough, I didn’t know about that. I’ll drop it to ${gbp(fair)}.`]);toast(`${nm0}: “Fair enough, I didn’t know about that. I’ll drop it to ${gbp(fair)}.” (was ${gbp(was)})`)}else{l.msgs.push(['them','That’s already priced in, I reckon.']);toast(`${nm0}: “That’s already priced in, I reckon.”`)}
   if(c.fin>0&&c.finKnown)l.finNoted=true;after()},
  p_hpi:id=>{const l=S.priv.find(x=>x.id===+id);hpiCheck(l.car);after()},
- p_view:id=>{const l=S.priv.find(x=>x.id===+id);const c=l.car;if(!l.vOk||c.viewed)return;const cost=15+Math.round(l.miles*.4);S.cash-=cost;S.week.out+=cost;c.viewed=true;sellT(l);l.msgs.push(['sys','You go and view it. '+pick(VIEWSCENE)]);
+ p_view:id=>{const l=S.priv.find(x=>x.id===+id);const c=l.car;if(!l.vOk||c.viewed)return;const cost=15+Math.round(l.miles*.4);S.cash-=cost;S.week.out+=cost;c.viewed=true;sellT(l);l.msgs.push(['sys','You go and view it. '+pick(VIEWSCENE)]);if(c.optHid){const before=retail(c);delete c.optHid;const g=retail(c)-before;l.msgs.push(['sys',`The advert undersold it: it has ${optList(c).map(o=>o.n.toLowerCase()).join(', ')}. Worth about ${gbp(g)} more than they think.`]);toast('Under-described! Spec worth about '+gbp(g)+' more.')}
   const f=reveal(c,.35,'Viewing');if(c.clocked&&chance(.3)){toast('At the viewing: the wear doesn’t match '+mi(c.miles)+'. Something’s off with the mileage.')}
   if(c.cat&&!c.catKnown&&chance(.35)){c.catKnown=true;toast('At the viewing: the seller admits it’s been in an accident: Cat '+c.cat+'.')}after()},
  p_insp:id=>{const l=S.priv.find(x=>x.id===+id);if(!S.staff.mechanic){S.cash-=120;S.week.out+=120}reveal(l.car,inspP(),'Mechanic');l.car.insp=true;after()},
