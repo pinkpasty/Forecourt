@@ -168,6 +168,8 @@ ul.feed.dbk{list-style:none;margin:8px 0 0;padding:0!important;background:none!i
 .chips:not(.sm)::before,.chips:not(.sm)::after{content:'';position:sticky;flex:0 0 18px;align-self:stretch;z-index:2;pointer-events:none}
 .chips:not(.sm)::before{left:-6px;margin-right:-18px;background:linear-gradient(90deg,#1a1d22,rgba(26,29,34,0))}
 .chips:not(.sm)::after{right:-6px;margin-left:-18px;background:linear-gradient(270deg,#1a1d22,rgba(26,29,34,0))}
+.rkc.lk{opacity:.65}.rkl{margin-top:8px}.rkl>div{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-top:1px solid var(--line);font-size:14px}.rkl>div:first-child{border-top:0}.rkl b{white-space:nowrap;font-weight:700}.rkl i{font-style:normal;font-size:11px;background:var(--line);border-radius:6px;padding:1px 6px;margin-left:4px;color:var(--mute);white-space:nowrap}
+.bay.e .bn{top:50%!important;bottom:auto!important;transform:translate(-50%,-50%)!important}
 </style>
 </head>
 <body>
@@ -518,7 +520,7 @@ details.more .feed{background:#f1f2f3}details.more .feed div{color:#333}details.
 <nav id="nav"></nav>
 
 <script>
-const BUILD='20261220-1820';
+const BUILD='20261220-1830';
 try{document.fonts&&document.fonts.load('100px CWPlate').then(f=>{if(f&&f.length)document.documentElement.classList.add('cwok')}).catch(()=>{})}catch(e){}
 (function(){if(location.protocol!=='https:')return;let busy=0;const chk=()=>{if(busy)return;busy=1;fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{busy=0;const m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD){try{save()}catch(e){}location.replace(location.pathname+'?v='+m[1])}}).catch(()=>{busy=0})};addEventListener('load',()=>setTimeout(chk,1500));document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();
 
@@ -1972,13 +1974,14 @@ function vGuide(){
 function vCareer(){
  const r=S.rank||0,k=RANKS[r],nx=RANKS[r+1];
  const bar=(n,v,t,f)=>`<div class="small" style="margin-top:6px">${n}: <b>${f(v)}</b> / ${f(t)}</div><div style="height:8px;background:var(--line);border-radius:4px;overflow:hidden"><div style="height:100%;width:${Math.min(100,v/t*100)}%;background:${v>=t?'#2f9e5b':'var(--y)'}"></div></div>`;
- const tiers=[1,2,3,4,5].map(t=>{const open=r>=t;return `<div class="card" style="${open?'':'opacity:.6'}"><div class="row"><b style="font-size:18px">${open?'Unlocked':'🔒 '+RANKS[t].n}</b><span class="sp"></span><span class="tag ${open?'y':''}">${RANKS[t].n}</span></div><div class="small" style="margin-top:6px">${LEGENDS.filter(m=>m.rt===t).map(m=>`${m.mk} ${m.md} <span class="mute">~${gbp(m.np)}</span>`).join('<br>')}</div></div>`}).join('');
+ const tiers=[1,2,3,4,5].map(t=>{const open=r>=t;const L=LEGENDS.filter(m=>m.rt===t);const got=L.filter(m=>(S.seen||{})[m.mk+'|'+m.md]||(S.coll||[]).some(c=>c.mk===m.mk&&c.md===m.md)).length;const era=y=>y<1960?"50s":y<1970?"60s":y<1980?"70s":y<1990?"80s":y<2000?"90s":y<2010?"00s":y<2020?"10s":"20s";
+ return `<div class="card rkc${open?'':' lk'}"><div class="row"><b style="font-size:18px">${open?'':'🔒 '}${RANKS[t].n}</b><span class="sp"></span><span class="tag ${open?'y':''}">${open?`${got}/${L.length} found`:`Locked · ${RANKS[t].s} sales`}</span></div><div class="rkl">${L.map(m=>`<div><span>${m.mk} ${m.md} <i>${era(m.y0)}</i></span><b>~${gbp(m.np)}</b></div>`).join('')}</div></div>`}).join('');
  const coll=S.coll||[];const cv=coll.reduce((a,c)=>a+retail(c),0),cc=coll.reduce((a,c)=>a+costOf(c),0);
  const qt=S.qt?(()=>{const got=S.st.profit-S.qt.base;return `<div class="card" style="margin-bottom:12px"><div class="row"><b style="font-size:18px">Quarterly target</b><span class="sp"></span><span class="small mute">ends ${sdate(S.qt.start+91)}</span></div>${bar('Profit this quarter',Math.max(0,got),S.qt.target,gbp)}<p class="small mute" style="margin:8px 0 0">Hit it for +3 reputation and a higher target next time. Miss it and you lose 5 reputation. Hit ${S.st.qhit||0} · missed ${S.st.qmiss||0}.</p></div>`})():'';
  return qt+`<div class="card" style="border-left:5px solid var(--y)"><div class="small mute">Your rank</div><h2 style="font-size:30px">${k.n}</h2><p class="small" style="margin:4px 0">${k.d}</p>
  ${nx?`<div style="margin-top:10px"><b>Next: ${nx.n}</b>${bar('Sales',S.st.sales,nx.s,x=>x)}${bar('Total profit',S.st.profit,nx.p,gbp)}${nx.prem?bar('Premises',S.prem,nx.prem,x=>PREM[x].n):''}${nx.rep?bar('Reputation',S.rep,nx.rep,x=>Math.round(x)):''}<p class="small mute" style="margin-top:8px">${nx.d}</p></div>`:'<p><b>You’ve reached the top of the trade.</b></p>'}</div>
  <h2 class="h2" style="margin-top:18px">Your collection</h2>
- ${coll.length?`<div class="card"><div class="row"><span>Value <b>${gbp(cv)}</b></span><span class="sp"></span><span class="${cv-cc>=0?'up':'dn'}">${cv-cc>=0?'+':''}${gbp(cv-cc)} on what you paid</span></div><p class="small mute" style="margin:4px 0 0">Rare cars usually rise in value. Cars on show (up to ${SHOWMAX()}) pull in extra visitors and reputation, and don’t take a bay.</p></div><div class="grid" style="margin-top:10px">${coll.map(c=>`<div class="card"><div class="row" style="align-items:flex-start">${carPic(c,120)}<div style="flex:1"><b>${full(c)}</b><div class="small mute">${mi(c.miles)} · bought ${gbp(costOf(c))}</div><div class="price">${gbp(retail(c))}</div></div></div><div class="row" style="margin-top:8px"><button class="btn ${c.show?'':'y'}" data-a="cshow" data-id="${c.id}">${c.show?'Take off show':'Put on show'}</button><button class="btn" data-a="cstock" data-id="${c.id}">Offer to collectors</button></div></div>`).join('')}</div>`:'<div class="empty">No cars in your collection yet. Buy a rare find “for my collection” and it will sit here gaining value.</div>'}
+ ${coll.length?`<div class="card"><div class="row"><span>Value <b>${gbp(cv)}</b></span><span class="sp"></span><span class="${cv-cc>=0?'up':'dn'}">${cv-cc>=0?'+':''}${gbp(cv-cc)} on what you paid</span></div><p class="small mute" style="margin:4px 0 0">Rare cars usually rise in value. Cars on show (up to ${SHOWMAX()}) pull in extra visitors and reputation, and don’t take a bay.</p></div><div class="grid" style="margin-top:10px">${coll.map(c=>`<div class="card"><div class="row" style="align-items:flex-start">${carPic(c,120)}<div style="flex:1"><b>${full(c)}</b><div class="small mute">${mi(c.miles)} · bought ${gbp(costOf(c))}</div><div class="price">${gbp(retail(c))}</div></div></div><div class="row" style="margin-top:8px"><button class="btn ${c.show?'':'y'}" data-a="cshow" data-id="${c.id}">${c.show?'Take off show':'Put on show'}</button><button class="btn" data-a="cstock" data-id="${c.id}">Offer to collectors</button></div></div>`).join('')}</div>`:'<p class="small mute" style="margin:4px 0 0">No cars in your collection yet. Buy a rare find “for my collection” and it will sit here gaining value.</p>'}
  <h2 class="h2" style="margin-top:18px">Rare cars by rank</h2><div class="grid">${tiers}</div>`;
 }
 
