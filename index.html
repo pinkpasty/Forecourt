@@ -156,6 +156,10 @@ input.num{text-align:center;font-weight:700;font-size:18px}
 .att{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent);padding-right:24px!important}
 .att .pl button{font-size:13px;padding:6px 3px 6px 11px}.att .pl button.x{padding:6px 10px 6px 4px;font-size:15px}
 .estp{margin-top:8px;padding:8px 10px;border-radius:10px;font-size:14px;display:flex;justify-content:space-between;gap:8px;background:#eef8f0}.estp.r{background:#fdeeee}.estp b.up{color:var(--up)}
+.lxg>.card:last-child:nth-child(odd){grid-column:1/-1}.lxg>.card:last-child:nth-child(odd) .nplate{max-width:220px;display:block;margin:0 auto}
+.lsw .lsec i.lk{opacity:.55;background:transparent!important}
+.rost .pm.g{background:#e9f7ee!important;color:#1a1d22!important;border:0!important;font-weight:600}.rost .pm.g b{color:#137a3a}.rost .pm.r{background:#fdecea!important;color:#1a1d22!important;border:0!important;font-weight:600}.rost .pm.r b{color:#c0392b}
+.bdrs{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 26px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 26px),transparent);padding-right:20px!important}
 </style>
 </head>
 <body>
@@ -506,7 +510,7 @@ details.more .feed{background:#f1f2f3}details.more .feed div{color:#333}details.
 <nav id="nav"></nav>
 
 <script>
-const BUILD='20261220-1630';
+const BUILD='20261220-1640';
 try{document.fonts&&document.fonts.load('100px CWPlate').then(f=>{if(f&&f.length)document.documentElement.classList.add('cwok')}).catch(()=>{})}catch(e){}
 (function(){if(location.protocol!=='https:')return;let busy=0;const chk=()=>{if(busy)return;busy=1;fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{busy=0;const m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD){try{save()}catch(e){}location.replace(location.pathname+'?v='+m[1])}}).catch(()=>{busy=0})};addEventListener('load',()=>setTimeout(chk,1500));document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();
 
@@ -2651,7 +2655,7 @@ const wearB=()=>{const L=S.life;if(!L||!L.wear)return 0;const it=L.items.find(x=
 function lxWeek(){const L=S.life;if(!L)return;L.mkt=L.mkt||{w:1,j:1,a:1,n:1};for(const t in L.mkt){let m=.001+gauss()*.008;if(chance(.03)){m+=(chance(.62)?1:-1)*rnd(.04,.1);log(`${LXT[t]} market news: prices ${m>0?'up':'down'} about ${Math.round(Math.abs(m)*100)}% this week.`)}L.mkt[t]=clamp(L.mkt[t]*(1+m),.75,1.6)}}
 const luxVal=it=>{const d=LXD(it.k);return r50(it.v0*Math.pow(1+d.g+(it.m||0),(S.day-it.d0)/365)*lxM(d.t)/(it.m0||1))};
 const homeVal=()=>{const h=S.life.home;return h?r50(h.paid*Math.pow(1.04,(S.day-h.d0)/365)):0};
-const luxPic=(k,big)=>`<span class="lxi${big?' big':''}"><img src="life/${k}.jpg" alt="" decoding="async" onerror="this.parentNode.classList.add('nop')"><b>${({w:'⌚',j:'💍',a:'🖼️',n:'🏺'})[LXD(k).t]}</b></span>`;
+const lxIco=d=>d.t==='j'?(/ring/i.test(d.n)?'💍':/earring/i.test(d.n)?'✨':/necklace|chain|pendant/i.test(d.n)?'📿':/cufflink/i.test(d.n)?'🔗':/bangle|bracelet/i.test(d.n)?'💎':'💍'):({w:'⌚',a:'🖼️',n:'🏺'})[d.t]||'💎',luxPic=(k,big)=>`<span class="lxi${big?' big':''}"><img src="life/${k}.jpg" alt="" decoding="async" onerror="this.parentNode.classList.add('nop')"><b>${lxIco(LXD(k))}</b></span>`;
 function genLuxAuc(){const lots=[];const ks=LUX.filter(x=>LXPIC.has(x.k)).map(x=>x.k).sort(()=>R()-.5).slice(0,6);
  for(const k of ks){const d=LXD(k);const v0=r50(rnd(d.lo,d.hi)*lxM(d.t));lots.push({id:nid(),k,v0,cond:pick(['Excellent','Excellent','Very good','Good']),box:chance(.6),m:rnd(-.02,.03),done:null})}
  S.life.auc={until:S.day+14,lots}}
@@ -2711,7 +2715,7 @@ function lifeSections(h){const M='<h2 class="h2" style="margin-top:18px">';const
  const st=(S.ui.lsec=S.ui.lsec||{});let out=head;const L=S.life||{};const lk=(p)=>S.cash>=p?`From ${gbp(p)} · you can afford it`:`🔒 From ${gbp(p)} · you have ${gbp(Math.max(0,S.cash))}`;
  const sub={Yourowncar:L.car?`${nm(L.car)}${myCarB()?` · buyers pay +${(myCarB()*100).toFixed(1)}%`:''}`:'No car of your own yet',Privateplates:`${(S.plates||[]).length} owned · a plate on your car adds +0.3% on every sale`,Yourhome:L.home?HOMES[L.home.i].n:'Flat above the office',Propertyforsal:lk(Math.min(...HOMES.map(h=>h.p*1.06))),AshcombeRyelux:L.auc?`${L.auc.lots.filter(l=>!l.done).length} lots · next sale ${sdate(L.auc.until+1)}`:'',Yourvaluables:`${(L.items||[]).length} owned · wearing one lifts prices up to 2%`,Boats:L.boat?BOATS[L.boat.i].n:lk(BOATS[0].p),Privatejets:L.jet?JETS[L.jet.i].n:lk(JETS[0].p),Holidays:'Buyers pay more for two weeks after',Yourempire:(S.sites||[]).length?`${S.sites.length} business${S.sites.length>1?'es':''}`:S.prem>=2?'Rivals may offer you their business':'🔒 Unlocks with a showroom (Business → Premises)',Trophycabinet:`${Object.keys(S.ach||{}).length}/${ACH.length} · each trophy brings followers`};
  for(const k of [...order.filter(k=>ch[k]),...titles.filter(k=>!order.includes(k))]){const c=ch[k];const open=st[k]!=null?st[k]:!closed[k];
-  out+=`<div class="lsw${open?' on':''}"><button class="lsec" data-a="lsec" data-id="${k}"><span><h2 class="h2">${c.t.replace(/<span[^>]*>.*?<\/span>/,'')}</h2>${sub[k]?`<small>${sub[k]}</small>`:''}</span><i>${open?'Hide':'Show'}</i></button>${open?`<div class="lsb">${c.body}</div>`:''}</div>`}
+  out+=`<div class="lsw${open?' on':''}"><button class="lsec" data-a="lsec" data-id="${k}"><span><h2 class="h2">${c.t.replace(/<span[^>]*>.*?<\/span>/,'')}</h2>${sub[k]?`<small>${sub[k]}</small>`:''}</span><i${!open&&/^🔒/.test(sub[k]||'')?' class="lk"':''}>${open?'Hide':/^🔒/.test(sub[k]||'')?'Preview':'Show'}</i></button>${open?`<div class="lsb">${c.body}</div>`:''}</div>`}
  return out.replace('<!--LUX-->','')}
 function openLuxLot(id){SH=()=>{const l=S.life.auc.lots.find(x=>x.id===+id);if(!l||l.done){closeSheet();render();return}const d=LXD(l.k);
  const opts=[.9,1,1.1,1.25].map(m=>r50(l.v0*m));
@@ -3294,7 +3298,7 @@ function attBar(){const dis=new Set(S.nDis||[]);const it=[];const P=(cls,act,id,
  const arr=S.stock.filter(c=>ARRIVED.includes(c.id));if(arr.length&&!dis.has('ar:'+S.day))P('g','attnav','stock:','📦 Arrived'+(arr.length===1?': '+esc(arr[0].md):''),arr.length>1?arr.length:null,'ar:'+S.day);
  const w=S.vis.filter(v=>!v.done);if(w.length&&!dis.has('cust:'+S.day+':'+w.length))P('','attnav','show:vis','🙋 Customers',w.length,'cust:'+S.day+':'+w.length);
  const ol=S.online.filter(l=>l.end===S.day&&l.my>0&&!dis.has('ol:'+l.id));if(ol.length)P('k','onl',ol[0].id,'🔴 BidLane ends today'+(ol.length===1?': '+esc(ol[0].car.md):''),ol.length>1?ol.length:null,ol.map(l=>'ol:'+l.id).join(','));
- for(const a of S.auc.filter(a=>a.day===S.day&&!dis.has('auc:'+a.id)))P('k','auc',a.id,'🔴 Live: '+esc(a.name.split(':')[0]),null,'auc:'+a.id);
+ for(const a of S.auc.filter(a=>a.day===S.day&&!dis.has('auc:'+a.id)))P('k','auc',a.id,'🔴 Live auction',null,'auc:'+a.id);
  return it.length?`<div class="att" role="region" aria-label="Needs your attention">${it.join('')}</div>`:''}
 function privReplies(){const ls=S.priv.filter(l=>l.unread&&!l.gone);if(!ls.length)return '';return `<div class="card attc" id="att-rep"><b style="font-size:17px">📩 ${ls.length} seller${ls.length>1?'s':''} replied</b>${ls.map(l=>{const m=l.msgs[l.msgs.length-1];return `<button class="btn" style="width:100%;text-align:left;margin-top:8px;display:block" data-a="prv" data-id="${l.id}"><b>${esc(l.seller.split(' ')[0])}</b> · ${nm(l.car)}<div class="small mute" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:400">${m[0]==='sys'?m[1]:'“'+m[1]+'”'}</div></button>`}).join('')}</div>`}
 const VIEWYES={chatty:['Of course! I’m in all day, pop round whenever. I’ll put the kettle on.','Yes no problem! Just text when you’re outside.'],blunt:['Fine. After 5.','Yes. Don’t be late.','Ok. Address is on the advert.'],busy:['Sorry for the slow reply! Yes, my mum’s in, she’ll show you.','Just seen this, yes come whenever.'],proud:['Yes, but please don’t turn up and offer silly money.','You may. Please take your shoes off if you sit in it.'],motivated:['Yes! Come now if you like.','Please do, the sooner the better.']};
@@ -3365,7 +3369,7 @@ function openAuc(id){SH=()=>{const a=S.auc.find(x=>x.id===id);if(!a){closeSheet(
   return `<div class="card"><div class="row"><span class="plate w">Lot ${i+1}</span><b>${full(c)}</b></div><div class="row" style="margin-top:6px">${carPic(c,120)}<div class="small" style="flex:1">${mi(c.miles)}${c.unw?' <span class="dn">unwarranted</span>':''} · ${FUELN[c.fuel]} · ${c.gear} · ${c.owners} owners · ${svcT(c)} history · MOT ${c.motM==null?'n/a':c.motM+'m'}<br>Condition ${condAvg(c)}% · ${known(c).map(f=>f.n).join(', ')||'no declared faults'}<br><span class="mute">Trade guide ${gbp(trade(c))}${l.res?'':' · <b>No reserve</b>'}</span>${l.dk&&l.st==='pending'?'<br><span class="dn">Danny Kerr, a big trader, is after this one</span>':''}</div></div><div class="row" style="margin-top:6px">${badges(c)}</div>${st?`<div class="lotact">${st}</div>`:''}</div>`}).join('')}`)};SH()}
 
 /* live bidding */
-let LB=null,LBT=null,AC=null;
+let LB=null,LBT=null,AC=null;var MOREOPEN=false;
 const BIDN=['Dave','Big Steve','Raj','Kelly','Mo','Tony','Sharon','Gaz','Priya','Lee','Del','Tariq','Jen','Mick','Wayne','Sandeep','Becky','Col','Nadia','Frank'];
 function inc(x){return x<1000?50:x<5000?100:x<20000?250:x<50000?500:x<100000?1000:x<200000?2000:5000}
 function lbFast(){if(!LB)return false;const[a,l]=curLot();return LB.cur<trade(l.car)*.7}
@@ -3444,7 +3448,7 @@ function renderLot(){
  ${LB.done?`<div class="row">${nxt?`<button class="btn y" style="flex:1;min-height:52px" data-a="lot" data-id="${a.id}" data-v="${nxt.id}">Next lot ›</button>`:''}<button class="btn${nxt?'':' k'}" style="${nxt?'':'flex:1;'}min-height:52px" data-a="aucback" data-id="${a.id}">${salv?'Back to CrashBid':'Back to catalogue'}</button></div>`:
  `<div class="bidrow"><button class="btn y bigbid" data-a="mybid" ${LB.lead==='you'?'disabled':''}>${LB.lead==='you'?'You’re winning, wait…':'Bid '+gbp(nx)}</button></div>
  <button class="btn" style="width:100%;margin-top:8px" data-a="aucback" data-id="${a.id}">Drop out</button>`}
- <details class="more"${LB.max?' open':''}><summary>Bidders and more options</summary>
+ <details class="more"${LB.max||MOREOPEN?' open':''} ontoggle="MOREOPEN=this.open"><summary>Bidders and more options</summary>
   ${chips}
   <div class="feed">${LB.hist.slice(0,6).map(h=>`<div class="${h.me?'me':''}${h.o?' o':''}">${h.o?h.t:`${h.t} <b>${gbp(h.p)}</b>`}</div>`).join('')||'<div class="o">No bids yet</div>'}</div>
   ${LB.done?'':`<p class="small" style="margin:10px 0 4px"><b>Auto-bid:</b> set the most you’ll pay and the game bids for you until it’s reached.</p>
