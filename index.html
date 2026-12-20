@@ -153,7 +153,7 @@ input.num{text-align:center;font-weight:700;font-size:18px}
 .lsb{padding:10px 12px 12px}.lsb>.card,.lsb .grid>.card{box-shadow:none}
 #view::after{content:'';display:block;height:28px}
 .lc .cap{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;box-sizing:border-box}
-.att{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent);padding-right:24px!important}
+.att{display:block!important;overflow:visible!important;padding:8px 0 10px!important;box-shadow:0 6px 8px -6px rgba(0,0,0,.12)}.atts{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:2px 24px 4px 2px;-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}.atts::-webkit-scrollbar{display:none}
 .att .pl button{font-size:13px;padding:6px 3px 6px 11px}.att .pl button.x{padding:6px 10px 6px 4px;font-size:15px}
 .estp{margin-top:8px;padding:8px 10px;border-radius:10px;font-size:14px;display:flex;justify-content:space-between;gap:8px;background:#eef8f0}.estp.r{background:#fdeeee}.estp b.up{color:var(--up)}
 .lxg>.card:last-child:nth-child(odd){grid-column:1/-1}.lxg>.card:last-child:nth-child(odd) .nplate{max-width:220px;display:block;margin:0 auto}
@@ -510,7 +510,7 @@ details.more .feed{background:#f1f2f3}details.more .feed div{color:#333}details.
 <nav id="nav"></nav>
 
 <script>
-const BUILD='20261220-1640';
+const BUILD='20261220-1650';
 try{document.fonts&&document.fonts.load('100px CWPlate').then(f=>{if(f&&f.length)document.documentElement.classList.add('cwok')}).catch(()=>{})}catch(e){}
 (function(){if(location.protocol!=='https:')return;let busy=0;const chk=()=>{if(busy)return;busy=1;fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{busy=0;const m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD){try{save()}catch(e){}location.replace(location.pathname+'?v='+m[1])}}).catch(()=>{busy=0})};addEventListener('load',()=>setTimeout(chk,1500));document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();
 
@@ -2655,7 +2655,7 @@ const wearB=()=>{const L=S.life;if(!L||!L.wear)return 0;const it=L.items.find(x=
 function lxWeek(){const L=S.life;if(!L)return;L.mkt=L.mkt||{w:1,j:1,a:1,n:1};for(const t in L.mkt){let m=.001+gauss()*.008;if(chance(.03)){m+=(chance(.62)?1:-1)*rnd(.04,.1);log(`${LXT[t]} market news: prices ${m>0?'up':'down'} about ${Math.round(Math.abs(m)*100)}% this week.`)}L.mkt[t]=clamp(L.mkt[t]*(1+m),.75,1.6)}}
 const luxVal=it=>{const d=LXD(it.k);return r50(it.v0*Math.pow(1+d.g+(it.m||0),(S.day-it.d0)/365)*lxM(d.t)/(it.m0||1))};
 const homeVal=()=>{const h=S.life.home;return h?r50(h.paid*Math.pow(1.04,(S.day-h.d0)/365)):0};
-const lxIco=d=>d.t==='j'?(/ring/i.test(d.n)?'💍':/earring/i.test(d.n)?'✨':/necklace|chain|pendant/i.test(d.n)?'📿':/cufflink/i.test(d.n)?'🔗':/bangle|bracelet/i.test(d.n)?'💎':'💍'):({w:'⌚',a:'🖼️',n:'🏺'})[d.t]||'💎',luxPic=(k,big)=>`<span class="lxi${big?' big':''}"><img src="life/${k}.jpg" alt="" decoding="async" onerror="this.parentNode.classList.add('nop')"><b>${lxIco(LXD(k))}</b></span>`;
+const lxIco=d=>d.t==='j'?(/ring/i.test(d.n)?'💍':/earring/i.test(d.n)?'✨':/necklace|chain|pendant/i.test(d.n)?'📿':/cufflink/i.test(d.n)?'🔗':/bangle/i.test(d.n)?'🪙':/bracelet/i.test(d.n)?'💎':'💍'):({w:'⌚',a:'🖼️',n:'🏺'})[d.t]||'💎',luxPic=(k,big)=>`<span class="lxi${big?' big':''}"><img src="life/${k}.jpg" alt="" decoding="async" onerror="this.parentNode.classList.add('nop')"><b>${lxIco(LXD(k))}</b></span>`;
 function genLuxAuc(){const lots=[];const ks=LUX.filter(x=>LXPIC.has(x.k)).map(x=>x.k).sort(()=>R()-.5).slice(0,6);
  for(const k of ks){const d=LXD(k);const v0=r50(rnd(d.lo,d.hi)*lxM(d.t));lots.push({id:nid(),k,v0,cond:pick(['Excellent','Excellent','Very good','Good']),box:chance(.6),m:rnd(-.02,.03),done:null})}
  S.life.auc={until:S.day+14,lots}}
@@ -2807,7 +2807,7 @@ function empireHTML(){const row=(a,b)=>`<div class="row"><span class="small">${a
  // plates
  const mk=S.plateMkt||{list:[]};h+=`<h2 class="h2" style="margin-top:18px">Private plates</h2><p class="small mute">Dateless plates usually rise about 4% a year. Put one on a car in your stock and the buyer pays about 10% over its value on top of the car. Selling a plate on its own costs a 10% fee. New plates ${sdate(mk.until+1)}.</p>`;
  if((S.plates||[]).length)h+=`<div class="grid lxg">${S.plates.map(p=>{const c=p.on&&(S.stock.find(x=>x.id===p.on)||(S.life.car&&S.life.car.id===p.on?S.life.car:null));return `<div class="card lxc">${plateHTML(p.txt)}<div class="small" style="margin-top:6px">Paid ${gbp(p.v0)} · worth ${gbp(plateVal(p))}${(()=>{const g=plateVal(p)-p.v0;return g?` <b class="${g>0?'up':'dn'}">(${g>0?'+':'−'}${gbp(Math.abs(g))})</b>`:''})()}</div><div class="small mute">${c?(c===S.life.car?'On your own car':`On the ${nm(c)}`):'On retention'}</div>${c?`<button class="btn" style="margin-top:6px" data-a="pl_off" data-id="${p.id}">Take it off</button>`:`${S.life.car&&!S.life.car.plate?`<button class="btn y" style="margin-top:6px" data-a="pl_mine" data-id="${p.id}">Put on your car</button>`:''}<button class="btn" style="margin-top:6px" data-a="pl_sell" data-id="${p.id}">Sell (${gbp(r50(plateVal(p)*.9))})</button>`}</div>`}).join('')}</div>`;
- h+=`<div class="grid lxg" style="margin-top:8px">${mk.list.map(p=>`<div class="card lxc">${plateHTML(p.txt)}<div class="small" style="margin:6px 0">${gbp(p.price)}</div><button class="btn y" data-a="pl_buy" data-id="${p.id}" ${S.cash<p.price?'disabled':''}>Buy</button></div>`).join('')}</div>`;
+ h+=`<div class="grid lxg" style="margin-top:8px">${mk.list.map(p=>`<div class="card lxc">${plateHTML(p.txt)}<div class="small" style="margin:6px 0">${gbp(p.price)}</div><button class="btn y" data-a="pl_buy" data-id="${p.id}" ${S.cash<p.price?'disabled':''}>Buy</button>${S.cash<p.price?`<div class="small mute" style="margin-top:4px">Need ${gbp(p.price-Math.max(0,S.cash))} more</div>`:''}</div>`).join('')}</div>`;
  // trophies
  const A=S.ach||{};h+=`<h2 class="h2" style="margin-top:18px">Trophy cabinet <span class="small mute">${Object.keys(A).length}/${ACH.length}</span></h2><div class="trophies">${ACH.map(([k,n])=>`<div class="tro ${A[k]!=null?'on':''}"><b>${A[k]!=null?'🏆':'🔒'}</b><span>${n}</span></div>`).join('')}</div>`;
  return h}
@@ -2822,7 +2822,7 @@ function render(){
  const badge={home:S.dec.length,show:S.vis.filter(v=>!v.done).length};
  $('#nav').innerHTML=tabs.map(([k,n])=>`<button class="${S.ui.tab===k?'on':''}" data-a="tab" data-id="${k}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="${ICON[k]}"/></svg>${n}${badge[k]?`<span class="dot">${badge[k]}</span>`:''}</button>`).join('');
  const V={home:vHome,buy:vBuy,stock:vStock,show:vShow,biz:vBiz,life:vLife}[S.ui.tab];
- $('#view').innerHTML=attBar()+V();chipScroll();
+ $('#view').innerHTML=attBar()+V();chipScroll();document.querySelectorAll('#sheet .cashbar').forEach(e=>{e.outerHTML=cashBar()});
  save();fillPics();
  if(S.over)gameOver();
 }
@@ -3299,7 +3299,7 @@ function attBar(){const dis=new Set(S.nDis||[]);const it=[];const P=(cls,act,id,
  const w=S.vis.filter(v=>!v.done);if(w.length&&!dis.has('cust:'+S.day+':'+w.length))P('','attnav','show:vis','🙋 Customers',w.length,'cust:'+S.day+':'+w.length);
  const ol=S.online.filter(l=>l.end===S.day&&l.my>0&&!dis.has('ol:'+l.id));if(ol.length)P('k','onl',ol[0].id,'🔴 BidLane ends today'+(ol.length===1?': '+esc(ol[0].car.md):''),ol.length>1?ol.length:null,ol.map(l=>'ol:'+l.id).join(','));
  for(const a of S.auc.filter(a=>a.day===S.day&&!dis.has('auc:'+a.id)))P('k','auc',a.id,'🔴 Live auction',null,'auc:'+a.id);
- return it.length?`<div class="att" role="region" aria-label="Needs your attention">${it.join('')}</div>`:''}
+ return it.length?`<div class="att" role="region" aria-label="Needs your attention"><div class="atts">${it.join('')}</div></div>`:''}
 function privReplies(){const ls=S.priv.filter(l=>l.unread&&!l.gone);if(!ls.length)return '';return `<div class="card attc" id="att-rep"><b style="font-size:17px">📩 ${ls.length} seller${ls.length>1?'s':''} replied</b>${ls.map(l=>{const m=l.msgs[l.msgs.length-1];return `<button class="btn" style="width:100%;text-align:left;margin-top:8px;display:block" data-a="prv" data-id="${l.id}"><b>${esc(l.seller.split(' ')[0])}</b> · ${nm(l.car)}<div class="small mute" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:400">${m[0]==='sys'?m[1]:'“'+m[1]+'”'}</div></button>`}).join('')}</div>`}
 const VIEWYES={chatty:['Of course! I’m in all day, pop round whenever. I’ll put the kettle on.','Yes no problem! Just text when you’re outside.'],blunt:['Fine. After 5.','Yes. Don’t be late.','Ok. Address is on the advert.'],busy:['Sorry for the slow reply! Yes, my mum’s in, she’ll show you.','Just seen this, yes come whenever.'],proud:['Yes, but please don’t turn up and offer silly money.','You may. Please take your shoes off if you sit in it.'],motivated:['Yes! Come now if you like.','Please do, the sooner the better.']};
 const VIEWNO=['Sorry, someone’s coming to look at it tonight. If they don’t take it I’ll let you know.','Sorry, it’s sold subject to collection.','Not today sorry, I’m away. Buy it unseen if you want it.'];
