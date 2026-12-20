@@ -451,7 +451,7 @@ details.more .feed{background:#f1f2f3}details.more .feed div{color:#333}details.
 <nav id="nav"></nav>
 
 <script>
-const BUILD='20261220-1140';
+const BUILD='20261220-1200';
 try{document.fonts&&document.fonts.load('100px CWPlate').then(f=>{if(f&&f.length)document.documentElement.classList.add('cwok')}).catch(()=>{})}catch(e){}
 (function(){if(location.protocol!=='https:')return;let busy=0;const chk=()=>{if(busy)return;busy=1;fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{busy=0;const m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD){try{save()}catch(e){}location.replace(location.pathname+'?v='+m[1])}}).catch(()=>{busy=0})};addEventListener('load',()=>setTimeout(chk,1500));document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();
 
@@ -2097,7 +2097,7 @@ function endDay(){if(S.day>0&&S.day%30===0&&(!S.lastBackup||Date.now()-S.lastBac
  if(d.getDate()===1){makeReport();if(plateMonth()){const t='New registration plates are out: buyers chase new cars, part-exchanges flood in and used values soften about 3%.';S.news.unshift({d:S.day,t});log('Market news: '+t)}}
  if(d.getDate()===1)for(const c of S.stock)if(c.motM!=null)c.motM=Math.max(0,c.motM-1);
  resolveOnline();
- S.priv=S.priv.filter(l=>l.exp>=S.day&&!l.gone);S.trade=S.trade.filter(l=>l.exp>=S.day);
+ privTick();S.priv=S.priv.filter(l=>(l.exp>=S.day||l.pend)&&!l.gone);S.trade=S.trade.filter(l=>l.exp>=S.day);
  for(let k=ri(5,8);k>0;k--)S.priv.push(genPrivate());
  while(S.priv.length<28+S.prem*5)S.priv.push(genPrivate());
  if(S.priv.length>40+S.prem*6)S.priv=S.priv.slice(-(40+S.prem*6));
@@ -2938,7 +2938,7 @@ function vShow(){
  if(t==='vis'){
   const vs=S.vis.filter(v=>!v.done);
   const sp=S.staff.sales;
-  body=(sp?`<div class="card" style="margin-bottom:12px"><div class="row"><b style="flex:1">${esc(sp.name)} can serve customers for you</b></div><p class="small mute" style="margin:4px 0 8px">They’ll go no lower than this below the asking price, and always tell buyers about known faults.</p><div class="row">${[3,5,8,10].map(p=>`<button class="chip ${S.autoServe.floor===p?'on':''}" data-a="asfloor" data-id="${p}">${p}% off max</button>`).join('')}</div><div class="small" style="margin-top:10px"><b>Cars they can sell</b></div><div class="row" style="margin-top:4px">${[0,10000,20000,30000,50000].map(p=>`<button class="chip ${(S.autoServe.cap||0)===p?'on':''}" data-a="ascap" data-id="${p}">${p?'Under '+gbp(p):'All cars'}</button>`).join('')}</div><div class="small mute" style="margin-top:4px">To keep a single car for yourself, open it and tap “I’ll sell this one myself”.</div><div class="row" style="margin-top:8px">${vs.length?`<button class="btn y" data-a="asnow">Let ${esc(sp.name.split(' ')[0])} serve everyone now</button>`:''}<button class="btn ${S.autoServe.on?'r':''}" data-a="astog">${S.autoServe.on?'Stop serving at closing time':'Serve anyone left at closing time'}</button></div></div>`:'')+(vs.length?`<div class="grid">${vs.map(v=>{let c=S.stock.find(x=>x.id===v.car);if(c&&c.st==='sold'&&!v.collect)c=null;return `<button class="card lc" data-a="vis" data-id="${v.id}">${c?carPic(c,120):'<span class="gonepic">CAR<br>SOLD</span>'}<div><div class="t">${v.name}${v.loyal?' <span class="tag y">Returning customer</span>':''}${v.refBy?` <span class="tag">Recommended by ${v.refBy.split(' ')[0]}</span>`:''}${v.remote?` <span class="tag">Remote buyer · delivery ${gbp(v.dlv)}</span>`:''}${v.social?' <span class="tag">Saw it on social media</span>':''}${v.ret?' <span class="tag y">Came back</span>':''}${v.collect?' <span class="tag y">Collecting</span>':''}${v.px?' <span class="tag">Has a part-exchange</span>':''}</div><div class="m">${v.collect?`Back to collect the ${c?nm(c):'car'}`:c?`Looking at the ${nm(c)} (${gbp(c.ask)})`:'<b class="dn">Car sold</b>. The one they came for has gone, but you could show them something else.'}</div><div class="small" style="margin-top:4px">${v.collect?'Deposit paid. Ready to complete.':PERS[v.p].hint}</div></div></button>`}).join('')}</div>`:`<div class="empty">Nobody on the forecourt right now. More stock, photos and advertising bring more people in. Saturdays are busiest.</div>`);
+  body=(sp?`<div class="card" style="margin-bottom:12px"><div class="row"><b style="flex:1">${esc(sp.name)} can serve customers for you</b></div><p class="small mute" style="margin:4px 0 8px">They’ll go no lower than this below the asking price, and always tell buyers about known faults.</p><div class="row">${[3,5,8,10].map(p=>`<button class="chip ${S.autoServe.floor===p?'on':''}" data-a="asfloor" data-id="${p}">${p}% off max</button>`).join('')}</div><div class="small" style="margin-top:10px"><b>Cars they can sell</b></div><div class="row" style="margin-top:4px">${[0,10000,20000,30000,50000].map(p=>`<button class="chip ${(S.autoServe.cap||0)===p?'on':''}" data-a="ascap" data-id="${p}">${p?'Under '+gbp(p):'All cars'}</button>`).join('')}</div><div class="small mute" style="margin-top:4px">To keep a single car for yourself, open it and tap “I’ll sell this one myself”.</div><div class="row" style="margin-top:8px">${vs.length?`<button class="btn y" data-a="asnow">Let ${esc(sp.name.split(' ')[0])} serve everyone now</button>`:''}<button class="btn ${S.autoServe.on?'r':''}" data-a="astog">${S.autoServe.on?'Stop serving at closing time':'Serve anyone left at closing time'}</button></div></div>`:'')+(vs.length?`<div class="grid">${vs.map(v=>{let c=S.stock.find(x=>x.id===v.car);if(c&&c.st==='sold'&&!v.collect)c=null;return `<button class="card lc" data-a="vis" data-id="${v.id}">${c?carPic(c,120):'<span class="gonepic">CAR<br>SOLD</span>'}<div><div class="t">${v.name}${v.loyal?' <span class="tag y">Returning customer</span>':''}${v.refBy?` <span class="tag">Recommended by ${v.refBy.split(' ')[0]}</span>`:''}${v.remote?` <span class="tag">Remote buyer · delivery ${gbp(v.dlv)}</span>`:''}${v.social?' <span class="tag">Saw it on social media</span>':''}${v.ret?' <span class="tag y">Came back</span>':''}${v.collect?' <span class="tag y">Collecting</span>':''}${v.px?' <span class="tag">Has a part-exchange</span>':''}</div><div class="m">${v.collect?`Back to collect the ${c?nm(c):'car'}`:c?`Looking at the ${nm(c)} (${gbp(c.ask)})`:'<b class="dn">Car sold</b>. The one they came for has gone, but you could show them something else.'}</div><div class="small" style="margin-top:4px">${v.collect?'Deposit paid. Ready to complete.':vHint(v)}</div></div></button>`}).join('')}</div>`:`<div class="empty">Nobody on the forecourt right now. More stock, photos and advertising bring more people in. Saturdays are busiest.</div>`);
   const seen=S.vis.filter(v=>v.done);if(seen.length)body+=`<p class="small mute">Already seen today: ${seen.map(v=>v.name).join(', ')}.</p>`;
  }else{
   const qs=S.src.filter(q=>q.st==='offer'||q.st==='active');
@@ -3092,7 +3092,51 @@ function openCar(id){SH=()=>{const c=S.stock.find(x=>x.id===id);if(!c){closeShee
 
 /* private listing sheet */
 function newIssues(l){const c=l.car;const a=[];for(const f of c.faults)if(f.known&&!f.fixed&&!l.decl.includes(f.n))a.push(f.n.toLowerCase()+' (about '+gbp(f.c)+' to fix)');if(c.cat&&c.catKnown&&!l.catDecl)a.push('it’s a Category '+c.cat+' write-off');if(c.clockKnown&&!l.clkDecl)a.push('the mileage has been tampered with');if(c.fin>0&&c.finKnown&&!l.finNoted)a.push('there’s '+gbp(c.fin)+' of outstanding finance');return a}
-function openPriv(id){SH=()=>{const l=S.priv.find(x=>x.id===id);if(!l||l.gone){closeSheet();return}const c=l.car;
+/* ---------- private seller conversations ---------- */
+const SELLT={
+ chatty:{n:'Chatty',slow:.12,why:['Selling because we’ve had a baby and need something bigger. Lovely car, sad to see it go!','Only selling as I’ve got a company car now. It’s never let me down.','It was my dad’s, he’s stopped driving. Always garaged, he adored it.','Moving abroad next month so it has to go. Any questions, just ask!'],
+  yes:['Ah brilliant, that’s fine by me! When can you come?','Go on then, you’ve got a deal! I’ll give it a wash for you.','Lovely, deal! My husband says I’m too soft but there we go.'],
+  ctr:['Ooh, that’s a bit low. Could you meet me at {n}?','I’d be happier at {n} if that works for you?','I can’t quite do that, but {n} and it’s yours.'],
+  no:['Sorry, that’s too low for me. Hope you understand!','Ah, I can’t go that low, sorry.','I’ve had people offer more than that, sorry!'],
+  dead:['I think we’re too far apart, sorry. Good luck with your search!']},
+ blunt:{n:'Blunt',slow:.15,why:['Runs and drives. No timewasters.','Selling as I’ve bought another. Cash only.','Price is fair. Don’t message asking “last price”.','Good car. Viewing welcome, no silly offers.'],
+  yes:['Fine. Bring cash.','Yep. Done.','Ok.'],
+  ctr:['{n}. Final.','No. {n}.','Do {n} and it’s yours.'],
+  no:['No.','Not a chance.','Read the advert.','lol no'],
+  dead:['Blocked.','Stop messaging me.']},
+ busy:{n:'Slow to reply',slow:.78,why:['Selling for my brother, he’s working away. Will reply when I can.','Work long shifts so might be slow to reply, sorry.','Message me, will get back to you after work.','Need it gone, just don’t have time to deal with it.'],
+  yes:['Sorry for the slow reply! Yes, that’s fine.','Just seen this, yeah ok, deal.','Sorry, mad week. Yes go on.'],
+  ctr:['Sorry only just seen this. Could you do {n}?','Just finished work. {n} and it’s a deal.','Sorry for the delay! Best I can do is {n}.'],
+  no:['Sorry only just seen this. Bit low for me.','Just seen your message, sorry, can’t do that.'],
+  dead:['Sorry, someone else has offered more.']},
+ proud:{n:'Attached to it',slow:.35,why:['Owned it 14 years. Every receipt. Will only sell to an enthusiast.','Immaculate. I know what I’ve got. Not in a rush to sell.','My pride and joy. Only selling because of my back.','Cherished, never seen rain. Price reflects condition.'],
+  yes:['I suppose that’s fair. Please look after it.','Alright. It’s gone to a good home, I hope.','Fine. I’ll miss it, mind.'],
+  ctr:['I really couldn’t let it go for less than {n}.','With the history it has, {n} is the lowest I’ll go.','{n}. And that’s me being reasonable.'],
+  no:['That’s insulting, frankly.','Do you know how much I’ve spent on it?','I’d rather keep it than accept that.'],
+  dead:['I don’t think you appreciate the car. Please don’t contact me again.']},
+ motivated:{n:'Needs it gone',slow:.05,why:['Need it gone this week, open to sensible offers.','Moving house Friday, must sell. Quick sale wanted.','Bought a new one, this one needs to go. Make me an offer.','Need the space on the drive. Priced to sell.'],
+  yes:['Yes! Thank you. Can you collect tomorrow?','Deal, honestly that’s a weight off.','Done. Please come and get it!'],
+  ctr:['Could you do {n}? I really need it gone.','Meet me at {n} and collect it tomorrow?','{n} and you can have it now.'],
+  no:['I need it gone but not that badly, sorry.','Can’t do that, I’d be losing too much.'],
+  dead:['Sold it to someone else, sorry.']}
+};
+const SELLW=[['chatty',.24],['blunt',.22],['busy',.2],['proud',.14],['motivated',.2]];
+function sellT(l){if(!l.sp){let r=Math.random(),k='chatty';for(const[x,w]of SELLW){if(r<w){k=x;break}r-=w}l.sp=k}if(!l.msgs){l.msgs=[['them',pick(SELLT[l.sp].why)]]}return SELLT[l.sp]}
+function pSay(l,k,t={}){const a=SELLT[l.sp][k];return pick(a).replace(/\{(\w+)\}/g,(m,x)=>t[x]!=null?t[x]:m)}
+const VIEWSCENE=['The seller’s on the drive in slippers, holding a mug of tea.','A dog barks the whole time you’re looking round.','The seller’s mum answers the door and insists on making you a cuppa.','It’s parked under a tree. Bird mess everywhere.','The seller says “it’s never done that before” when a warning light flickers on and off.','Three kids watch you from the front window the entire time.','The seller has every receipt in a carrier bag.','The neighbour leans over the fence to tell you it’s “a lovely little car”.','The seller keeps saying “honestly mate” before every sentence.','It’s been freshly washed. Suspiciously freshly washed.'];
+const MYOFFER=['Hi, would you take {p} for the {md}?','Hi there, I can offer {p}. Cash, can collect tomorrow.','Morning, is the {md} still available? I could do {p}.','Hi, I’m a trader. {p} today, no messing about?','Would you consider {p}? Can move quickly.'];
+function privDecide(l,p){if(p>=l.min)return'yes';if(p>=l.min*.88)return'ctr';l.rej++;return l.rej>=2?'dead':'no'}
+function privApply(l,p,out,late){const T=sellT(l),first=l.seller.split(' ')[0];
+ if(out==='yes'){if(late){l.yes=p;l.exp=Math.max(l.exp,S.day+2);l.msgs.push(['them',pSay(l,'yes')]);log(`${first} replied about the ${nm(l.car)}: they’ll accept ${gbp(p)}. Go to Buy → Private to complete it.`)}else{l.msgs.push(['them',pSay(l,'yes')]);toast(`${first}: “${l.msgs[l.msgs.length-1][1]}”`);buyPriv(l,p);return true}}
+ else if(out==='ctr'){l.counter=r50(Math.max(l.min,(p+l.ask)/2));l.msgs.push(['them',pSay(l,'ctr',{n:gbp(l.counter)})]);if(late)log(`${first} replied about the ${nm(l.car)}: they’d do ${gbp(l.counter)}.`);else toast(`${first}: “${l.msgs[l.msgs.length-1][1]}”`)}
+ else if(out==='dead'){l.dead=true;l.msgs.push(['them',pSay(l,'dead')]);l.msgs.push(['sys','The seller has stopped replying.']);if(late)log(`${first} has stopped replying about the ${nm(l.car)}.`);else toast('The seller has stopped replying. Lowballed one too many times.')}
+ else{l.msgs.push(['them',pSay(l,'no')]);if(late)log(`${first} turned down your offer on the ${nm(l.car)}.`);else toast(`${first}: “${l.msgs[l.msgs.length-1][1]}”`)}
+ return false}
+function privTick(){for(const l of S.priv){if(!l.pend||l.gone||l.pend.day>S.day)continue;const p=l.pend.p;l.pend=null;
+  if(chance(.06)){l.dead=true;l.msgs.push(['sys','Seen. No reply. They’ve gone quiet on you.']);continue}
+  if(chance(.07)){l.gone=true;log(`${l.seller.split(' ')[0]} sold the ${nm(l.car)} to someone else before replying.`);continue}
+  privApply(l,p,privDecide(l,p),true)}}
+function openPriv(id){SH=()=>{const l=S.priv.find(x=>x.id===id);if(!l||l.gone){closeSheet();return}const c=l.car;const T=sellT(l),fn=l.seller.split(' ')[0];
  if(!l.decl){l.decl=c.faults.filter(f=>f.known&&!f.foundByYou).map(f=>f.n);l.catDecl=c.catKnown;l.clkDecl=c.clockKnown}
  const ni=newIssues(l);
  const mech=S.staff.mechanic;
@@ -3100,7 +3144,8 @@ function openPriv(id){SH=()=>{const l=S.priv.find(x=>x.id===id);if(!l||l.gone){c
  <div class="card"><div class="row"><span class="price">${gbp(l.ask)}</span><span class="small mute">asking · private seller ${l.seller} · ${l.miles} miles away</span></div>
  <div class="row" style="margin-top:10px">${!c.hpi?`<button class="btn" data-a="p_hpi" data-id="${id}">History check £20</button>`:''}${!c.viewed?`<button class="btn" data-a="p_view" data-id="${id}">Go and view it (${gbp(15+Math.round(l.miles*.4))})</button>`:'<span class="tag g">Viewed</span>'}${c.viewed&&!c.insp?`<button class="btn" data-a="p_insp" data-id="${id}">Bring a mechanic ${mech?'(free)':'£120'}</button>`:''}</div>
  ${ni.length&&!l.raised?`<div class="card" style="margin-top:12px;border-left:5px solid var(--red)"><b>You’ve found problems the seller didn’t mention</b><p class="small" style="margin:4px 0 8px">${ni.map(x=>x.charAt(0).toUpperCase()+x.slice(1)).join('. ')}.</p><button class="btn y" data-a="p_raise" data-id="${id}">Point it out and ask for money off</button></div>`:''}
- ${l.dead?'<p class="dn">The seller has stopped replying to you.</p>':`<div style="margin-top:12px"><b>Make an offer</b>${l.counter?`<p style="margin:6px 0">Seller: “I could do <b>${gbp(l.counter)}</b>, final offer.”</p><button class="btn y" data-a="p_take" data-id="${id}">Accept ${gbp(l.counter)}</button>`:''}
+ <div style="margin-top:12px"><div class="row"><b>Messages with ${fn}</b><span class="tag">${T.n}</span></div><div class="chat">${l.msgs.slice(-8).map(([w,t])=>`<div class="say ${w==='me'?'me':w==='sys'?'sys':''}">${t}</div>`).join('')}</div></div>
+ ${l.dead?'<p class="dn">The seller has stopped replying to you.</p>':l.yes?`<div style="margin-top:12px"><p style="margin:0 0 8px">${fn} has agreed to <b>${gbp(l.yes)}</b>.</p><button class="btn y" style="width:100%" data-a="p_yes" data-id="${id}">Buy it for ${gbp(l.yes)}</button><div class="small mute" style="margin-top:8px">You’ll collect it tomorrow.</div></div>`:l.pend?`<p class="small mute" style="margin-top:12px">Offer of <b>${gbp(l.pend.p)}</b> sent. Waiting for ${fn} to reply…</p>`:`<div style="margin-top:12px"><b>Make an offer</b>${l.counter?`<p style="margin:6px 0">${fn} would take <b>${gbp(l.counter)}</b>.</p><button class="btn y" data-a="p_take" data-id="${id}">Accept ${gbp(l.counter)}</button>`:''}
  <div class="row" style="margin-top:8px"><input class="num" id="offin" inputmode="numeric" value="${r50(l.ask*.88)}" aria-label="Your offer"><button class="btn k" data-a="p_offer" data-id="${id}">Send offer</button></div>
  <div class="row" style="margin-top:6px">${[.95,.9,.85,.8].map(p=>`<button class="chip" data-a="p_q" data-id="${id}" data-v="${r50(l.ask*p)}">${gbp(r50(l.ask*p))}</button>`).join('')}</div>
  <div class="small mute" style="margin-top:8px">${c.viewed?'Viewed in person.':'Buying unseen is a gamble.'} You’ll collect it tomorrow.</div></div>`}</div>`)};SH()}
@@ -3308,7 +3353,7 @@ function openVis(id){SH=()=>{const v=S.vis.find(x=>x.id===id);if(!v){closeSheet(
  if(!c&&v.stage!=='sold'&&v.stage!=='gone'){v.stage='gone';v.done=true;v.chat.push(['sys','The car they came to see has gone. They leave.'])}
  const P=PERS[v.p];
  if(v.stage==='collect'&&!v.chat.length){v.chat.push(['sys',`${v.name} is back to collect the ${nm(c)} and pay the balance of ${gbp(v.price-v.dep)}.`]);v.chat.push(['them','Here as promised!'])}
- if(v.stage==='intro'&&!v.chat.length){v.chat.push(['sys',`${v.name} is looking round the ${c?nm(c):'car'}. ${P.hint}`]);v.chat.push(['them',v.ret?`Me again. I’ve been thinking about the ${c.md}.`:pick([`Morning. How much is the ${c.md}, and how much will you actually take?`,`Hi there, is the ${c.md} still available?`,`This ${c.md} caught my eye online.`,`Just looking really. Tell me about this one?`])])}
+ if(v.stage==='intro'&&!v.chat.length){v.chat.push(['sys',`${v.name} ${L('arrive',v,{car:c?nm(c):'car'})}. ${vHint(v)}`]);v.chat.push(['them',L(v.ret?'back':'open',v,{md:c.md})])}
  let act='';
  if(v.stage==='intro')act=`<button class="btn y" data-a="v_go" data-id="${id}">Talk them through it</button><button class="btn r" data-a="v_bye" data-id="${id}">Not today</button>`;
  if(v.stage==='q'){const iss=issues(c);
@@ -3327,63 +3372,164 @@ function openVis(id){SH=()=>{const v=S.vis.find(x=>x.id===id);if(!v){closeSheet(
  <div class="small mute">${P.n} · ${v.ret?'returning customer':'walk-in'}</div>
  <div class="chat">${v.chat.map(([w,t])=>`<div class="say ${w==='me'?'me':w==='sys'?'sys':''}">${t}</div>`).join('')}</div>${c&&!v.done&&v.stage!=='sold'&&v.stage!=='warr'?costBox(c,v.stage==='offer'?v.offer:null):''}${(setTimeout(cbCtr,0),'')}<div class="row">${act}</div>`);
  const sb=$('#sheet');sb.scrollTop=sb.scrollHeight;};SH()}
-function vGo(v){const c=S.stock.find(x=>x.id===v.car);v.chat.push(['me',`It’s a lovely ${c.col.toLowerCase()} ${c.md}, ${mi(c.miles)}, ${c.svc.toLowerCase()} service history${c.motM?`, ${c.motM} months’ MOT`:''}.`]);
- if(v.remote&&!issues(c).length){v.q='hist';v.chat.push(['them','I’m a few hours away. Could you send me a video walk-round and the paperwork?'])}
- else if(issues(c).length){v.q='honest';v.chat.push(['them',pick(['Is there anything wrong with it I should know about?','Any problems with it? Be straight with me.','Has it got any history I should be worried about?'])])}
- else if(chance(.6)){v.q='drive';v.chat.push(['them','Can I take it for a quick drive?'])}
- else{v.q='hist';v.chat.push(['them','Has it got the service book and old MOTs?'])}
+/* ---------- sales floor dialogue ---------- */
+const DLG={
+ hint:{
+  haggler:['Arms folded. Already talking about one he saw online for less.','Has three other adverts open on his phone and isn’t hiding it.','Tutting at the price sticker before he’s even said hello.','Running a thumbnail along every panel gap like he’s looking for an excuse.','Opens with “What’s your best price?” before you’ve said a word.','Kicking the tyres. Literally.','Brought a calculator. An actual calculator.','Wants you to know he’s “been in the trade”.'],
+  friendly:['Chatty and smiling. Seems to like the place.','Complimented your coffee before looking at a single car.','Already told you about their dog, their holiday and their last three cars.','Waving at you from across the forecourt like an old friend.','Taking photos to send to the family group chat.','Laughing at your terrible forecourt bunting. In a nice way.','Brought you a sausage roll. Not sure why. Not complaining.'],
+  cautious:['Has a printed checklist and a torch.','Lying on the ground looking underneath. Brought a mat for it.','Asking about cambelt intervals before saying hello.','Reading the tyre date codes out loud.','Has a folder of HPI printouts from other cars they didn’t buy.','Checking every button, switch and window. Twice.','Brought their brother-in-law, who “knows cars”.'],
+  impulsive:['Already sat in the driver’s seat adjusting the mirrors.','Revving it gently on the forecourt and grinning.','Already picturing it on the drive. You can tell.','Has the radio retuned and the seat set before you reach them.','“Love it. Love the colour. Love it.”','Asking which way the nearest petrol station is.','Taking a selfie with it.'],
+  kicker:['“Just having a look,” apparently.','Here because it was raining and you had a canopy.','Asking about every car on the forecourt except the cheap ones.','Has asked for a test drive in four cars. Has bought none.','Eating crisps over your upholstery.','“My mate said you might do me a deal.”','Wandered in from the bus stop.']},
+ arrive:['is looking round the {car}','has wandered over to the {car}','is peering through the window of the {car}','is circling the {car} slowly','has stopped dead in front of the {car}','is crouched by the front wheel of the {car}','has been eyeing up the {car} for a few minutes'],
+ open:{
+  haggler:['How much is the {md}? And don’t give me the sticker price.','Saw one of these online for a lot less, you know.','What’s the real price on this, not the made-up one?','Right. What’s wrong with it, and how much are you knocking off?','I’ll be honest, I’m only here because the other place was shut.','How long’s this been sat here? Must be costing you.'],
+  friendly:['Morning! Gorgeous day for it. Tell me about this {md}?','Hiya! My neighbour bought from you, said you were sound.','Ooh, I do like this one. Is it still available?','Hello! Sorry, I’m early. Couldn’t wait. Is the {md} the one in the advert?','This is exactly what I’ve been after. Can you tell me a bit about it?','Lovely colour. My wife would kill me if I came home in it. Tell me more.'],
+  cautious:['Hello. I’ve a few questions about the {md}, if that’s alright.','Before we start, is the price negotiable or fixed?','I’ve read up on these. I know what to look for.','Morning. Has it ever been in an accident?','How many owners, and do you have the paperwork for all of them?','I’ll need to see the V5 and service book before anything else.'],
+  impulsive:['I want it. How much?','This is the one. I can feel it.','I saw it on the way past and literally did a U-turn.','Don’t let anyone else buy this, alright?','How quickly can I drive it home?','Okay, I’m in love. Talk me into it.'],
+  kicker:['Just having a look, really.','How much is it? Just out of interest.','Not buying today, just browsing.','Would you take a swap for my bike?','My mate’s got one of these. Is yours faster?','What’s the most expensive car you’ve got?']},
+ back:['Me again. I’ve been thinking about the {md}.','Couldn’t stop thinking about it. Is the {md} still here?','I slept on it. Still want it.','Told you I’d be back. Let’s talk about the {md}.','My partner said if I don’t buy it I’ll never shut up about it.'],
+ pitch:['It’s a lovely {col} {md}, {mi}, {svc} service history{mot}.','She’s a cracker. {mi}, {svc} history{mot}, and the {col} paint really pops in the sun.','Proper honest example: {mi}, {svc} service history{mot}.','This one’s just come in. {mi} on the clock, {svc} history{mot}.','Good spec, {col}, {mi}, {svc} service history{mot}. They don’t hang about.','Had a lot of interest in this {md}. {mi}, {svc} history{mot}.','Mechanically it’s spot on. {mi}, {svc} service history{mot}.'],
+ askIssues:{
+  haggler:['Go on then, what’s wrong with it? There’s always something.','I can see a few things already. What else is there?','Be straight with me or I’m walking.'],
+  cautious:['Is there anything I should know about before I go any further?','Have you had it checked over? What did they find?','Any known faults? I’d rather hear it from you than find out later.'],
+  _:['Is there anything wrong with it I should know about?','Any problems with it? Be straight with me.','Has it got any history I should be worried about?','Anything going to cost me money in the next few months?']},
+ askDrive:{
+  impulsive:['Can I take it out? Now? Please?','Keys. I need the keys.','Let’s see what it’s like on the bypass.'],
+  kicker:['Any chance of a spin round the block?','Can I take it for a drive? Just to see.'],
+  cautious:['I’d like a proper test drive. At least twenty minutes, some motorway.','Could I drive it from cold? I want to hear it start.'],
+  _:['Can I take it for a quick drive?','Mind if I take it round the block?','Can I see how it drives?']},
+ askHist:{
+  cautious:['Could I see the service book and the old MOTs, please?','Do you have receipts for the work that’s been done?','I’d like to check the history before we talk money.'],
+  _:['Has it got the service book and old MOTs?','Got any paperwork with it?','Any history with it?']},
+ askRemote:['I’m a few hours away. Could you send me a video walk-round and the paperwork?','I can’t get over to you this week. Could you send a video and some close-ups?','Could you video-call me round it? I’m too far to pop in.'],
+ tellBack:{
+  cautious:['I appreciate the honesty. Let me think about the numbers.','Thank you. That’s exactly what I needed to know.','Good. That matches what I spotted. Let’s talk price.'],
+  haggler:['Right. So that’s money off, then.','Thought so. That’s a few hundred off for a start.','Glad you said it, because I wasn’t paying full whack.'],
+  friendly:['Oh, thanks for being honest. Not many would be.','That’s fine, nothing’s perfect, is it?','Ah well. Appreciate you telling me.'],
+  _:['Right… thanks for telling me.','Okay. Good to know.','Hmm. Fair enough.']},
+ hideBack:['Good to hear.','Lovely.','Great, that’s a relief.','Brilliant.','Okay, if you say so.'],
+ hideMe:['Nothing to worry about, it’s a good one.','Honestly? It’s one of the best on the forecourt.','Nothing at all. You won’t regret it.','It’s been checked over. Clean as a whistle.'],
+ driveScene:['They take it round the block twice, then once more “to be sure”.','Off they go. You hear it change down at the roundabout.','They take it out on the bypass and come back ten minutes later.','The indicator’s still on when they pull back in.','They stall it pulling out, then pretend that didn’t happen.','They come back with the window down and music on.','They park it back in the space, very slowly and very straight.'],
+ driveGood:{
+  impulsive:['Oh, that’s lovely. Pulls like a train.','I don’t want to give the keys back.','That’s it. That’s the one.'],
+  cautious:['No warning lights, gearbox is smooth, brakes are even. Good.','Steering’s straight, no knocks over bumps. I’m happy.','No smoke, no smells, temperature stayed put. Good sign.'],
+  haggler:['It’s alright. Nothing special.','Drives okay. Still too much money, mind.','Fine, I suppose. Seats are a bit worn.'],
+  friendly:['Oh, it’s gorgeous to drive! Really smooth.','The kids would love this. So comfy.','Lovely. Felt right at home straight away.'],
+  _:['Drives really nicely actually.','Lovely, no complaints.','Yeah, I like it.']},
+ driveFault:['It’s got a {fault} issue. That’s going to need sorting, so it changes things.','Did you know about the {fault}? Because that’s money.','Not sure about that {fault}. That’ll want looking at.','I noticed a {fault} on the drive. Not ideal.'],
+ noDriveMe:['Sorry, not today: insurance issue.','Trade plates are out on another car, sorry.','Can’t today, I’m on my own on the forecourt.'],
+ noDriveBack:['Hmm. Bit odd, but okay.','Not buying it without driving it, normally…','Right. That makes me a bit nervous.','Okay, but it’s coming off the price.'],
+ histMe:['Here you go, the book and the MOT history.','All the paperwork’s in this folder.','Here’s the history. Have a good read.'],
+ histFull:['Full history, great.','Stamped up every year. Lovely.','That’s a proper history file, that.','Someone’s really looked after this.'],
+ histNone:['No stamps at all? That’s not ideal.','No history? That’s a worry.','So nobody knows when it was last serviced?'],
+ histPart:['A few gaps, but fine.','Missing a couple of years, but it’s okay.','Not perfect, but I’ve seen worse.'],
+ offerHigh:['Honestly {ask} is way over what I can do. Best I could manage is {offer}.','I love it, but {ask} is miles out of my budget. {offer} is my lot.','I can’t get anywhere near {ask}. Would you look at {offer}?'],
+ offerFull:{
+  impulsive:['Sold. {ask}, done, let’s go.','I don’t even care, {ask} it is.','{ask}? Fine. Where do I sign?'],
+  _:['You know what, I’ll take it at {ask}.','Fair price. I’ll pay {ask}.','{ask} it is. No messing about.']},
+ offer:{
+  haggler:['{offer}. Cash. Today. Take it or leave it.','I’ll give you {offer}, and that’s generous.','{offer}, and you’re lucky I’m that high.','Look, the one online was cheaper. {offer} and we’re done.','{offer}. Don’t be greedy.'],
+  friendly:['Would you take {offer}? I’m not trying to rob you.','Could you do {offer}? That’d really help us out.','How about {offer}? I’d love to make it work.','{offer} and I’ll tell all my mates about you.'],
+  cautious:['Given what we’ve seen, I think {offer} is fair.','I’ve done my research. {offer} is about right.','I could offer {offer}, based on the history.'],
+  impulsive:['{offer}? Go on, I’ll take it home today.','Could you do {offer}? I’ll drive it off right now.'],
+  kicker:['Would you take {offer}? Just asking.','{offer}, maybe? If my mate lends me some.','I could do {offer}. Possibly. Probably.'],
+  _:['I’d give you {offer} for it today.','Would you take {offer}?','{offer} and we can do the paperwork now.']},
+ ctrMeAsk:['The price is {ask}, I’m afraid.','It’s {ask}. Priced to sell already.','Sorry, {ask} is fair for this one.','I can’t move on it: {ask}.'],
+ ctrMe:['I could do {p}.','Meet me at {p}?','{p}, and I’ll throw in a full valet.','Best I can do is {p}.','For you, {p}.','Call it {p} and shake on it.'],
+ deal:{
+  haggler:['Fine. Deal. You drive a hard bargain.','Go on then. But you’re filling it up.','Deal. Don’t tell anyone I paid that.'],
+  friendly:['Lovely, deal! Thank you so much.','Done! Oh, I’m so excited.','Deal! Shall we shake on it?'],
+  cautious:['Alright. That’s fair. Deal.','Okay, I’m happy with that. Deal.','Agreed, assuming the paperwork’s all in order.'],
+  impulsive:['YES. Deal!','Done! Keys please!','Deal, deal, deal.'],
+  _:['Go on then, deal.','Alright, you’ve got yourself a deal.','Fine. Let’s do it.']},
+ walk:['Too rich for me. I’ll keep looking.','We’re too far apart. Thanks anyway.','I’ll have a think.','Nah. I’ll try the place down the road.','Forget it. Shame, I liked it.','Not at that price, mate.','I’ve wasted enough of your time. And mine.'],
+ walkRival:['Kingsway will do me a better deal. Bye.','I’ll see what Kingsway say. They were cheaper last time.'],
+ limit:['{offer} is genuinely my limit.','I can’t go past {offer}. Honestly.','{offer}. That’s all the money I’ve got.','My partner will kill me if I go over {offer}.'],
+ stretch:{
+  haggler:['{n}. And I want mats.','{n}, final offer. Again.','{n}, and that’s me being generous.','Alright, {n}. You’re robbing me here.'],
+  friendly:['Could we meet at {n}?','I can stretch to {n}, if that helps?','How about {n}? Halfway-ish?'],
+  cautious:['I could go to {n}, but no further.','{n}. That’s my absolute ceiling.'],
+  _:['Meet me at {n}?','I can stretch to {n}.','{n}, and that’s me being generous.']},
+ kickerOut:['Actually… I need to talk to my partner first. I’ll be in touch.','Oh, is that the time? I’ll have a think and ring you.','Can you hold it till next month? No? Ah well.','I’ll need to check with the bank. And my mum.'],
+ depAsk:['Could I put a deposit down and collect it on {day}? I need to sort a few things first.','Can you hold it till {day}? I’ll leave a deposit.','I need to move some money around. Deposit now, collect {day}?'],
+ depOk:['Brilliant, see you then.','Perfect. Don’t sell it to anyone else!','Lovely. I’ll be counting the days.'],
+ pxAsk:['I’ve got my {px} to part-exchange. What will you give me for it?','Would you take my {px} in part-ex? It’s outside.','There’s my {px} out there. What’s it worth to you?','I’ll need you to take my {px}. Be kind.'],
+ pxDeal:['Deal.','Go on, that’s fair for it.','Done. I won’t miss it.'],
+ pxLow:['Bit low, but go on then.','Cheeky, but fine.','I’ll take it. Just to be rid of it.'],
+ pxWant:['I was hoping for at least {n}.','I was told it’s worth {n}.','{n} and it’s yours.'],
+ finAsk:['I’d rather spread the cost. Can you do finance?','Can I pay monthly on this?','Any chance of finance? Cash is a bit tight.'],
+ finOk:['Perfect.','Brilliant, that works.','Lovely, I can afford that.'],
+ warrYes:['Yes, go on. Peace of mind.','Go on then. Better safe than sorry.','Yeah, my last car went bang a week after I bought it. I’ll take it.','Sounds sensible. Add it on.'],
+ warrNo:['No thanks, I’ll take my chances.','Nah, I’ll risk it.','I’ve got a mate who’s a mechanic, so no thanks.','Not for me, thanks.'],
+ warrFree:['Oh, that’s good of you. Thanks!','Really? That’s kind. Thank you.','Free? Brilliant, cheers.'],
+ bye:{
+  haggler:['Pleasure doing business. Sort of.','I still think I paid too much.','Right. Don’t expect a Christmas card.'],
+  friendly:['Thank you so much! I’ll leave you a lovely review.','Ah, I’m made up. Thank you!','I’ll be telling everyone about you!'],
+  cautious:['Thank you. I’ll ring if there’s anything.','Very thorough. I appreciate it.','I’ll check it all over again at home, but thank you.'],
+  impulsive:['Woohoo! Bye!','Can’t wait to show everyone!','I’m going to drive it straight to my mum’s.'],
+  kicker:['Can’t believe I actually bought one.','Well. That escalated.','My mates won’t believe this.'],
+  _:['Thanks, see you around.','Cheers, lovely doing business.']}
+};
+function L(k,v,t={}){const e=DLG[k];let a=Array.isArray(e)?e:((v&&e[v.p])||e._||[]);let s=pick(a)||'';return s.replace(/\{(\w+)\}/g,(m,x)=>t[x]!=null?t[x]:m)}
+function vHint(v){if(!v.hint)v.hint=pick(DLG.hint[v.p]||DLG.hint.friendly);return v.hint}
+
+function vGo(v){const c=S.stock.find(x=>x.id===v.car);v.chat.push(['me',L('pitch',v,{col:c.col.toLowerCase(),md:c.md,mi:mi(c.miles),svc:c.svc.toLowerCase(),mot:c.motM?`, ${c.motM} months’ MOT`:''})]);
+ if(v.remote&&!issues(c).length){v.q='hist';v.chat.push(['them',L('askRemote',v)])}
+ else if(issues(c).length){v.q='honest';v.chat.push(['them',L('askIssues',v)])}
+ else if(chance(.6)){v.q='drive';v.chat.push(['them',L('askDrive',v)])}
+ else{v.q='hist';v.chat.push(['them',L('askHist',v)])}
  v.stage='q'}
 function vAns(v,a){const c=S.stock.find(x=>x.id===v.car);
- if(a==='tell'){v.disc=true;v.chat.push(['me','I’ll be honest with you: '+issues(c).join('; ').toLowerCase()+'. It’s reflected in the price.']);v.chat.push(['them',v.p==='cautious'?'I appreciate the honesty. Let me think about the numbers.':'Right… thanks for telling me.']);S.rep=clamp(S.rep+.5,0,100)}
- if(a==='hide'){v.disc=false;v.chat.push(['me','Nothing to worry about, it’s a good one.']);v.chat.push(['them','Good to hear.'])}
- if(a==='drive'){v.chat.push(['me','Of course, here are the keys.']);const found=[];for(const f of c.faults)if(!f.known&&!f.fixed&&chance(.25)){found.push(f);v.pen+=f.c*1.3}
-  if(found.length){v.chat.push(['sys',`On the drive they noticed: ${found.map(f=>f.n.toLowerCase()).join(', ')}.`]);for(const f of found)f.known=true;v.chat.push(['them',`It’s got a ${found[0].n.toLowerCase()} issue. That’s going to need sorting, so it changes things.`])}
-  else{v.mood*=1.03;v.chat.push(['them',pick(['Drives really nicely actually.','Lovely, no complaints.','Yeah, I like it.'])])}}
- if(a==='nodrive'){v.mood*=.95;v.chat.push(['me','Sorry, not today: insurance issue.']);v.chat.push(['them','Hmm. Bit odd, but okay.'])}
- if(a==='hist'){v.chat.push(['me','Here you go, the book and the MOT history.']);v.mood*=c.svc==='Full'?1.03:c.svc==='None'?.96:1;v.chat.push(['them',c.svc==='Full'?'Full history, great.':c.svc==='None'?'No stamps at all? That’s not ideal.':'A few gaps, but fine.'])}
+ if(a==='tell'){v.disc=true;v.chat.push(['me','I’ll be honest with you: '+issues(c).join('; ').toLowerCase()+'. It’s reflected in the price.']);v.chat.push(['them',L('tellBack',v)]);S.rep=clamp(S.rep+.5,0,100)}
+ if(a==='hide'){v.disc=false;v.chat.push(['me',L('hideMe',v)]);v.chat.push(['them',L('hideBack',v)])}
+ if(a==='drive'){v.chat.push(['me',pick(['Of course, here are the keys.','Course you can. Hop in.','Go for it. Mind the kerb on the way out.'])]);v.chat.push(['sys',L('driveScene',v)]);const found=[];for(const f of c.faults)if(!f.known&&!f.fixed&&chance(.25)){found.push(f);v.pen+=f.c*1.3}
+  if(found.length){v.chat.push(['sys',`On the drive they noticed: ${found.map(f=>f.n.toLowerCase()).join(', ')}.`]);for(const f of found)f.known=true;v.chat.push(['them',L('driveFault',v,{fault:found[0].n.toLowerCase()})])}
+  else{v.mood*=1.03;v.chat.push(['them',L('driveGood',v)])}}
+ if(a==='nodrive'){v.mood*=.95;v.chat.push(['me',L('noDriveMe',v)]);v.chat.push(['them',L('noDriveBack',v)])}
+ if(a==='hist'){v.chat.push(['me',L('histMe',v)]);v.mood*=c.svc==='Full'?1.03:c.svc==='None'?.96:1;v.chat.push(['them',L(c.svc==='Full'?'histFull':c.svc==='None'?'histNone':'histPart',v)])}
  makeOffer(v,c)}
 function makeOffer(v,c){const P=PERS[v.p];v.wtp=vWtp(v,c);
  let o=Math.min(c.ask,v.wtp)*P.open;if(v.p==='impulsive'&&c.ask<=v.wtp)o=c.ask;
  o=Math.min(c.ask,r50(o));v.offer=Math.max(50,o);
- if(c.ask>v.wtp*1.3)v.chat.push(['them',`Honestly ${gbp(c.ask)} is way over what I can do. Best I could manage is ${gbp(v.offer)}.`]);
- else if(o===c.ask)v.chat.push(['them',`You know what, I’ll take it at ${gbp(c.ask)}.`]);
- else v.chat.push(['them',pick([`I’d give you ${gbp(v.offer)} for it today.`,`Would you take ${gbp(v.offer)}?`,`${gbp(v.offer)} and we can do the paperwork now.`])]);
+ if(c.ask>v.wtp*1.3)v.chat.push(['them',L('offerHigh',v,{ask:gbp(c.ask),offer:gbp(v.offer)})]);
+ else if(o===c.ask)v.chat.push(['them',L('offerFull',v,{ask:gbp(c.ask)})]);
+ else v.chat.push(['them',L('offer',v,{offer:gbp(v.offer)})]);
  v.stage='offer'}
 function vCtr(v,p){const c=S.stock.find(x=>x.id===v.car);if(!c)return;
  if(!(p>0)){toast('Enter a price.');return}
  if(p<=v.offer){agree(v,v.offer);return}
- v.chat.push(['me',p>=c.ask?`The price is ${gbp(c.ask)}, I’m afraid.`:`I could do ${gbp(p)}.`]);
+ v.chat.push(['me',p>=c.ask?L('ctrMeAsk',v,{ask:gbp(c.ask)}):L('ctrMe',v,{p:gbp(p)})]);
  const hag=v.p==='haggler'&&v.pat>2&&p>v.wtp*.97;
- if(p<=v.wtp&&!hag){v.chat.push(['them',pick(['Go on then, deal.','Alright, you’ve got yourself a deal.','Fine. Let’s do it.'])]);agree(v,p);return}
+ if(p<=v.wtp&&!hag){v.chat.push(['them',L('deal',v)]);agree(v,p);return}
  v.pat--;
- if(v.pat<=0){v.chat.push(['them',S.rivalOn&&chance(.3)?'Kingsway will do me a better deal. Bye.':pick(['Too rich for me. I’ll keep looking.','We’re too far apart. Thanks anyway.','I’ll have a think.'])]);v.chat.push(['sys',`${v.name} walked away.`]);v.stage='gone';v.done=true;if(v.p!=='kicker'&&chance(.3))S.returns.push({day:S.day+ri(1,4),v:JSON.parse(JSON.stringify(v))});return}
+ if(v.pat<=0){v.chat.push(['them',S.rivalOn&&chance(.3)?L('walkRival',v):L('walk',v)]);v.chat.push(['sys',`${v.name} walked away.`]);v.stage='gone';v.done=true;if(v.p!=='kicker'&&chance(.3))S.returns.push({day:S.day+ri(1,4),v:JSON.parse(JSON.stringify(v))});return}
  let n=r50(v.offer+(Math.min(p,v.wtp)-v.offer)*rnd(.35,.65));if(n<=v.offer)n=Math.min(v.wtp,v.offer+50);
- if(n<=v.offer){v.chat.push(['them',`${gbp(v.offer)} is genuinely my limit.`])}else{v.offer=n;v.chat.push(['them',pick([`Meet me at ${gbp(n)}?`,`I can stretch to ${gbp(n)}.`,`${gbp(n)}, and that’s me being generous.`])])}}
+ if(n<=v.offer){v.chat.push(['them',L('limit',v,{offer:gbp(v.offer)})])}else{v.offer=n;v.chat.push(['them',L('stretch',v,{n:gbp(n)})])}}
 function nextStage(v){
- if(v.px&&!v.pxDone){v.stage='px';if(!v.pxSaid){v.pxSaid=1;v.chat.push(['them',`I’ve got my ${nm(v.px)} to part-exchange. What will you give me for it?`])}return}
- if(v.wantFin&&!v.finDone){v.stage='fin';v.chat.push(['them','I’d rather spread the cost. Can you do finance?']);return}
+ if(v.px&&!v.pxDone){v.stage='px';if(!v.pxSaid){v.pxSaid=1;v.chat.push(['them',L('pxAsk',v,{px:nm(v.px)})])}return}
+ if(v.wantFin&&!v.finDone){v.stage='fin';v.chat.push(['them',L('finAsk',v)]);return}
  v.stage='warr'}
 function vRes(v,a){const c=S.stock.find(x=>x.id===v.car);
- if(a==='take'){const dep=v.price>20000?500:200;const day=S.day+v.resIn;v.chat.push(['me',`No problem: ${gbp(dep)} holds it until ${sdate(day)}.`]);v.chat.push(['them','Brilliant, see you then.']);
+ if(a==='take'){const dep=v.price>20000?500:200;const day=S.day+v.resIn;v.chat.push(['me',`No problem: ${gbp(dep)} holds it until ${sdate(day)}.`]);v.chat.push(['them',L('depOk',v)]);
   c.st='reserved';c.res={day,dep,price:v.price,name:v.name,p:v.p,ok:chance(.85)};S.cash+=dep;S.week.inc+=dep;v.stage='gone';v.done=true;v.chat.push(['sys',`${nm(c)} reserved for ${v.name}.`]);log(`${v.name} put down a ${gbp(dep)} deposit on the ${nm(c)}.`)}
  else{v.chat.push(['me','I can only hold it with full payment today, sorry.']);if(chance(.5)){v.chat.push(['them','Fine, let’s just do it now then.']);nextStage(v)}else{v.chat.push(['them','Then I’ll leave it, thanks.']);v.stage='gone';v.done=true}}}
 function vPx(v,amt){if(!(amt>=0)){toast('Enter an amount.');return}
  v.chat.push(['me',`I can give you ${gbp(amt)} for your ${v.px.md}.`]);
- if(amt>=v.pxExp||(v.pxCounter&&amt>=v.pxCounter)){v.chat.push(['them','Deal.']);v.pxAllow=amt;v.pxDone=true;nextStage(v);return}
- if(amt>=v.pxExp*.88&&chance(.55)){v.chat.push(['them','Bit low, but go on then.']);v.pxAllow=amt;v.pxDone=true;nextStage(v);return}
- if(amt>=v.pxExp*.65&&!v.pxCounter){v.pxCounter=r50(v.pxExp*rnd(.96,1.03));v.chat.push(['them',`I was hoping for at least ${gbp(v.pxCounter)}.`]);return}
+ if(amt>=v.pxExp||(v.pxCounter&&amt>=v.pxCounter)){v.chat.push(['them',L('pxDeal',v)]);v.pxAllow=amt;v.pxDone=true;nextStage(v);return}
+ if(amt>=v.pxExp*.88&&chance(.55)){v.chat.push(['them',L('pxLow',v)]);v.pxAllow=amt;v.pxDone=true;nextStage(v);return}
+ if(amt>=v.pxExp*.65&&!v.pxCounter){v.pxCounter=r50(v.pxExp*rnd(.96,1.03));v.chat.push(['them',L('pxWant',v,{n:gbp(v.pxCounter)})]);return}
  pxDrop(v,amt<v.pxExp*.65)}
 function pxDrop(v,insult){v.chat.push(['them',insult?'That’s an insult. I’ll sell it privately.':'Fine, I’ll sell it myself.']);v.px=null;v.pxDone=true;
  if(chance(insult?.55:.75)){v.chat.push(['them','I’ll still have yours. I’ll pay the full amount.']);nextStage(v)}else{v.chat.push(['sys',`${v.name} walked away from the whole deal.`]);v.stage='gone';v.done=true}}
 function vFin(v,a){
  if(a==='check'){v.chat.push(['me','Let me run a quick credit check.']);
-  if(chance({impulsive:.7,haggler:.8,friendly:.82,cautious:.88}[v.p]||.75)){const comm=r10(clamp(v.price*rnd(.03,.05),150,5000));const mo=Math.round((v.price-(v.pxAllow||0))*1.13/48);v.comm=comm;v.chat.push(['sys',`Approved: 48 months at ${gbp(mo)} a month. The lender pays you ${gbp(comm)} commission.`]);v.chat.push(['them','Perfect.']);v.finDone=true;nextStage(v)}
+  if(chance({impulsive:.7,haggler:.8,friendly:.82,cautious:.88}[v.p]||.75)){const comm=r10(clamp(v.price*rnd(.03,.05),150,5000));const mo=Math.round((v.price-(v.pxAllow||0))*1.13/48);v.comm=comm;v.chat.push(['sys',`Approved: 48 months at ${gbp(mo)} a month. The lender pays you ${gbp(comm)} commission.`]);v.chat.push(['them',L('finOk',v)]);v.finDone=true;nextStage(v)}
   else{v.chat.push(['sys','Declined by the lender.']);v.finDone=true;if(chance(.5)){v.chat.push(['them','Embarrassing. I’ll find the money another way.']);nextStage(v)}else{v.chat.push(['them','Then I can’t do it. Sorry.']);v.stage='gone';v.done=true}}}
  else{v.chat.push(['me','Sorry, it’s cash or bank transfer only.']);v.finDone=true;if(chance(.6)){v.chat.push(['them','Okay, I’ll transfer it.']);nextStage(v)}else{v.chat.push(['them','I really needed monthly payments. I’ll go elsewhere.']);v.stage='gone';v.done=true}}}
 function agree(v,p){v.price=p;
- if(v.p==='kicker'&&chance(.55)){v.chat.push(['them','Actually… I need to talk to my partner first. I’ll be in touch.']);v.chat.push(['sys','Classic tyre-kicker.']);v.stage='gone';v.done=true;if(chance(.2))S.returns.push({day:S.day+ri(2,5),v:JSON.parse(JSON.stringify(v))});return}
+ if(v.p==='kicker'&&chance(.55)){v.chat.push(['them',L('kickerOut',v)]);v.chat.push(['sys','Classic tyre-kicker.']);v.stage='gone';v.done=true;if(chance(.2))S.returns.push({day:S.day+ri(2,5),v:JSON.parse(JSON.stringify(v))});return}
  v.chat.push(['sys',`Agreed at ${gbp(p)}.`]);
- if(!v.ret&&!v.collect&&chance(.15)){v.resIn=ri(2,5);v.stage='res';v.chat.push(['them',`Could I put a deposit down and collect it on ${DOW[dateOf(S.day+v.resIn).getDay()]}? I need to sort a few things first.`]);return}
+ if(!v.ret&&!v.collect&&chance(.15)){v.resIn=ri(2,5);v.stage='res';v.chat.push(['them',L('depAsk',v,{day:DOW[dateOf(S.day+v.resIn).getDay()]})]);return}
  nextStage(v)}
 function celebrate(big,sub){
  const d=document.createElement('div');d.className='stamp';d.innerHTML=`<b>${big}</b>${sub?`<span>${sub}</span>`:''}`;document.body.appendChild(d);setTimeout(()=>d.remove(),1900)}
@@ -3392,10 +3538,10 @@ function confetti(){const box=document.createElement('div');box.className='confe
  document.body.appendChild(box);setTimeout(()=>box.remove(),3200)}
 function vW(v,m){const c=S.stock.find(x=>x.id===v.car);if(!c)return;
  let w=null;const fr=typeof m==='string'&&m[0]==='f';if(fr)m=+m.slice(1);else m=+m;
- if(fr){const cost=m===3?65:170;w={m,p:0,c:cost,free:1};v.chat.push(['me',`I’ll include a ${m}-month warranty free of charge.`]);v.chat.push(['them','Oh, that’s good of you. Thanks!'])}
+ if(fr){const cost=m===3?65:170;w={m,p:0,c:cost,free:1};v.chat.push(['me',`I’ll include a ${m}-month warranty free of charge.`]);v.chat.push(['them',L('warrFree',v)])}
  else if(m>0){const pr=m===3?149:399,cost=m===3?65:170;v.chat.push(['me',`Would you like a ${m}-month warranty for ${gbp(pr)}?`]);
   const pa={cautious:[.7,.5],friendly:[.45,.3],impulsive:[.4,.25],haggler:[.25,.12],kicker:[.2,.1]}[v.p][m===3?0:1];
-  if(chance(pa)){w={m,p:pr,c:cost};v.chat.push(['them','Yes, go on. Peace of mind.'])}else v.chat.push(['them','No thanks, I’ll take my chances.'])}
+  if(chance(pa)){w={m,p:pr,c:cost};v.chat.push(['them',L('warrYes',v)])}else v.chat.push(['them',L('warrNo',v)])}
  if(!w&&S.autoW){m=S.autoW;w={m:S.autoW,p:0,c:S.autoW===3?65:170,free:1}}
  const pxa=v.px&&v.pxAllow!=null?v.pxAllow:0;
  if(v.remote&&v.dlv)addCost(c,'Delivery to buyer',v.dlv);
@@ -3404,7 +3550,7 @@ function vW(v,m){const c=S.stock.find(x=>x.id===v.car);if(!c)return;
  if(v.collect){S.cash-=v.dep;S.week.inc-=v.dep}
  if(pxa||(v.px&&v.pxAllow!=null)){S.cash-=pxa;S.week.inc-=pxa;takePX(v.px,pxa)}
  if(!AUTO)celebrate('SOLD',`${r.profit>=0?'+':''}${gbp(r.profit)} profit`);
- v.stage='sold';v.done=true;v.chat.push(['sys',`Sold for ${gbp(v.price)}${w?` + ${m}-month warranty${w.free?` (free, cost you ${gbp(w.c)})`:''}`:''}${v.comm?` + ${gbp(v.comm)} finance commission`:''}${pxa?`, with their ${v.px.md} taken in at ${gbp(pxa)}`:''}. ${r.profit>=0?'Profit':'Loss'} on this car: <b>${gbp(r.profit)}</b>.`]);
+ v.stage='sold';v.done=true;v.chat.push(['them',L('bye',v)]);v.chat.push(['sys',`Sold for ${gbp(v.price)}${w?` + ${m}-month warranty${w.free?` (free, cost you ${gbp(w.c)})`:''}`:''}${v.comm?` + ${gbp(v.comm)} finance commission`:''}${pxa?`, with their ${v.px.md} taken in at ${gbp(pxa)}`:''}. ${r.profit>=0?'Profit':'Loss'} on this car: <b>${gbp(r.profit)}</b>.`]);
  checkGoals()}
 
 /* decisions */
@@ -3475,23 +3621,25 @@ const A={
  s_ask:id=>{const c=S.stock.find(x=>x.id===+id);const p=num('#askin');if(p>0){c.ask=p;toast('Price set to '+gbp(p))}after()},
  s_askq:(id,v)=>{const c=S.stock.find(x=>x.id===+id);c.ask=+v;after()},
  s_tradeout:id=>{const c=S.stock.find(x=>x.id===+id);if(!c||c.consign)return;sell(c,r10(trade(c)*.92),pick(DEALERS),{trade:true});closeSheet();render()},
- p_raise:id=>{const l=S.priv.find(x=>x.id===+id);if(!l||l.raised)return;const c=l.car;l.raised=true;const nm0=l.seller.split(' ')[0];
+ p_raise:id=>{const l=S.priv.find(x=>x.id===+id);if(!l||l.raised)return;const c=l.car;l.raised=true;const nm0=l.seller.split(' ')[0];sellT(l);l.msgs.push(['me',pick(['I’ve found a few things you didn’t mention. Can we talk about the price?','Had a proper look. There are problems that weren’t in the advert.','You didn’t mention these issues. That changes things.'])]);
   const onlyFin=c.fin>0&&c.finKnown&&newIssues({...l,finNoted:true}).length===0;
   if(onlyFin){l.finNoted=true;toast(`${nm0}: “I’ll settle the finance out of what you pay me, so it’s clear when you collect.”`);after();return}
   if(l.firm&&chance(.5)){toast(`${nm0}: “It’s an old car, mate. Price is the price.” They won’t budge, but you can still make an offer.`);after();return}
   const was=l.ask;let fair=l.ask;for(const f of c.faults)if(f.known&&!f.fixed&&!l.decl.includes(f.n))fair-=f.c*rnd(.6,1);if(c.cat&&c.catKnown&&!l.catDecl)fair*=c.cat==='S'?rnd(.68,.76):rnd(.78,.86);if(c.clockKnown&&!l.clkDecl)fair*=rnd(.68,.76);fair=Math.max(150,charm(fair));
-  if(fair<l.ask){l.ask=fair;l.min=r50(fair*rnd(.85,.95));l.counter=null;l.rej=0;l.dead=false;toast(`${nm0}: “Fair enough, I didn’t know about that. I’ll drop it to ${gbp(fair)}.” (was ${gbp(was)})`)}else toast(`${nm0}: “That’s already priced in, I reckon.”`);
+  if(fair<l.ask){l.ask=fair;l.min=r50(fair*rnd(.85,.95));l.counter=null;l.rej=0;l.dead=false;l.msgs.push(['them',`Fair enough, I didn’t know about that. I’ll drop it to ${gbp(fair)}.`]);toast(`${nm0}: “Fair enough, I didn’t know about that. I’ll drop it to ${gbp(fair)}.” (was ${gbp(was)})`)}else{l.msgs.push(['them','That’s already priced in, I reckon.']);toast(`${nm0}: “That’s already priced in, I reckon.”`)}
   if(c.fin>0&&c.finKnown)l.finNoted=true;after()},
  p_hpi:id=>{const l=S.priv.find(x=>x.id===+id);hpiCheck(l.car);after()},
- p_view:id=>{const l=S.priv.find(x=>x.id===+id);const c=l.car;const cost=15+Math.round(l.miles*.4);S.cash-=cost;S.week.out+=cost;c.viewed=true;
+ p_view:id=>{const l=S.priv.find(x=>x.id===+id);const c=l.car;const cost=15+Math.round(l.miles*.4);S.cash-=cost;S.week.out+=cost;c.viewed=true;sellT(l);l.msgs.push(['sys','You go and view it. '+pick(VIEWSCENE)]);
   const f=reveal(c,.35,'Viewing');if(c.clocked&&chance(.3)){toast('At the viewing: the wear doesn’t match '+mi(c.miles)+'. Something’s off with the mileage.')}
   if(c.cat&&!c.catKnown&&chance(.35)){c.catKnown=true;toast('At the viewing: the seller admits it’s been in an accident: Cat '+c.cat+'.')}after()},
  p_insp:id=>{const l=S.priv.find(x=>x.id===+id);if(!S.staff.mechanic){S.cash-=120;S.week.out+=120}reveal(l.car,inspP(),'Mechanic');l.car.insp=true;after()},
  p_q:(id,v)=>{$('#offin').value=v},
- p_offer:id=>{const l=S.priv.find(x=>x.id===+id);const p=num('#offin');if(!(p>0))return;
-  if(p>=l.min){buyPriv(l,p)}else if(p>=l.min*.88){l.counter=r50(Math.max(l.min,(p+l.ask)/2));toast(`${l.seller.split(' ')[0]} came back with ${gbp(l.counter)}.`);after()}
-  else{l.rej++;if(l.rej>=2){l.dead=true;toast('The seller has stopped replying. Lowballed one too many times.')}else toast(`${l.seller.split(' ')[0]}: “No chance, mate.”`);after()}},
- p_take:id=>{const l=S.priv.find(x=>x.id===+id);buyPriv(l,l.counter)},
+ p_offer:id=>{const l=S.priv.find(x=>x.id===+id);const p=num('#offin');if(!(p>0)||l.pend||l.dead)return;sellT(l);
+  l.msgs.push(['me',pick(MYOFFER).replace('{p}',gbp(p)).replace('{md}',l.car.md)]);l.counter=null;
+  const sl=SELLT[l.sp].slow;if(chance(sl)){const dd=chance(.2)?2:1;l.pend={p,day:S.day+dd};l.exp=Math.max(l.exp,S.day+dd+1);toast(`Offer sent. ${l.seller.split(' ')[0]} hasn’t read it yet.`);after();return}
+  privApply(l,p,privDecide(l,p),false)||after()},
+ p_yes:id=>{const l=S.priv.find(x=>x.id===+id);if(!l||!l.yes)return;l.msgs.push(['me','Great, see you tomorrow to collect.']);buyPriv(l,l.yes)},
+ p_take:id=>{const l=S.priv.find(x=>x.id===+id);sellT(l);l.msgs.push(['me',pick(['Go on then, deal at {p}.','Ok, {p} it is. I’ll collect tomorrow.','Deal. {p}.']).replace('{p}',gbp(l.counter))]);buyPriv(l,l.counter)},
  t_insp:id=>{const l=S.trade.find(x=>x.id===+id);if(!S.staff.mechanic){S.cash-=120;S.week.out+=120}reveal(l.car,inspP(),'Inspection');after()},
  t_buy:id=>{const l=S.trade.find(x=>x.id===+id);if(buy(l.car,l.price,[{l:'Delivery',a:trDel(l.car)}],'trade, '+l.dealer,1)){S.trade=S.trade.filter(x=>x!==l);toast('Bought. Arrives tomorrow.');closeSheet();render()}},
  o_bid:id=>{const l=S.online.find(x=>x.id===+id);const p=num('#maxin');const cur=onlineCur(l);if(!(p>cur)){toast('Your maximum must be above the current bid.');return}if(!canAfford(p+fee(p)+150)){toast('You couldn’t pay for that if you won.');return}l.my=p;toast(p>l.ai?'You’re the highest bidder.':'Outbid straight away by another proxy bid.');after()},
