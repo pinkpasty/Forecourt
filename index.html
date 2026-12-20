@@ -557,7 +557,7 @@ details.more .feed{background:#f1f2f3}details.more .feed div{color:#333}details.
 <nav id="nav"></nav>
 
 <script>
-const BUILD='20261220-2230';
+const BUILD='20261220-2240';
 try{document.fonts&&document.fonts.load('100px CWPlate').then(f=>{if(f&&f.length)document.documentElement.classList.add('cwok')}).catch(()=>{})}catch(e){}
 (function(){if(location.protocol!=='https:')return;let busy=0;const chk=()=>{if(busy)return;busy=1;fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{busy=0;const m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD){try{save()}catch(e){}location.replace(location.pathname+'?v='+m[1])}}).catch(()=>{busy=0})};addEventListener('load',()=>setTimeout(chk,1500));document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();
 
@@ -3068,7 +3068,7 @@ function vHome(){
  </div>
  <div class="card"><h2 class="h2">Next milestone</h2>${g?`<div class="goal"><span class="plate">Step ${S.goals+1} of ${GOALS.length}</span><b>${g.n}</b></div>`:'<b>All milestones complete. You’re a motor trade legend.</b>'}
   <div class="small mute" style="margin-top:8px">${S.st.sales} sold · total profit ${gbp(S.st.profit)} · turnover ${gbp(S.st.turn)}</div></div>
- <div class="card" style="grid-column:1/-1"><h2 class="h2">Daybook</h2>${dbkHTML(S.log.slice(0,6))}${S.log.length>6?'<button class="btn ghost" style="width:100%;margin-top:8px" data-a="daybook">View full daybook ›</button>':''}</div>
+ <div class="card" style="grid-column:1/-1"><div class="row" style="align-items:center"><h2 class="h2" style="flex:1;margin:0">Daybook</h2>${S.recap?`<button class="btn" style="min-height:36px;padding:6px 12px" data-a="recap">📋 ${sdate(S.recap.day)} recap</button>`:''}</div>${dbkHTML(S.log.slice(0,6))}${S.log.length>6?'<button class="btn ghost" style="width:100%;margin-top:8px" data-a="daybook">View full daybook ›</button>':''}</div>
  </div>`;
 }
 function tutCard(){
@@ -3365,7 +3365,6 @@ function privApply(l,p,out,late){const T=sellT(l),first=l.seller.split(' ')[0];
  return false}
 function attBar(){const dis=new Set(S.nDis||[]);const it=[];const P=(cls,act,id,lab,n,keys)=>it.push(`<span class="pl ${cls}"><button data-a="${act}" data-id="${id}">${lab}${n!=null?` <i>${n}</i>`:''}</button>${keys?`<button class="x" data-a="ndis" data-id="${keys}" aria-label="Clear">×</button>`:''}</span>`);
  for(const p of (S.pins||[]).filter(p=>!dis.has('pin:'+p.id)).slice(0,4))P(/^⚠️/.test(p.t)?'r':/^💷/.test(p.t)?'':'g','pinopen',p.id,esc(p.t.length>52?p.t.slice(0,50)+'…':p.t),null,'pin:'+p.id);
- if(S.recap&&!dis.has('rcp:'+S.recap.day))P('','recap',0,'📋 Day recap',null,'rcp:'+S.recap.day);
  const dc=S.dec.length;if(dc)P('r','attgo','att-dec','⚠️ Decision'+(dc>1?'s':''),dc,null);
  const un=S.priv.filter(l=>l.unread&&!l.gone);if(un.length)P('','attgo','att-rep','📩 Seller replies',un.length,'rep');
  const yes=S.priv.filter(l=>l.yes&&!l.gone&&!dis.has('yes:'+l.id));if(yes.length)P('g','prv',yes[0].id,'✅ Offer accepted',yes.length,yes.map(l=>'yes:'+l.id).join(','));
