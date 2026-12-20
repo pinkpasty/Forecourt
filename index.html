@@ -218,6 +218,19 @@ ul.dbl{list-style:none;margin:0;padding:0}ul.dbl li{padding:7px 0;border-top:1px
 .pxis{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.pxis .chip{flex:1 1 auto;min-height:34px!important;font-size:14px!important;padding:5px 10px!important;white-space:nowrap}
 .bgrid>.btn:only-child{grid-column:1/-1}
 .sheet>.sb{overflow-x:hidden}.sheet .row>.btn{min-width:0}
+.chips:not(.sm):not(.seg){background:transparent!important;border-radius:0!important;padding:0!important;gap:2px!important;border-bottom:1px solid #d6d1c6}
+.chips:not(.sm):not(.seg) .chip{color:#6b6458!important;background:transparent!important;border-radius:0!important;min-height:42px!important;padding:8px 12px!important;font-size:16px!important}
+.chips:not(.sm):not(.seg) .chip.on{color:#1a1d22!important;box-shadow:inset 0 -3px 0 #f5c518;background:transparent!important}
+.chips:not(.sm)::before{left:0!important;margin-right:-18px;background:linear-gradient(90deg,var(--bg),transparent)!important}.chips:not(.sm)::after{right:0!important;margin-left:-18px;background:linear-gradient(270deg,var(--bg),transparent)!important}
+.chips.seg,.chips.sm{background:#e0dcd2!important;border-radius:12px!important;padding:3px!important;gap:3px!important;border:0}
+.chips.seg .chip,.chips.sm .chip{color:#5f584c!important;background:transparent!important;border-radius:9px!important}
+.chips.seg .chip.on,.chips.sm .chip.on{background:#fff!important;color:#1a1d22!important;box-shadow:0 1px 3px rgba(0,0,0,.12),inset 0 -2px 0 #f5c518}
+.chips.seg::before,.chips.seg::after{display:none}
+.chtrk{height:2px!important;margin:4px 38% 10px!important;background:rgba(0,0,0,.08)!important}.chtrk i{background:#9b9384!important}
+.brbar{background:transparent!important;padding:0!important}.brbar .row{color:#6b6458!important;padding:0 2px 6px!important}.brbar .brto{color:#1a1d22!important;border-top:0!important;text-decoration:underline;text-underline-offset:3px;font-weight:600}
+.brseg{background:#e0dcd2;border-radius:12px;padding:3px;gap:3px!important}.brseg button{color:#5f584c!important;font-size:14.5px!important;padding:7px 4px!important;border-radius:9px!important}.brseg button.on{background:#fff!important;color:#1a1d22!important;box-shadow:0 1px 3px rgba(0,0,0,.12),inset 0 -2px 0 #f5c518}
+@media (prefers-color-scheme:dark){.chips.seg,.chips.sm,.brseg{background:#2a2e34!important}.chips.seg .chip.on,.chips.sm .chip.on,.brseg button.on{background:#3a3f46!important;color:#fff!important}.chips:not(.sm):not(.seg) .chip.on{color:#fff!important}}
+.brbar .brto span{color:#1a1d22!important}
 </style>
 </head>
 <body>
@@ -568,7 +581,7 @@ details.more .feed{background:#f1f2f3}details.more .feed div{color:#333}details.
 <nav id="nav"></nav>
 
 <script>
-const BUILD='20261221-0040';
+const BUILD='20261221-0050';
 try{document.fonts&&document.fonts.load('100px CWPlate').then(f=>{if(f&&f.length)document.documentElement.classList.add('cwok')}).catch(()=>{})}catch(e){}
 (function(){if(location.protocol!=='https:')return;let busy=0;const chk=()=>{if(busy)return;busy=1;fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{busy=0;const m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD){try{save()}catch(e){}location.replace(location.pathname+'?v='+m[1])}}).catch(()=>{busy=0})};addEventListener('load',()=>setTimeout(chk,1500));document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();
 
@@ -3184,7 +3197,7 @@ function vShow(){
    <div class="row" style="margin-top:10px">${q.st==='offer'?`<button class="btn y" data-a="qacc" data-id="${q.id}">Take the job (${gbp(q.dep)} deposit)</button><button class="btn" data-a="qdec" data-id="${q.id}">Decline</button>`:
    (m.length?m.map(c=>`<button class="btn y" data-a="qdel" data-id="${q.id}" data-v="${c.id}">Deliver ${c.year} ${c.md} (${c.reg}): profit ${gbp(q.budget-costOf(c))}</button>`).join(''):`<span class="small">No matching car in stock yet.</span>`)+`<button class="btn k" data-a="qfind" data-id="${q.id}">Offer a car I’ve found</button>`}</div></div>`}).join('')}</div>`:`<div class="empty">No sourcing enquiries. They come in as your reputation grows, and from walk-ins who can’t find what they want.</div>`;
  }
- return `<h1 class="h2" style="font-size:34px">Showroom</h1><div class="chips">${chips}</div>${body}`;
+ return `<h1 class="h2" style="font-size:34px">Showroom</h1><div class="chips seg">${chips}</div>${body}`;
 }
 
 function upCard(u){return `<div class="card"><div class="row"><b style="font-size:18px">${u.n}</b><span class="sp"></span>${S.up[u.k]?'<span class="tag y">Installed</span>':`<b>${gbp(u.c)}</b>`}</div><p class="small" style="margin:6px 0">${u.d}</p>${S.up[u.k]?'':`<button class="btn y" data-a="upg" data-id="${u.k}" ${S.prem<u.p?'disabled':''}>${S.prem<u.p?'Needs a '+lcf(PREM[u.p].n):'Install'}</button>`}</div>`}
