@@ -118,6 +118,8 @@ button{cursor:pointer}
 .chips .chip{flex:1 0 auto;width:auto;min-height:40px;margin:0;border:0;border-radius:10px;padding:8px 12px;background:transparent;color:#c6ccd3;font:700 15px Barlow,sans-serif;white-space:nowrap;flex-direction:row;line-height:1.2}
 .chips .chip.on{background:var(--y);color:#111}
 .chips.sm{margin-bottom:0;margin-top:8px}.chips.sm .chip{font-size:14px;min-height:36px;padding:6px 10px}
+.chips.scr{margin-bottom:0}
+.chtrk{height:4px;border-radius:2px;background:rgba(0,0,0,.12);margin:7px 32% 12px;position:relative;overflow:hidden}.chtrk i{position:absolute;top:0;bottom:0;border-radius:2px;background:#1a1d22}
 </style>
 </head>
 <body>
@@ -468,7 +470,7 @@ details.more .feed{background:#f1f2f3}details.more .feed div{color:#333}details.
 <nav id="nav"></nav>
 
 <script>
-const BUILD='20261220-1305';
+const BUILD='20261220-1310';
 try{document.fonts&&document.fonts.load('100px CWPlate').then(f=>{if(f&&f.length)document.documentElement.classList.add('cwok')}).catch(()=>{})}catch(e){}
 (function(){if(location.protocol!=='https:')return;let busy=0;const chk=()=>{if(busy)return;busy=1;fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{busy=0;const m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD){try{save()}catch(e){}location.replace(location.pathname+'?v='+m[1])}}).catch(()=>{busy=0})};addEventListener('load',()=>setTimeout(chk,1500));document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();
 
@@ -2682,6 +2684,8 @@ function empireHTML(){const row=(a,b)=>`<div class="row"><span class="small">${a
  return h}
 /* ---------- render ---------- */
 const ICON={home:'M3 11 12 4l9 7v9h-6v-6H9v6H3z',buy:'M4 6h16l-2 9H7L5 3H2M9 20a1 1 0 1 0 0-2 1 1 0 0 0 0 2zm9 0a1 1 0 1 0 0-2 1 1 0 0 0 0 2z',stock:'M3 17h2l2-6h10l2 6h2v3h-3v-1H6v1H3zM7 15h10',show:'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zm-8 9c0-4 4-6 8-6s8 2 8 6',biz:'M4 20V10m6 10V4m6 16v-7m4 7H2',life:'M6 3h12l4 6-10 12L2 9zM2 9h20M12 21 8 9l4-6 4 6'};
+function chipScroll(){for(const b of document.querySelectorAll('.chips')){if(b.scrollWidth<=b.clientWidth+2)continue;const o=b.querySelector('.chip.on');if(o)b.scrollLeft=o.offsetLeft-b.clientWidth/2+o.offsetWidth/2;b.classList.add('scr');let t=b.nextElementSibling;if(!t||!t.classList.contains('chtrk')){t=document.createElement('div');t.className='chtrk';t.innerHTML='<i></i>';b.after(t)}const th=t.firstChild;
+ const up=()=>{const max=b.scrollWidth-b.clientWidth,f=max?b.scrollLeft/max:0,w=b.clientWidth/b.scrollWidth;th.style.width=(w*100)+'%';th.style.left=(f*(1-w)*100)+'%';b.classList.toggle('end',f>.97);b.classList.toggle('mid',f>.03&&f<=.97)};up();b.addEventListener('scroll',up,{passive:true})}}
 function render(){
  if(!S)return;
  $('#kpis').innerHTML=`<span><b>${sdate(S.day)}</b></span><span>Cash <b class="${S.cash<0?'dn':''}">${gbp(S.cash)}</b></span>${S.wx?`<span>${S.wx.t} <b>${S.wx.temp}°</b></span>`:''}<span>Rep <b>${Math.round(S.rep)}</b></span>${S.reviews.length?`<span>Rating <b>${rating().toFixed(1)}★</b></span>`:''}<span>Stock <b>${held()}/${cap()}</b></span>`;
@@ -2689,7 +2693,7 @@ function render(){
  const badge={home:S.dec.length,show:S.vis.filter(v=>!v.done).length};
  $('#nav').innerHTML=tabs.map(([k,n])=>`<button class="${S.ui.tab===k?'on':''}" data-a="tab" data-id="${k}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="${ICON[k]}"/></svg>${n}${badge[k]?`<span class="dot">${badge[k]}</span>`:''}</button>`).join('');
  const V={home:vHome,buy:vBuy,stock:vStock,show:vShow,biz:vBiz,life:vLife}[S.ui.tab];
- $('#view').innerHTML=attBar()+V();for(const b of document.querySelectorAll('.chips')){const o=b.querySelector('.chip.on');if(o&&b.scrollWidth>b.clientWidth)b.scrollLeft=o.offsetLeft-b.clientWidth/2+o.offsetWidth/2}
+ $('#view').innerHTML=attBar()+V();chipScroll();
  save();fillPics();
  if(S.over)gameOver();
 }
