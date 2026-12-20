@@ -195,6 +195,7 @@ ul.feed.dbk{list-style:none;margin:8px 0 0;padding:0!important;background:none!i
 .att{position:relative!important;top:auto!important;box-shadow:none!important}
 .bld.room .rname{white-space:normal!important;text-overflow:clip!important;max-width:86%!important;text-align:center;line-height:1.1!important;font-size:clamp(12px,3.6vw,16px)!important}
 .bgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.bgrid>.btn,.bgrid>label.btn{width:100%;margin:0;text-align:center;justify-content:center;display:flex;align-items:center}.bgrid>.full,.bgrid>.btn:only-child{grid-column:1/-1}
+.sheet>.sb{grid-auto-rows:max-content}.sheet>.sb>*{min-height:min-content}
 </style>
 </head>
 <body>
@@ -545,7 +546,7 @@ details.more .feed{background:#f1f2f3}details.more .feed div{color:#333}details.
 <nav id="nav"></nav>
 
 <script>
-const BUILD='20261220-2020';
+const BUILD='20261220-2030';
 try{document.fonts&&document.fonts.load('100px CWPlate').then(f=>{if(f&&f.length)document.documentElement.classList.add('cwok')}).catch(()=>{})}catch(e){}
 (function(){if(location.protocol!=='https:')return;let busy=0;const chk=()=>{if(busy)return;busy=1;fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{busy=0;const m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD){try{save()}catch(e){}location.replace(location.pathname+'?v='+m[1])}}).catch(()=>{busy=0})};addEventListener('load',()=>setTimeout(chk,1500));document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();
 
@@ -1520,7 +1521,7 @@ const RTXT={5:['Brilliant from start to finish. Spotless car, fair deal.','Hones
 const FLEETCO=['Lexton Leasing','FleetDirect Remarketing','Arrow Contract Hire','Northern Fleet Services'];
 const ADS=[{n:'No advertising',c:0,b:0},{n:'Local classifieds',c:60,b:.6},{n:'AutoFind standard',c:180,b:1.4},{n:'AutoFind featured',c:450,b:2.6}];
 const PERS={
- haggler:{n:'Hard haggler',open:.82,w:.99,pat:4,hint:'Arms folded. Already talking about one he saw online for less.'},
+ haggler:{n:'Hard haggler',open:.82,w:.99,pat:4,hint:'Arms folded. Already talking about one they saw online for less.'},
  friendly:{n:'Friendly',open:.94,w:1.04,pat:3,hint:'Chatty and smiling. Seems to like the place.'},
  cautious:{n:'Cautious',open:.9,w:1.01,pat:3,hint:'Has a printed checklist and a torch.'},
  impulsive:{n:'Impulsive',open:.97,w:1.06,pat:2,hint:'Already sat in the driver’s seat adjusting the mirrors.'},
@@ -2247,7 +2248,7 @@ function openRecap(){const R_=S.recap;if(!R_)return;R_.seen=true;const pf=R_.sol
  openSheet('Day recap: '+sdate(R_.day),`<div class="rcp">
  <div class="rtop"><div><b>${R_.sold.length}</b><small>sold</small></div><div><b class="${pf>=0?'up':'dn'}">${pf<0?'−':''}${gbp(Math.abs(pf))}</b><small>profit</small></div><div><b>${R_.walked.length}</b><small>said no</small></div><div><b class="${dc>=0?'up':'dn'}">${dc<0?'−':'+'}${gbp(Math.abs(dc))}</b><small>cash</small></div></div>
  ${R_.sold.length?`<div class="card"><b>Sold</b>${R_.sold.map(r=>`<div class="rl"><span>${esc(r.n)}<small>${esc(String(r.cust||'').split(' ').slice(0,2).join(' '))}${r.w?` · ${r.w}-month warranty`:''}</small></span><span>${gbp(r.p)}<small class="${r.pr>=0?'up':'dn'}">${r.pr>=0?'+':'−'}${gbp(Math.abs(r.pr))}</small></span></div>`).join('')}</div>`:''}
- ${R_.bought.length?`<div class="card"><b>Bought</b>${R_.bought.map(b=>`<div class="rl"><span>${esc(b.n)}<small>${esc(b.src)}</small></span><span>${gbp(b.p)}</span></div>`).join('')}</div>`:''}
+ ${R_.bought.length?`<div class="card"><b>Bought</b>${R_.bought.map(b=>`<div class="rl"><span>${esc(b.n)}<small>Bought ${/auction|BidLane/i.test(b.src)?'at '+esc(b.src):'from '+esc(b.src.replace(/^private sale/,'a private seller').replace(/^trade, /,''))}</small></span><span>${gbp(b.p)}</span></div>`).join('')}</div>`:''}
  ${R_.walked.length?`<div class="card"><b>Why they said no</b>${R_.walked.map(w=>`<div class="rw"><b>${esc(w.n)}</b>${w.car?` <span class="mute">· ${esc(w.car)}</span>`:''}<div>${esc(w.why)}</div></div>`).join('')}</div>`:''}
  ${R_.res.length?`<p class="small">Deposits taken today: ${R_.res.map(esc).join(', ')}.</p>`:''}
  ${R_.old.length||R_.intr?`<div class="card"><b>Money tied up</b>${R_.intr?`<p class="small" style="margin:4px 0">Stocking finance cost you ${gbp(R_.intr)} today.</p>`:''}${R_.old.map(o=>`<div class="rl"><span>${esc(o.n)}<small>${o.d} days on the forecourt</small></span><span class="dn">${o.i?gbp(o.i)+' interest':'slow mover'}</span></div>`).join('')}${R_.old.length?'<p class="small mute" style="margin:6px 0 0">Cars that sit lose value and tie up cash. Try a price drop or trade them at auction.</p>':''}</div>`:''}
@@ -3688,7 +3689,7 @@ function openVis(id){SH=()=>{const v=S.vis.find(x=>x.id===id);if(!v){closeSheet(
 /* ---------- sales floor dialogue ---------- */
 const DLG={
  hint:{
-  haggler:['Arms folded. Already talking about one he saw online for less.','Has three other adverts open on his phone and isn’t hiding it.','Tutting at the price sticker before he’s even said hello.','Running a thumbnail along every panel gap like he’s looking for an excuse.','Opens with “What’s your best price?” before you’ve said a word.','Kicking the tyres. Literally.','Brought a calculator. An actual calculator.','Wants you to know he’s “been in the trade”.'],
+  haggler:['Arms folded. Already talking about one they saw online for less.','Has three other adverts open on their phone and isn’t hiding it.','Tutting at the price sticker before they’ve even said hello.','Running a thumbnail along every panel gap like they’re looking for an excuse.','Opens with “What’s your best price?” before you’ve said a word.','Kicking the tyres. Literally.','Brought a calculator. An actual calculator.','Wants you to know they’ve “been in the trade”.'],
   friendly:['Chatty and smiling. Seems to like the place.','Complimented your coffee before looking at a single car.','Already told you about their dog, their holiday and their last three cars.','Waving at you from across the forecourt like an old friend.','Taking photos to send to the family group chat.','Laughing at your terrible forecourt bunting. In a nice way.','Brought you a sausage roll. Not sure why. Not complaining.'],
   cautious:['Has a printed checklist and a torch.','Lying on the ground looking underneath. Brought a mat for it.','Asking about cambelt intervals before saying hello.','Reading the tyre date codes out loud.','Has a folder of HPI printouts from other cars they didn’t buy.','Checking every button, switch and window. Twice.','Brought their brother-in-law, who “knows cars”.'],
   impulsive:['Already sat in the driver’s seat adjusting the mirrors.','Revving it gently on the forecourt and grinning.','Already picturing it on the drive. You can tell.','Has the radio retuned and the seat set before you reach them.','“Love it. Love the colour. Love it.”','Asking which way the nearest petrol station is.','Taking a selfie with it.'],
