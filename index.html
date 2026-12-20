@@ -481,7 +481,7 @@ details.more .feed{background:#f1f2f3}details.more .feed div{color:#333}details.
 .stamp{position:fixed;left:50%;top:40%;transform:translate(-50%,-50%) rotate(-8deg);z-index:80;background:rgba(20,22,26,.92);border:5px solid var(--y);border-radius:14px;padding:8px 16px;max-width:72vw;box-sizing:border-box;text-align:center;color:#fff;animation:stamp 1.9s ease forwards;pointer-events:none}
 .stamp b{display:block;white-space:normal;font:800 clamp(22px,7vw,34px)/1.05 'Barlow Condensed',Barlow,sans-serif;color:var(--y);letter-spacing:2px}.stamp span{display:block;margin-top:4px;font:700 15px 'Barlow Condensed',Barlow,sans-serif}
 @keyframes stamp{0%{transform:translate(-50%,-50%) rotate(-8deg) scale(2.2);opacity:0}15%{transform:translate(-50%,-50%) rotate(-8deg) scale(1);opacity:1}80%{opacity:1}100%{opacity:0}}
-.confetti{position:fixed;inset:0;pointer-events:none;z-index:79;overflow:hidden}.confetti i{position:absolute;top:-12px;width:9px;height:14px;border-radius:2px;animation:fall 2s ease-in forwards}
+.confetti{position:fixed;inset:0;pointer-events:none;z-index:40;overflow:hidden}.confetti i{position:absolute;top:-12px;width:9px;height:14px;border-radius:2px;animation:fall 2s ease-in forwards}
 @keyframes fall{to{top:105%;transform:rotate(540deg) translateX(40px)}}
 .yard.p3{background:#1a1f26}.yard.p2{background:#262c33}
 .bay{position:relative}.bay.sold{opacity:.85}.bay.sold svg{opacity:.45;filter:grayscale(.6)}.pr.soldb{background:var(--red)!important;color:#fff!important;font-size:16px!important;transform:rotate(-6deg)}
@@ -545,7 +545,7 @@ details.more .feed{background:#f1f2f3}details.more .feed div{color:#333}details.
 <nav id="nav"></nav>
 
 <script>
-const BUILD='20261220-2010';
+const BUILD='20261220-2020';
 try{document.fonts&&document.fonts.load('100px CWPlate').then(f=>{if(f&&f.length)document.documentElement.classList.add('cwok')}).catch(()=>{})}catch(e){}
 (function(){if(location.protocol!=='https:')return;let busy=0;const chk=()=>{if(busy)return;busy=1;fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{busy=0;const m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD){try{save()}catch(e){}location.replace(location.pathname+'?v='+m[1])}}).catch(()=>{busy=0})};addEventListener('load',()=>setTimeout(chk,1500));document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();
 
@@ -3791,7 +3791,7 @@ function vWho(v){if(!v.job)v.job=pick(VJOB[v.p]||VJOB.friendly);return v.job}
 function vHint(v){if(!v.hint)v.hint=pick(DLG.hint[v.p]||DLG.hint.friendly);return v.hint}
 
 function vGo(v){const c=S.stock.find(x=>x.id===v.car);if(!v.whyd&&!v.remote&&chance(.6)){v.whyd=1;v.chat.push(['them',pick(VWHY[v.p]||VWHY.friendly)])}
- v.chat.push(['me',L('pitch',v,{col:c.col.toLowerCase(),md:c.md,mi:mi(c.miles),svc:c.svc==='None'?'no':c.svc.toLowerCase(),mot:c.motM?`, ${c.motM} months’ MOT`:''})]);
+ v.chat.push(['me',L('pitch',v,{col:c.col.toLowerCase(),md:c.md,mi:mi(c.miles),svc:c.svc==='None'?'no':c.svc.toLowerCase(),mot:c.motM?`, ${c.motM} ${c.motM===1?'month’s':'months’'} MOT`:''})]);
  if(v.remote&&!issues(c).length){v.q='hist';v.chat.push(['them',L('askRemote',v)])}
  else if(issues(c).length){v.q='honest';v.chat.push(['them',L('askIssues',v)])}
  else if(chance(.6)){v.q='drive';v.chat.push(['them',L('askDrive',v)])}
@@ -3851,8 +3851,8 @@ function agree(v,p){v.price=p;
  nextStage(v)}
 var CEL=null;function celebrate(big,sub){CEL={big,sub,at:Date.now()};paintStat(true)}
 function confetti(){const box=document.createElement('div');box.className='confetti';const cols=['#f5c518','#d8342a','#fff','#4cc27f','#6aa0d6'];
- for(let i=0;i<46;i++){const p=document.createElement('i');p.style.left=rnd(0,100)+'%';p.style.background=pick(cols);p.style.animationDelay=rnd(0,.5)+'s';p.style.animationDuration=rnd(1.6,2.6)+'s';p.style.transform=`rotate(${ri(0,360)}deg)`;box.appendChild(p)}
- document.body.appendChild(box);setTimeout(()=>box.remove(),3200)}
+ for(let i=0;i<46;i++){const p=document.createElement('i');p.style.left=rnd(0,100)+'%';p.style.background=pick(cols);p.style.animationDelay=rnd(0,.5)+'s';p.style.animationDuration=rnd(1.1,1.7)+'s';p.style.transform=`rotate(${ri(0,360)}deg)`;box.appendChild(p)}
+ document.body.appendChild(box);setTimeout(()=>box.remove(),2300)}
 function vW(v,m){const c=S.stock.find(x=>x.id===v.car);if(!c)return;
  let w=null;const fr=typeof m==='string'&&m[0]==='f';if(fr)m=+m.slice(1);else m=+m;
  if(fr){const cost=m===3?65:170;w={m,p:0,c:cost,free:1};v.chat.push(['me',`I’ll include a ${m}-month warranty free of charge.`]);v.chat.push(['them',L('warrFree',v)])}
