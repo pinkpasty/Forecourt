@@ -205,6 +205,7 @@ ul.dbl{list-style:none;margin:0;padding:0}ul.dbl li{padding:7px 0;border-top:1px
 .cin{gap:1px!important;padding-left:14px!important}.cin span{font-size:19px!important;color:var(--ink)!important}.cin input{font-variant-numeric:tabular-nums;font-weight:800!important}
 .vact .row .chip{min-height:32px!important;padding:4px 10px!important;font-size:13.5px!important;border-radius:9px!important}.vact .cin+.row{margin-top:-2px!important}
 .vact .btn.ghost{border:0!important;background:none!important;color:#b0392e!important;font-size:14px!important;min-height:36px!important;font-weight:600;text-decoration:underline;text-underline-offset:3px}
+.vact .btn.stick{background:#1a1d22;color:#fff;border-color:#1a1d22;font-weight:700}
 </style>
 </head>
 <body>
@@ -555,7 +556,7 @@ details.more .feed{background:#f1f2f3}details.more .feed div{color:#333}details.
 <nav id="nav"></nav>
 
 <script>
-const BUILD='20261220-2150';
+const BUILD='20261220-2200';
 try{document.fonts&&document.fonts.load('100px CWPlate').then(f=>{if(f&&f.length)document.documentElement.classList.add('cwok')}).catch(()=>{})}catch(e){}
 (function(){if(location.protocol!=='https:')return;let busy=0;const chk=()=>{if(busy)return;busy=1;fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{busy=0;const m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD){try{save()}catch(e){}location.replace(location.pathname+'?v='+m[1])}}).catch(()=>{busy=0})};addEventListener('load',()=>setTimeout(chk,1500));document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();
 
@@ -3693,7 +3694,7 @@ function openVis(id){SH=()=>{const v=S.vis.find(x=>x.id===id);if(!v){closeSheet(
   else if(v.q==='drive')act=`<button class="btn y" data-a="v_ans" data-id="${id}" data-v="drive">Of course, here are the keys</button><button class="btn" data-a="v_ans" data-id="${id}" data-v="nodrive">Not today, sorry</button>`;
   else act=`<button class="btn y" data-a="v_ans" data-id="${id}" data-v="hist">Show them the paperwork</button>`;
  }
- if(v.stage==='offer')act=`<button class="btn y" data-a="v_acc" data-id="${id}">Accept ${gbp(v.offer)}</button><div class="cin"><span>£</span><input class="num" id="ctr" inputmode="numeric" value="${r50((v.offer+c.ask)/2)}" aria-label="Your counter-offer"><button class="btn k" data-a="v_ctr" data-id="${id}">Counter</button></div><div class="row">${[c.ask,r50(v.offer+(c.ask-v.offer)*.75),r50(v.offer+(c.ask-v.offer)*.25)].filter((x,i,a)=>x>v.offer&&a.indexOf(x)===i&&x!==r50((v.offer+c.ask)/2)).map(p=>`<button class="chip" data-a="v_ctrq" data-id="${id}" data-v="${p}">${p===c.ask?'Hold ':''}${gbp(p)}</button>`).join('')}</div><button class="btn ghost" data-a="v_bye" data-id="${id}">Show them the door</button>`;
+ if(v.stage==='offer')act=`<button class="btn y" data-a="v_acc" data-id="${id}">Accept ${gbp(v.offer)}</button>${c.ask>v.offer?`<button class="btn stick" data-a="v_ctrq" data-id="${id}" data-v="${c.ask}">Stick at my price: ${gbp(c.ask)}</button>`:''}<div class="cin"><span>£</span><input class="num" id="ctr" inputmode="numeric" value="${r50((v.offer+c.ask)/2)}" aria-label="Your counter-offer"><button class="btn k" data-a="v_ctr" data-id="${id}">Counter</button></div><div class="row">${[r50(v.offer+(c.ask-v.offer)*.85),r50(v.offer+(c.ask-v.offer)*.7),r50(v.offer+(c.ask-v.offer)*.3)].filter((x,i,a)=>x>v.offer&&x<c.ask&&a.indexOf(x)===i&&x!==r50((v.offer+c.ask)/2)).map(p=>`<button class="chip" data-a="v_ctrq" data-id="${id}" data-v="${p}">${p===c.ask?'Hold ':''}${gbp(p)}</button>`).join('')}</div><button class="btn ghost" data-a="v_bye" data-id="${id}">Show them the door</button>`;
  if(v.stage==='collect')act=`<button class="btn y" data-a="v_collect" data-id="${id}">Take payment & hand over the keys</button>`;
  if(v.stage==='res')act=`<button class="btn y" data-a="v_res" data-id="${id}" data-v="take">Take a ${gbp(v.price>20000?500:200)} deposit and hold it</button><button class="btn" data-a="v_res" data-id="${id}" data-v="now">I need payment today</button>`;
  if(v.stage==='px'){const tg=trade(v.px);act=`${pxPanel(v)}${v.pxCounter?`<button class="btn y" data-a="v_pxok" data-id="${id}">Agree ${gbp(v.pxCounter)} for it</button>`:''}<div class="row" style="width:100%"><input class="num" id="pxin" inputmode="numeric" value="${r50(tg*.9)}" aria-label="Part-exchange allowance"><button class="btn k" data-a="v_px" data-id="${id}">Offer this allowance</button></div><div class="row">${[.8,.9,1,1.1].map(k=>`<button class="chip" data-a="v_pxq" data-id="${id}" data-v="${r50(tg*k)}">${gbp(r50(tg*k))}</button>`).join('')}</div><button class="btn r" data-a="v_pxno" data-id="${id}">I don’t want it: cash deal only</button>`}
