@@ -160,6 +160,7 @@ input.num{text-align:center;font-weight:700;font-size:18px}
 .lsw .lsec i.lk{opacity:.55;background:transparent!important}
 .rost .pm.g{background:#e9f7ee!important;color:#1a1d22!important;border:0!important;font-weight:600}.rost .pm.g b{color:#137a3a}.rost .pm.r{background:#fdecea!important;color:#1a1d22!important;border:0!important;font-weight:600}.rost .pm.r b{color:#c0392b}
 .bdrs{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 26px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 26px),transparent);padding-right:20px!important}
+.cashbar{top:var(--shh,60px)!important;box-shadow:0 -14px 0 var(--bg),0 4px 10px -4px rgba(0,0,0,.25)}.sh{z-index:5!important}
 </style>
 </head>
 <body>
@@ -510,7 +511,7 @@ details.more .feed{background:#f1f2f3}details.more .feed div{color:#333}details.
 <nav id="nav"></nav>
 
 <script>
-const BUILD='20261220-1650';
+const BUILD='20261220-1700';
 try{document.fonts&&document.fonts.load('100px CWPlate').then(f=>{if(f&&f.length)document.documentElement.classList.add('cwok')}).catch(()=>{})}catch(e){}
 (function(){if(location.protocol!=='https:')return;let busy=0;const chk=()=>{if(busy)return;busy=1;fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{busy=0;const m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD){try{save()}catch(e){}location.replace(location.pathname+'?v='+m[1])}}).catch(()=>{busy=0})};addEventListener('load',()=>setTimeout(chk,1500));document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();
 
@@ -3167,7 +3168,7 @@ function vBiz(){
 }
 
 /* ---------- sheet ---------- */
-function openSheet(title,html){$('#sheet').innerHTML=`<div class="sh"><h2>${title}</h2><button class="x" data-a="close" aria-label="Close">✕</button></div><div class="sb">${html}</div>`;$('#sheet').classList.add('on');$('#back').classList.add('on');fillPics()}
+function openSheet(title,html){setTimeout(()=>{const h=$('#sheet .sh');if(h)$('#sheet').style.setProperty('--shh',h.offsetHeight+'px')},0);$('#sheet').innerHTML=`<div class="sh"><h2>${title}</h2><button class="x" data-a="close" aria-label="Close">✕</button></div><div class="sb">${html}</div>`;$('#sheet').classList.add('on');$('#back').classList.add('on');fillPics()}
 let WELC=false;
 function closeSheet(){if(WELC&&!S.name){toast('Name your dealership first.');const d=$('#dname');if(d){d.focus();d.style.borderColor='#c0392b'}return}WELC=false;if(LB)leaveLot();$('#sheet').classList.remove('on');$('#back').classList.remove('on');SH=null}
 let SH=null; // current sheet re-render fn
@@ -3185,7 +3186,7 @@ function details(c,opt={}){
  const pk=phKey(c),pv=PH.cache[pk];
  return `<div class="hero">${carPic(c,300,true)}</div>
  <div class="row"><span class="plate">${c.reg}</span><span class="small mute">${c.col} · ${SEGN[c.seg]}</span><span class="sp"></span>${badges(c)}</div>
- <div class="spec"><div><b>Mileage</b>${mi(c.miles)}${c.unw?' <span class="dn">(unwarranted)</span>':''}</div><div><b>Year</b>${c.year} (${age.toFixed(1)} yrs)</div><div><b>Fuel / gearbox</b>${FUELN[c.fuel]} · ${c.gear}</div><div><b>Owners</b>${c.owners}</div><div><b>Service history</b>${c.svc}${c.serviced?' + fresh service':''}</div><div><b>MOT</b>${c.motEx?'Exempt (historic vehicle)':c.motM==null?'Not due yet':c.motM===0?'<span class="dn">Expired / due now</span>':c.motM+' months left'}</div><div><b>Keys</b>${c.keys}</div><div><b>Retail / trade guide</b>${gbp(retail(c))} / ${gbp(trade(c))}</div></div>
+ <div class="spec"><div><b>Mileage</b>${mi(c.miles)}${c.unw?' <span class="dn">(unwarranted)</span>':''}</div><div><b>Year</b>${c.year} (${age.toFixed(1)} yrs)</div><div><b>Fuel / gearbox</b>${FUELN[c.fuel]} · ${c.gear}</div><div><b>Owners</b>${c.owners}</div><div><b>Service history</b>${c.svc==='None'?'No history':c.svc}${c.serviced?' + fresh service':''}</div><div><b>MOT</b>${c.motEx?'Exempt (historic vehicle)':c.motM==null?'Not due yet':c.motM===0?'<span class="dn">Expired / due now</span>':c.motM+' months left'}</div><div><b>Keys</b>${c.keys}</div><div><b>Retail / trade guide</b>${gbp(retail(c))} / ${gbp(trade(c))}</div></div>
  ${c.cl?'':`<div class="card"><b>Spec</b>${c.optHid?'<p class="small mute" style="margin:4px 0 0">The advert doesn’t list the spec. View it to find out what it has.</p>':optList(c).length?`<div class="optl" style="margin-top:6px">${optList(c).map(o=>`<span>${o.n}</span>`).join('')}</div>`:'<p class="small mute" style="margin:4px 0 0">Standard spec, no extras.</p>'}</div>`}
  ${S.stock.includes(c)&&!c.cl?(()=>{const p=priceParts(c);const f=x=>(x<0?'−':'+')+gbp(Math.abs(Math.round(x)));return `<div class="card pbd"><b>How your price is built</b><div><span>Base value (age, miles, condition)</span><span>${gbp(Math.round(p.base))}</span></div>${Math.abs(p.auto)>=10?`<div><span>${c.gear==='Automatic'?'Automatic gearbox':'Manual gearbox'}</span><span class="${p.auto>0?'up':'dn'}">${f(p.auto)}</span></div>`:''}${p.opt>=10?`<div><span>Factory options (${optList(c).length})</span><span class="up">${f(p.opt)}</span></div>`:''}${p.flt>0?`<div><span>Known faults</span><span class="dn">${f(-p.flt)}</span></div>`:''}<div class="tot"><span>Retail guide</span><span>${gbp(p.r)}</span></div><p class="small mute" style="margin:4px 0 0">Options lose value faster than the car, and each extra adds less than the one before.</p></div>`})():''}
  <div class="card" style="display:grid;gap:6px"><b>Condition</b>${g('Bodywork','b')}${g('Interior','i')}${g('Mechanical','m')}</div>
@@ -3364,7 +3365,7 @@ function openOnline(id){SH=()=>{const l=S.online.find(x=>x.id===id);if(!l){close
 /* auction catalogue */
 const svcT=c=>c.svc==='None'?'No':c.svc;
 function openAuc(id){SH=()=>{const a=S.auc.find(x=>x.id===id);if(!a){closeSheet();return}const live=a.day===S.day;
- openSheet(a.name,`${cashBar()}<div class="small mute">${fdate(a.day)} · ${live?'<b class="dn">Sale running now</b>: tap a lot to go to the rostrum':'Catalogue: come back on sale day to bid'}</div>
+ openSheet(a.name,`${cashBar()}<div class="small mute">${fdate(a.day)} · ${live?'<b class="dn">Sale running now</b>: tap a lot to go to the rostrum':'Catalogue: come back on sale day to bid'}. Lots usually sell close to trade guide, not the opening bid, and retail guide is before prep costs.</div>
  ${a.lots.map((l,i)=>{const c=l.car;const st=l.st==='pending'?(live?`<button class="btn y" data-a="lot" data-id="${a.id}" data-v="${l.id}">Bid on lot ${i+1}</button>`:''):l.st==='won'?`<span class="tag y">You won: ${gbp(l.price)}</span>`:l.st==='sold'?`<span class="tag">Sold ${gbp(l.price)}</span>`:'<span class="tag">Not sold</span>';
   return `<div class="card"><div class="row"><span class="plate w">Lot ${i+1}</span><b>${full(c)}</b></div><div class="row" style="margin-top:6px">${carPic(c,120)}<div class="small" style="flex:1">${mi(c.miles)}${c.unw?' <span class="dn">unwarranted</span>':''} · ${FUELN[c.fuel]} · ${c.gear} · ${c.owners} owners · ${svcT(c)} history · MOT ${c.motM==null?'n/a':c.motM+'m'}<br>Condition ${condAvg(c)}% · ${known(c).map(f=>f.n).join(', ')||'no declared faults'}<br><span class="mute">Trade guide ${gbp(trade(c))}${l.res?'':' · <b>No reserve</b>'}</span>${l.dk&&l.st==='pending'?'<br><span class="dn">Danny Kerr, a big trader, is after this one</span>':''}</div></div><div class="row" style="margin-top:6px">${badges(c)}</div>${st?`<div class="lotact">${st}</div>`:''}</div>`}).join('')}`)};SH()}
 
