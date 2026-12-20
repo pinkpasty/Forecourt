@@ -185,6 +185,10 @@ ul.feed.dbk{list-style:none;margin:8px 0 0;padding:0!important;background:none!i
 .lsay{border-bottom:1px solid #E5E1D8!important}.lsay b{color:#6b6458!important}
 .lsay.me{border-left:3px solid #1a1d22;padding-left:8px;margin-left:-11px;background:#F1F2F4}.lsay.me span{background:none!important;margin:0!important;padding:0!important}.lsay.me b{color:#1a1d22!important}
 .lnote{background:#F4F2EC!important;border-color:#E5E1D8!important;color:#5f5a50!important}
+.istat{background:#1a1d22;color:#fff;border-left:4px solid #f5c518;border-radius:10px;padding:9px 12px;font-size:14px;line-height:1.35;margin:6px 0 10px;transition:opacity .3s}.istat.nw{animation:isin .25s ease}.istat.out{opacity:0}
+.sheet .istat{margin:2px 0 8px}
+@keyframes isin{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+#toast{display:none!important}
 </style>
 </head>
 <body>
@@ -535,7 +539,7 @@ details.more .feed{background:#f1f2f3}details.more .feed div{color:#333}details.
 <nav id="nav"></nav>
 
 <script>
-const BUILD='20261220-1915';
+const BUILD='20261220-1930';
 try{document.fonts&&document.fonts.load('100px CWPlate').then(f=>{if(f&&f.length)document.documentElement.classList.add('cwok')}).catch(()=>{})}catch(e){}
 (function(){if(location.protocol!=='https:')return;let busy=0;const chk=()=>{if(busy)return;busy=1;fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{busy=0;const m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD){try{save()}catch(e){}location.replace(location.pathname+'?v='+m[1])}}).catch(()=>{busy=0})};addEventListener('load',()=>setTimeout(chk,1500));document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();
 
@@ -2861,7 +2865,7 @@ function render(){
  const V={home:vHome,buy:vBuy,stock:vStock,show:vShow,biz:vBiz,life:vLife}[S.ui.tab];
  if(S.cash<0)S.st.od=1;else if(S.st.od&&S.cash>0)S.st.odBack=1;
  $('#view').innerHTML=attBar()+V();chipScroll();document.querySelectorAll('#sheet .cashbar').forEach(e=>{e.outerHTML=cashBar()});
- save();fillPics();
+ save();fillPics();paintStat();
  if(S.over)gameOver();
 }
 function carRow(c,right,extra='',a='',id=''){
@@ -3205,12 +3209,19 @@ function vBiz(){
 }
 
 /* ---------- sheet ---------- */
-function openSheet(title,html){setTimeout(()=>{const h=$('#sheet .sh');if(h)$('#sheet').style.setProperty('--shh',h.offsetHeight+'px')},0);$('#sheet').innerHTML=`<div class="sh"><h2>${title}</h2><button class="x" data-a="close" aria-label="Close">✕</button></div><div class="sb">${html}</div>`;$('#sheet').classList.add('on');$('#back').classList.add('on');fillPics()}
+function openSheet(title,html){setTimeout(()=>{const h=$('#sheet .sh');if(h)$('#sheet').style.setProperty('--shh',h.offsetHeight+'px')},0);$('#sheet').innerHTML=`<div class="sh"><h2>${title}</h2><button class="x" data-a="close" aria-label="Close">✕</button></div><div class="sb">${html}</div>`;$('#sheet').classList.add('on');paintStat();$('#back').classList.add('on');fillPics()}
 let WELC=false;
 function closeSheet(){if(WELC&&!S.name){toast('Name your dealership first.');const d=$('#dname');if(d){d.focus();d.style.borderColor='#c0392b'}return}WELC=false;if(LB)leaveLot();$('#sheet').classList.remove('on');$('#back').classList.remove('on');SH=null}
 let SH=null; // current sheet re-render fn
 function reSheet(){if(SH)SH()}
-let TT;function toast(t){const e=$('#toast');e.textContent=t;e.style.display='none';void e.offsetWidth;e.style.display='block';clearTimeout(TT);TT=setTimeout(()=>e.style.display='none',2800)}
+let TT,STAT=null;
+function toast(t){if(t==null||t==='')return;t=String(t);if(/Trophy|^Milestone/.test(t)&&S){(S.pins=S.pins||[]).unshift({id:nid(),t});S.pins=S.pins.slice(0,5);if($('#view'))render();return}STAT={t,at:Date.now()};paintStat(true)}
+function paintStat(fresh){document.querySelectorAll('.istat').forEach(e=>e.remove());if(!STAT||Date.now()-STAT.at>6500)return;
+ const d=document.createElement('div');d.className='istat'+(fresh?' nw':'');d.setAttribute('role','status');d.textContent=STAT.t;
+ const sh=$('#sheet');if(sh&&sh.classList.contains('on')){const sb=sh.querySelector('.sb');if(!sb)return;const va=sb.querySelector('.vact');const pms=sb.querySelectorAll('.pm');if(va)va.before(d);else if(pms.length)pms[pms.length-1].after(d);else{const cb=sb.querySelector('.cashbar');cb?cb.after(d):sb.prepend(d)}}
+ else{const v=$('#view');if(!v)return;const a=v.querySelector('.att');a?a.after(d):v.prepend(d)}
+ if(fresh)try{d.scrollIntoView({block:'nearest',behavior:'smooth'})}catch(e){}
+ clearTimeout(TT);TT=setTimeout(()=>{document.querySelectorAll('.istat').forEach(e=>e.classList.add('out'));setTimeout(()=>{document.querySelectorAll('.istat.out').forEach(e=>e.remove());if(STAT&&Date.now()-STAT.at>6000)STAT=null},350)},Math.max(0,6500-(Date.now()-STAT.at)))}
 
 /* condition shown as a percentage: 1-5 grade plus a fixed per-car wobble so it reads naturally */
 function condPct(c,k){const v=c.cond[k];const h=((+c.id||7)*9301+k.charCodeAt(0)*49297)%233280/233280;return Math.max(5,Math.min(99,Math.round(12+(v-1)*20+(h-.5)*14)))}
@@ -3325,6 +3336,7 @@ function privApply(l,p,out,late){const T=sellT(l),first=l.seller.split(' ')[0];
  else{l.msgs.push(['them',pSay(l,'no')]);if(late)log(`${first} turned down your offer on the ${nm(l.car)}.`);else toast(`${first}: “${l.msgs[l.msgs.length-1][1]}”`)}
  return false}
 function attBar(){const dis=new Set(S.nDis||[]);const it=[];const P=(cls,act,id,lab,n,keys)=>it.push(`<span class="pl ${cls}"><button data-a="${act}" data-id="${id}">${lab}${n!=null?` <i>${n}</i>`:''}</button>${keys?`<button class="x" data-a="ndis" data-id="${keys}" aria-label="Clear">×</button>`:''}</span>`);
+ for(const p of (S.pins||[]).filter(p=>!dis.has('pin:'+p.id)).slice(0,3))P('g','ndis','pin:'+p.id,esc(p.t.length>46?p.t.slice(0,44)+'…':p.t),null,'pin:'+p.id);
  if(S.recap&&!dis.has('rcp:'+S.recap.day))P('','recap',0,'📋 Day recap',null,'rcp:'+S.recap.day);
  const dc=S.dec.length;if(dc)P('r','attgo','att-dec','⚠️ Decision'+(dc>1?'s':''),dc,null);
  const un=S.priv.filter(l=>l.unread&&!l.gone);if(un.length)P('','attgo','att-rep','📩 Seller replies',un.length,'rep');
