@@ -451,7 +451,7 @@ details.more .feed{background:#f1f2f3}details.more .feed div{color:#333}details.
 <nav id="nav"></nav>
 
 <script>
-const BUILD='20261220-1200';
+const BUILD='20261220-1205';
 try{document.fonts&&document.fonts.load('100px CWPlate').then(f=>{if(f&&f.length)document.documentElement.classList.add('cwok')}).catch(()=>{})}catch(e){}
 (function(){if(location.protocol!=='https:')return;let busy=0;const chk=()=>{if(busy)return;busy=1;fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{busy=0;const m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD){try{save()}catch(e){}location.replace(location.pathname+'?v='+m[1])}}).catch(()=>{busy=0})};addEventListener('load',()=>setTimeout(chk,1500));document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();
 
@@ -3416,7 +3416,7 @@ const DLG={
   haggler:['It’s alright. Nothing special.','Drives okay. Still too much money, mind.','Fine, I suppose. Seats are a bit worn.'],
   friendly:['Oh, it’s gorgeous to drive! Really smooth.','The kids would love this. So comfy.','Lovely. Felt right at home straight away.'],
   _:['Drives really nicely actually.','Lovely, no complaints.','Yeah, I like it.']},
- driveFault:['It’s got a {fault} issue. That’s going to need sorting, so it changes things.','Did you know about the {fault}? Because that’s money.','Not sure about that {fault}. That’ll want looking at.','I noticed a {fault} on the drive. Not ideal.'],
+ driveFault:['Hang on, {fault}. That’s going to need sorting, so it changes things.','Did you know about this? {Fault}. Because that’s money.','Not sure about that. {Fault}. That’ll want looking at.','Noticed something on the drive: {fault}. Not ideal.'],
  noDriveMe:['Sorry, not today: insurance issue.','Trade plates are out on another car, sorry.','Can’t today, I’m on my own on the forecourt.'],
  noDriveBack:['Hmm. Bit odd, but okay.','Not buying it without driving it, normally…','Right. That makes me a bit nervous.','Okay, but it’s coming off the price.'],
  histMe:['Here you go, the book and the MOT history.','All the paperwork’s in this folder.','Here’s the history. Have a good read.'],
@@ -3483,7 +3483,7 @@ function vAns(v,a){const c=S.stock.find(x=>x.id===v.car);
  if(a==='tell'){v.disc=true;v.chat.push(['me','I’ll be honest with you: '+issues(c).join('; ').toLowerCase()+'. It’s reflected in the price.']);v.chat.push(['them',L('tellBack',v)]);S.rep=clamp(S.rep+.5,0,100)}
  if(a==='hide'){v.disc=false;v.chat.push(['me',L('hideMe',v)]);v.chat.push(['them',L('hideBack',v)])}
  if(a==='drive'){v.chat.push(['me',pick(['Of course, here are the keys.','Course you can. Hop in.','Go for it. Mind the kerb on the way out.'])]);v.chat.push(['sys',L('driveScene',v)]);const found=[];for(const f of c.faults)if(!f.known&&!f.fixed&&chance(.25)){found.push(f);v.pen+=f.c*1.3}
-  if(found.length){v.chat.push(['sys',`On the drive they noticed: ${found.map(f=>f.n.toLowerCase()).join(', ')}.`]);for(const f of found)f.known=true;v.chat.push(['them',L('driveFault',v,{fault:found[0].n.toLowerCase()})])}
+  if(found.length){v.chat.push(['sys',`On the drive they noticed: ${found.map(f=>f.n.toLowerCase()).join(', ')}.`]);for(const f of found)f.known=true;v.chat.push(['them',L('driveFault',v,{fault:found[0].n.toLowerCase(),Fault:found[0].n})])}
   else{v.mood*=1.03;v.chat.push(['them',L('driveGood',v)])}}
  if(a==='nodrive'){v.mood*=.95;v.chat.push(['me',L('noDriveMe',v)]);v.chat.push(['them',L('noDriveBack',v)])}
  if(a==='hist'){v.chat.push(['me',L('histMe',v)]);v.mood*=c.svc==='Full'?1.03:c.svc==='None'?.96:1;v.chat.push(['them',L(c.svc==='Full'?'histFull':c.svc==='None'?'histNone':'histPart',v)])}
