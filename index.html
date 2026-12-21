@@ -687,7 +687,7 @@ details.more .feed{background:#f1f2f3}details.more .feed div{color:#333}details.
 <nav id="nav"></nav>
 
 <script>
-const BUILD='20261221-2200';
+const BUILD='20261221-2205';
 try{document.fonts&&document.fonts.load('100px CWPlate').then(f=>{if(f&&f.length)document.documentElement.classList.add('cwok')}).catch(()=>{})}catch(e){}
 (function(){if(location.protocol!=='https:')return;let busy=0;const chk=()=>{if(busy)return;busy=1;fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{busy=0;const m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD){try{save()}catch(e){}location.replace(location.pathname+'?v='+m[1])}}).catch(()=>{busy=0})};addEventListener('load',()=>setTimeout(chk,1500));document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();
 
@@ -1721,6 +1721,7 @@ function log(t){S.log.unshift({d:S.day,t});S.log.length=Math.min(S.log.length,60
 function save(){try{localStorage.setItem('forecourt-v1',JSON.stringify(S))}catch(e){}}
 function load(){try{const j=localStorage.getItem('forecourt-v1');if(j){S=JSON.parse(j);migrate();return true}}catch(e){}return false}
 function migrate(){
+ if(!S.repV2){S.repV2=1;if(typeof S.rep==='number'&&S.day>0){const m=r=>r<40?1:r<55?.5:r<65?.3:r<75?.15:r<85?.06:r<92?.03:.015;let r=25;const pts=Math.round(S.day*.42);for(let i=0;i<pts;i++)r=Math.min(100,r+m(r));r=Math.round(r);if(S.rep>r){const was=Math.round(S.rep);S.rep=r;setTimeout(()=>{try{log(`Reputation rebalanced from ${was} to ${r} to match how long you've been trading.`);toast(`Reputation rebalanced: ${was} → ${r}. It now builds up over years, not months.`)}catch(e){}},600)}}}
  S.up=S.up||{};S.reviews=S.reviews||[];S.reports=S.reports||[];S.fleet=S.fleet||[];S.sf=S.sf||{on:false};S.claims=S.claims||[];S.mbills=S.mbills||0;S.boost=S.boost||0;
  if(S.mkt.seg.classic==null)S.mkt.seg.classic=1;
  for(const k in STAFF){const v=S.staff[k];if(v===1)S.staff[k]={name:person(),skill:3,trait:'Steady',w:STAFF[k].w,wk:0};else if(!v)S.staff[k]=null}
