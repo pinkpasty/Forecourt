@@ -679,7 +679,7 @@ details.more .feed{background:#f1f2f3}details.more .feed div{color:#333}details.
 <nav id="nav"></nav>
 
 <script>
-const BUILD='20261221-2110';
+const BUILD='20261221-2115';
 try{document.fonts&&document.fonts.load('100px CWPlate').then(f=>{if(f&&f.length)document.documentElement.classList.add('cwok')}).catch(()=>{})}catch(e){}
 (function(){if(location.protocol!=='https:')return;let busy=0;const chk=()=>{if(busy)return;busy=1;fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{busy=0;const m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD){try{save()}catch(e){}location.replace(location.pathname+'?v='+m[1])}}).catch(()=>{busy=0})};addEventListener('load',()=>setTimeout(chk,1500));document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();
 
@@ -3192,7 +3192,7 @@ function vHome(){
  const ph=dayPhase();const wcl=S.wx?({Rain:' wet',Snow:' snowy',Sunny:ph==='day'?' sunny':''}[S.wx.t]||''):'';
  return `${brSwitch('home')}<section class="yard showroom showroom showroom showroom p${S.prem}${S.up.led?' led':''}${SHOW?' showroom':(ph!=='day'?' '+ph:'')+wcl}">${SHOW?hallScene():scene()}<div class="wx ${wx}"></div><div class="sign"><div><div class="small" style="color:#c6ccd3">${PRM().n} · ${S.wx?S.wx.t+' '+S.wx.temp+'°':''}</div><h1>${esc(S.name||'Your forecourt')}</h1></div><div class="small" style="text-align:right;color:#c6ccd3">Stock at retail<br><b style="color:#fff;font-size:20px">${gbp(fs.reduce((s,c)=>s+retail(c),0))}</b></div></div>${(S.coll||[]).some(c=>c.show)?`<div class="cshow"><div class="small cshh">The collection · not for sale</div><div class="row" style="justify-content:center;gap:4px">${S.coll.filter(c=>c.show).map(c=>`<div class="plinth" role="button" data-a="collview" data-id="${c.id}" style="cursor:pointer">${(q=>`<span class="cph${q.cls}"><img src="${esc(q.src)}" alt="" decoding="async" onerror="this.parentNode.classList.add('nop')">${sprite(c,104)}</span>`)(photoCar(c))}<small>${c.year} ${esc(c.md)}</small></div>`).join('')}</div></div>`:''}<div class="bays">${bays.join('')}</div>${pavement()}<div class="peeps">${vs.length?vs.map(v=>`<button class="peep" data-a="vis" data-id="${v.id}">${figure(v)}<small>${esc(v.name.split(' ')[0])}</small></button>`).join('')+'<span class="small" style="color:#c6ccd3;align-self:center">Waiting at the office</span>':(S.vis.some(v=>!v.done)?'<span class="small" style="color:#c6ccd3">Tap a customer by a car to serve them</span>':'<span class="small" style="color:#8d949b">No customers on the forecourt</span>')}</div></section>
  <div class="grid" style="margin-top:14px">
- <div class="card tdy"><h2 class="h2">Today</h2>${(()=>{const h=attBar();return h?`<div class="tdl">${h}</div>`:''})()}
+ <div class="card tdy">${(()=>{const h=attBar();return `<div class="row" style="align-items:center"><h2 class="h2" style="margin:0">Today</h2><span class="sp"></span>${ATTK.length?`<button class="btn ghost" style="padding:6px 12px;font-size:14px" data-a="ndis" data-id="${ATTK.join(',')}">Clear all</button>`:''}</div>`+(h?`<div class="tdl">${h}</div>`:'')})()}
   <div class="row"><b>${waiting}</b> customer${waiting===1?'':'s'} waiting<span class="sp"></span>${waiting?`<button class="btn y" data-a="tab" data-id="show">Go to showroom</button>`:''}</div>
   ${today.map(a=>`<div class="row" style="margin-top:8px"><span class="tag r">LIVE</span> <b>${a.name}</b><span class="sp"></span><button class="btn k" data-a="auc" data-id="${a.id}">Enter sale</button></div>`).join('')}
   ${S.shows.filter(x=>!x.done&&x.day>=S.day&&x.day-S.day<=14).map(x=>`<div class="row" style="margin-top:8px"><b>${x.name}</b><span class="small mute">${sdate(x.day)}</span><span class="sp"></span>${x.booked?'<span class="tag y">Stand booked</span>':`<button class="btn" data-a="show" data-id="${x.id}">Book a stand £250</button>`}</div>`).join('')}
@@ -3511,7 +3511,7 @@ function microStrip(){const dis=new Set(S.nDis||[]);const it=[];const M=(cls,act
  const pn=(S.pins||[]).filter(p=>!dis.has('pin:'+p.id)).length;if(pn)M('g','msgo','tdy',pn+' new');
  const ol=S.online.filter(l=>l.end===S.day&&l.my>0).length;if(ol)M('k','tab','buy','BidLane ends today');
  return it.length?`<div class="mstrip" role="navigation" aria-label="Needs attention">${it.slice(0,3).join('<span class="msd">·</span>')}</div>`:''}
-function attBar(){const dis=new Set(S.nDis||[]);const it=[];const P=(cls,act,id,lab,n,keys)=>it.push(`<span class="pl ${cls}"><button data-a="${act}" data-id="${id}">${lab}${n!=null?` <i>${n}</i>`:''}</button>${keys?`<button class="x" data-a="ndis" data-id="${keys}" aria-label="Clear">×</button>`:''}</span>`);
+let ATTK=[];function attBar(){const dis=new Set(S.nDis||[]);const it=[];ATTK=(S.pins||[]).filter(p=>!dis.has('pin:'+p.id)).map(p=>'pin:'+p.id);const P=(cls,act,id,lab,n,keys)=>(keys&&!/^pin:/.test(keys)&&ATTK.push(keys),it.push(`<span class="pl ${cls}"><button data-a="${act}" data-id="${id}">${lab}${n!=null?` <i>${n}</i>`:''}</button>${keys?`<button class="x" data-a="ndis" data-id="${keys}" aria-label="Clear">×</button>`:''}</span>`));
  for(const p of (S.pins||[]).filter(p=>!dis.has('pin:'+p.id)).slice(0,4))P(/^⚠️/.test(p.t)?'r':/^💷/.test(p.t)?'':'g','pinopen',p.id,esc(p.t.length>52?p.t.slice(0,50)+'…':p.t),null,'pin:'+p.id);
  const dc=S.dec.length;if(dc)P('r','attgo','att-dec','⚠️ Decision'+(dc>1?'s':''),dc,null);
  const un=S.priv.filter(l=>l.unread&&!l.gone);if(un.length)P('','attgo','att-rep','📩 Seller replies',un.length,'rep');
@@ -4100,7 +4100,7 @@ const A={
  tab:k=>{if(k==='show'&&S.ui.tab!=='show')S.ui.src='vis';S.ui.tab=k;render();scrollTo(0,0)},
  buytab:k=>{S.ui.buy=k;render()},srctab:k=>{S.ui.src=k;render()},biztab:k=>{S.ui.biz=k;render()},
  endDay:()=>{closeSheet();endDay()},
- ndis:k=>{if(k==='rep'){for(const l of S.priv)l.unread=false}else{S.nDis=(S.nDis||[]).concat(k.split(',')).slice(-200)}render()},
+ ndis:k=>{const ks=String(k).split(',');if(ks.includes('rep'))for(const l of S.priv)l.unread=false;const o=ks.filter(x=>x!=='rep');if(o.length)S.nDis=(S.nDis||[]).concat(o).slice(-300);render()},
  sqacc:id=>{A.qacc(id);A.srcsum()},sqdec:id=>{A.qdec(id);A.srcsum()},srcclr:k=>{S.nDis=(S.nDis||[]).concat(k.split(',')).slice(-200);closeSheet();render()},
  attnav:id=>{closeSheet();const[a,b]=id.split(':');S.ui.tab=a;if(a==='buy')S.ui.buy=b;if(a==='show')S.ui.src=b;render();scrollTo(0,0)},
  attgo:id=>{if(S.ui.tab!=='home'){S.ui.tab='home';render()}let e=document.getElementById(id);if(e&&getComputedStyle(e).display==='contents')e=e.firstElementChild;if(e){e.scrollIntoView({behavior:'smooth',block:'center'});e.classList.add('attc');setTimeout(()=>e.classList.remove('attc'),1600)}},
