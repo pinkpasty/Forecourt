@@ -685,7 +685,7 @@ details.more .feed{background:#f1f2f3}details.more .feed div{color:#333}details.
 <nav id="nav"></nav>
 
 <script>
-const BUILD='20261221-2135';
+const BUILD='20261221-2145';
 try{document.fonts&&document.fonts.load('100px CWPlate').then(f=>{if(f&&f.length)document.documentElement.classList.add('cwok')}).catch(()=>{})}catch(e){}
 (function(){if(location.protocol!=='https:')return;let busy=0;const chk=()=>{if(busy)return;busy=1;fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{busy=0;const m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD){try{save()}catch(e){}location.replace(location.pathname+'?v='+m[1])}}).catch(()=>{busy=0})};addEventListener('load',()=>setTimeout(chk,1500));document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();
 
@@ -2114,7 +2114,7 @@ function genLead(){
  const val=retail(c);return{id:nid(),car:c,story:st[0],blurb:st[1],price:r50(val*st[2]*rnd(.94,1.04)),val:r10(val),seller:person(),exp:S.day+ri(4,9)};
 }
 const TIPWHO=['a regular customer of yours','a local businessman moving abroad','a footballer’s agent','a company director downsizing','a friend from the golf club','a solicitor handling a divorce sale','a doctor who’s been posted overseas','a builder who’s just retired'];
-function tipTick(){if(S.dec.some(d=>d.t==='tip'))return;S.dec=S.dec.filter(d=>!(d.t==='tip'&&d.exp<S.day));
+function tipTick(){S.dec=S.dec.filter(d=>!(d.t==='tip'&&d.exp<S.day));if(S.dec.some(d=>d.t==='tip'))return;
  const rs=S.sold.slice(0,8);const avg=rs.length?rs.reduce((a,r)=>a+r.price,0)/rs.length:0;if(!(avg>=12000||S.prem>=2))return;
  if(!chance(.06+(S.prem>=3?.03:0)+.015*boatL()))return;
  if(chance(.3)){let c=null;for(let t=0;t<30&&!c;t++){const x=genCar({pool:CLASSIC,any:true});if(x)c=x}if(!c)return;
@@ -2935,7 +2935,7 @@ function addFame(n,why){if(n>0&&isLong())n=Math.round(n*LONG.fame);const l0=fame
 const PODS=['The Petrolhead Hour','Dealer Talk UK','Torque & Tea','The Forecourt Files','Revs & Receipts'];
 const TUBERS=['Supercar Sam','Dan Drives','Motor Mia','The Car Wizard UK','Shed to Supercar'];
 const FEVENTS=[['Westbury Festival of Speed',6000],['Cotswold Concours',4000],['Northern Supercar Show',2500],['Riverside Cars & Coffee',400]];
-function fameTick(){if((S.coll||[]).some(c=>c.rc&&c.show)&&chance(.25))addFame(r10(ri(20,80)),'');if(S.dec.some(d=>d.t==='inv'))return;S.dec=S.dec.filter(d=>!(d.t==='inv'&&d.exp<S.day));
+function fameTick(){if((S.coll||[]).some(c=>c.rc&&c.show)&&chance(.25))addFame(r10(ri(20,80)),'');S.dec=S.dec.filter(d=>!(d.t==='inv'&&d.exp<S.day));if(S.dec.some(d=>d.t==='inv'))return;
  const L=fameL();if(!(S.rep>=55||S.prem>=2))return;if(!chance(.035+.012*L+.01*boatL()))return;
  const best=S.stock.filter(c=>c.st==='stock'&&!c.consign).sort((a,b)=>retail(b)-retail(a))[0];
  const ks=['podcast','podcast','event','consign','consign'];if(best&&retail(best)>=15000)ks.push('youtube','youtube');if(S.reviews.length>=10&&rating()>=4.2&&S.day-(S.lastAward||-400)>300)ks.push('award');
@@ -3026,7 +3026,7 @@ function empireHTML(){const row=(a,b)=>`<div class="row"><span class="small">${a
 const ICON={home:'M3 11 12 4l9 7v9h-6v-6H9v6H3z',buy:'M4 6h16l-2 9H7L5 3H2M9 20a1 1 0 1 0 0-2 1 1 0 0 0 0 2zm9 0a1 1 0 1 0 0-2 1 1 0 0 0 0 2z',stock:'M3 17h2l2-6h10l2 6h2v3h-3v-1H6v1H3zM7 15h10',show:'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zm-8 9c0-4 4-6 8-6s8 2 8 6',biz:'M4 20V10m6 10V4m6 16v-7m4 7H2',life:'M6 3h12l4 6-10 12L2 9zM2 9h20M12 21 8 9l4-6 4 6'};
 function chipScroll(){for(const b of document.querySelectorAll('.chips')){if(b.scrollWidth<=b.clientWidth+2)continue;const o=b.querySelector('.chip.on');if(o)b.scrollLeft=o.offsetLeft-b.clientWidth/2+o.offsetWidth/2;b.classList.add('scr');let t=b.nextElementSibling;if(!t||!t.classList.contains('chtrk')){t=document.createElement('div');t.className='chtrk';t.innerHTML='<i></i>';b.after(t)}const th=t.firstChild;
  const up=()=>{const max=b.scrollWidth-b.clientWidth,f=max?b.scrollLeft/max:0,w=b.clientWidth/b.scrollWidth;th.style.width=(w*100)+'%';th.style.left=(f*(1-w)*100)+'%';b.classList.toggle('end',f>.97);b.classList.toggle('mid',f>.03&&f<=.97)};up();b.addEventListener('scroll',up,{passive:true})}}
-function render(){
+function render(){try{cleanDec()}catch(e){}
  if(!S)return;
  $('#kpis').innerHTML=`<span><b>${sdate(S.day)}</b></span><span>${S.cash<0?'Overdraft':'Cash'} <b class="${S.cash<0?'dn':''}">${S.cash<0?gbp(-S.cash):gbp(S.cash)}</b></span><span>Rep <b>${Math.round(S.rep)}</b></span>${S.reviews.length?`<span><b>${rating().toFixed(1)}</b>★</span>`:''}<span>Stock <b>${held()}/${cap()}</b></span>`;
  const tabs=[['home','Home'],['buy','Buy'],['stock','Stock'],['show','Showroom'],['biz','Business'],['life','Lifestyle']];
@@ -3220,6 +3220,11 @@ function vHome(){
 function tutCard(){
  const steps=[['Buy your first car. Private sellers and the Tuesday value auction are cheapest.',S.st.bought>0],['Open it in Stock, then valet it and photograph & list it.',S.stock.some(c=>c.valeted&&c.listed)||S.st.sales>0],['Tap End day. Cars arrive the day after you buy them.',S.day>0],['Serve a customer in the Showroom and agree a deal.',S.st.sales>0],['Make it to Monday: weekly bills come out then.',S.day>=7]];
  return `<div class="card" style="border:2px solid var(--y)"><div class="row"><h2 class="h2" style="margin:0">Your first week</h2><span class="sp"></span><button class="btn" data-a="tutoff">Hide</button></div><ol style="margin:8px 0 0;padding-left:20px">${steps.map(([t,d])=>`<li style="margin:5px 0">${d?`<s class="mute">${t}</s> <b class="up">✓</b>`:t}</li>`).join('')}</ol><p class="small mute" style="margin-bottom:0">Tips: run a £20 history check before buying privately. Compare MOT mileages to spot clocking. Inspections find hidden faults before your customers do.</p></div>`}
+function cleanDec(){if(!S||!Array.isArray(S.dec))return;S.dec=S.dec.filter(d=>{if(!d)return false;if((d.t==='tip'||d.t==='inv'||d.t==='site')&&d.exp!=null&&d.exp<S.day)return false;
+ if(d.t==='fault'){const r=S.sold.find(x=>x.id===d.sid);if(!r||!r.car||!r.car.faults||!r.car.faults[d.fi])return false}
+ if((d.t==='mis'||d.t==='finsold')){const r=S.sold.find(x=>x.id===d.sid);if(!r||!r.car)return false}
+ if(d.t==='tip'&&!d.car)return false;
+ try{return decCard(d)!==''}catch(e){return false}})}
 function decCard(d){
  let t='',b='';
  if(d.t==='tax'){t=`<b>Corporation tax for ${d.y}</b> is due: <b>${gbp(d.amt)}</b>. See Business → Reports for your year-end accounts.`;b=`<button class="btn y" data-a="dec" data-id="${d.id}" data-v="pay">Pay HMRC ${gbp(d.amt)}</button>`}
@@ -3246,7 +3251,7 @@ function decCard(d){
   if(d.k==='consign'){const c=d.car,v=retail(c);t=`🤝 <b>${d.who[0].toUpperCase()+d.who.slice(1)}</b> wants you to sell their <b>${c.year} ${c.mk} ${c.md}</b> on commission. You keep <b>${Math.round(d.rate*100)}%</b> of the sale price (about ${gbp(r50(v*d.rate))}), it costs you nothing to take on, and it goes back if it hasn’t sold in 45 days. Owner’s minimum: ${gbp(r50(v*.92*(1-d.rate)))} to them.${ex}`;b=`<button class="btn y" data-a="dec" data-id="${d.id}" data-v="yes">Take it on</button><button class="btn" data-a="dec" data-id="${d.id}" data-v="no">Decline</button>`}
   if(d.k==='award'){t=`🏆 You’ve been nominated at the <b>${d.who}</b>. A table at the ceremony costs ${gbp(d.fee)}.${ex}`;b=`<button class="btn y" data-a="dec" data-id="${d.id}" data-v="yes">Go to the ceremony</button><button class="btn" data-a="dec" data-id="${d.id}" data-v="no">Decline</button>`}}
  if(d.t==='tip'){const c=d.car;t=`${d.k==='barn'?'<b>Barn find tip-off.</b> ':'<b>Direct offer.</b> '}${d.k==='barn'?`${d.who[0].toUpperCase()+d.who.slice(1)} says there’s a`:`${d.who[0].toUpperCase()+d.who.slice(1)} wants to sell you their`} <b>${c.year} ${c.mk} ${c.md}</b> ${d.k==='barn'?'that hasn’t moved in years':'privately, before it goes anywhere else'}.<span class="cph" style="display:block;width:100%;max-width:340px;aspect-ratio:4/3;border-radius:10px;overflow:hidden;margin:8px 0"><img src="${esc(photoCar(c).src)}" alt="" style="width:100%;height:100%;object-fit:cover" onerror="this.style.display='none'"></span>${mi(c.miles)} · ${c.svc==="None"?"no":c.svc.toLowerCase()} service history · ${c.owners} owner${c.owners>1?'s':''}${d.k==='barn'?' · non-runner':''}<br>Asking <b>${gbp(d.price)}</b> · ${d.k==='barn'?`worth about <b>${gbp(d.est)}</b> once restored (work needed: about ${gbp(c.faults.filter(f=>!f.fixed).reduce((a,f)=>a+f.c,0))})`:`worth about <b>${gbp(d.est)}</b> on your forecourt`}. Offer ends ${sdate(d.exp)}.`;
-  b=`<button class="btn y" data-a="dec" data-id="${d.id}" data-v="buy">Buy it for ${gbp(d.price)}</button><button class="btn" data-a="dec" data-id="${d.id}" data-v="haggle">Offer ${gbp(r50(d.price*.92))}</button><button class="btn" data-a="dec" data-id="${d.id}" data-v="pass">Pass</button>`}
+  b=`${roomBuy()?'':`<div class="small dn" style="width:100%;margin-bottom:6px">⚠️ Your garage is full, so you can’t buy it until you free up a bay. You can still pass.</div>`}<button class="btn y" data-a="dec" data-id="${d.id}" data-v="buy">Buy it for ${gbp(d.price)}</button><button class="btn" data-a="dec" data-id="${d.id}" data-v="haggle">Offer ${gbp(r50(d.price*.92))}</button><button class="btn" data-a="dec" data-id="${d.id}" data-v="pass">Pass</button>`}
  return `<div class="card dec"><h3 style="font-size:20px;margin-bottom:6px">Needs your decision</h3><p style="margin:0 0 10px">${t}</p><div class="row">${b}</div></div>`;
 }
 
