@@ -607,7 +607,7 @@ details.more .feed{background:#f1f2f3}details.more .feed div{color:#333}details.
 <nav id="nav"></nav>
 
 <script>
-const BUILD='20261221-0440';
+const BUILD='20261221-0800';
 try{document.fonts&&document.fonts.load('100px CWPlate').then(f=>{if(f&&f.length)document.documentElement.classList.add('cwok')}).catch(()=>{})}catch(e){}
 (function(){if(location.protocol!=='https:')return;let busy=0;const chk=()=>{if(busy)return;busy=1;fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{busy=0;const m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD){try{save()}catch(e){}location.replace(location.pathname+'?v='+m[1])}}).catch(()=>{busy=0})};addEventListener('load',()=>setTimeout(chk,1500));document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();
 
@@ -2216,7 +2216,7 @@ function newVisitor(fs,o={}){
  const cl=o.client;const p=cl?cl.p:pickPers();const b=cl?r50(cl.price*rnd(1.2,1.6)):o.remote?r50(budget()*rnd(1.2,1.5)):budget();
  const segs=Object.keys(SEGN).filter(k=>k!=='classic'||S.prem>=1);const seg=p==='enth'?pick(segs.filter(k=>k==='sports'||k==='perf'||k==='classic')):pick(segs);
  const v={id:nid(),name:person(),p,budget:seg==='classic'?r50(b*1.6):b,seg,mood:rnd(.95,1.05),stretch:rnd(1,1.08),pat:PERS[p].pat+(S.up.coffee?1:0)+(S.up.cafe?1:0),stage:'intro',chat:[],pen:0,disc:true,done:false,wantFin:p!=='kicker'&&p!=='cash'&&chance(.4),taste:chance(.16)?'auto':chance(.14)?'spec':null};
- if(cl){v.name=cl.n;v.loyal=true;v.mood=1.06;v.pat+=1;const px=JSON.parse(JSON.stringify(cl.car));const dd=S.day-cl.day;px.id=nid();px.miles+=Math.round(dd*22);px.real+=Math.round(dd*22);for(const k of ['st','ask','sf','promo','res','wk','costs','days','listed','valeted','aucDay','aucRes','posted'])delete px[k];px.hpi=false;v.px=px;v.pxExp=r50(trade(px)*rnd(1,1.15))}
+ if(cl){v.name=cl.n;v.loyal=true;v.mood=1.06;v.pat+=1;const px=JSON.parse(JSON.stringify(cl.car));const dd=S.day-cl.day;px.id=nid();if(!Array.isArray(px.mot))genMot(px,gy()-px.year);px.miles+=Math.round(dd*22);px.real+=Math.round(dd*22);for(const k of ['st','ask','sf','promo','res','wk','costs','days','listed','valeted','aucDay','aucRes','posted'])delete px[k];px.hpi=false;v.px=px;v.pxExp=r50(trade(px)*rnd(1,1.15))}
  else if(chance(.3)){const px=genCar({vmax:Math.max(700,b*.45),minAge:4});v.px=px;v.pxExp=r50(trade(px)*rnd(.95,1.15))}
  if(o.ref){v.refBy=o.ref;v.mood=1.03}
  if(o.remote){v.remote=true;v.dlv=r10(rnd(120,320));v.px=null}
@@ -3348,7 +3348,7 @@ function gain(c,fn){const x=JSON.parse(JSON.stringify(c));fn(x);return retail(x)
 const valetCost=c=>S.staff.valeter?0:Math.round(60*Math.min(2,scale(c))*(S.up.valetbay?.5:1));
 const servCost=c=>r10(170*scale(c)*mechF());
 const restoCost=c=>r50(c.np*.3*mechF());
-function openCar(id){SH=()=>{const c=S.stock.find(x=>x.id===id);if(!c){closeSheet();return}
+function openCar(id){SH=()=>{const c=S.stock.find(x=>x.id===id);if(!c){closeSheet();return}if(!Array.isArray(c.mot))try{genMot(c,gy()-c.year)}catch(e){c.mot=[]}
  const busy=inWk(c);const ready=c.st==='stock'&&!busy;const mech=S.staff.mechanic;const sc=scale(c);
  const acts=[];
  if(c.st==='transit'&&c.pull)acts.push(`<div class="small" style="width:100%">${esc(c.pull.who)} is handing it over on ${c.pull.dn}. Changed your mind?</div><button class="btn r" data-a="pullout" data-id="${id}">Pull out of the deal</button>`);
@@ -4466,6 +4466,7 @@ Object.assign(A,{
 document.addEventListener('input',e=>{const t=e.target;if(!t||!/^(mateIn|mateR)$/.test(t.id))return;if(!/F(C3|R3|CM\d|CR\d)\.[A-Za-z0-9+/=_-]{8,}\.[a-z0-9]{5,}/.test(t.value.replace(/\s+/g,'')))return;if(t.id==='mateIn')A.mate_open();else mateGetPaid(t.value)});
 window.__fcm={mPackCar,mRead,fc3Offer,fc3Read};
 if(!load()){fresh();applyLong()}
+for(const c of S.stock||[])if(!Array.isArray(c.mot))try{genMot(c,gy()-c.year)}catch(e){c.mot=[]}
 try{const hd=document.querySelector('header');const sh=()=>document.documentElement.style.setProperty('--hdh',hd.offsetHeight+'px');sh();new ResizeObserver(sh).observe(hd)}catch(e){}
 render();
 if(!S.name)welcome();
