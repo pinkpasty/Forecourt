@@ -660,6 +660,12 @@ details.more .feed{background:#f1f2f3}details.more .feed div{color:#333}details.
 .yard.showroom.showroom.showroom.showroom .bay:has(.pband){padding-bottom:0!important}
 .yard.showroom.showroom.showroom.showroom .bay .scol.pband{margin:auto 0 0;position:relative;top:0}
 .yard.showroom.showroom.showroom.showroom .bay:has(.pband) small{margin-bottom:8px}
+.pic.hasp:not(.big){container-type:inline-size}
+.pic.hasp:not(.big) .pmini{width:40%;padding:0 0 8% 6%}
+.pic.hasp:not(.big) .pmini small{font-size:clamp(5px,4.4cqw,8px)}
+.pic.hasp:not(.big) .pmini b{font-size:clamp(7px,7.6cqw,12px);line-height:1.05}
+.pic.hasp:not(.big) .pmini.sm b{font-size:clamp(6.5px,6.4cqw,10.5px)}
+.pic.hasp:not(.big) .pmini em{font-size:clamp(5px,4cqw,7px);padding:1px 3px;letter-spacing:.06em}
 </style>
 <div class="back" id="back" data-a="close"></div>
 <div class="sheet" id="sheet" role="dialog" aria-modal="true"></div>
@@ -679,7 +685,7 @@ details.more .feed{background:#f1f2f3}details.more .feed div{color:#333}details.
 <nav id="nav"></nav>
 
 <script>
-const BUILD='20261221-2115';
+const BUILD='20261221-2135';
 try{document.fonts&&document.fonts.load('100px CWPlate').then(f=>{if(f&&f.length)document.documentElement.classList.add('cwok')}).catch(()=>{})}catch(e){}
 (function(){if(location.protocol!=='https:')return;let busy=0;const chk=()=>{if(busy)return;busy=1;fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{busy=0;const m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD){try{save()}catch(e){}location.replace(location.pathname+'?v='+m[1])}}).catch(()=>{busy=0})};addEventListener('load',()=>setTimeout(chk,1500));document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();
 
@@ -2716,7 +2722,7 @@ function paintFinish(n){n=String(n||'');if(/pearl|tri-?coat|crystal|diamond|opal
 function paintLight(h){const x=parseInt(String(h).slice(1),16);const r=x>>16&255,g=x>>8&255,b=x&255;return (r*299+g*587+b*114)/1000>150}
 const shortCol=n=>{let t=String(n).replace(/\s+(Pearlescent|Pearl Effect|Pearl|Metallic|Mica|Effect|Premium|Matt|Paint)\b.*$/i,'');if(t.length>16)t=t.split(' ').slice(0,2).join(' ');return t||n};
 function paintPanel(c,big){const lt=paintLight(c.hex);const f=paintFinish(c.col);
- return big?`<span class="pside${lt?' lt':''}" style="--pc:${c.hex}"><span class="ball"></span><small>Colour</small><b>${esc(shortCol(c.col))}</b><i class="hx">${String(c.hex).toUpperCase()}</i><em>${f} paint</em></span><span class="ball cdot" style="--pc:${c.hex}"></span>`:`<span class="pmini${lt?' lt':''}${Math.max(...shortCol(c.col).split(' ').map(x=>x.length))>8?' sm':''}" style="--pc:${c.hex}"><span class="ball"></span><small>Colour</small><b>${esc(shortCol(c.col))}</b>${f!=='Solid'?`<em>${f}</em>`:''}</span>`}
+ return big?`<span class="pside${lt?' lt':''}" style="--pc:${c.hex}"><span class="ball"></span><small>Colour</small><b>${esc(shortCol(c.col))}</b><i class="hx">${String(c.hex).toUpperCase()}</i><em>${f} paint</em></span><span class="ball cdot" style="--pc:${c.hex}"></span>`:`<span class="pmini${lt?' lt':''}${Math.max(...shortCol(c.col).split(' ').map(x=>x.length))>6?' sm':''}" style="--pc:${c.hex}"><span class="ball"></span><small>Colour</small><b>${esc(shortCol(c.col))}</b>${f!=='Solid'?`<em>${f}</em>`:''}</span>`}
 function paintChip(c){if(!c.hex)return `<span class="small mute">${esc(c.col)}</span>`;const lt=paintLight(c.hex);const f=paintFinish(c.col);return `<span class="pchip${lt?' lt':''}" style="--pc:${c.hex}"><span class="ball"></span>${esc(shortCol(c.col))}${f!=='Solid'?' · '+f:''}</span>`}
 function carPic(c,w,big){
  return `<span class="pic${big?' big':''}${c.hex?' hasp':''}" data-k="${esc(phKey(c))}" data-mk="${esc(c.mk)}" data-md="${esc(c.md)}" data-y="${c.year}" data-b="${esc(STY[c.md]||'hatch')}" data-cl="${c.cl?1:0}" style="${c.hex?`--pc:${c.hex};`:''}${big?'':`width:${w}px`}"><span class="frame">${sprite(c,w)}<span class="soon">Photo coming soon</span></span>${c.hex?paintPanel(c,big):''}${big?'<small class="credit"></small>':''}</span>`;
@@ -3593,7 +3599,7 @@ function openOnline(id){SH=()=>{const l=S.online.find(x=>x.id===id);if(!l){close
 /* auction catalogue */
 const svcT=c=>c.svc==='None'?'No':c.svc;
 function openAuc(id){SH=()=>{const a=S.auc.find(x=>x.id===id);if(!a){closeSheet();return}const live=a.day===S.day;
- openSheet(a.name,`${cashBar()}<div class="small mute">${fdate(a.day)} · ${live?'<b class="dn">Sale running now</b>: tap a lot to go to the rostrum':'Catalogue: come back on sale day to bid'}. Lots usually sell close to trade guide, not the opening bid, and retail guide is before prep costs.</div>
+ openSheet(a.name,`${cashBar()}${roomBuy()?'':`<div class="howto" style="background:#fde8e6;border-color:#e8a19a">⚠️ <b>Your garage is full.</b> You can't bid until you sell a car, move one to your collection space or free up a bay.</div>`}<div class="small mute">${fdate(a.day)} · ${live?'<b class="dn">Sale running now</b>: tap a lot to go to the rostrum':'Catalogue: come back on sale day to bid'}. Lots usually sell close to trade guide, not the opening bid, and retail guide is before prep costs.</div>
  ${a.lots.map((l,i)=>{const c=l.car;const st=l.st==='pending'?(live?`<button class="btn y" data-a="lot" data-id="${a.id}" data-v="${l.id}">Bid on lot ${i+1}</button>`:''):l.st==='won'?`<span class="tag y">You won: ${gbp(l.price)}</span>`:l.st==='sold'?`<span class="tag">Sold ${gbp(l.price)}</span>`:'<span class="tag">Not sold</span>';
   return `<div class="card"><div class="row"><span class="plate w">Lot ${i+1}</span><b>${full(c)}</b></div><div class="row" style="margin-top:6px">${carPic(c,120)}<div class="small" style="flex:1">${mi(c.miles)}${c.unw?' <span class="dn">unwarranted</span>':''} · ${FUELN[c.fuel]} · ${c.gear} · ${c.owners} owners · ${svcT(c)} history · MOT ${c.motM==null?'n/a':c.motM+'m'}<br>Condition ${condAvg(c)}% · ${known(c).map(f=>f.n).join(', ')||'no declared faults'}<br><span class="mute">Trade guide ${gbp(trade(c))}${l.res?'':' · <b>No reserve</b>'}</span>${l.dk&&l.st==='pending'?'<br><span class="dn">Danny Kerr, a big trader, is after this one</span>':''}</div></div><div class="row" style="margin-top:6px">${badges(c)}</div>${st?`<div class="lotact">${st}</div>`:''}</div>`}).join('')}`)};SH()}
 
@@ -3645,9 +3651,9 @@ function winLot(l){const c=l.car;const p=LB.cur;const[a]=curLot();const salv=a.t
 function myBid(mult=1,auto){
  if(!LB||LB.done||LB.lead==='you')return;const[a,l]=curLot();const nx=LB.lead?LB.cur+inc(LB.cur)*mult:LB.cur+(mult>1?inc(LB.cur):0);
  if(auto&&LB.max<nx)return;
- if(!roomBuy()){toast('No space for another car.');return}
- if(!canAfford(nx+feeOf(a,nx)+200)){toast('You can’t cover that bid plus fees.');return}
- LB.cur=nx;LB.lead='you';LB.who=-1;LB.going=0;LB.mine=true;LB.hist.unshift({t:auto?'You (auto-bid)':'You',p:nx,me:1});
+ if(!roomBuy()){LB.msg='⚠️ No space for another car. Free up a bay to keep bidding.';LB.warn=1;renderLot();toast('No space for another car.');return}
+ if(!canAfford(nx+feeOf(a,nx)+200)){LB.msg=`⚠️ You can’t cover ${gbp(nx)} plus ${gbp(feeOf(a,nx))} fees with your cash and credit.`;LB.warn=1;renderLot();toast('You can’t cover that bid plus fees.');return}
+ LB.warn=0;LB.cur=nx;LB.lead='you';LB.who=-1;LB.going=0;LB.mine=true;LB.hist.unshift({t:auto?'You (auto-bid)':'You',p:nx,me:1});
  LB.msg=mult>1?`A jump bid! ${gbp(nx)} with you.`:`${gbp(nx)}, with you!`;snd('bid');buzz(25);
  if(mult>1){LB.bd.forEach(b=>{if(!b.out&&b.max<nx*1.08&&chance(.5)){b.out=true;LB.scared=(LB.scared||0)+1;LB.hist.unshift({t:`${b.n} shakes their head`,o:1})}});if((LB.scared||0)>=3)S.st.jump=1}
  renderLot();schedTick(lbFast()?ri(900,1200):ri(1500,2100));
@@ -3666,7 +3672,7 @@ function renderLot(){
  const st=LB.done?'':LB.lead==='you'?'<div class="stat win">✓ You’re winning</div>':LB.lead==='ai'?(LB.mine?'<div class="stat lose">✗ You’ve been outbid</div>':'<div class="stat">Another bidder is leading</div>'):'<div class="stat">No bids yet</div>';
  const call=LB.done?'':LB.going===1?'Going once…':LB.going===2?'Going twice… last chance!':LB.lead?'Bidding is open':'Waiting for an opening bid';
  openSheet(salv?`CrashBid live: ${nm(c)}`:`Lot ${i}: ${nm(c)}`,`${cashBar()}<div class="lbh">${carPic(c,110)}<div class="small"><b style="font-size:16px">${full(c)}</b><br>${mi(c.miles)}${c.unw?' <span class="dn">unwarranted</span>':''}${salv?` · <b>Cat ${c.cat}</b> · ${DMG[l.dmg.p].n} · ${l.dmg.run}${l.dmg.keys?'':' · no keys'}`:` · ${svcT(c)} history · ${known(c).map(f=>f.n).join(', ')||'no declared faults'}`}</div></div>
- ${LB.mine||LB.done?'':`<div class="howto">Tap <b>Bid</b> to raise the price. If nobody bids again after <b>Going twice</b>, the car is yours.</div>`}
+ ${LB.warn?`<div class="howto" style="background:#fde8e6;border-color:#e8a19a">${LB.msg}</div>`:''}${LB.mine||LB.done||LB.warn?'':`<div class="howto">Tap <b>Bid</b> to raise the price. If nobody bids again after <b>Going twice</b>, the car is yours.</div>`}
  <div class="rost${salv?' cb':''}${LB.lead==='you'?' you':LB.lead==='ai'?' them':''}">
   ${st}
   <div class="small lbl">Current bid <button class="sndb" data-a="snd" aria-label="Sound">${S.snd?'🔊':'🔇'}</button></div>
