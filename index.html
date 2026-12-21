@@ -35,9 +35,6 @@ button{cursor:pointer}
 
 .paint{display:none!important}
 .ball{display:block;flex:none;border-radius:50%;background:radial-gradient(circle at 34% 28%,rgba(255,255,255,.95) 0 4%,rgba(255,255,255,.45) 10%,rgba(255,255,255,0) 32%),radial-gradient(circle at 60% 72%,rgba(255,255,255,.18),rgba(255,255,255,0) 45%),radial-gradient(circle at 50% 45%,var(--pc) 45%,color-mix(in srgb,var(--pc) 55%,#000) 100%);box-shadow:0 6px 14px rgba(0,0,0,.35),inset 0 -3px 6px rgba(0,0,0,.25)}
-.pic.big.hasp{display:grid!important;grid-template-columns:36% 1fr;border-radius:14px;overflow:hidden;box-shadow:0 3px 14px rgba(0,0,0,.12)}
-.pic.big.hasp .frame{grid-column:2;grid-row:1;border-radius:0!important;aspect-ratio:auto;height:100%;min-height:0}.pic.big.hasp{grid-template-rows:auto}.pic.big.hasp .pside{aspect-ratio:auto}.pic.big.hasp::before{content:'';grid-column:2;grid-row:1;aspect-ratio:4/3}
-.pic.big.hasp .credit{grid-column:1/-1}
 .pside{grid-column:1;grid-row:1;display:flex;flex-direction:column;justify-content:flex-end;gap:3px;padding:12px 12px 14px;background:linear-gradient(160deg,color-mix(in srgb,var(--pc) 88%,#fff),var(--pc) 45%,color-mix(in srgb,var(--pc) 75%,#000));color:#fff;min-width:0}
 .pside .ball{width:48%;aspect-ratio:1;margin:0 auto auto 4%}
 .pside small{font:700 10px Barlow,sans-serif;letter-spacing:2px;text-transform:uppercase;opacity:.7;margin-top:8px}
@@ -45,7 +42,6 @@ button{cursor:pointer}
 .pside em{align-self:flex-start;font:700 10px Barlow,sans-serif;font-style:normal;text-transform:uppercase;letter-spacing:1px;border:1px solid rgba(255,255,255,.4);background:rgba(255,255,255,.12);border-radius:5px;padding:2px 6px;margin-top:3px}
 .pside.lt{color:#1b1f24}.pside.lt em{border-color:rgba(0,0,0,.25);background:rgba(0,0,0,.05)}
 @media (min-width:500px){.pside b{font-size:22px}.pside small{font-size:11px}}
-.pic.hasp:not(.big) .frame{border-radius:10px 10px 0 0!important}
 .pstrip{display:flex;align-items:center;gap:5px;padding:3px 6px;border-radius:0 0 10px 10px;background:linear-gradient(90deg,color-mix(in srgb,var(--pc) 80%,#fff),var(--pc));color:#fff;font:700 11px/1.15 Barlow,sans-serif;min-height:22px}
 .pstrip .ball{width:14px;height:14px;box-shadow:0 1px 3px rgba(0,0,0,.4),inset 0 -1px 2px rgba(0,0,0,.25)}
 .pstrip b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:700}
@@ -588,6 +584,51 @@ details.more .feed{background:#f1f2f3}details.more .feed div{color:#333}details.
 .bidbox .cur{font:800 54px/1 'Barlow Condensed',Barlow,sans-serif;color:var(--y)}
 .going{font:700 22px 'Barlow Condensed',Barlow,sans-serif;min-height:28px}
 .toast{position:fixed;left:50%;top:auto;bottom:calc(env(safe-area-inset-bottom) + 86px);transform:translateX(-50%);pointer-events:none;width:max-content;text-align:center;animation:tup .25s ease;background:var(--asph);color:#fff;padding:10px 16px;border-radius:10px;z-index:60;max-width:92vw;font-size:15px;box-shadow:0 4px 18px rgba(0,0,0,.35);display:none;border:1px solid rgba(245,197,24,.6)}@keyframes tdrop{from{opacity:0;transform:translate(-50%,-10px)}to{opacity:1;transform:translate(-50%,0)}}
+.pic.hasp{position:relative;display:block;overflow:hidden;border-radius:12px;background:linear-gradient(150deg,color-mix(in srgb,var(--pc,#888) 70%,#fff) 0%,var(--pc,#888) 40%,color-mix(in srgb,var(--pc,#888) 70%,#000) 100%)}
+.pic.hasp:not(.big){aspect-ratio:1.28;height:auto}
+.pic.hasp .frame{position:absolute!important;inset:0;width:auto!important;height:auto!important;aspect-ratio:auto!important;border-radius:0!important;z-index:1;clip-path:polygon(50% 0,100% 0,100% 100%,37% 100%);background:linear-gradient(#f3f4f6,#dfe2e6)}
+.pic.hasp .frame img{left:auto;right:-3%;width:72%;object-fit:cover;object-position:40% 60%}
+.pic.hasp .frame svg{width:66%;margin:10% 0 0 30%}
+.pic.hasp::after{content:'';position:absolute;inset:0;z-index:2;pointer-events:none;background:linear-gradient(to right,transparent calc(50% - 1px),rgba(255,255,255,.9) 50%,transparent calc(50% + 2px));clip-path:polygon(49% 0,51.5% 0,38.5% 100%,36% 100%);background:rgba(255,255,255,.85)}
+.pic.hasp.big{aspect-ratio:16/9;width:100%}
+.pic.hasp.big .frame{clip-path:polygon(55% 0,100% 0,100% 100%,44% 100%)}
+.pic.hasp.big .frame img{width:64%;right:-1%}
+.pic.hasp.big::after{clip-path:polygon(54.6% 0,55.6% 0,44.6% 100%,43.6% 100%)}
+.pic.hasp.big .credit{position:absolute;left:0;right:0;bottom:-22px;z-index:3}
+.pic.hasp.big .soon{z-index:2}
+.pside{position:absolute;inset:0;z-index:0;display:flex;flex-direction:column;justify-content:flex-end;padding:0 0 6% 4.5%;width:52%;box-sizing:border-box;color:#fff;gap:2px}
+.pside .ball{position:absolute;width:23%;aspect-ratio:1;left:14%;top:12%}
+.pside small{font:600 clamp(10px,2.6vw,14px) Barlow,sans-serif;letter-spacing:.18em;text-transform:uppercase;opacity:.8}
+.pside b{font:800 clamp(18px,6vw,34px)/1 'Barlow Condensed',Barlow,sans-serif;text-transform:uppercase;letter-spacing:.2px}
+.pside .hx{font:600 clamp(10px,2.6vw,14px) Barlow,sans-serif;font-style:normal;opacity:.7;letter-spacing:.05em}
+.pside em{align-self:flex-start;margin-top:4px;font:700 clamp(9px,2.3vw,12px) Barlow,sans-serif;font-style:normal;letter-spacing:.12em;text-transform:uppercase;border:1px solid rgba(255,255,255,.45);background:rgba(255,255,255,.12);border-radius:6px;padding:3px 8px}
+.pside.lt{color:#1b1f24}.pside.lt em{border-color:rgba(0,0,0,.22);background:rgba(0,0,0,.05)}
+.cdot{position:absolute;z-index:3;top:5%;right:3%;width:4.5%;aspect-ratio:1;border:2px solid #fff}
+.pmini{position:absolute;inset:0;z-index:0;display:flex;flex-direction:column;justify-content:flex-end;padding:0 0 9% 8%;width:56%;box-sizing:border-box;color:#fff;line-height:1.05}
+.pmini .ball{position:absolute;width:30%;aspect-ratio:1;left:9%;top:9%;box-shadow:0 3px 8px rgba(0,0,0,.3),inset 0 -2px 4px rgba(0,0,0,.25)}
+.pmini small{font:600 8px Barlow,sans-serif;letter-spacing:.14em;text-transform:uppercase;opacity:.8}
+.pmini b{font:800 14px/1 'Barlow Condensed',Barlow,sans-serif;text-transform:uppercase;max-width:78%;word-break:break-word}
+.pmini em{align-self:flex-start;margin-top:3px;font:700 7.5px Barlow,sans-serif;font-style:normal;letter-spacing:.1em;text-transform:uppercase;border:1px solid rgba(255,255,255,.45);border-radius:4px;padding:1px 4px}
+.pmini.lt{color:#1b1f24}.pmini.lt em{border-color:rgba(0,0,0,.25)}
+.pic.hasp[style*="width:9"] .pmini small,.pic.hasp[style*="width:9"] .pmini b,.pic.hasp[style*="width:9"] .pmini em{display:none}
+.pchip{display:inline-flex;align-items:center;gap:7px;padding:5px 11px 5px 6px;border-radius:8px;background:linear-gradient(90deg,color-mix(in srgb,var(--pc) 85%,#fff),var(--pc));color:#fff;font:700 14px Barlow,sans-serif;white-space:nowrap}
+.pchip .ball{width:18px;height:18px;box-shadow:0 1px 3px rgba(0,0,0,.4),inset 0 -1px 2px rgba(0,0,0,.25);border:1.5px solid rgba(255,255,255,.8)}
+.pchip.lt{color:#1b1f24;border:1px solid var(--line)}
+.lc{grid-template-columns:150px minmax(0,1fr)!important}
+.lc .pic.hasp{width:150px!important}
+.hero:has(.pic.hasp){background:none;padding:0}
+.pside{width:45%}
+.pside b{font-size:clamp(16px,5.4vw,32px)}
+.pmini{width:50%;padding-left:7%}
+.pmini b{font-size:12.5px;max-width:100%}
+.pic.hasp:not(.big) .frame{clip-path:polygon(60% 0,100% 0,100% 100%,48% 100%)}
+.pic.hasp:not(.big) .frame img{width:60%;right:-4%;object-position:35% 60%}
+.pic.hasp:not(.big)::after{clip-path:polygon(59.3% 0,60.8% 0,48.8% 100%,47.3% 100%)}
+.pmini{width:52%;padding:0 0 9% 7%}
+.pmini b{font-size:12px;letter-spacing:0}
+.pmini b{word-break:normal;overflow-wrap:normal}
+.pmini.sm b{font-size:10.5px}
+.pside,.pmini{background:none!important}
 </style>
 <div class="back" id="back" data-a="close"></div>
 <div class="sheet" id="sheet" role="dialog" aria-modal="true"></div>
@@ -607,7 +648,7 @@ details.more .feed{background:#f1f2f3}details.more .feed div{color:#333}details.
 <nav id="nav"></nav>
 
 <script>
-const BUILD='20261221-0800';
+const BUILD='20261221-0950';
 try{document.fonts&&document.fonts.load('100px CWPlate').then(f=>{if(f&&f.length)document.documentElement.classList.add('cwok')}).catch(()=>{})}catch(e){}
 (function(){if(location.protocol!=='https:')return;let busy=0;const chk=()=>{if(busy)return;busy=1;fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{busy=0;const m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD){try{save()}catch(e){}location.replace(location.pathname+'?v='+m[1])}}).catch(()=>{busy=0})};addEventListener('load',()=>setTimeout(chk,1500));document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();
 
@@ -2644,9 +2685,10 @@ function paintFinish(n){n=String(n||'');if(/pearl|tri-?coat|crystal|diamond|opal
 function paintLight(h){const x=parseInt(String(h).slice(1),16);const r=x>>16&255,g=x>>8&255,b=x&255;return (r*299+g*587+b*114)/1000>150}
 const shortCol=n=>{let t=String(n).replace(/\s+(Pearlescent|Pearl Effect|Pearl|Metallic|Mica|Effect|Premium|Matt|Paint)\b.*$/i,'');if(t.length>16)t=t.split(' ').slice(0,2).join(' ');return t||n};
 function paintPanel(c,big){const lt=paintLight(c.hex);const f=paintFinish(c.col);
- return big?`<span class="pside${lt?' lt':''}" style="--pc:${c.hex}"><span class="ball"></span><small>Colour</small><b>${esc(c.col)}</b><em>${f}</em></span>`:`<span class="pstrip${lt?' lt':''}" style="--pc:${c.hex}"><span class="ball"></span><b>${esc(shortCol(c.col))}</b></span>`}
+ return big?`<span class="pside${lt?' lt':''}" style="--pc:${c.hex}"><span class="ball"></span><small>Colour</small><b>${esc(shortCol(c.col))}</b><i class="hx">${String(c.hex).toUpperCase()}</i><em>${f} paint</em></span><span class="ball cdot" style="--pc:${c.hex}"></span>`:`<span class="pmini${lt?' lt':''}${Math.max(...shortCol(c.col).split(' ').map(x=>x.length))>8?' sm':''}" style="--pc:${c.hex}"><span class="ball"></span><small>Colour</small><b>${esc(shortCol(c.col))}</b>${f!=='Solid'?`<em>${f}</em>`:''}</span>`}
+function paintChip(c){if(!c.hex)return `<span class="small mute">${esc(c.col)}</span>`;const lt=paintLight(c.hex);const f=paintFinish(c.col);return `<span class="pchip${lt?' lt':''}" style="--pc:${c.hex}"><span class="ball"></span>${esc(shortCol(c.col))}${f!=='Solid'?' · '+f:''}</span>`}
 function carPic(c,w,big){
- return `<span class="pic${big?' big':''}${c.hex?' hasp':''}" data-k="${esc(phKey(c))}" data-mk="${esc(c.mk)}" data-md="${esc(c.md)}" data-y="${c.year}" data-b="${esc(STY[c.md]||'hatch')}" data-cl="${c.cl?1:0}" style="${big?'':`width:${w}px`}"><span class="frame">${sprite(c,w)}<span class="soon">Photo coming soon</span></span>${c.hex?paintPanel(c,big):''}${big?'<small class="credit"></small>':''}</span>`;
+ return `<span class="pic${big?' big':''}${c.hex?' hasp':''}" data-k="${esc(phKey(c))}" data-mk="${esc(c.mk)}" data-md="${esc(c.md)}" data-y="${c.year}" data-b="${esc(STY[c.md]||'hatch')}" data-cl="${c.cl?1:0}" style="${c.hex?`--pc:${c.hex};`:''}${big?'':`width:${w}px`}"><span class="frame">${sprite(c,w)}<span class="soon">Photo coming soon</span></span>${c.hex?paintPanel(c,big):''}${big?'<small class="credit"></small>':''}</span>`;
 }
 function phSave(){try{const ks=Object.keys(PH.cache);if(ks.length>700)for(const k of ks.slice(0,ks.length-700))delete PH.cache[k];localStorage.setItem('forecourt-photos4',JSON.stringify(PH.cache))}catch(e){}}
 function phApply(el,v){
@@ -3329,7 +3371,7 @@ function details(c,opt={}){
  const showHist=opt.hist!==false;
  const pk=phKey(c),pv=PH.cache[pk];
  return `<div class="hero">${carPic(c,300,true)}</div>
- <div class="row"><span class="plate">${c.reg}</span><span class="small mute">${c.col} · ${SEGN[c.seg]}</span><span class="sp"></span>${badges(c)}</div>
+ <div class="row"><span class="plate">${c.reg}</span>${paintChip(c)}<span class="small mute">· ${SEGN[c.seg]}</span><span class="sp"></span>${badges(c)}</div>
  <div class="spec"><div><b>Mileage</b>${mi(c.miles)}${c.unw?' <span class="dn">(unwarranted)</span>':''}</div><div><b>Year</b>${c.year} (${age.toFixed(1)} yrs)</div><div><b>Fuel / gearbox</b>${FUELN[c.fuel]} · ${c.gear}</div><div><b>Owners</b>${c.owners}</div><div><b>Service history</b>${c.svc==='None'?'No history':c.svc}${c.serviced?' + fresh service':''}</div><div><b>MOT</b>${c.motEx?'Exempt (historic vehicle)':c.motM==null?'Not due yet':c.motM===0?'<span class="dn">Expired / due now</span>':c.motM+(c.motM===1?' month left':' months left')}</div><div><b>Keys</b>${c.keys}</div><div><b>Retail / trade guide</b>${gbp(retail(c))} / ${gbp(trade(c))}</div></div>
  ${c.cl?'':`<div class="card"><b>Spec</b>${c.optHid?'<p class="small mute" style="margin:4px 0 0">The advert doesn’t list the spec. View it to find out what it has.</p>':optList(c).length?`<div class="optl" style="margin-top:6px">${optList(c).map(o=>`<span>${o.n}</span>`).join('')}</div>`:'<p class="small mute" style="margin:4px 0 0">Standard spec, no extras.</p>'}</div>`}
  ${S.stock.includes(c)&&!c.cl?(()=>{const p=priceParts(c);const f=x=>(x<0?'−':'+')+gbp(Math.abs(Math.round(x)));return `<div class="card pbd"><b>How your price is built</b><div><span>Base value (age, miles, condition)</span><span>${gbp(Math.round(p.base))}</span></div>${Math.abs(p.auto)>=10?`<div><span>${c.gear==='Automatic'?'Automatic gearbox':'Manual gearbox'}</span><span class="${p.auto>0?'up':'dn'}">${f(p.auto)}</span></div>`:''}${p.opt>=10?`<div><span>Factory options (${optList(c).length})</span><span class="up">${f(p.opt)}</span></div>`:''}${p.flt>0?`<div><span>Known faults</span><span class="dn">${f(-p.flt)}</span></div>`:''}<div class="tot"><span>Retail guide</span><span>${gbp(p.r)}</span></div><p class="small mute" style="margin:4px 0 0">Options lose value faster than the car, and each extra adds less than the one before.</p></div>`})():''}
