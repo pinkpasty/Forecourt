@@ -679,7 +679,7 @@ details.more .feed{background:#f1f2f3}details.more .feed div{color:#333}details.
 <nav id="nav"></nav>
 
 <script>
-const BUILD='20261221-1150';
+const BUILD='20261221-2105';
 try{document.fonts&&document.fonts.load('100px CWPlate').then(f=>{if(f&&f.length)document.documentElement.classList.add('cwok')}).catch(()=>{})}catch(e){}
 (function(){if(location.protocol!=='https:')return;let busy=0;const chk=()=>{if(busy)return;busy=1;fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{busy=0;const m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD){try{save()}catch(e){}location.replace(location.pathname+'?v='+m[1])}}).catch(()=>{busy=0})};addEventListener('load',()=>setTimeout(chk,1500));document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();
 
@@ -2738,7 +2738,7 @@ function localApply(el,src){el.dataset.done='1';el.classList.remove('none');el.c
 function fillPics(){
  for(const el of document.querySelectorAll('.pic:not([data-done])')){const src=localSrc(el.dataset);const st=PH.loc[src];
   if(st===true){localApply(el,src);continue}
-  if(st===undefined){PH.loc[src]='wait';const im=new Image();im.onload=()=>{PH.loc[src]=true;fillPics()};im.onerror=()=>{PH.loc[src]=false;fillPics()};im.src=src}
+  if(st===undefined){PH.loc[src]='wait';const im=new Image();im.onload=()=>{PH.loc[src]=true;fillPics()};im.onerror=()=>{PH.rt=PH.rt||{};const n=PH.rt[src]=(PH.rt[src]||0)+1;if(n<3){setTimeout(()=>{delete PH.loc[src];fillPics()},n*1500);return}PH.loc[src]=false;fillPics()};im.src=src+(PH.rt&&PH.rt[src]?'?r='+PH.rt[src]:'')}
   if(st!==false)el.dataset.wait='1';
  }
  if(!PH.on||PH.off){for(const el of document.querySelectorAll('.pic:not(.none):not(.loc)'))el.classList.add('none');if(!PH.on)return}
