@@ -732,7 +732,7 @@ body[data-sv=xmas] header .bunting,body[data-sv=ny] header .bunting{background:l
 <nav id="nav"></nav>
 
 <script>
-const BUILD='20261223-1235';
+const BUILD='20261223-1240';
 try{document.fonts&&document.fonts.load('100px CWPlate').then(f=>{if(f&&f.length)document.documentElement.classList.add('cwok')}).catch(()=>{})}catch(e){}
 (function(){if(location.protocol!=='https:')return;let busy=0;const chk=()=>{if(busy)return;busy=1;fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{busy=0;const m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD){try{save()}catch(e){}location.replace(location.pathname+'?v='+m[1])}}).catch(()=>{busy=0})};addEventListener('load',()=>setTimeout(chk,1500));document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();
 
@@ -2445,7 +2445,7 @@ function oddCard(){const j=oddJobs();if(!j)return '';return `<div class="card"><
 function genVisitors(){prepTick();try{cashHelp()}catch(e){}
  const dw=dateOf(S.day).getDay();const dayF=[.7,.8,.9,.95,1,1.15,1.6][dw];
  if(S.prepMode==='ready')for(const c of S.stock)if(c.hold&&!c.hire&&c.st==='stock'&&isReady(c)){c.hold=false;log(`${full(c)} is prepared and now on sale.`)}
- const fs=S.stock.filter(c=>c.st==='stock'&&!inWk(c)&&!c.hold&&!c.rare);const listed=fs.filter(c=>c.listed).length,unl=fs.length-listed;
+ const fs=S.stock.filter(c=>c.st==='stock'&&!inWk(c)&&!c.hold&&!c.rare);const listed=fs.filter(c=>c.listed).reduce((a,c)=>a+1+(c.photoQ?.6*c.photoQ:0),0),unl=fs.filter(c=>!c.listed).length;
  const stockF=Math.min(1.7,.5+.18*(listed*(S.up.studio?1.25:1)+.4*unl));const buzz=S.day<28?1+.5*(1-S.day/28):1;
  const base=(S.prem===0?1.4:.8)+S.prem*1.2+S.rep/35+ADS[S.ads].b+salesV()+(S.branch2?2:0)+(S.up.signage?.5:0)+(S.spons?.6:0)+(S.up.plants?.3:0)+(S.up.led?.6:0)+(S.coll||[]).filter(c=>c.show).length*.45+(S.up.screen?.9:0)+(S.up.cafe?.5:0)+boatL()*.7+fameL()*.4;
  const rf=S.reviews.length>=3?clamp(1+.12*(rating()-3.5),.6,1.25):1;
@@ -2479,7 +2479,7 @@ function newVisitor(fs,o={}){
  if(o.remote){v.remote=true;v.dlv=r10(rnd(120,320));v.px=null}
  let best=null,bs=-1;
  for(const c of fs){if(!c.ask||c.ask>b*1.08||S.vis.filter(x=>x.car===c.id).length>=2)continue;
-  let s=(v.taste==='auto'&&c.gear==='Manual'?-4:0)+(c.id===S.cotw?(S.up.turntable?5:2.5):0)+(cotmB(c)>1?3:0)+(c.seg===seg?3:0)+(c.listed?(o.remote?2:1):(o.remote?-5:0))+(c.promo&&c.promo.until>=S.day?2:0)-(S.rh&&S.rh.ign&&S.rh.until>=S.day&&grp(c)===S.rh.grp?2:0)+(1-Math.abs(c.ask/b-.85))+R()*1.5;if(s>bs){bs=s;best=c}}
+  let s=(v.taste==='auto'&&c.gear==='Manual'?-4:0)+(c.id===S.cotw?(S.up.turntable?5:2.5):0)+(cotmB(c)>1?3:0)+(c.seg===seg?3:0)+(c.listed?(o.remote?2:1):(o.remote?-5:0))+(c.photoQ?c.photoQ*(o.remote?2.5:1.5):0)+(c.promo&&c.promo.until>=S.day?2:0)-(S.rh&&S.rh.ign&&S.rh.until>=S.day&&grp(c)===S.rh.grp?2:0)+(1-Math.abs(c.ask/b-.85))+R()*1.5;if(s>bs){bs=s;best=c}}
  if(best&&S.rh&&S.rh.ign&&S.rh.until>=S.day&&grp(best)===S.rh.grp&&chance(.3)){log(`${v.name} went to Kingsway Motor Group for a cheaper ${S.rh.grp}.`);return}
  if(best){v.car=best.id;S.vis.push(v)}
  else if(chance(.33)){const q=genRequest(v);if(q){q.d=S.day;S.src.push(q);log(`${v.name} couldn’t find anything suitable and asked you to source a car.`)}}
