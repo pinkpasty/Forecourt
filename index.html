@@ -674,7 +674,7 @@ details.more .feed{background:#f1f2f3}details.more .feed div{color:#333}details.
 .lookt{display:flex;flex-direction:column;align-items:center;gap:4px;padding:12px 6px;border-radius:14px;border:1.5px solid var(--line);background:#fff;font:inherit;font-size:13px;font-weight:600;color:var(--ink);min-height:92px;justify-content:center;transition:transform .12s}
 .lookt:active{transform:scale(.95)}.lookt .li{font-size:28px}.lookt small{font-size:11px;font-weight:700}
 .lookt.done.ok{background:#eaf6ec;border-color:#9fd3a8}.lookt.done.bad{background:#fdecea;border-color:#eba39b}.lookt:disabled:not(.done){opacity:.45}
-@media (prefers-color-scheme:dark){.lookt{background:#23272e;color:#eef0f3;border-color:#3a3f46}.lookt.done.ok{background:rgba(90,209,127,.16);border-color:rgba(90,209,127,.5)}.lookt.done.bad{background:rgba(230,80,80,.16);border-color:rgba(230,80,80,.5)}.lksay{background:#2a2e34!important;color:#eef0f3!important}.howto{background:rgba(232,185,35,.14)!important;border-color:rgba(232,185,35,.5)!important;color:#eef0f3!important}.pqbtn{background:#23272e!important;color:#eef0f3!important;border-color:#3a3f46!important}button[data-a=reprice] span{color:#e8b923!important}}
+@media (prefers-color-scheme:dark){.lookt{background:#23272e;color:#eef0f3;border-color:#3a3f46}.lookt.done.ok{background:rgba(90,209,127,.16);border-color:rgba(90,209,127,.5)}.lookt.done.bad{background:rgba(230,80,80,.16);border-color:rgba(230,80,80,.5)}.lksay{background:#2a2e34!important;color:#eef0f3!important}.howto{background:rgba(232,185,35,.14)!important;border-color:rgba(232,185,35,.5)!important;color:#eef0f3!important}.pqbtn{background:#23272e!important;color:#eef0f3!important;border-color:#3a3f46!important}.brbar .brto[data-a=reprice] span,button.brto[data-a=reprice] span{color:#e8b923!important}}
 .hag{width:100%;background:#fff;border:1.5px solid var(--line);border-radius:14px;padding:12px;margin:2px 0}
 .hag .hrow{display:flex;align-items:center;gap:10px;margin-bottom:8px}.hag .hf{font-size:38px;line-height:1}.hag .ht{font-weight:700}.hag .hp{font-size:20px}
 .hag input[type=range]{width:100%;height:34px;accent-color:#e8b923}
@@ -726,6 +726,8 @@ body[data-sv=xmas] header .bunting,body[data-sv=ny] header .bunting{background:l
 .arrbar .small{color:var(--mute)!important}
 .bay.e.road{border-top:4px dashed #e8b923!important}
 .yard .bld{position:relative}canvas.wxc{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:3;border-radius:inherit}
+
+@media (prefers-color-scheme:dark){.tro.on,.lsec i,.yard.showroom.showroom.showroom .bay .pr,.pm .say,.pm .typ,.sent,.lc .cap,.stline,.stc.on,.rost .pm.g,.rost .pm.r,ul.feed.dbk li,.ledger,.lsay.me span,.lsay.me,.lnote,.lstd,.sst,.tdy .pl,.yard.showroom.showroom.showroom.showroom .sign>div>.small:first-child,.yard.showroom.showroom.showroom.showroom .bay,.yard.showroom.showroom.showroom.showroom .bay .pr.n,.yard.showroom.showroom.showroom.showroom .bay.inc .pr.n,.yard.showroom.showroom.showroom.showroom .ssign,.yard.showroom.showroom.showroom.showroom .vtog,.mcode,.cshow,.ssign,.yard.showroom .bay .pr,.yard.showroom .bay .pr.n,.yard.showroom.p0 .bay .pr,.bubble,details.more .feed,.hag,#gbub .btn,.dip,.ty,.ty.ok,[style*="background:#f"],[style*="background:#e"],[style*="background:#F"],[style*="background:#E"]{color-scheme:light;color:var(--ink)}}
 </style>
 <div class="back" id="back" data-a="close"></div>
 <div class="sheet" id="sheet" role="dialog" aria-modal="true"></div>
@@ -745,7 +747,7 @@ body[data-sv=xmas] header .bunting,body[data-sv=ny] header .bunting{background:l
 <nav id="nav"></nav>
 
 <script>
-const BUILD='20261223-1900';
+const BUILD='20261223-2100';
 try{document.fonts&&document.fonts.load('100px CWPlate').then(f=>{if(f&&f.length)document.documentElement.classList.add('cwok')}).catch(()=>{})}catch(e){}
 (function(){if(location.protocol!=='https:')return;let busy=0;const chk=()=>{if(busy)return;busy=1;fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{busy=0;const m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD){try{save()}catch(e){}location.replace(location.pathname+'?v='+m[1])}}).catch(()=>{busy=0})};addEventListener('load',()=>setTimeout(chk,1500));document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();
 
