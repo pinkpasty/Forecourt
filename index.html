@@ -747,7 +747,7 @@ body[data-sv=xmas] header .bunting,body[data-sv=ny] header .bunting{background:l
 <nav id="nav"></nav>
 
 <script>
-const BUILD='20261223-2100';
+const BUILD='20261223-2115';
 try{document.fonts&&document.fonts.load('100px CWPlate').then(f=>{if(f&&f.length)document.documentElement.classList.add('cwok')}).catch(()=>{})}catch(e){}
 (function(){if(location.protocol!=='https:')return;let busy=0;const chk=()=>{if(busy)return;busy=1;fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{busy=0;const m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD){try{save()}catch(e){}location.replace(location.pathname+'?v='+m[1])}}).catch(()=>{busy=0})};addEventListener('load',()=>setTimeout(chk,1500));document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();
 
@@ -2406,12 +2406,13 @@ function vShady(){const os=S.shady||[];
  <div class="row" style="margin-top:8px">${o.asked?'':`<button class="btn" data-a="sh_ask" data-id="${o.id}">Ask questions</button>`}${o.hpi?'':`<button class="btn" data-a="sh_hpi" data-id="${o.id}">History check £20</button>`}${o.vin?'':`<button class="btn" data-a="sh_vin" data-id="${o.id}">Check the VINs £60</button>`}</div>
  <div class="row" style="margin-top:6px"><button class="btn y" data-a="sh_buy" data-id="${o.id}">Buy it for ${gbp(o.price)}</button><button class="btn" data-a="sh_pol" data-id="${o.id}">Tip off the police</button><button class="btn" data-a="sh_no" data-id="${o.id}">Walk away</button></div></div>`}).join('')}</div>`:'<div class="empty">Nobody’s called with anything dodgy lately.</div>'}${S.raids?`<p class="small mute" style="margin-top:10px">Police visits so far: ${S.raids}</p>`:''}`}
 /* ---------- buying ---------- */
-function buy(c,price,fees,src,arrive=1){c.bsrc=String(src||'');if(!AUTO)(S.tdB=S.tdB||[]).push({n:nm(c),p:price,src:String(src||'')});if(c.optHid){delete c.optHid;log(`${full(c)} turned out to have ${optList(c).map(o=>lcf(o.n)).join(', ')} the advert never mentioned.`)}
+function buy(c,price,fees,src,arrive=1){
  const bt=buyT();if(!roomBuy()){toast(bt!=null?`No space at ${brName(bt)}.`:'No space. Sell or trade out a car, or move to bigger premises.');return false}
  const tot=price+fees.reduce((s,f)=>s+f.a,0);
  const fund=S.sf.on?Math.max(0,Math.min(price,sfLimit()-sfUsed())):0;
  if(!canAfford(tot-fund)){toast(`Not enough funds: you need ${gbp(tot-fund)} and your overdraft limit is ${gbp(od())}.`);return false}
  const pre0=S.cash;S.cash-=tot-fund;S.week.out+=tot-fund;c.sf=fund;
+ c.bsrc=String(src||'');if(!AUTO)(S.tdB=S.tdB||[]).push({n:nm(c),p:price,src:String(src||'')});if(c.optHid){delete c.optHid;log(`${full(c)} turned out to have ${optList(c).map(o=>lcf(o.n)).join(', ')} the advert never mentioned.`)}
  if(c.finKnown&&c.fin>0){c.fin=0;c.finSettled=true}
  c.costs=[{l:'Purchase',a:price},...fees];c.st='transit';c.arr=S.day+arrive;c.days=0;c.src=src;
  c.ask=charm(retail(c)*priceM());c.ask0=c.ask;c.boughtDay=S.day;
@@ -2710,7 +2711,8 @@ function resolveOnline(){
   if(l.my>0&&l.my>=l.res&&l.my>l.ai){
    const p=Math.min(l.my,Math.max(l.res,l.ai+inc(l.ai)));
    if(!roomBuy()||!canAfford(p+fee(p)+90)){log(`You won ${full(c)} online but couldn’t complete. Your bid was cancelled and BidLane fined you £100.`);S.cash-=100;S.rep=clamp(S.rep-2,0,100)}
-   else{buy(c,p,[{l:'Buyer’s fee',a:fee(p)},{l:'Transport',a:r10(rnd(70,150)*Math.sqrt(scale(c)))}],'BidLane online',1);log(`Won ${full(c)} on BidLane for ${gbp(p)}. It arrives tomorrow.`);pin(`🔨 Won on BidLane: ${nm(c)} for ${gbp(p)}`,'car:'+c.id)}
+   else if(buy(c,p,[{l:'Buyer’s fee',a:fee(p)},{l:'Transport',a:r10(rnd(70,150)*Math.sqrt(scale(c)))}],'BidLane online',1)){log(`Won ${full(c)} on BidLane for ${gbp(p)}. It arrives tomorrow.`);pin(`🔨 Won on BidLane: ${nm(c)} for ${gbp(p)}`,'car:'+c.id)}
+   else{log(`You won ${full(c)} online but couldn’t pay for it with the fees and transport. Your bid was cancelled and BidLane fined you £100.`);S.cash-=100;S.rep=clamp(S.rep-2,0,100);pin(`❌ Couldn’t pay for the ${nm(c)} on BidLane: £100 fine`,'daybook')}
   }else if(l.my>0){log(`Outbid on ${full(c)} (BidLane).`);pin(`Outbid on BidLane: ${nm(c)}`,'daybook')}
  }
  S.online=keep;
@@ -3946,7 +3948,8 @@ function openOnlLive(id){const l=S.online.find(x=>x.id===id);if(!l)return;const 
   if(now>=st.end){st.done=true;clearInterval(OLT);OLT=null;finishOnlLive(l,st);return}draw()},1000)}
 function finishOnlLive(l,st){const c=l.car;S.online=S.online.filter(x=>x!==l);
  if(st.lead==='me'&&st.cur>=l.res){const p=st.cur;if(!roomBuy()||!canAfford(p+fee(p)+90)){log(`You won ${full(c)} live but couldn’t complete. BidLane fined you £100.`);S.cash-=100;S.rep=clamp(S.rep-2,0,100);toast('Won, but you couldn’t pay. £100 fine.')}
-  else{buy(c,p,[{l:'Buyer’s fee',a:fee(p)},{l:'Transport',a:r10(rnd(70,150)*Math.sqrt(scale(c)))}],'BidLane live',1);toast(`Hammer! The ${nm(c)} is yours for ${gbp(p)}.`)}}
+  else if(buy(c,p,[{l:'Buyer’s fee',a:fee(p)},{l:'Transport',a:r10(rnd(70,150)*Math.sqrt(scale(c)))}],'BidLane live',1)){toast(`Hammer! The ${nm(c)} is yours for ${gbp(p)}.`)}
+  else{log(`You won ${full(c)} live but couldn’t pay with the fees and transport. BidLane fined you £100.`);S.cash-=100;S.rep=clamp(S.rep-2,0,100);setTimeout(()=>toast('Won, but you couldn’t pay the total with fees and transport. £100 fine.'),400)}}
  else if(st.lead==='me'){log(`${full(c)} didn’t meet its reserve on BidLane.`);toast('Bidding ended below the reserve. Not sold.')}
  else{log(`Lost ${full(c)} on BidLane at ${gbp(st.cur)}.`);toast(`Sold to another bidder for ${gbp(st.cur)}.`)}
  closeSheet();render()}
@@ -4860,8 +4863,8 @@ const A={
  sftog:()=>{S.sf.on=!S.sf.on;toast(S.sf.on?'New purchases will use stocking finance.':'New purchases paid from cash.');render()},
  fleet:id=>{const f=S.fleet.find(x=>x.id===+id);if(!f)return;if(held()+f.cars.length>cap()){toast(`You need ${f.cars.length} free spaces.`);return}
   const avail=S.sf.on?Math.max(0,sfLimit()-sfUsed()):0;if(!canAfford(f.price+f.cars.length*50-avail)){toast('Not enough funds for the whole batch.');return}
-  for(const c of f.cars)buy(c,r50(f.price*trade(c)/f.tv),[{l:'Delivery (fleet)',a:50}],'fleet, '+f.seller,2);
-  S.fleet=S.fleet.filter(x=>x!==f);toast(`Bought ${f.cars.length} cars. They arrive in two days.`);render()},
+  let got=0;for(const c of f.cars)if(buy(c,r50(f.price*trade(c)/f.tv),[{l:'Delivery (fleet)',a:50}],'fleet, '+f.seller,2))got++;
+  if(!got)return;S.fleet=S.fleet.filter(x=>x!==f);toast(got===f.cars.length?`Bought ${got} cars. They arrive in two days.`:`Money ran out: bought ${got} of ${f.cars.length} cars. They arrive in two days.`);render()},
  report:id=>{const r=S.reports.find(x=>x.id===+id);if(!r)return;r.unread=false;SH=null;const net=r.profit-r.bills;const segs=Object.entries(r.seg).sort((a,b)=>b[1].p-a[1].p);const mx=Math.max(1,...segs.map(x=>Math.abs(x[1].p)));
   openSheet(r.title+' report',`<div class="spec"><div><b>Cars sold</b><span class="price">${r.n}</span></div><div><b>Revenue</b><span class="price">${gbp(r.rev)}</span></div><div><b>Gross profit</b><span class="price ${r.profit>=0?'up':'dn'}">${gbp(r.profit)}</span></div><div><b>Bills</b><span class="price">${gbp(r.bills)}</span></div><div><b>Net</b><span class="price ${net>=0?'up':'dn'}">${gbp(net)}</span></div><div><b>Avg days to sell</b><span class="price">${r.dts}</span></div></div>
   <div class="card small">Finance commission ${gbp(r.comm)} · ${r.warr} warrant${r.warr===1?'y':'ies'} sold · ${r.px} part-exchange${r.px===1?'':'s'} taken${r.rating?` · rating ${r.rating.toFixed(1)}★`:''}</div>
