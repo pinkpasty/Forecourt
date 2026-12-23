@@ -743,7 +743,7 @@ body[data-sv=xmas] header .bunting,body[data-sv=ny] header .bunting{background:l
 <nav id="nav"></nav>
 
 <script>
-const BUILD='20261223-1320';
+const BUILD='20261223-1330';
 try{document.fonts&&document.fonts.load('100px CWPlate').then(f=>{if(f&&f.length)document.documentElement.classList.add('cwok')}).catch(()=>{})}catch(e){}
 (function(){if(location.protocol!=='https:')return;let busy=0;const chk=()=>{if(busy)return;busy=1;fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{busy=0;const m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD){try{save()}catch(e){}location.replace(location.pathname+'?v='+m[1])}}).catch(()=>{busy=0})};addEventListener('load',()=>setTimeout(chk,1500));document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();
 
@@ -2549,6 +2549,16 @@ function critText(q){const c=q.crit;
  if(c.grp){const an=/^[aeiou]/i.test(c.gear||c.grp)?'an':'a';return `${an} ${c.gear?c.gear.toLowerCase()+' ':''}${c.grp} under ${gbp(q.budget)}${c.minYear?`, ${c.minYear} or newer`:''}${c.maxMiles?`, under ${c.maxMiles.toLocaleString('en-GB')} miles`:''}`}
  return `a ${c.minYear} or newer ${c.mk} ${c.md}${c.gear?', '+c.gear.toLowerCase():''}, under ${c.maxMiles.toLocaleString('en-GB')} miles`}
 const QVAL=.7;const qValOk=(c,q)=>retail(c)>=q.budget*QVAL;
+function handCheck(c,q){const kf=known(c);const K=kf.reduce((a,f)=>a+f.c,0);let ded=r50(K*1.1);const why=[];if(K)why.push(`${kf.length} unfixed fault${kf.length>1?'s':''}`);
+ const motLow=c.motM!=null&&c.motM<3;if(motLow){ded+=55;why.push('a short MOT')}
+ const svc=c.serviced||c.dsv;const happy=c.valeted&&!K&&svc&&!(c.motM!=null&&c.motM<6);
+ const items=[[c.valeted,c.valeted?'Valeted, looks spotless':'Not valeted: they’ll grumble, and you lose some reputation'],[!K,K?`${kf.map(f=>f.n).join(', ')}: they’ll knock off ${gbp(r50(K*1.1))}`:'No known faults'],[svc,svc?(c.serviced?'Freshly serviced':'Serviced (DIY)'):'Not serviced: no deduction, but no wow factor'],[!motLow,motLow?`Only ${c.motM} month${c.motM===1?'':'s'} MOT: they’ll knock off £55`:`MOT: ${c.motM==null?'not due':c.motM+' months'}`]];
+ return{ded,why,happy,refuse:K>q.budget*.25,items}}
+function openHand(qid,cid){const q=S.src.find(x=>x.id===qid),c=S.stock.find(x=>x.id===cid);if(!q||!c)return;const h=handCheck(c,q);const price=q.budget-h.ded;const prof=price-costOf(c);
+ SH=()=>openHand(qid,cid);openSheet('Handover',`<div class="card lc" style="cursor:default">${carPic(c,110,false,true)}<div><b>${esc(q.name)}</b> is coming to collect their ${nm(c)}.<div class="small mute">Agreed price ${gbp(q.budget)}</div></div></div>
+ <div class="card"><b>They’ll look it over</b>${h.items.map(([ok,t])=>`<div class="small" style="padding:6px 0;border-bottom:1px solid var(--line)">${ok?'✅':'⚠️'} ${t}</div>`).join('')}
+ <div style="margin-top:10px">${h.refuse?'<b class="dn">Too much wrong with it. They’ll refuse to take it until it’s fixed.</b>':`You’ll get <b>${gbp(price)}</b>${h.ded?` <span class="dn">(−${gbp(h.ded)})</span>`:''} · profit <b class="${prof>=0?'up':'dn'}">${gbp(prof)}</b> plus the ${gbp(q.dep)} deposit.${h.happy?'<br><span class="up">They’ll be delighted: better reputation, and maybe a tip or a friend sent your way.</span>':''}`}</div></div>
+ <button class="btn y" style="width:100%" data-a="qdel" data-id="${qid}" data-v="${cid}" ${h.refuse?'disabled':''}>Hand it over</button><button class="btn" style="width:100%;margin-top:8px" data-a="car" data-id="${cid}">Not yet: sort it first</button>`)}
 function matches(c,q){if(q.ok===c.id)return true;const k=q.crit;
  return qValOk(c,q)&&(k.mk?c.mk===k.mk&&c.md===k.md:grp(c)===k.grp)&&(!k.minYear||c.year>=k.minYear)&&(!k.maxMiles||c.miles<=k.maxMiles)&&(!k.gear||c.gear===k.gear)&&!(c.cat&&c.catKnown)}
 function fit(c,q){if(matches(c,q))return 2;const k=q.crit;
@@ -2813,7 +2823,7 @@ function srcAgent(){const ag=S.staff.agent;if(!ag)return;const lim=2+Math.floor(
  for(const q of S.src)if(q.st==='offer'&&S.src.filter(x=>x.st==='active').length<lim){q.st='active';S.cash+=q.dep;msgs.push(`took on ${q.name}’s job (${critText(q)})`)}
  for(const q of S.src.filter(x=>x.st==='active')){
   const c=S.stock.find(c=>c.st==='stock'&&!inWk(c)&&!c.motFail&&matches(c,q)&&(!c.srcJob||c.srcJob===q.id));
-  if(c){c.hold=false;A.qdel(String(q.id),String(c.id));msgs.push(`delivered ${q.name}’s ${nm(c)}`);continue}
+  if(c){c.hold=false;if(A.qdel(String(q.id),String(c.id))!==false)msgs.push(`delivered ${q.name}’s ${nm(c)}`);continue}
   if(S.stock.some(c=>c.srcJob===q.id))continue;
   let best=null;
   for(const l of S.trade)if(matches(l.car,q)){const f=[{l:'Delivery',a:trDel(l.car)}];const cost=l.price+f[0].a;if(!best||cost<best.cost)best={l,cost,price:l.price,f,src:'trade, '+l.dealer,k:'t'}}
@@ -3572,7 +3582,7 @@ function vShow(){
    <p style="margin:6px 0">Wants <b>${critText(q)}</b>. Will pay <b>${gbp(q.budget)}</b> all-in.</p><p class="small mute" style="margin:-2px 0 6px">That’s the total they’ll hand over: your buying costs, fees, delivery and prep all come out of it.</p>${ap?`<p class="small" style="margin:4px 0">They’ve approved the <b>${full(ap.c)}</b> (${ap.where}). ${ap.where==='in transit'?'Deliver it once it arrives.':'Buy it, then deliver it.'}</p>`:''}
    <div class="small mute">${q.st==='offer'?`Reply by ${sdate(q.exp)} · they’d need it by ${sdate(q.dl)}`:`Deadline ${sdate(q.dl)} · deposit held ${gbp(q.dep)}`}</div>
    <div class="row" style="margin-top:10px">${q.st==='offer'?`<button class="btn y" data-a="qacc" data-id="${q.id}">Take the job (${gbp(q.dep)} deposit)</button><button class="btn" data-a="qdec" data-id="${q.id}">Decline</button>`:
-   (m.length?m.map(c=>`<button class="btn y" data-a="qdel" data-id="${q.id}" data-v="${c.id}">Deliver ${c.year} ${c.md} (${c.reg}): profit ${gbp(q.budget-costOf(c))}</button>`).join(''):`<span class="small">No matching car in stock yet.</span>`)+`<button class="btn k" data-a="qfind" data-id="${q.id}">Offer a car I’ve found</button>`}</div></div>`}).join('')}</div>`:`<div class="empty">No sourcing enquiries. They come in as your reputation grows, and from walk-ins who can’t find what they want.</div>`;
+   (m.length?m.map(c=>`<button class="btn y" data-a="qhand" data-id="${q.id}" data-v="${c.id}">Deliver ${c.year} ${c.md} (${c.reg})</button>`).join(''):`<span class="small">No matching car in stock yet.</span>`)+`<button class="btn k" data-a="qfind" data-id="${q.id}">Offer a car I’ve found</button>`}</div></div>`}).join('')}</div>`:`<div class="empty">No sourcing enquiries. They come in as your reputation grows, and from walk-ins who can’t find what they want.</div>`;
  }
  return `<h1 class="h2" style="font-size:34px">Showroom</h1><div class="chips seg">${chips}</div>${body}`;
 }
@@ -4688,7 +4698,16 @@ const A={
  v_w:(id,m)=>{const v=S.vis.find(x=>x.id===+id);vW(v,m);after()},
  qacc:id=>{const q=S.src.find(x=>x.id===+id);q.st='active';S.cash+=q.dep;log(`Took on ${q.name}’s sourcing job: ${critText(q)}, up to ${gbp(q.budget)}.`);render()},
  qdec:id=>{const q=S.src.find(x=>x.id===+id);q.st='gone';render()},
- qdel:(id,cid)=>{const q=S.src.find(x=>x.id===+id);const c=S.stock.find(x=>x.id===+cid);if(!c||c.st!=='stock'){toast('That car isn’t ready yet.');return}const r=sell(c,q.budget-q.dep,q.name,{disc:true});r.price=q.budget;q.st='done';S.st.src++;S.rep=clamp(S.rep+repG(3),0,100);log(`Delivered ${q.name}’s ${nm(c)}. Sourcing job complete.`);toast(`Job done: ${gbp(r.profit+q.dep)} profit including the deposit.`);r.profit+=q.dep;S.st.profit+=q.dep;checkGoals();render()},
+ qhand:(id,cid)=>openHand(+id,+cid),
+ qdel:(id,cid)=>{const q=S.src.find(x=>x.id===+id);const c=S.stock.find(x=>x.id===+cid);if(!c||c.st!=='stock'||inWk(c)){toast('That car isn’t ready yet.');return false}
+  const h=handCheck(c,q);if(h.refuse){S.rep=clamp(S.rep-1,0,100);log(`${q.name} refused to take the ${nm(c)}: too much wrong with it. Fix it first.`);toast(`${q.name.split(' ')[0]} won’t take it like this. Fix the faults first.`);closeSheet();render();return false}
+  const r=sell(c,q.budget-q.dep-h.ded,q.name,{disc:true});r.price=q.budget-h.ded;q.st='done';S.st.src++;
+  let rp=3;if(!c.valeted)rp-=1.5;if(h.happy)rp+=2;S.rep=clamp(S.rep+(rp>0?repG(rp):rp),0,100);
+  let tip=0;if(h.happy&&chance(.35)){tip=r10(rnd(50,150));S.cash+=tip;S.week.inc+=tip;r.profit+=tip;S.st.profit+=tip}
+  if(h.happy&&chance(.3)){S.boost=1}
+  log(`Delivered ${q.name}’s ${nm(c)}. ${h.ded?`They knocked ${gbp(h.ded)} off for ${h.why.join(' and ')}. `:''}${h.happy?'They were delighted.':!c.valeted?'They grumbled it hadn’t been cleaned.':''}${tip?` Tip: ${gbp(tip)}.`:''}`);
+  toast(`Job done: ${gbp(r.profit+q.dep)} profit including the deposit.${h.ded?` (−${gbp(h.ded)} at handover)`:''}${tip?` Plus a ${gbp(tip)} tip!`:''}`);
+  r.profit+=q.dep;S.st.profit+=q.dep;checkGoals();closeSheet();render()},
  dec:(id,o)=>decide(+id,o),
  mix:k=>{S.mix=k;S.auc=S.auc.filter(x=>x.day===S.day);schedule();S.picks=(S.picks||[]).filter(p=>p.k!=='lot'||S.auc.some(x=>x.id===p.aid));toast(`${MIX[k].n}: auctions and sellers will now offer this mix of cars.`);render()},
  pricing:k=>{S.pricing=k;toast(`${PRICING[k].n}: new stock will be priced this way. Tap Reprice to change cars already on sale.`);render()},
