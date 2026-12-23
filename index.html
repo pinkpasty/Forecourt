@@ -703,7 +703,7 @@ details.more .feed{background:#f1f2f3}details.more .feed div{color:#333}details.
 <nav id="nav"></nav>
 
 <script>
-const BUILD='20261223-1015';
+const BUILD='20261223-1025';
 try{document.fonts&&document.fonts.load('100px CWPlate').then(f=>{if(f&&f.length)document.documentElement.classList.add('cwok')}).catch(()=>{})}catch(e){}
 (function(){if(location.protocol!=='https:')return;let busy=0;const chk=()=>{if(busy)return;busy=1;fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{busy=0;const m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD){try{save()}catch(e){}location.replace(location.pathname+'?v='+m[1])}}).catch(()=>{busy=0})};addEventListener('load',()=>setTimeout(chk,1500));document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();
 
@@ -3450,7 +3450,7 @@ let SH=null; // current sheet re-render fn
 function reSheet(){if(SH)SH()}
 let TT,STAT=null;
 function toast(t){if(t==null||t==='')return;t=String(t);if(/Trophy|^Milestone/.test(t)&&S){pin(t,/Trophy/.test(t)?'trophy':'home');if($('#view'))render();return}STAT={t,at:Date.now()};paintStat(true)}
-function paintStat(fresh){document.querySelectorAll('.istat').forEach(e=>e.remove());const now=Date.now();const _sh=$('#sheet');const _on=_sh&&_sh.classList.contains('on');const inPm=_on&&_sh.querySelector('.sb .pm:not(.vis)');const inLot=_on&&_sh.querySelector('.rost');const cel=CEL&&now-CEL.at<5000&&!inLot;const st=STAT&&now-STAT.at<6500&&!(inPm&&!/not enough|can’t|cannot|no room|no space|full|need/i.test(STAT.t))&&!inLot;if(!cel&&!st)return;
+function paintStat(fresh){document.querySelectorAll('.istat').forEach(e=>e.remove());const now=Date.now();const _sh=$('#sheet');const _on=_sh&&_sh.classList.contains('on');const inPm=_on&&_sh.querySelector('.sb .pm:not(.vis)');const inLot=_on&&_sh.querySelector('.rost');const cel=CEL&&now-CEL.at<5000&&!inLot&&!inPm&&!(_on&&CEL.big==='OPEN');const st=STAT&&now-STAT.at<6500&&!(inPm&&!/not enough|can’t|cannot|no room|no space|full|need/i.test(STAT.t))&&!inLot;if(!cel&&!st)return;
  const d=document.createElement('div');d.className='istat'+(fresh?' nw':'')+(cel?' cel':'');d.setAttribute('role','status');if(cel){d.innerHTML=`<b>${CEL.big}</b><span>${CEL.sub||''}</span>`;if(st&&STAT.at>CEL.at){const x=document.createElement('div');x.className='istx';x.textContent=STAT.t;d.appendChild(x)}}else d.textContent=STAT.t;
  const sh=$('#sheet');if(sh&&sh.classList.contains('on')){const sb=sh.querySelector('.sb');if(!sb)return;const va=sb.querySelector('.vact');const pms=sb.querySelectorAll('.pm');const an=sb.querySelector('[data-stat]');if(va)va.before(d);else if(an)an.before(d);else if(pms.length)pms[pms.length-1].after(d);else{const cb=sb.querySelector('.cashbar');cb?cb.after(d):sb.prepend(d)}}
  else{const v=$('#view');if(!v)return;const a=v.querySelector('.att');a?a.after(d):v.prepend(d)}
@@ -4448,8 +4448,8 @@ const A={
  lk:(id,k)=>{const l=S.priv.find(x=>x.id===+id);if(!l)return;lookAt(l,k);openLook(l.id)},
  lkdone:id=>{const l=S.priv.find(x=>x.id===+id);if(!l)return;if(l.look){const n=Object.values(l.look.seen).filter(x=>x==='bad').length;l.msgs.push(['sys',n?`You looked it over: ${n} area${n>1?'s':''} with problems.`:'You looked it over and didn’t spot anything wrong.']);l.look=null}openPriv(l.id)},
  p_insp:id=>{const l=S.priv.find(x=>x.id===+id);if(!S.staff.mechanic){S.cash-=120;S.week.out+=120}reveal(l.car,inspP(),'Mechanic');l.car.insp=true;after()},
- p_qopen:id=>{S.ui.pq=S.ui.pq===+id?null:+id;SH&&SH()},
- p_ask:(id,k)=>{S.ui.pq=null;const l=S.priv.find(x=>x.id===+id);if(!l||l.dead||l.won||!PQ[k])return;sellT(l);l.asked=l.asked||{};if(l.asked[k])return;l.asked[k]=1;l.msgs.push(['me',PQ[k]]);l.msgs.push(['them',pAns(l,k)]);after()},
+ p_qopen:id=>{const sb=$('#sheet .sb'),y=sb?sb.scrollTop:0;S.ui.pq=S.ui.pq===+id?null:+id;SH&&SH();const s2=$('#sheet .sb');if(s2){s2.scrollTop=y;if(S.ui.pq){const b=$('.pqbtn');if(b){const r=b.getBoundingClientRect(),R=s2.getBoundingClientRect();if(r.bottom+220>R.bottom)s2.scrollTop+=r.bottom+220-R.bottom}}}},
+ p_ask:(id,k)=>{S.ui.pq=null;const _sb=$('#sheet .sb'),_y=_sb?_sb.scrollTop:0;setTimeout(()=>{const s2=$('#sheet .sb');if(s2)s2.scrollTop=_y},0);const l=S.priv.find(x=>x.id===+id);if(!l||l.dead||l.won||!PQ[k])return;sellT(l);l.asked=l.asked||{};if(l.asked[k])return;l.asked[k]=1;l.msgs.push(['me',PQ[k]]);l.msgs.push(['them',pAns(l,k)]);after()},
  p_q:(id,v)=>{$('#offin').value=v},
  p_offer:id=>{const l=S.priv.find(x=>x.id===+id);const p=num('#offin');if(!(p>0)||l.pend||l.dead)return;sellT(l);
   l.msgs.push(['me',pick(MYOFFER).replace('{p}',gbp(p)).replace('{md}',l.car.md)]);l.counter=null;
