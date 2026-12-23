@@ -678,6 +678,8 @@ details.more .feed{background:#f1f2f3}details.more .feed div{color:#333}details.
 .hag .hrow{display:flex;align-items:center;gap:10px;margin-bottom:8px}.hag .hf{font-size:38px;line-height:1}.hag .ht{font-weight:700}.hag .hp{font-size:20px}
 .hag input[type=range]{width:100%;height:34px;accent-color:#e8b923}
 .lookpic{border-radius:16px;overflow:hidden;border:1.5px solid var(--line)}.lookpic .pic{display:block;aspect-ratio:16/10!important;width:100%!important;max-width:none!important;height:auto!important;border-radius:0}
+.lpat{display:flex;align-items:center;gap:10px;margin:10px 2px 6px}.lpf{font-size:30px}.lpb{height:8px;border-radius:5px;background:#e3dfd5;margin-top:4px;overflow:hidden}.lpb i{display:block;height:100%;border-radius:5px;transition:width .3s}
+.lsay{background:#e9e9eb;border-radius:16px;padding:8px 12px;margin:0 2px 8px;font-size:15px;display:inline-block}
 </style>
 <div class="back" id="back" data-a="close"></div>
 <div class="sheet" id="sheet" role="dialog" aria-modal="true"></div>
@@ -697,7 +699,7 @@ details.more .feed{background:#f1f2f3}details.more .feed div{color:#333}details.
 <nav id="nav"></nav>
 
 <script>
-const BUILD='20261223-1030';
+const BUILD='20261223-1005';
 try{document.fonts&&document.fonts.load('100px CWPlate').then(f=>{if(f&&f.length)document.documentElement.classList.add('cwok')}).catch(()=>{})}catch(e){}
 (function(){if(location.protocol!=='https:')return;let busy=0;const chk=()=>{if(busy)return;busy=1;fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{busy=0;const m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD){try{save()}catch(e){}location.replace(location.pathname+'?v='+m[1])}}).catch(()=>{busy=0})};addEventListener('load',()=>setTimeout(chk,1500));document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();
 
@@ -3625,6 +3627,8 @@ function pAns(l,k){const c=l.car,t=l.sp,lst=a=>a.length>1?a.slice(0,-1).join(', 
  return 'Sorry?'}
 
 /* hands-on viewing: you choose where to look */
+const LSAY={1:['Take your time.','No rush.','Have a good look, it’s a nice one.'],2:['You nearly done?','Seen enough yet?','It’s a car, not a museum piece.'],3:['I’ve got to pick the kids up soon…','Are you buying it or writing a book about it?','My dinner’s going cold here.'],0:['Right, I need to get going. Are you buying it or not?','That’s enough poking about. Make me an offer.','I think you’ve seen all you need to see.']};
+const fnm=l=>(l.seller||'The seller').split(' ')[0];
 const LOOKZ=[{k:'tyres',i:'🛞',n:'Tyres & brakes',re:/Tyre|alloy|Brake/,ok:['Decent tread all round, and the discs look fine.','Matching tyres, no kerbing. Good sign.','Plenty of tread. Brakes look recent.']},
  {k:'body',i:'🚗',n:'Bodywork',re:/sills|chips|Dent|paintwork/,ok:['Panels line up and the paint matches.','Straight body, no ripples down the sides.','A few marks for the age, nothing to worry about.']},
  {k:'bonnet',i:'🔧',n:'Under the bonnet',re:/Oil leak|Head gasket|Timing chain|Turbo|Carburettor|EGR|DPF|Hybrid battery/,ok:['Clean engine bay. Oil’s golden and up to the mark.','No leaks, coolant’s clean, belts look fine.','Nothing’s been bodged in there that you can see.']},
@@ -3634,11 +3638,12 @@ const LOOKZ=[{k:'tyres',i:'🛞',n:'Tyres & brakes',re:/Tyre|alloy|Brake/,ok:['D
 function openLook(id){const l=S.priv.find(x=>x.id===id);if(!l||!l.look){if(l)openPriv(id);return}const c=l.car,L=l.look;
  SH=()=>openLook(id);
  openSheet('Look it over',`<div class="lookpic">${carPic(c,200)}</div>
- <p class="small" style="margin:10px 2px 6px"><b>${L.left} check${L.left===1?'':'s'} left.</b> ${L.left?'Choose where to look before the seller gets impatient.':'The seller’s looking at their watch.'}</p>
- <div class="lookg">${LOOKZ.map(z=>{const d=L.seen[z.k];return `<button class="lookt ${d?'done '+(d==='bad'?'bad':'ok'):''}" data-a="lk" data-id="${id}" data-v="${z.k}" ${d||!L.left?'disabled':''}><span class="li">${z.i}</span><span>${z.n}</span>${d?`<small>${d==='bad'?'⚠️ Problem':'✓ Fine'}</small>`:''}</button>`}).join('')}</div>
+ ${(()=>{const mx=L.max||4,pc=Math.round(L.left/mx*100),fc=L.left===mx?'😊':L.left>=mx/2?'🙂':L.left>0?'😤':'😠';return `<div class="lpat"><span class="lpf">${fc}</span><div style="flex:1"><div class="small"><b>${esc(fnm(l))}’s patience</b> · ${L.left} check${L.left===1?'':'s'} left</div><div class="lpb"><i style="width:${pc}%;background:${pc>50?'#3aa657':pc>0?'#e8a21b':'#d8402f'}"></i></div></div></div>${L.say?`<div class="lsay">“${esc(L.say)}”</div>`:''}`})()}
+ <div class="lookg">${LOOKZ.map(z=>{const d=L.seen[z.k];return `<button class="lookt ${d?'done '+(d==='bad'?'bad':'ok'):''}" data-a="lk" data-id="${id}" data-v="${z.k}" ${d||!L.left?'disabled':''}><span class="li">${z.i}</span><span>${z.n}</span>${d?`<small>${d==='bad'?'⚠️ Problem':'✓ Fine'}</small>`:!L.left?'<small>🔒 No time</small>':''}</button>`}).join('')}</div>
  ${L.log.length?`<div class="card" style="margin-top:10px">${L.log.map(x=>`<div class="small" style="padding:5px 0;border-bottom:1px solid var(--line)">${x}</div>`).join('')}</div>`:''}
  <button class="btn ${L.left?'':'y'}" style="width:100%;margin-top:10px" data-a="lkdone" data-id="${id}">${L.left?'That’s enough, back to the seller':'Back to the seller'}</button>`)}
-function lookAt(l,k){const L=l.look,c=l.car,z=LOOKZ.find(x=>x.k===k);if(!L||!z||L.seen[k]||L.left<=0)return;L.left--;
+function lookAt(l,k){const L=l.look,c=l.car,z=LOOKZ.find(x=>x.k===k);if(!L||!z||L.seen[k]||L.left<=0)return;L.max=L.max||(L.left+Object.keys(L.seen).length);L.left--;const used=L.max-L.left;L.say=pick(L.left===0?LSAY[0]:LSAY[Math.min(3,used)]);
+ if(L.left===0){if(l.sp==='proud'||l.sp==='busy'){l.min=r50(Math.min(l.ask,l.min*1.03));L.say+=' (They seem a bit put out.)'}l.msgs.push(['them',L.say.replace(/ \(.*\)$/,'')])}
  const p=S.staff.mechanic?.92:.8;const found=c.faults.filter(f=>!f.known&&!f.fixed&&z.re.test(f.n)&&chance(p));for(const f of found)f.known=true;
  const extra=[];if(k==='cabin'&&c.clocked&&chance(.6)){S.st.clockSpot=1;extra.push(`The steering wheel and seat are worn far more than ${mi(c.miles)} would suggest. The mileage looks wrong.`)}
  if(k==='body'&&c.cat&&!c.catKnown&&chance(.6)){c.catKnown=true;extra.push(`Overspray on the rubber seals and mismatched paint. It’s been repaired after a crash: Category ${c.cat}.`)}
@@ -4429,7 +4434,7 @@ const A={
   if(c.fin>0&&c.finKnown)l.finNoted=true;after()},
  p_hpi:id=>{const l=S.priv.find(x=>x.id===+id);hpiCheck(l.car);after()},
  p_view:id=>{const l=S.priv.find(x=>x.id===+id);const c=l.car;if(!l.vOk||c.viewed)return;const cost=15+Math.round(l.miles*.4);S.cash-=cost;S.week.out+=cost;c.viewed=true;sellT(l);l.msgs.push(['sys','You go and view it. '+pick(VIEWSCENE)]);if(c.optHid){const before=retail(c);delete c.optHid;const g=retail(c)-before;l.msgs.push(['sys',`The advert undersold it: it has ${optList(c).map(o=>lcf(o.n)).join(', ')}. Worth about ${gbp(g)} more than they think.`]);toast('Under-described! Spec worth about '+gbp(g)+' more.')}
-  l.look={left:S.staff.mechanic?5:4,seen:{},log:[]};if(c.cond.m<=1)l.msgs.push(['sys',pick(['It starts on the third go and the dash lights up like a Christmas tree.','There’s a knock from the engine at idle and blue smoke on start-up.','The clutch bites right at the top and something clonks over every bump.','It runs, just about. Warning lights, a misfire and a smell of hot oil.'])+' A mechanic’s inspection would be wise.']);after();openLook(l.id)},
+  l.look={left:S.staff.mechanic?5:4,max:S.staff.mechanic?5:4,seen:{},log:[]};if(c.cond.m<=1)l.msgs.push(['sys',pick(['It starts on the third go and the dash lights up like a Christmas tree.','There’s a knock from the engine at idle and blue smoke on start-up.','The clutch bites right at the top and something clonks over every bump.','It runs, just about. Warning lights, a misfire and a smell of hot oil.'])+' A mechanic’s inspection would be wise.']);after();openLook(l.id)},
  lkopen:id=>openLook(+id),
  lk:(id,k)=>{const l=S.priv.find(x=>x.id===+id);if(!l)return;lookAt(l,k);openLook(l.id)},
  lkdone:id=>{const l=S.priv.find(x=>x.id===+id);if(!l)return;if(l.look){const n=Object.values(l.look.seen).filter(x=>x==='bad').length;l.msgs.push(['sys',n?`You looked it over: ${n} area${n>1?'s':''} with problems.`:'You looked it over and didn’t spot anything wrong.']);l.look=null}openPriv(l.id)},
