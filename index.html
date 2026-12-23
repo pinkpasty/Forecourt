@@ -151,7 +151,7 @@ input.num{text-align:center;font-weight:700;font-size:18px}
 .lc .cap{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;box-sizing:border-box}
 .att{display:block!important;overflow:visible!important;padding:8px 0 10px!important;box-shadow:0 6px 8px -6px rgba(0,0,0,.12)}.atts{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:2px 4px 4px 2px}.atts.ovf{padding-right:18px;-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 22px),rgba(0,0,0,.15));mask-image:linear-gradient(90deg,#000 calc(100% - 22px),rgba(0,0,0,.15))}.atts::-webkit-scrollbar{display:none}
 .att .pl button{font-size:13px;padding:6px 3px 6px 11px}.att .pl button.x{padding:6px 10px 6px 4px;font-size:15px}
-.estp{margin-top:8px;padding:8px 10px;border-radius:10px;font-size:14px;display:flex;justify-content:space-between;gap:8px;background:#eef8f0}.estp.r{background:#fdeeee}.estp b.up{color:var(--up)}
+.estp{margin-top:8px;padding:9px 12px;border-radius:10px;font-size:14px;line-height:1.35;display:flex;justify-content:space-between;align-items:center;gap:10px;background:rgba(90,209,127,.12);border:1px solid rgba(90,209,127,.35);color:inherit}.estp span{min-width:0;flex:1;opacity:.85}.estp b{flex-shrink:0;font-size:16px;white-space:nowrap}.estp.r{background:rgba(230,80,80,.12);border-color:rgba(230,80,80,.4)}.estp b.up{color:var(--up)}
 .lxg>.card:last-child:nth-child(odd){grid-column:1/-1}.lxg>.card:last-child:nth-child(odd) .nplate{max-width:220px;display:block;margin:0 auto}
 .lsw .lsec i.lk{opacity:.55;background:transparent!important}
 .rost .pm.g{background:#e9f7ee!important;color:#1a1d22!important;border:0!important;font-weight:600}.rost .pm.g b{color:#137a3a}.rost .pm.r{background:#fdecea!important;color:#1a1d22!important;border:0!important;font-weight:600}.rost .pm.r b{color:#c0392b}
@@ -744,7 +744,7 @@ body[data-sv=xmas] header .bunting,body[data-sv=ny] header .bunting{background:l
 <nav id="nav"></nav>
 
 <script>
-const BUILD='20261223-1515';
+const BUILD='20261223-1520';
 try{document.fonts&&document.fonts.load('100px CWPlate').then(f=>{if(f&&f.length)document.documentElement.classList.add('cwok')}).catch(()=>{})}catch(e){}
 (function(){if(location.protocol!=='https:')return;let busy=0;const chk=()=>{if(busy)return;busy=1;fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{busy=0;const m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD){try{save()}catch(e){}location.replace(location.pathname+'?v='+m[1])}}).catch(()=>{busy=0})};addEventListener('load',()=>setTimeout(chk,1500));document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();
 
