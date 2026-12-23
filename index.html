@@ -687,7 +687,7 @@ details.more .feed{background:#f1f2f3}details.more .feed div{color:#333}details.
 <nav id="nav"></nav>
 
 <script>
-const BUILD='20261223-0040';
+const BUILD='20261223-0050';
 try{document.fonts&&document.fonts.load('100px CWPlate').then(f=>{if(f&&f.length)document.documentElement.classList.add('cwok')}).catch(()=>{})}catch(e){}
 (function(){if(location.protocol!=='https:')return;let busy=0;const chk=()=>{if(busy)return;busy=1;fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{busy=0;const m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD){try{save()}catch(e){}location.replace(location.pathname+'?v='+m[1])}}).catch(()=>{busy=0})};addEventListener('load',()=>setTimeout(chk,1500));document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();
 
@@ -1734,7 +1734,7 @@ function migrate(){
  if(!S.seen){S.seen={};for(const r of S.sold||[])if(r.car)S.seen[r.car.mk+'|'+r.car.md]=1}
  if(!S.shady)S.shady=[];if(!S.hot)S.hot=[];
  if(!S.coll)S.coll=[];setTimeout(()=>{try{brInit();render()}catch(e){}},0);if(!S.life)S.life={home:null,items:[],auc:null};if(!S.leads)S.leads=[];if(!S.coffers)S.coffers=[];if(!S.rareIdx)S.rareIdx=1;if(S.rank==null){S.rank=0;let r=0;while(r+1<RANKS.length&&rankMet(r+1))r++;S.rank=r}
- if(!S.jobs)S.jobs=[];if(!S.mix)S.mix='enthusiast';if((S.depFix||0)<2){S.depFix=2;const dm={};for(const m of MODELS)dm[m.mk+'|'+m.md]=m;for(const c of [...(S.stock||[]),...(S.coll||[])]){const m=c&&dm[c.mk+'|'+c.md];if(m&&!c.rare){c.dep=m.dep;c.np=m.np}}}if(!S.pricing)S.pricing='market';if(S.freehold===undefined)S.freehold=null;
+ if(!Array.isArray(S.jobs))S.jobs=[];if(!S.mix)S.mix='enthusiast';if((S.depFix||0)<2){S.depFix=2;const dm={};for(const m of MODELS)dm[m.mk+'|'+m.md]=m;for(const c of [...(S.stock||[]),...(S.coll||[])]){const m=c&&dm[c.mk+'|'+c.md];if(m&&!c.rare){c.dep=m.dep;c.np=m.np}}}if(!S.pricing)S.pricing='market';if(S.freehold===undefined)S.freehold=null;
  if(!S.buyer)S.buyer={auto:false,max:5000,minP:400,perDay:1,noCat:true};if(!S.picks)S.picks=[];if(!S.picksSkip)S.picksSkip=[];if(S.cotw===undefined)S.cotw=null;
  if(!S.tradeFix){S.tradeFix=1;for(const l of S.trade||[])l.price=r50(trade(l.car)*rnd(.86,1.0))}if(!S.autoServe)S.autoServe={on:false,floor:5};if(S.name===undefined)S.name=null;
  for(const k of ['salv','imps','clients','refs','years','shows'])if(!S[k])S[k]=[];
@@ -2282,7 +2282,7 @@ function prepTick(){const pm=S.staff.prep;if(!pm)return;const T=toast,Af=after;t
 function cashHelp(){if(S.prem<1)return;const fs=S.stock.filter(c=>c.st==='stock');const free=S.cash+od();
  if(S.cash<1000&&fs.length<=1){S.broke=(S.broke||0)+1;if(S.broke===3)pin(`⚠️ Money’s tight. Rent here is ${gbp(PRM().rent+PRM().ins)} a week. You can move back to a ${lcf(PREM[S.prem-1].n)} in Business → Premises to cut costs.`,'prem')}else S.broke=0}
 const ODDJ=[['Valet a neighbour’s car on your drive',35,60],['Deliver a car to a customer for another trader',50,90],['Collect a part-ex for the garage down the road',40,80],['Jump-start and tow a stranded car home',30,60],['Take photos for another trader’s adverts',45,80],['Do an MOT run for a neighbour',30,50],['Help a friend’s garage pressure-wash their forecourt',40,70],['Fit a set of wiper blades and bulbs for a regular',25,45],['Drive a trade plate run to the auction for a dealer',60,110]];
-function oddJobs(){if(S.prem>0||S.st.sales>=40)return null;if(!S.jobs||S.jobs.day!==S.day){const ix=[...ODDJ.keys()].sort(()=>R()-.5).slice(0,2);S.jobs={day:S.day,done:false,list:ix.map(i=>({i,pay:r10(rnd(ODDJ[i][1],ODDJ[i][2]))}))}}return S.jobs}
+function oddJobs(){if(S.prem>0||S.st.sales>=40)return null;if(!S.odd||S.odd.day!==S.day){const ix=[...ODDJ.keys()].sort(()=>R()-.5).slice(0,2);S.odd={day:S.day,done:false,list:ix.map(i=>({i,pay:r10(rnd(ODDJ[i][1],ODDJ[i][2]))}))}}return S.odd}
 function oddCard(){const j=oddJobs();if(!j)return '';return `<div class="card"><h2 class="h2">Odd jobs</h2>${j.done?`<p class="small mute" style="margin:4px 0 0">You’ve done today’s job (${gbp(j.done)}). More tomorrow.</p>`:`<p class="small mute" style="margin:4px 0 8px">Waiting for buyers? Earn a bit on the side. One job a day.</p>${j.list.map((x,k)=>`<div class="row" style="gap:8px;margin-top:6px;align-items:center"><span class="small" style="flex:1">${ODDJ[x.i][0]}</span><button class="btn y" style="min-height:38px;padding:6px 12px" data-a="oddjob" data-id="${k}">+${gbp(x.pay)}</button></div>`).join('')}`}</div>`}
 function genVisitors(){prepTick();try{cashHelp()}catch(e){}
  const dw=dateOf(S.day).getDay();const dayF=[.7,.8,.9,.95,1,1.15,1.6][dw];
