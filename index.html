@@ -687,7 +687,7 @@ details.more .feed{background:#f1f2f3}details.more .feed div{color:#333}details.
 <nav id="nav"></nav>
 
 <script>
-const BUILD='20261223-0030';
+const BUILD='20261223-0040';
 try{document.fonts&&document.fonts.load('100px CWPlate').then(f=>{if(f&&f.length)document.documentElement.classList.add('cwok')}).catch(()=>{})}catch(e){}
 (function(){if(location.protocol!=='https:')return;let busy=0;const chk=()=>{if(busy)return;busy=1;fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{busy=0;const m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD){try{save()}catch(e){}location.replace(location.pathname+'?v='+m[1])}}).catch(()=>{busy=0})};addEventListener('load',()=>setTimeout(chk,1500));document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();
 
@@ -2281,14 +2281,17 @@ function prepTick(){const pm=S.staff.prep;if(!pm)return;const T=toast,Af=after;t
  if(n)log(`${pm.name} (prep manager) worked on ${n} car${n>1?'s':''}${on.length?` and put ${on.length} on sale: ${on.join(', ')}`:''}.`)}
 function cashHelp(){if(S.prem<1)return;const fs=S.stock.filter(c=>c.st==='stock');const free=S.cash+od();
  if(S.cash<1000&&fs.length<=1){S.broke=(S.broke||0)+1;if(S.broke===3)pin(`⚠️ Money’s tight. Rent here is ${gbp(PRM().rent+PRM().ins)} a week. You can move back to a ${lcf(PREM[S.prem-1].n)} in Business → Premises to cut costs.`,'prem')}else S.broke=0}
+const ODDJ=[['Valet a neighbour’s car on your drive',35,60],['Deliver a car to a customer for another trader',50,90],['Collect a part-ex for the garage down the road',40,80],['Jump-start and tow a stranded car home',30,60],['Take photos for another trader’s adverts',45,80],['Do an MOT run for a neighbour',30,50],['Help a friend’s garage pressure-wash their forecourt',40,70],['Fit a set of wiper blades and bulbs for a regular',25,45],['Drive a trade plate run to the auction for a dealer',60,110]];
+function oddJobs(){if(S.prem>0||S.st.sales>=40)return null;if(!S.jobs||S.jobs.day!==S.day){const ix=[...ODDJ.keys()].sort(()=>R()-.5).slice(0,2);S.jobs={day:S.day,done:false,list:ix.map(i=>({i,pay:r10(rnd(ODDJ[i][1],ODDJ[i][2]))}))}}return S.jobs}
+function oddCard(){const j=oddJobs();if(!j)return '';return `<div class="card"><h2 class="h2">Odd jobs</h2>${j.done?`<p class="small mute" style="margin:4px 0 0">You’ve done today’s job (${gbp(j.done)}). More tomorrow.</p>`:`<p class="small mute" style="margin:4px 0 8px">Waiting for buyers? Earn a bit on the side. One job a day.</p>${j.list.map((x,k)=>`<div class="row" style="gap:8px;margin-top:6px;align-items:center"><span class="small" style="flex:1">${ODDJ[x.i][0]}</span><button class="btn y" style="min-height:38px;padding:6px 12px" data-a="oddjob" data-id="${k}">+${gbp(x.pay)}</button></div>`).join('')}`}</div>`}
 function genVisitors(){prepTick();try{cashHelp()}catch(e){}
  const dw=dateOf(S.day).getDay();const dayF=[.7,.8,.9,.95,1,1.15,1.6][dw];
  if(S.prepMode==='ready')for(const c of S.stock)if(c.hold&&!c.hire&&c.st==='stock'&&isReady(c)){c.hold=false;log(`${full(c)} is prepared and now on sale.`)}
  const fs=S.stock.filter(c=>c.st==='stock'&&!inWk(c)&&!c.hold&&!c.rare);const listed=fs.filter(c=>c.listed).length,unl=fs.length-listed;
- const stockF=Math.min(1.7,.25+.18*(listed*(S.up.studio?1.25:1)+.4*unl));
- const base=.8+S.prem*1.2+S.rep/35+ADS[S.ads].b+salesV()+(S.branch2?2:0)+(S.up.signage?.5:0)+(S.spons?.6:0)+(S.up.plants?.3:0)+(S.up.led?.6:0)+(S.coll||[]).filter(c=>c.show).length*.45+(S.up.screen?.9:0)+(S.up.cafe?.5:0)+boatL()*.7+fameL()*.4;
+ const stockF=Math.min(1.7,.5+.18*(listed*(S.up.studio?1.25:1)+.4*unl));const buzz=S.day<28?1+.5*(1-S.day/28):1;
+ const base=(S.prem===0?1.4:.8)+S.prem*1.2+S.rep/35+ADS[S.ads].b+salesV()+(S.branch2?2:0)+(S.up.signage?.5:0)+(S.spons?.6:0)+(S.up.plants?.3:0)+(S.up.led?.6:0)+(S.coll||[]).filter(c=>c.show).length*.45+(S.up.screen?.9:0)+(S.up.cafe?.5:0)+boatL()*.7+fameL()*.4;
  const rf=S.reviews.length>=3?clamp(1+.12*(rating()-3.5),.6,1.25):1;
- const mult=(S.wx?S.wx.mult:1)*dayF*stockF*rf*(plateMonth()?1.15:prePlate()?.92:1)*(S.boost===1?1.8:S.boost===-1?.4:1);S.boost=0;
+ const mult=(S.wx?S.wx.mult:1)*dayF*stockF*buzz*rf*(plateMonth()?1.15:prePlate()?.92:1)*(S.boost===1?1.8:S.boost===-1?.4:1);S.boost=0;
  S.vis=[];
  for(const c of S.stock)if(c.st==='reserved'&&c.res&&c.res.day<=S.day){const rs=c.res;
   if(rs.ok)S.vis.push({id:nid(),name:rs.name,p:rs.p,budget:rs.price*1.1,seg:c.seg,mood:1,stretch:1,pat:3,stage:'collect',collect:true,car:c.id,price:rs.price,dep:rs.dep,chat:[],pen:0,disc:true,done:false});
@@ -3237,6 +3240,7 @@ function vHome(){
   ${S.stock.length===0?`<p class="small">Your yard is empty. Private sellers and the Tuesday value auction are where cheap stock is.</p><button class="btn y" style="width:100%;margin-top:6px" data-a="tab" data-id="buy">Browse stock to buy ›</button>`:''}
  </div>
  ${dayRepCard()}
+ ${oddCard()}
 
  ${privReplies()}<div id="att-dec" style="display:contents">${S.dec.map(decCard).join('')}</div>
  ${S.tut?tutCard():''}
@@ -3322,7 +3326,8 @@ function vBuy(){
  if(t==='imp')body=`<p class="small mute">Classics and Japanese performance cars from abroad. Prices include shipping, duty and VAT, and UK registration. They take weeks to arrive and the odd surprise comes out of the container. Cars over 30 years old pay just 5% import VAT.</p>${S.prem<1?'<div class="empty">Imports open up once you move to a small forecourt.</div>':`<div class="grid">${S.imps.map(l=>carRow(l.car,`<span class="price">${gbp(l.price+l.ship+l.tax+l.reg)}</span><span class="small mute">landed from ${l.origin}</span>`,badges(l.car),'imp',l.id)).join('')}</div>`}`;
  if(t==='fleet')body=`<p class="small mute">Ex-lease and company cars sold in batches: one owner, full history, HPI clear, at a discount to trade. You have to take the whole batch.</p>${S.fleet.length?`<div class="grid">${S.fleet.map(f=>{const c=f.cars[0];const ms=f.cars.map(x=>x.miles);return `<div class="card"><div class="row">${carPic(c,120)}<div style="flex:1"><div style="font:700 20px/1.1 'Barlow Condensed',Barlow,sans-serif">${f.cars.length} × ${c.mk} ${c.md}</div><div class="small mute">${f.seller} · ${Math.min(...f.cars.map(x=>x.year))}–${Math.max(...f.cars.map(x=>x.year))} · ${mi(Math.min(...ms))} to ${mi(Math.max(...ms))}</div></div></div><div class="row" style="margin-top:8px"><span class="price">${gbp(f.price)}</span><span class="small mute">${gbp(f.price/f.cars.length)} each · trade guide ${gbp(f.tv)} · offer ends ${sdate(f.exp)}</span></div><button class="btn y" style="margin-top:8px" data-a="fleet" data-id="${f.id}">Buy all ${f.cars.length}</button></div>`}).join('')}</div>`:'<div class="empty">No fleet batches this week. New ones come up most Mondays.</div>'}`;
  if(!S.cotm||S.day>S.cotm.until)cotmPick();
-  return `<h1 class="h2" style="font-size:34px">Buy stock</h1>${brSwitch('buy')}<div class="chips">${chips}</div>${body}`;
+  const tip=S.prem===0&&S.st.sales<15&&S.stock.length<=1?`<div class="howto" style="margin-bottom:10px">💡 <b>Tip:</b> two or three cheap cars sell faster than one dear one. More cars on the yard brings more customers, and you’re not stuck waiting on a single sale.</div>`:'';
+ return `<h1 class="h2" style="font-size:34px">Buy stock</h1>${brSwitch('buy')}${tip}<div class="chips">${chips}</div>${body}`;
 }
 function onlineCur(l){const span=Math.max(1,l.end-l.start+1);const prog=clamp((S.day-l.start+1)/span,0,1);let c=r50(l.ai*(.45+.45*prog));if(l.my&&l.my<=l.ai)c=Math.max(c,Math.min(l.ai,l.my+inc(l.my)));else if(l.my>l.ai)c=Math.max(c,Math.min(l.my,l.ai));return Math.max(100,c)}
 
@@ -4322,6 +4327,7 @@ const A={
   else{l.done={me:0,p:riv};closeSheet();toast(`Outbid: a phone bidder took it at ${gbp(riv)}.`)}render()},
  life_sell:id=>{const it=S.life.items.find(x=>x.id===+id);if(!it)return;if(S.life.loan&&S.loans.some(l=>l.id===S.life.loan)){toast('Pay off the loan against your valuables first.');return}if(S.life.wear===it.id)S.life.wear=null;const v=luxVal(it);const p=r50(v*rnd(.85,1.08));const net=r50(p*.9);S.cash+=net;S.week.inc+=net;S.life.items=S.life.items.filter(x=>x!==it);log(`Sold your ${LXD(it.k).n.toLowerCase()} at auction for ${gbp(p)}: ${gbp(net)} after the 10% seller’s fee.`);toast(`Sold for ${gbp(p)}. You get ${gbp(net)}.`);render()},
  movedown:i=>{i=+i;const p=PREM[i];if(i>=S.prem)return;if(S.branch2&&i<2){toast('Your second branch needs a showroom, so you can’t go smaller than that.');return}const nc=p.cap+(S.branch2?BRANCH.cap:0)+(S.up.ext&&i>=2?6:0);if(held()>nc){toast(`Too many cars: get down to ${nc} first.`);return}S.cash-=750;S.week.out+=750;if(S.freehold!=null&&S.freehold>=0){const back=r50(fhCost(S.freehold)*.95);S.cash+=back;log(`Sold the freehold on your old premises for ${gbp(back)}.`);S.freehold=null}S.prem=i;S.boutique=false;if(S.slotCap&&S.slotCap>=fullCap())S.slotCap=0;log(`Moved to a ${lcf(p.n)}. Rent is now ${gbp(p.rent)} a week.`);toast(`Moved to a ${lcf(p.n)}.`);render()},
+ oddjob:k=>{const j=oddJobs();if(!j||j.done)return;const x=j.list[+k];if(!x)return;S.cash+=x.pay;S.week.inc+=x.pay;j.done=x.pay;S.rep=clamp(S.rep+repG(.2),0,100);log(`Odd job: ${ODDJ[x.i][0].toLowerCase()}. Earned ${gbp(x.pay)}.`);toast(`+${gbp(x.pay)} from an odd job`);render()},
  slotcap:n=>{S.slotCap=+n;toast(+n?`You’ll keep up to ${n} cars.`:'Using every bay.');render()},
  move:i=>{i=+i;const p=PREM[i];if(S.rep<p.rep||S.st.sales<p.sales){toast(`You need ${p.rep} reputation and ${p.sales} sales first.`);return}if(S.cash<p.cost+(p.res||0)){toast(`You need ${gbp(p.cost+(p.res||0))} in the bank: ${gbp(p.cost)} for the fit-out plus ${gbp(p.res||0)} to buy stock and cover the higher rent.`);return}S.cash-=p.cost;S.week.out+=p.cost;if(S.freehold!=null&&S.freehold>=0){const back=r50(fhCost(S.freehold)*.95);S.cash+=back;log(`Sold the freehold on your old premises for ${gbp(back)}.`);S.freehold=null}S.prem=i;S.boutique=false;log(`Moved into a ${lcf(p.n)}. Bigger customers, bigger stock.`);checkGoals();render()},
  branch:()=>{if(S.rep<BRANCH.rep){toast(`You need ${BRANCH.rep} reputation.`);return}if(!canAfford(BRANCH.cost)){toast('Not enough funds.');return}S.cash-=BRANCH.cost;S.week.out+=BRANCH.cost;S.branch2=true;log('Opened a second branch.');checkGoals();render()},
