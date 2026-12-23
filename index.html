@@ -679,7 +679,7 @@ details.more .feed{background:#f1f2f3}details.more .feed div{color:#333}details.
 .hag input[type=range]{width:100%;height:34px;accent-color:#e8b923}
 .lookpic{border-radius:16px;overflow:hidden;border:1.5px solid var(--line)}.lookpic .pic{display:block;aspect-ratio:16/10!important;width:100%!important;max-width:none!important;height:auto!important;border-radius:0}
 .lpat{display:flex;align-items:center;gap:10px;margin:10px 2px 6px}.lpf{font-size:30px}.lpb{height:8px;border-radius:5px;background:#e3dfd5;margin-top:4px;overflow:hidden}.lpb i{display:block;height:100%;border-radius:5px;transition:width .3s}
-.lsay{background:#e9e9eb;border-radius:16px;padding:8px 12px;margin:0 2px 8px;font-size:15px;display:inline-block}
+.lksay{background:#e9e9eb;border-radius:16px;padding:8px 12px;margin:0 2px 8px;font-size:15px;display:inline-block}
 .pqbtn{display:flex;align-items:center;gap:6px;width:100%;margin:10px 0 0;padding:10px 14px;border-radius:12px;border:1.5px solid var(--line);background:#fff;font:inherit;font-weight:600;font-size:15px;color:var(--ink);text-align:left}
 .pqs{margin-top:6px}
 .pm .chat{max-height:250px;overflow-y:auto;-webkit-overflow-scrolling:touch}
@@ -710,7 +710,7 @@ body.gon #view{padding-bottom:220px}body.gon #sheet .sb{padding-bottom:200px}
 <nav id="nav"></nav>
 
 <script>
-const BUILD='20261223-1130';
+const BUILD='20261223-1045';
 try{document.fonts&&document.fonts.load('100px CWPlate').then(f=>{if(f&&f.length)document.documentElement.classList.add('cwok')}).catch(()=>{})}catch(e){}
 (function(){if(location.protocol!=='https:')return;let busy=0;const chk=()=>{if(busy)return;busy=1;fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{busy=0;const m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD){try{save()}catch(e){}location.replace(location.pathname+'?v='+m[1])}}).catch(()=>{busy=0})};addEventListener('load',()=>setTimeout(chk,1500));document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();
 
@@ -3727,7 +3727,7 @@ const LOOKZ=[{k:'tyres',i:'🛞',n:'Tyres & brakes',re:/Tyre|alloy|Brake/,ok:['D
 function openLook(id){const l=S.priv.find(x=>x.id===id);if(!l||!l.look){if(l)openPriv(id);return}const c=l.car,L=l.look;
  SH=()=>openLook(id);
  openSheet('Look it over',`<div class="lookpic">${carPic(c,200)}</div>
- ${(()=>{const mx=L.max||4,pc=Math.round(L.left/mx*100),fc=L.left===mx?'😊':L.left>=mx/2?'🙂':L.left>0?'😤':'😠';return `<div class="lpat"><span class="lpf">${fc}</span><div style="flex:1"><div class="small"><b>${esc(fnm(l))}’s patience</b> · ${L.left} check${L.left===1?'':'s'} left</div><div class="lpb"><i style="width:${pc}%;background:${pc>50?'#3aa657':pc>0?'#e8a21b':'#d8402f'}"></i></div></div></div>${L.say?`<div class="lsay">“${esc(L.say)}”</div>`:''}`})()}
+ ${(()=>{const mx=L.max||4,pc=Math.round(L.left/mx*100),fc=L.left===mx?'😊':L.left>=mx/2?'🙂':L.left>0?'😤':'😠';return `<div class="lpat"><span class="lpf">${fc}</span><div style="flex:1"><div class="small"><b>${esc(fnm(l))}’s patience</b> · ${L.left} check${L.left===1?'':'s'} left</div><div class="lpb"><i style="width:${pc}%;background:${pc>50?'#3aa657':pc>0?'#e8a21b':'#d8402f'}"></i></div></div></div>${L.say?`<div class="lksay">“${esc(L.say)}”</div>`:''}`})()}
  <div class="lookg">${LOOKZ.map(z=>{const d=L.seen[z.k];return `<button class="lookt ${d?'done '+(d==='bad'?'bad':'ok'):''}" data-a="lk" data-id="${id}" data-v="${z.k}" ${d||!L.left?'disabled':''}><span class="li">${z.i}</span><span>${z.n}</span>${d?`<small>${d==='bad'?'⚠️ Problem':'✓ Fine'}</small>`:!L.left?'<small>🔒 No time</small>':''}</button>`}).join('')}</div>
  ${L.log.length?`<div class="card" style="margin-top:10px">${L.log.map(x=>`<div class="small" style="padding:5px 0;border-bottom:1px solid var(--line)">${x}</div>`).join('')}</div>`:''}
  <button class="btn ${L.left?'':'y'}" style="width:100%;margin-top:10px" data-a="lkdone" data-id="${id}">${L.left?'That’s enough, back to the seller':'Back to the seller'}</button>`)}
