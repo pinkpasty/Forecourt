@@ -668,6 +668,8 @@ details.more .feed{background:#f1f2f3}details.more .feed div{color:#333}details.
 .pic.hasp:not(.big) .pmini em{font-size:clamp(5px,4cqw,7px);padding:1px 3px;letter-spacing:.06em}
 .istat{max-height:400px;overflow:hidden;transition:opacity .3s,max-height .35s,margin .35s,padding .35s}
 .istat.out{opacity:0;max-height:0!important;margin:0!important;padding-top:0!important;padding-bottom:0!important;border-width:0!important}
+.pqs{display:flex;flex-wrap:wrap;gap:6px}.pqs .chip{font-size:14px;min-height:36px;padding:6px 11px}
+.vact .btn{flex:1 1 auto}
 </style>
 <div class="back" id="back" data-a="close"></div>
 <div class="sheet" id="sheet" role="dialog" aria-modal="true"></div>
@@ -687,7 +689,7 @@ details.more .feed{background:#f1f2f3}details.more .feed div{color:#333}details.
 <nav id="nav"></nav>
 
 <script>
-const BUILD='20261223-0050';
+const BUILD='20261223-0130';
 try{document.fonts&&document.fonts.load('100px CWPlate').then(f=>{if(f&&f.length)document.documentElement.classList.add('cwok')}).catch(()=>{})}catch(e){}
 (function(){if(location.protocol!=='https:')return;let busy=0;const chk=()=>{if(busy)return;busy=1;fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{busy=0;const m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD){try{save()}catch(e){}location.replace(location.pathname+'?v='+m[1])}}).catch(()=>{busy=0})};addEventListener('load',()=>setTimeout(chk,1500));document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();
 
@@ -3590,6 +3592,30 @@ for(const l of S.priv){if(!l.pend||l.gone||l.pend.day>S.day)continue;const p=l.p
   if(chance(.06)){l.dead=true;l.unread=true;l.msgs.push(['sys','Seen. No reply. They’ve gone quiet on you.']);continue}
   if(chance(.07)){l.gone=true;log(`${l.seller.split(' ')[0]} sold the ${nm(l.car)} to someone else before replying.`);pin(`${l.seller.split(' ')[0]} sold the ${nm(l.car)} before replying to you`,'daybook');continue}
   privApply(l,p,privDecide(l,p),true);l.unread=true}}
+/* questions you can ask a private seller */
+const PQ={long:'How long have you had it?',probs:'Any problems I should know about?',hist:'Has it got service history?',keys:'How many keys?',mot:'How long is left on the MOT?',fin:'Any finance owing on it?',low:'What’s the lowest you’d take?'};
+function pAns(l,k){const c=l.car,t=l.sp,lst=a=>a.length>1?a.slice(0,-1).join(', ')+' and '+a[a.length-1]:a[0]||'';const P=x=>pick(x);
+ const age=Math.max(1,Math.floor(gy()-c.year));const y=ri(1,Math.min(age,12));
+ if(k==='long')return P({chatty:[`About ${y} year${y>1?'s':''}! It’s been a lovely car for us.`,`${y} year${y>1?'s':''}. Took it to Cornwall every summer!`],blunt:[`${y} year${y>1?'s':''}.`],busy:[`About ${y} years I think. Sorry, at work.`],proud:[`${y} year${y>1?'s':''}. Washed it every Sunday without fail.`,`${y} years. It’s practically part of the family.`],motivated:['Only a few months. It’s just not for me.',`${y} years, but I need the money now.`]}[t]);
+ if(k==='probs'){const d=(l.decl||[]).map(lcf);const h=c.faults.filter(f=>!f.known&&!f.fixed);let extra='';
+  if(h.length&&((t==='chatty'&&chance(.45))||(t==='motivated'&&chance(.35)))){const f=pick(h);f.known=true;(l.decl=l.decl||[]).push(f.n);extra=` Oh, and ${lcf(f.n)}, now you mention it.`}
+  if(t==='proud')return P(['Absolutely nothing. It’s been my pride and joy.','Nothing at all. You won’t find a better one.']);
+  if(t==='blunt')return d.length?`${lst(d)}. Priced accordingly.`:P(['No.','Nope.','None.']);
+  if(t==='busy')return (d.length?`Just ${lst(d)}, I think.`:'Not that I know of.')+extra;
+  if(t==='motivated')return (d.length?`Honestly? ${lst(d)}. That’s partly why it’s priced to go.`:'Nothing major. I just need it gone.')+extra;
+  return (d.length?`Only ${lst(d)}, which is in the advert.`:'Nothing I know of! It’s been brilliant.')+extra}
+ if(k==='hist'){const m={Full:{chatty:'Full history! Every receipt’s in a folder.',blunt:'Full.',busy:'Yes, full I think.',proud:'Full history. Never missed one.',motivated:'Full, it’s all in the glovebox.'},Partial:{chatty:'Some stamps, but a few gaps when my husband did it himself.',blunt:'Some.',busy:'Partial, I think.',proud:'Most of it. The last few were done by a friend who’s a mechanic.',motivated:'Bits and pieces. Receipts mostly.'},None:{chatty:'Ooh, I’m not sure we’ve got any, sorry!',blunt:'No.',busy:'Don’t think so.',proud:'It’s never needed any. Runs perfectly.',motivated:'None, sorry. It’s reflected in the price.'}};return (m[c.svc]||m.Partial)[t]}
+ if(k==='keys'){if(c.keys>=2)return P({chatty:['Two! Both work.'],blunt:['Two.'],busy:['Two keys.'],proud:['Both keys, and the original wallet.'],motivated:['Two.']}[t]);return P({chatty:['Just the one, sorry. The dog ate the other. Honestly.'],blunt:['One.'],busy:['Only one, I think.'],proud:['The spare’s somewhere in the house. I’ll have a look.'],motivated:['Just the one, sorry.']}[t])}
+ if(k==='mot'){if(c.motM==null)return 'It’s old enough to be MOT exempt, but it’s been looked after.';return t==='blunt'?`${c.motM} month${c.motM===1?'':'s'}.`:`${c.motM} month${c.motM===1?'':'s'} left on it.`}
+ if(k==='fin'){if(c.fin>0){const honest=chance({chatty:.75,motivated:.8,busy:.4,blunt:.3,proud:.25}[t]);if(honest){c.finKnown=true;return P(['There’s a bit left on it, but I’ll clear it when you pay.','Yes, a small amount. I’ll settle it on the day.'])}return P(['No.','No, it’s all mine.','Nope, all paid off.'])}return P({chatty:['No, all paid off ages ago!'],blunt:['No.'],busy:['No.'],proud:['Paid cash for it. Never had finance.'],motivated:['No, it’s clear.']}[t])}
+ if(k==='low'){if(l.firm)return P(['The price is the price, sorry.','It’s firm, I’m afraid.']);
+  if(t==='motivated'){const n=r50(l.min*rnd(1,1.03));l.counter=Math.min(l.ask,n);return `I’d take ${gbp(l.counter)} if you can collect quickly.`}
+  if(t==='chatty'){const n=r50(l.min*rnd(1.03,1.08));l.counter=Math.min(l.ask,n);return `Ooh, I’d be happy around ${gbp(l.counter)}?`}
+  if(t==='proud'){const n=r50(l.ask*rnd(.96,.98));l.counter=n;return `It’s worth every penny. Maybe ${gbp(n)}, for the right person.`}
+  if(t==='blunt')return P(['Read the advert.','Make an offer.','Not doing “last price”.']);
+  return 'Make me an offer and I’ll see.'}
+ return 'Sorry?'}
+
 function openPriv(id){SH=()=>{const l=S.priv.find(x=>x.id===id)||(PRIVDONE&&PRIVDONE.id===id?PRIVDONE:null);if(!l||(l.gone&&!l.won)){closeSheet();return}const c=l.car;const T=sellT(l),fn=l.seller.split(' ')[0];l.unread=false;
  if(!l.decl){l.decl=c.faults.filter(f=>f.known&&!f.foundByYou).map(f=>f.n);l.catDecl=c.catKnown;l.clkDecl=c.clockKnown}
  const ni=newIssues(l);
@@ -3598,7 +3624,7 @@ function openPriv(id){SH=()=>{const l=S.priv.find(x=>x.id===id)||(PRIVDONE&&PRIV
  <div class="card"><div class="row"><span class="price">${gbp(l.ask)}</span><span class="small mute">asking · private seller ${l.seller} · ${l.miles} miles away</span></div>
  <div class="row" style="margin-top:10px${l.won?';display:none':''}">${!c.hpi?`<button class="btn" data-a="p_hpi" data-id="${id}">History check £20</button>`:''}${c.viewed?'<span class="tag g">✓ Seen in person</span>':l.vOk?`<button class="btn y" data-a="p_view" data-id="${id}">Go and view it (${gbp(15+Math.round(l.miles*.4))})</button>`:l.vAsk?'<span class="tag">Viewing requested</span>':l.vNo||l.dead?'':`<button class="btn" data-a="p_vask" data-id="${id}">Ask to view</button>`}${c.viewed&&!c.insp?`<button class="btn" data-a="p_insp" data-id="${id}">Bring a mechanic ${mech?'(free)':'£120'}</button>`:''}</div>
  ${ni.length&&!l.raised?`<div class="card" style="margin-top:12px;border-left:5px solid var(--red)"><b>You’ve found problems the seller didn’t mention</b><p class="small" style="margin:4px 0 8px">${ni.map(x=>x.charAt(0).toUpperCase()+x.slice(1)).join('. ')}.</p><button class="btn y" data-a="p_raise" data-id="${id}">Point it out and ask for money off</button></div>`:''}
- <div class="pm"><div class="hd"><b>${fn}</b><span class="ty">${T.n}</span></div><div class="chat">${l.msgs.slice(-8).map(([w,t])=>`<div class="say ${w==='me'?'me':w==='sys'?'sys':''}">${t}</div>`).join('')}${l.pend?`<div class="st">Delivered</div>`:''}${l.pend&&l.pend.day===S.day&&!l.pendSlow?'':''}</div></div>
+ <div class="pm"><div class="hd"><b>${fn}</b><span class="ty">${T.n}</span></div><div class="chat">${l.msgs.slice(-8).map(([w,t])=>`<div class="say ${w==='me'?'me':w==='sys'?'sys':''}">${t}</div>`).join('')}${l.pend?`<div class="st">Delivered</div>`:''}${l.pend&&l.pend.day===S.day&&!l.pendSlow?'':''}</div></div>${!l.won&&!l.dead&&!l.pend&&Object.keys(PQ).some(k=>!(l.asked||{})[k])?`<div class="small mute" style="margin:10px 0 4px">Ask ${fn}:</div><div class="pqs">${Object.entries(PQ).filter(([k])=>!(l.asked||{})[k]).map(([k,q])=>`<button class="chip" data-a="p_ask" data-id="${id}" data-v="${k}">${q}</button>`).join('')}</div>`:''}
  ${l.won?`<div class="sent"><span class="ic">✓</span><div><b>Bought for ${gbp(l.won)}</b><div class="small">${l.wonMsg||'You collect it tomorrow.'} It’s in Stock as arriving.</div></div></div><button class="btn k" style="width:100%;margin-top:10px" data-a="close">Done</button>`:l.dead?'<p class="dn">The seller has stopped replying to you.</p>':l.yes?`<div style="margin-top:12px"><p style="margin:0 0 8px">${fn} has agreed to <b>${gbp(l.yes)}</b>.</p><button class="btn y" style="width:100%" data-a="p_yes" data-id="${id}">Buy it for ${gbp(l.yes)}</button><div class="small mute" style="margin-top:8px">You’ll collect it tomorrow.</div></div>`:l.pend?`<div class="sent"><span class="ic">✓</span><div><b>Offer sent: ${gbp(l.pend.p)}</b><div class="small">${fn} hasn’t replied yet. You’ll see their answer at the top of the screen after you end the day.</div></div></div>`:`<div style="margin-top:12px"><b>Make an offer</b>${l.counter?`<p style="margin:6px 0">${fn} would take <b>${gbp(l.counter)}</b>.</p><button class="btn y" data-a="p_take" data-id="${id}">Accept ${gbp(l.counter)}</button>`:''}
  <div class="cin" style="margin-top:8px"><span>£</span><input class="num" id="offin" inputmode="numeric" value="${(r50(l.ask*.88)).toLocaleString('en-GB')}" aria-label="Your offer"><button class="btn k" data-a="p_offer" data-id="${id}">Send</button></div>
  <div class="qc">${[.95,.9,.85,.8].map(p=>`<button data-a="p_q" data-id="${id}" data-v="${r50(l.ask*p)}">${gbp(r50(l.ask*p))}</button>`).join('')}</div><button class="btn y" style="width:100%;margin-top:8px" data-a="p_full" data-id="${id}">Pay the full ${gbp(l.ask)} asking price</button>
@@ -3892,7 +3918,8 @@ function openVis(id){SH=()=>{const v=S.vis.find(x=>x.id===id);if(!v){closeSheet(
  if(v.stage==='collect'&&!v.chat.length){v.chat.push(['sys',`${v.name} is back to collect the ${nm(c)} and pay the balance of ${gbp(v.price-v.dep)}.`]);v.chat.push(['them','Here as promised!'])}
  if(v.stage==='intro'&&!v.chat.length){v.chat.push(['sys',`${v.name} ${L('arrive',v,{car:c?nm(c):'car'})}. ${vHint(v)}`]);v.chat.push(['them',L(v.ret?'back':'open',v,{md:c.md})])}
  let act='';
- if(v.stage==='intro')act=`<button class="btn y" data-a="v_go" data-id="${id}">Talk them through it</button><button class="btn r" data-a="v_bye" data-id="${id}">Not today</button>`;
+ if(v.stage==='intro')act=`<p class="small mute" style="width:100%;margin:0">How do you open?</p>${Object.entries(PITCH).map(([k,p],i)=>`<button class="btn ${i===0?'y':''}" data-a="v_go" data-id="${id}" data-v="${k}">${p.l}</button>`).join('')}<button class="btn r" data-a="v_bye" data-id="${id}">Not today</button>`;
+ if(v.stage==='talk'&&c){const T=VT[v.tk]||VEV[v.tk];act=T?T.o.filter(o=>!o.if||o.if(v,c)).map((o,i)=>`<button class="btn ${i===0?'y':''}" data-a="v_t" data-id="${id}" data-v="${o.id}">${esc(typeof o.l==='function'?o.l(c):o.l)}</button>`).join(''):''}
  if(v.stage==='q'){const iss=issues(c);
   if(v.q==='honest')act=`<p class="small mute" style="width:100%;margin:0">You know about: ${iss.join('; ')}.</p><button class="btn y" data-a="v_ans" data-id="${id}" data-v="tell">Be upfront about everything</button><button class="btn" data-a="v_ans" data-id="${id}" data-v="hide">Say nothing</button>`;
   else if(v.q==='drive')act=`<button class="btn y" data-a="v_ans" data-id="${id}" data-v="drive">Of course, here are the keys</button><button class="btn" data-a="v_ans" data-id="${id}" data-v="nodrive">Not today, sorry</button>`;
@@ -4011,6 +4038,50 @@ const DLG={
   kicker:['Can’t believe I actually bought one.','Well. That escalated.','My mates won’t believe this.'],
   _:['Thanks, see you around.','Cheers, lovely doing business.']}
 };
+/* more variety for every stage of a sale */
+(function(){const add=(k,p,a)=>{const e=DLG[k];if(!e)return;if(Array.isArray(e)){e.push(...a);return}if(p){(e[p]=e[p]||[]).push(...a);return}for(const x of Object.keys(e))e[x].push(...a)};
+add('arrive',0,['is standing back and squinting at the {car}','is reading the windscreen sticker on the {car}','is opening and shutting the doors of the {car}','is taking photos of the {car} from every angle','has their nose against the glass of the {car}','is checking the tyres on the {car} with a coin','is sitting on the wall looking at the {car}','is on the phone describing the {car} to someone','has opened the boot of the {car} and is measuring it with their arms','is walking round the {car} for the third time']);
+add('open','cash',['How much for cash? Today?','Right. I’ve got cash, I’ve got an hour, and I like the {md}. Talk to me.','No finance, no part-ex, no faff. What’s your number on the {md}?','Is the {md} the best you’ve got at this money? I’m ready to buy.','I don’t do test drives, I do deals. How much?','Got a bag of cash and a lift waiting. Is the {md} sound?']);
+add('open','enth',['Ah, a {md}. Don’t see many this nice any more. Mind if I look underneath?','Is this the one from the advert? I’ve been watching it all week.','Lovely. I’ve had three of these. Tell me everything.','Has it got the original books and both keys? That matters to me.','I’ve driven two hours for this {md}. Please tell me it’s as good as the photos.','I’m in the owners’ club. We’ll know if anything’s been bodged.']);
+add('open','haggler',['Before you start, I’ve seen your prices online. They’re ambitious.','Go on then, impress me. What’s wrong with the {md}?','Right. I’ve got half an hour. Best price, no messing.','That {md}. What’s the trade price on it? Roughly.']);
+add('open','friendly',['Hello! I’ve been driving past this for a week. Had to stop!','Hiya! The {md}, is it as nice inside as it looks?','Morning! My daughter’s just passed her test. Is this one any good?','Oh, I love this colour. Is it still for sale?']);
+add('open','cautious',['Hello. Before anything, has the {md} got a full history?','Morning. Has it had a history check? Finance, write-offs?','Hi. I’d like to look over the {md} carefully, if that’s alright.','I’ve brought a checklist, I hope you don’t mind.']);
+add('open','impulsive',['That one! I want that one. Tell me about it.','Oh wow. Is the {md} still available? Please say yes.','I was only popping in for a coffee. And then I saw the {md}.','Can I sit in it? Can I? Thanks.']);
+add('open','kicker',['Just browsing. Don’t mind me.','What’s the most you’d give me for my car? Just out of interest.','I’m not buying today. Probably. What’s the {md} like?','My mate’s got one of these. Well, a different one.']);
+add('pitch',0,['Clean as a whistle, this one. {mi}, {svc} history{mot}.','I’d have this myself if I had the space. {mi}, {svc} history{mot}.','It’s the best one I’ve had in all year. {col}, {mi}.','No stories with this one. {mi}, {svc} service history{mot}.']);
+add('askIssues','_',['Anything I should know about before I fall for it?','What’s wrong with it? There’s always something.','Is there anything that’ll cost me money in the next six months?']);
+add('askDrive','_',['Can I take it round the block?','Any chance of a quick test drive?','I’d like to hear it running and drive it, if that’s okay.']);
+add('askHist','_',['Can I see the paperwork?','Have you got the service book?','What history comes with it?']);
+add('tellBack','_',['I appreciate you telling me. Most wouldn’t.','Right. Good to know, thanks for being straight.','Okay. At least you’re honest.']);
+add('hideBack',0,['Hmm. If you say so.','Right. I’ll trust you.','That’s what they all say.','Okay. Fingers crossed then.']);
+add('driveScene',0,['They take it out onto the ring road and come back grinning.','You sit in the passenger seat while they test every gear.','They drive it round the industrial estate twice, very slowly.','They take it up the hill and back to test the clutch.','They come back with the radio on full and the windows down.','They park it, get out, and walk round it again in silence.']);
+add('driveGood','_',['Drives lovely. Nice and tight.','Smooth. Really smooth.','No knocks, no rattles. I’m impressed.','That’s a nice one. Really nice.']);
+add('driveFault',0,['There’s a noise from the front. {Fault}, I reckon.','Did you hear that? I think that’s {fault}.']);
+add('histFull',0,['Every stamp. Brilliant.','Even the original bill of sale. Lovely.','That’s a proper history file. Love that.']);
+add('histPart',0,['A few gaps, but okay.','Some stamps missing. Hmm.']);
+add('histNone',0,['No history at all? That’s a worry.','So I’m taking it on trust, basically.']);
+add('offerHigh',0,['You’re having a laugh at {ask}. I’ll give you {offer}.','{ask}? No chance. {offer}, and that’s generous.','Let’s be realistic. {offer}.']);
+add('offerFull','_',['You know what, {ask} is fair. I’ll take it.','I’m not going to haggle. {ask} it is.']);
+add('offer','_',['I’ll be honest, I was thinking {offer}.','Would you take {offer}?','Somewhere around {offer} works for me.']);
+add('offer','haggler',['{offer}. Cash. Today. Take it or leave it.','I’ll do you a favour. {offer}.','{offer} and I won’t tell anyone you went that low.']);
+add('offer','friendly',['Would {offer} be cheeky? Sorry!','My budget’s about {offer}. Can you help me out?']);
+add('offer','cautious',['Given everything, I’d say {offer} is fair.','I’ve done my research. {offer}.']);
+add('offer','impulsive',['{offer}? Go on, say yes.','Can we do {offer}? I really want it.']);
+add('offer','cash',['{offer} in cash, right now.','I’ve got {offer} in my pocket. Literally.']);
+add('offer','enth',['I know what these go for. {offer}.','For one with this history, {offer} is fair.']);
+add('offer','kicker',['Would you take {offer}? Just hypothetically.','Like, {offer}? Maybe?']);
+add('ctrMe',0,['I could meet you at {p}.','Best I can do is {p}.','Let’s call it {p} and shake on it.','{p}, and I’ll throw in a valet. Well, it’s already valeted.','Come up to {p} and we’re there.','For you, {p}. Don’t tell anyone.']);
+add('ctrMeAsk',0,['It’s worth every penny of {ask}.','I’m staying at {ask}. It’s priced right.']);
+add('deal','_',['Go on then. Deal.','Alright, you’ve got yourself a deal.','Done. Where do I sign?','Shake on it.']);
+add('stretch','_',['Okay, {n}. That’s me stretching.','I can maybe go to {n}.','{n}. I’m being generous now.']);
+add('stretch','haggler',['{n}. Final answer. Probably.','Fine. {n}. You drive a hard bargain.']);
+add('limit',0,['Honestly, {offer} is my absolute max.','I really can’t go past {offer}.','{offer}. That’s everything I’ve got.','If I go over {offer}, my partner will kill me.']);
+add('walk',0,['I think I’ll keep looking. Thanks anyway.','Too rich for me, sorry.','Let me think about it. Don’t wait for me, though.','We’re too far apart. Cheers anyway.','I’ll try the place up the road.']);
+add('bye','_',['Thanks so much! I’ll tell everyone about this place.','Brilliant. Can’t wait to drive it home.','Cheers! Pleasure doing business.']);
+add('warrYes',0,['Go on then, peace of mind.','Yeah, I’ll have that.']);
+add('warrNo',0,['No thanks, I’ll take my chances.','I’ve got a mechanic friend, I’m fine.']);
+})();
+
 function L(k,v,t={}){const e=DLG[k];let a=Array.isArray(e)?e:((v&&e[v.p])||e._||[]);const rec=(L.rec=L.rec||[]);let s='';for(let i=0;i<8;i++){s=pick(a)||'';if(!rec.includes(s)||a.length<3)break}rec.push(s);if(rec.length>120)rec.shift();return s.replace(/\{(\w+)\}/g,(m,x)=>t[x]!=null?t[x]:m)}
 const VJOB={cash:['runs a building firm','a scrap dealer','owns a chippy','a market trader'],enth:['an owners’ club member','restores cars at weekends','a track day regular','a retired mechanic'],haggler:['a scaffolder','runs a car wash','a market trader','self-employed builder','a taxi driver','buys and sells on eBay'],friendly:['a primary school teacher','a nurse on night shifts','a retired postman','just had a baby','a hairdresser','a new dad'],cautious:['an accountant','a retired engineer','first car in 15 years','a solicitor','an IT contractor','has been burnt before'],impulsive:['just got a pay rise','a footballer’s cousin','a recent lottery winner (small)','newly single','just passed their test','a DJ'],kicker:['a student','on their lunch break','waiting for a bus','between jobs','“in crypto”','here with their mate']};
 const VWHY={haggler:['Need something cheap to run for the van-less days.','My missus wants an automatic. I want a bargain.','Last one got written off. Not my fault.'],friendly:['Our old car finally died on the M6, so here we are!','We’ve got another little one on the way, need more room.','Just got a new job across town, so I need wheels.','My daughter’s learning to drive, so it needs to be safe.'],cautious:['I need something reliable. I can’t be doing with breakdowns.','I’ll be honest, I’ve been ripped off before.','It’s for my mum, so it has to be right.'],impulsive:['Mine’s fine, honestly, I just fancy a change.','I saw it on my way to work and couldn’t stop thinking about it.','Treating myself. Life’s too short.'],kicker:['Not looking to buy yet, maybe next year.','Just pricing things up for my mate.','I’ve got like £300 but I’m getting a loan, maybe.']};
@@ -4018,8 +4089,145 @@ const VASIDE=['Their phone rings. “Sorry, it’s home.” They take it outside
 function vWho(v){if(!v.job)v.job=pick(VJOB[v.p]||VJOB.friendly);return v.job}
 function vHint(v){if(!v.hint)v.hint=pick(DLG.hint[v.p]||DLG.hint.friendly);return v.hint}
 
-function vGo(v){const c=S.stock.find(x=>x.id===v.car);if(!v.whyd&&!v.remote&&chance(.6)){v.whyd=1;v.chat.push(['them',pick(VWHY[v.p]||VWHY.friendly)])}
- v.chat.push(['me',L('pitch',v,{col:c.col.toLowerCase(),md:c.md,mi:mi(c.miles),svc:c.svc==='None'?'no':c.svc.toLowerCase(),mot:c.motM?`, ${c.motM} ${c.motM===1?'month’s':'months’'} MOT`:''})]);
+/* ---------- richer conversations (selling) ---------- */
+const vMpg=c=>{if(c.fuel==='E')return `about ${ri(3,4)}.${ri(0,9)} miles per kWh, so roughly ${ri(180,290)} miles on a charge`;let m={P:42,D:54,H:60}[c.fuel]||42;if(c.seg==='perf'||c.seg==='sports')m*=.68;if(c.tier>=4)m*=.85;if(c.cl)m*=.6;m=Math.round(m*rnd(.92,1.08));return `about ${m} to the gallon on a run, a bit less round town`};
+function vFill(t,v,c,x={}){const o={md:c?c.md:'car',mk:c?c.mk:'',col:c&&c.col?c.col.toLowerCase():'',owners:c?c.owners:1,s:c&&c.owners===1?'':'s',mi:c?mi(c.miles):'',mot:c&&c.motM!=null?c.motM:0,ms:c&&c.motM===1?'':'s',mpg:c?vMpg(c):'',name:v?v.name.split(' ')[0]:'',yr:c?c.year:'',fuel:c?(FUELN[c.fuel]||'').toLowerCase():'',eng:c&&c.eng?c.eng:'engine',...x};if(Array.isArray(t))t=pick(t);return String(t).replace(/\{(\w+)\}/g,(m,k)=>o[k]!=null?o[k]:m)}
+const VPW=(v,map)=>map[v.p]!=null?map[v.p]:(map._!=null?map._:1);
+const vMood=(v,m)=>{v.mood*=m};
+const tyreC=c=>r10(110+c.tier*55);
+/* each topic: w=weight by personality, ok=eligible, a=their question, o=my options, r=their reactions */
+const VT={
+ chat:{w:{friendly:3,impulsive:2,cash:.4,haggler:.6,_:1},ok:(v,c)=>!v.remote,
+  a:['So how long have you been doing this then?','Is this your place? Nice little setup.','Busy today, or is it just me?','Bet you see some characters in this job.','Do you actually like cars, or is it just the money?','Been here long? I don’t remember this place.'],
+  o:[{id:'chat',l:'Have a proper chat',me:['Years now. Started with one car on my mum’s drive.','Since I was a kid washing cars for pocket money, really.','Long enough to know a good one when I see it. Like this one.','I love it. Every car’s got a story, and I get to hear most of them.'],fx:v=>{if(v.p==='friendly'||v.p==='impulsive'||v.p==='kicker'){vMood(v,1.04);return'good'}if(v.p==='cash'||v.p==='haggler'){vMood(v,.98);return'bad'}return'meh'}},
+   {id:'brief',l:'Keep it brief',me:['A while. Anyway, the {md}…','Long enough! So, the {md}. What do you want to know?','Ha, it’s all go. Shall I tell you about the car?'],fx:v=>{if(v.p==='cash'||v.p==='haggler'){vMood(v,1.02);return'good'}if(v.p==='friendly'){vMood(v,.98);return'bad'}return'meh'}},
+   {id:'joke',l:'Crack a joke',me:['Too long. I dream in part-exchange valuations.','Long enough to have a favourite tyre-kicker. Don’t worry, it’s not you. Yet.','Since before sat-navs. I still keep a road atlas in the office for emergencies.','Long enough that my accountant has stopped asking questions.'],fx:v=>{if(v.p==='impulsive'||v.p==='friendly'||v.p==='kicker'){vMood(v,1.03);return'good'}if(v.p==='cautious'){return'meh'}return chance(.5)?(vMood(v,1.01),'good'):'meh'}}],
+  r:{good:['Ha! I like you.','Ha, brilliant.','You seem alright, you.','Fair enough. You clearly know your stuff.','Ha! My dad would have loved you.'],bad:['Right. Okay.','Mm. Shall we get on?','I’m not really here to chat, to be honest.','Lovely. Anyway.'],meh:['Fair enough.','Right, right.','Okay.','Ha, fair.']}},
+ owners:{w:{cautious:2,enth:2,_:1},ok:()=>true,
+  a:['How many owners has it had?','Who’s had it before?','Has it been passed around a lot?','How many names on the logbook?'],
+  o:[{id:'true',l:'Tell them straight',me:['{owners} previous owner{s}. It’s all on the logbook.','{owners} owner{s}. You can see the V5 if you like.'],fx:(v,c)=>{if(c.owners<=2){vMood(v,1.03);return'good'}if(c.owners>=5){vMood(v,.97);return'bad'}return'meh'}},
+   {id:'vague',l:'“Not many”',me:['Not many at all.','A few careful ones.','Hardly any, considering its age.'],fx:(v,c)=>{if((v.p==='cautious'||v.p==='enth'||v.p==='haggler')&&c.owners>=4){vMood(v,.95);v.pat--;return'caught'}return'meh'}}],
+  r:{good:['That’s what I like to hear.','Lovely, not passed around then.','One careful owner. Well, nearly.'],bad:['Hmm, it’s been about a bit.','That’s a lot of hands.','{owners}? Someone kept getting bored of it.'],meh:['Okay.','Right, that’s fine.','Not bad for the age.'],caught:['The logbook says {owners}. That’s not “not many”.','I’ll check the V5 myself, thanks.','Says {owners} here. Bit more than “not many”.']}},
+ fuel:{w:{cash:.5,_:1},ok:()=>true,
+  a:['What’s it like on fuel?','Is it thirsty?','What does it do to the gallon?','Is it cheap to run?'],
+  o:[{id:'real',l:'Give real figures',me:['Honestly? {mpg}.','I’d say {mpg}.'],fx:v=>{if(v.p==='enth'||v.p==='cautious'){vMood(v,1.02);return'good'}return'meh'}},
+   {id:'sips',l:'“It sips it”',me:['It sips it. Honestly.','You’ll hardly ever see a petrol station.','Cheaper to run than a bus pass.'],fx:(v,c)=>{const thirsty=c.seg==='perf'||c.seg==='sports'||c.tier>=4||c.cl;if((v.p==='cautious'||v.p==='enth')&&thirsty){vMood(v,.96);return'bad'}if(v.p==='impulsive'||v.p==='friendly'){vMood(v,1.02);return'good'}return'meh'}}],
+  r:{good:['Not bad at all.','That’ll do me.','Better than mine, anyway.','Good, I do a lot of miles.'],bad:['Come off it. I’ve read the figures for a {md}.','Hmm. I’ll believe that when I see it.','Sips it? A {md}? Pull the other one.'],meh:['Okay, fair.','Right.','Not bad.']}},
+ ulez:{w:{cautious:1.5,_:1},ok:(v,c)=>!c.cl&&c.fuel!=='E'&&(!ulezC(c)||chance(.4)),
+  a:['Is it ULEZ compliant? I go into town a fair bit.','Will it get me into the clean air zone without paying?','It’s not going to cost me to drive into the city, is it?'],
+  o:[{id:'true',l:'Tell the truth',me:(v,c)=>ulezC(c)?'Yes, it’s compliant. No daily charge.':'No, it isn’t, so you’d pay the daily charge in the zone. It’s reflected in the price.',fx:(v,c)=>{if(ulezC(c)){vMood(v,1.02);return'good'}vMood(v,.96);v.told=true;return'bad'}},
+   {id:'lie',l:'“Should be fine”',me:['It should be fine.','I think so, yeah.','Most of them are these days.'],fx:(v,c)=>{if(ulezC(c))return'meh';if(v.p==='cautious'||v.p==='enth'||v.p==='haggler'){vMood(v,.9);v.pat--;return'caught'}v.lied=(v.lied||0)+1;return'meh'}}],
+  r:{good:['Good, that was a deal-breaker.','Perfect.','Phew.'],bad:['That’s a shame. That’s a charge every time I go in.','Ah. That changes things a bit.','Right. I’ll need that knocked off then.'],meh:['Great.','Lovely.','Okay, good.'],caught:['I’ve just checked it on my phone. It isn’t compliant.','The checker says no. Were you going to tell me?','It literally says “not compliant” on the council website.']}},
+ keys:{w:{_:3},ok:(v,c)=>c.keys===1,
+  a:['Does it come with both keys?','Is there a spare key?','Only one key on the hook. Where’s the spare?'],
+  o:[{id:'off',l:'Just one: take £100 off',me:'Just the one, I’m afraid. I’ll knock £100 off for a spare.',fx:v=>{v.pen+=100;vMood(v,1.02);return'good'}},
+   {id:'one',l:'Just the one',me:'Just the one, sorry.',fx:v=>{if(v.p==='cautious'||v.p==='enth'){vMood(v,.97);return'bad'}return'meh'}},
+   {id:'lie',l:'“The spare’s somewhere”',me:'The spare’s knocking about somewhere. I’ll dig it out for you.',fx:v=>{v.lied=(v.lied||0)+1;if(v.p==='cautious'){vMood(v,.97);return'bad'}return'meh'}}],
+  r:{good:['That’s fair, thanks.','Appreciated.','Can’t say fairer than that.'],bad:['A spare costs a fortune these days.','Hmm. That’s a few hundred quid at the main dealer.'],meh:['Okay.','Right, fine.','Fair enough.']}},
+ mot:{w:{cautious:1.6,_:1},ok:(v,c)=>c.motM!=null,
+  a:['How long’s left on the MOT?','When’s the MOT due?','Has it got a decent MOT on it?'],
+  o:[{id:'true',l:'Tell them',me:(v,c)=>c.motM>=6?'{mot} month{ms} left on it.':'{mot} month{ms} left, so it’s due fairly soon.',fx:(v,c)=>{if(c.motM>=8){vMood(v,1.02);return'good'}if(c.motM<=3){vMood(v,.97);return'bad'}return'meh'}},
+   {id:'new',l:'Fresh 12 months (£55)',if:(v,c)=>c.motM<9&&!c.faults.some(f=>f.mot&&!f.fixed),me:'I’ll put a fresh 12-month MOT on it before you collect.',fx:(v,c)=>{addCost(c,'MOT',55);c.motM=12;vMood(v,1.04);return'good'}}],
+  r:{good:['Perfect, one less thing to worry about.','Lovely.','Great, that’s the next year sorted.'],bad:['So I’ll be paying for an MOT straight away.','That’s not long.'],meh:['Okay.','That’s fine.']}},
+ tyres:{w:{cautious:2,haggler:1.5,_:1},ok:(v,c)=>!v.remote&&(c.id%5<2||(c.mot&&c.mot[0]&&(c.mot[0].notes||[]).some(n=>/tyre/i.test(n)))),
+  a:['The tyres look a bit tired.','Are those tyres legal? They look worn.','What are the tyres like? The fronts look low.'],
+  o:[{id:'new',l:c=>`Fit two new ones (${gbp(tyreC(c))})`,me:'I’ll put two new tyres on the front before you collect.',fx:(v,c)=>{addCost(c,'Tyres',tyreC(c));vMood(v,1.04);return'good'}},
+   {id:'off',l:'Knock £100 off',me:'There’s tread left, but I’ll knock £100 off so you can do them when you want.',fx:v=>{v.pen+=100;return'meh'}},
+   {id:'fine',l:'“Plenty of tread”',me:['Plenty of tread on those.','They’ve got thousands of miles left in them.'],fx:v=>{if(v.p==='cautious'||v.p==='enth'){vMood(v,.96);return'bad'}return'meh'}}],
+  r:{good:['Brilliant, that’s really fair.','Oh, nice one.','Can’t argue with that.'],bad:['I’ve just put a coin in the tread. It’s near the limit.','They’re not far off the legal limit, to be fair.'],meh:['Okay.','Fair enough.','That’ll do.']}},
+ extras:{w:{haggler:2.5,friendly:1.2,_:1},ok:()=>true,
+  a:['Will you fill it up for me?','Can you throw in some mats and a full tank?','Any chance of a full tank? Every other dealer does.','What are you throwing in?'],
+  o:[{id:'tank',l:c=>c.fuel==='E'?'Full charge (free)':`Full tank (${gbp(c.tier>=3?90:65)})`,me:c=>c.fuel==='E'?'It’ll be fully charged when you collect.':'Go on, I’ll fill it up for you.',fx:(v,c)=>{if(c.fuel!=='E')addCost(c,'Full tank',c.tier>=3?90:65);vMood(v,1.03);return'good'}},
+   {id:'mats',l:'Mats, not fuel (£25)',me:'I’ll throw in a set of mats, but fuel’s down to you.',fx:(v,c)=>{addCost(c,'Floor mats',25);vMood(v,1.01);return'meh'}},
+   {id:'no',l:'The price is the price',me:['Sorry, the price is already sharp.','It’s priced to sell as it is, I’m afraid.'],fx:v=>{if(v.p==='haggler'||v.p==='friendly'){vMood(v,.98);return'bad'}if(v.p==='cash')return'good';return'meh'}}],
+  r:{good:['Nice one!','That’s more like it.','See, that’s customer service.'],bad:['Tight. The place down the road does it.','Hmm. Not even a quarter of a tank?','Shame.'],meh:['Fair enough.','Okay, that’s fine.','Better than nothing.']}},
+ mech:{w:{cautious:3,enth:2,_:.3},ok:(v)=>!v.remote,
+  a:['Would you mind if my mechanic had a quick look?','My brother-in-law’s a mechanic. Can he come and look at it?','Can I get it inspected before I commit?'],
+  o:[{id:'yes',l:'Of course',me:'Of course, bring them down.',fx:(v,c)=>{const f=c.faults.filter(x=>!x.known&&!x.fixed&&chance(.35));if(f.length){for(const x of f){x.known=true;v.pen+=x.c*1.2}v._f=lcf(f[0].n);return'found'}vMood(v,1.05);return'good'}},
+   {id:'no',l:'Rather you didn’t',me:['It’s been fully checked over. There’s no need.','We’ve inspected it ourselves, honestly.'],fx:v=>{vMood(v,.93);v.pat--;return'bad'}}],
+  r:{good:['He says it’s a good one. I’m happy.','Clean bill of health. Good.','He couldn’t find anything. Impressive.'],bad:['That makes me nervous, to be honest.','What are you hiding?','Every honest dealer I’ve met says yes to that.'],found:['He’s found something: {f}. That’ll need sorting.','Good job he looked: {f}.','He says {f}. That changes the price.']}},
+ rival:{w:{haggler:3,kicker:1.5,cash:1,_:.4},ok:(v,c)=>!!c.ask,
+  a:['There’s one on AutoFind for {cheap}, only twenty miles away.','Kingsway have got a similar one for {cheap}. Why should I pay more here?','I saw one online for {cheap}. Same year.'],
+  o:[{id:'diff',l:'Explain the difference',me:(v,c)=>c.svc==='Full'?'Check its history. This one’s got a full stamped service book.':c.valeted?'Has that one been prepped and checked like this one? Look at it.':'Bet that one’s done more miles. And has it got a warranty?',fx:(v,c)=>{if(chance(c.svc==='Full'?.8:.55)){vMood(v,1.03);return'good'}return'meh'}},
+   {id:'go',l:'Go and buy that one, then',me:['Then go and buy that one.','Off you go then. I’ll still be here.'],fx:v=>{if(v.p==='haggler'&&chance(.55)){vMood(v,1.03);return'respect'}if(chance(.4)){v.walkNow=1;return'walk'}vMood(v,.97);return'bad'}},
+   {id:'match',l:o=>'I’ll match it',me:'If it’s genuine, I’ll match {cheap}.',fx:v=>{v.cap=v._cheap;vMood(v,1.04);return'good'}}],
+  r:{good:['Hmm. Fair point, actually.','Alright, you’ve got me there.','Okay. Let’s talk about this one.'],bad:['Charming.','Right.'],respect:['Ha. Fair play. Alright, let’s talk about this one.','I like a dealer with a backbone. Go on then.'],walk:['Maybe I will.','Right then. Bye.']}},
+ family:{w:{friendly:2,cautious:1.3,_:1},ok:(v,c)=>!v.remote&&['hatchback','estate','SUV','saloon'].includes(grp(c)),
+  a:['Will a pushchair fit in the boot?','Will my dog’s crate go in the back?','Do the rear seats fold flat? I do a lot of tip runs.','Will my golf clubs fit in there?'],
+  o:[{id:'try',l:'Let’s try it',me:'Let’s find out. Bring it over.',fx:(v,c)=>{const g=grp(c);if(g==='estate'||g==='SUV'||chance(g==='hatchback'?.6:.5)){vMood(v,1.04);return'good'}vMood(v,.97);return'bad'}},
+   {id:'sure',l:'“Loads of room”',me:['Loads of room, honestly.','Easily. You could get a sofa in there.'],fx:()=>'meh'}],
+  r:{good:['Perfect, it fits with room to spare.','Oh brilliant, that’s sorted then.','Yes! That was the big worry.'],bad:['Hmm, it’s a squeeze.','It just about goes in. Just about.','We’d have to take the wheels off the buggy every time.'],meh:['If you say so.','Okay, I’ll take your word for it.']}},
+ finq:{w:{impulsive:2,friendly:1.5,cash:0,_:1},ok:v=>v.p!=='cash',
+  a:['What would that work out at a month?','Do you do finance?','Could I spread the cost?'],
+  o:[{id:'quote',l:'Quote it monthly',me:(v,c)=>`Roughly ${gbp(Math.round(c.ask*1.13/48))} a month over four years, subject to status.`,fx:v=>{v.wantFin=true;if(v.p==='impulsive'||v.p==='friendly'){vMood(v,1.03);return'good'}return'meh'}},
+   {id:'cash',l:'Cash gets the best price',me:'Cash or transfer gets you the sharpest price.',fx:v=>{if(v.p==='impulsive'){vMood(v,.98);return'bad'}return'meh'}}],
+  r:{good:['Oh, that’s doable!','That’s less than I pay for my phone. Nearly.','Ooh. Okay. That’s tempting.'],bad:['I can’t drop that in one go.','Hmm. I was hoping to spread it.'],meh:['Okay, good to know.','Right.']}},
+ warranty:{w:{cautious:2.5,_:1},ok:()=>true,
+  a:['Does it come with any warranty?','What happens if something goes wrong next week?','Are you going to look after me if it breaks down?'],
+  o:[{id:'inc',l:'3 months included (£65)',me:'It comes with 3 months’ warranty included.',fx:v=>{v.promW=3;vMood(v,1.04);return'good'}},
+   {id:'law',l:'Explain their rights',me:'You’re covered by the Consumer Rights Act, and I’m only down the road if anything happens.',fx:v=>{if(v.p==='cautious')return'meh';vMood(v,1.01);return'meh'}},
+   {id:'seen',l:'“Sold as seen”',me:'It’s sold as seen.',fx:v=>{vMood(v,.92);v.pat--;return v.p==='cautious'||v.p==='enth'?'caught':'bad'}}],
+  r:{good:['That’s reassuring.','Good, that makes it easier.','Lovely. Peace of mind.'],bad:['Sold as seen? From a dealer?','That doesn’t fill me with confidence.'],meh:['Okay, fair.','Good to know.'],caught:['You can’t sell as seen to me. You’re a dealer, I know my rights.','Sold as seen doesn’t apply to dealers, actually.']}},
+ smoke:{w:{_:1},ok:v=>!v.remote,
+  a:['Has anyone smoked in it?','Any pets been in it?','It smells a bit… is that air freshener?'],
+  o:[{id:'val',l:'It’s been valeted',me:'It’s had a full valet. Have a sniff.',fx:(v,c)=>{if(c.valeted||chance(.7)){vMood(v,1.02);return'good'}vMood(v,.97);return'bad'}},
+   {id:'sniff',l:'Have a sniff yourself',me:'Have a sniff, tell me what you think.',fx:()=>chance(.85)?'good':'bad'}],
+  r:{good:['Smells fresh, actually.','No, it’s lovely in there.','Clean as a whistle.'],bad:['There’s a faint whiff of dog.','Hmm. I can still smell it under the air freshener.','Someone’s definitely smoked in this.'],meh:['Okay.']}},
+ why:{w:{cautious:1.4,_:1},ok:()=>true,
+  a:['Why did the last owner get rid of it?','Where did you get it from?','What’s its story, then?'],
+  o:[{id:'true',l:'Tell them honestly',me:(v,c)=>/auction/i.test(c.src||'')?'Honestly? I bought it at auction. That’s why it’s been gone through properly.':/private/i.test(c.src||'')?'I bought it from a private seller locally. They’d had it a few years.':'It came in through the trade. Clean car, so I snapped it up.',fx:v=>{if(v.p==='cautious'||v.p==='enth'){vMood(v,1.02);return'good'}return'meh'}},
+   {id:'story',l:'“One careful lady owner”',me:['One lady owner. Only went to church on Sundays.','A retired doctor had it. Always garaged.'],fx:v=>{if(v.p==='cautious'||v.p==='enth'||v.p==='haggler'){vMood(v,.95);return'caught'}if(v.p==='impulsive'||v.p==='friendly'){vMood(v,1.02);return'good'}return'meh'}}],
+  r:{good:['Thanks for being straight.','Fair enough. Appreciate the honesty.','Good. I like to know where a car’s been.'],bad:['Hmm.'],meh:['Okay.','Right.'],caught:['Every dealer says that.','Ha! The old church-on-Sundays line.','And I’m the Queen of Sheba.']}},
+ spec:{w:{enth:3,_:.3},ok:()=>true,
+  a:['Is it the {eng}? Original paint?','What spec is it exactly?','Is everything original on it?'],
+  o:[{id:'know',l:'Know your stuff',me:(v,c)=>`It’s the ${c.eng||FUELN[c.fuel].toLowerCase()} in ${c.col.toLowerCase()}${c.nonOem?`. The ${c.nonOem} aren’t original, to be fair`:', all original as far as I can tell'}.`,fx:(v,c)=>{if(v.p==='enth'){vMood(v,1.04);return'good'}return'meh'}},
+   {id:'check',l:'“Let me check”',me:'Not sure off the top of my head. Let me check.',fx:v=>{if(v.p==='enth'){vMood(v,.97);return'bad'}return'meh'}}],
+  r:{good:['You know your stuff. Good.','Ah, a dealer who actually knows cars.','That’s the one I wanted.'],bad:['You should really know that.','Hmm. I know more about it than you, then.'],meh:['Okay.','Right.']}}
+};
+/* events during haggling */
+const VEV={
+ call:{a:[],sys:['{name}’s phone rings. It’s their partner.','{name}’s phone buzzes. “It’s my other half, sorry.”','{name} gets a call from home and steps away.'],
+  o:[{id:'wait',l:'Let them take it',me:'No problem, take your time.',fx:v=>{if(chance(.5)){vMood(v,1.03);return'good'}vMood(v,.97);return'bad'}},
+   {id:'hi',l:'Offer to say hello',me:'Put them on, I’ll say hello.',fx:v=>{if(chance(v.p==='friendly'||v.p==='cautious'?.7:.4)){vMood(v,1.04);return'good'}return'meh'}},
+   {id:'rush',l:'Mention another viewing',me:'Just so you know, I’ve got someone else coming to see it at three.',fx:v=>{if(v.p==='impulsive'||chance(.35)){vMood(v,1.03);return'rush'}vMood(v,.95);return'bad'}}],
+  r:{good:['They say go for it if it’s the right price.','That was my partner. They love the colour!','Good news, I’m allowed to buy it.'],bad:['They’re not keen. Said it’s too much.','I’ve been told to “not get carried away”.'],meh:['They said hello back. Bit awkward.'],rush:['Oh. Right. Let’s not mess about then.']}},
+ scuff:{a:[],sys:['{name} crouches by the rear bumper and points at a scuff.','{name} runs a hand over the door and finds a small dent.','{name} spots a chip in the windscreen.'],
+  o:[{id:'fix',l:'Get it fixed (£90)',me:'I’ll have that sorted before you collect.',fx:(v,c)=>{addCost(c,'Smart repair',90);vMood(v,1.03);return'good'}},
+   {id:'off',l:'Knock £75 off',me:'I’ll knock £75 off for that.',fx:v=>{v.pen+=75;return'meh'}},
+   {id:'age',l:'“It’s a used car”',me:'It’s a used car. That’s normal for the age.',fx:v=>{if(v.p==='cautious'||v.p==='haggler'){vMood(v,.97);return'bad'}return'meh'}}],
+  r:{good:['Perfect, thank you.','That’s good of you.'],bad:['Still, it’s there.','That’s not really the point.'],meh:['Fair enough.','Okay.']}},
+ cash:{a:[],sys:['{name} pulls out a bundle of notes.','{name} waves an envelope. “It’s all here.”'],
+  o:[{id:'take',l:'“Cash talks”',me:'Cash talks. Let’s see if we can meet in the middle.',fx:v=>{vMood(v,1.02);return'good'}},
+   {id:'bank',l:'Prefer a bank transfer',me:'I’d rather a bank transfer, if that’s alright.',fx:v=>{if(v.p==='cash'){vMood(v,.97);return'bad'}return'meh'}}],
+  r:{good:['Thought you might say that.','Now we’re talking.'],bad:['Cash is cash. What’s the problem?'],meh:['Fine, I can do that.']}}
+};
+function vPickTopics(v,c){const n=v.remote?1:{friendly:3,cautious:3,enth:3,haggler:2,impulsive:2,kicker:2,cash:1}[v.p]||2;const pool=Object.keys(VT).filter(k=>{try{return VT[k].ok(v,c)}catch(e){return false}});
+ if(v.remote){const ok=['owners','fuel','ulez','keys','mot','warranty','why'];for(let i=pool.length-1;i>=0;i--)if(!ok.includes(pool[i]))pool.splice(i,1)}
+ const out=[];const want=Math.max(1,Math.min(n,ri(n-1,n)));while(out.length<want&&pool.length){let t=0;const ws=pool.map(k=>{const x=VPW(v,VT[k].w);t+=x;return x});if(t<=0)break;let r=R()*t,i=0;for(;i<pool.length;i++){r-=ws[i];if(r<=0)break}i=Math.min(i,pool.length-1);out.push(pool[i]);pool.splice(i,1)}return out}
+function vTopicAsk(v,c){const k=v.tq[0],T=VT[k]||VEV[k];if(!T)return;
+ if(k==='rival')v._cheap=r50(c.ask*rnd(.86,.93));
+ if(T.sys)v.chat.push(['sys',vFill(T.sys,v,c)]);if(T.a&&T.a.length)v.chat.push(['them',vFill(T.a,v,c,{cheap:v._cheap?gbp(v._cheap):''})]);v.tk=k;v.stage='talk';if(!(v.usedT||[]).includes(k))(v.usedT=v.usedT||[]).push(k);v.topts=T.o.filter(o=>!o.if||o.if(v,c)).map(o=>o.id)}
+function vTalk(v,oid){const c=S.stock.find(x=>x.id===v.car);if(!c)return;const k=v.tk,T=VT[k]||VEV[k];if(!T){v.stage='offer';return}const o=T.o.find(x=>x.id===oid);if(!o)return;
+ const me=typeof o.me==='function'?o.me(v,c):o.me;v.chat.push(['me',vFill(me,v,c,{cheap:v._cheap?gbp(v._cheap):''})]);
+ const res=o.fx(v,c)||'meh';const rr=(T.r&&(T.r[res]||T.r.meh))||['Okay.'];v.chat.push(['them',vFill(rr,v,c,{f:v._f||'',cheap:v._cheap?gbp(v._cheap):''})]);
+ v.tq.shift();v.tk=null;
+ if(v.walkNow||v.pat<=0){v.chat.push(['sys',`${v.name} walked away.`]);v.stage='gone';v.done=true;if(v.p!=='kicker'&&chance(.25))S.returns.push({day:S.day+ri(1,4),v:JSON.parse(JSON.stringify(v))});return}
+ if(v.inNeg){v.inNeg=false;v.wtp=vWtp(v,c);if(v.cap)v.wtp=Math.min(v.wtp,Math.max(v.offer,v.cap));if(v.offer>v.wtp)v.offer=Math.max(50,r50(v.wtp));v.stage='offer';
+  if(res==='good'||res==='rush'||res==='respect'){const n=Math.min(c.ask,v.wtp,r50(v.offer+(Math.min(c.ask,v.wtp)-v.offer)*rnd(.25,.5)));if(n>v.offer){v.offer=n;v.chat.push(['them',vFill(['Look, I could go to {n}.','Alright. {n}?','Go on then, {n}.'],v,c,{n:gbp(n)})])}}
+  return}
+ if(v.tq.length)vTopicAsk(v,c);else makeOffer(v,c)}
+function vNegEvent(v,c){if(v.evDone||v.remote||!chance(.28))return false;v.evDone=1;const ks=['call','scuff',...(v.p==='cash'?['cash']:[]),...(!v.usedT||!v.usedT.includes('extras')?['extras']:[]),...(c.ask&&(!v.usedT||!v.usedT.includes('rival'))?['rival']:[])];const k=pick(ks);v.tq=[k];v.inNeg=true;vTopicAsk(v,c);return true}
+const PITCH={spec:{l:'Sell the spec',me:['Look at the spec on it: {col}, {mi}, and it drives beautifully.','It’s the one to have. Great spec, lovely {col}, {mi}.','Proper spec. {mi}, {fuel}, and that {col} paint is gorgeous.'],like:{enth:1.04,impulsive:1.02,cautious:1,haggler:.99}},
+ hist:{l:'Sell the history',me:['It’s got {svc} service history, {owners} owner{s}, and a clean check.','Everything’s documented: {svc} history, {owners} owner{s}.','Look at the paperwork: {svc} history, and it’s been checked over.'],like:{cautious:1.04,enth:1.02,impulsive:.99}},
+ price:{l:'Sell the price',me:['Honestly, look at the price. You won’t find a better one at this money.','It’s priced to sell. Compare it with anything online.','It’s the cheapest {md} like this for miles.'],like:{haggler:1.03,cash:1.03,kicker:1.01,enth:.98}},
+ dream:{l:'Let them picture it',me:['Hop in. Imagine pulling up at home in this.','Sit in it. Go on. Feels right, doesn’t it?','Picture the summer road trip in this.'],like:{impulsive:1.05,friendly:1.03,cash:.98,cautious:.98}}};
+const PITCHR={good:['Ooh, go on then.','Now that’s what I wanted to hear.','Yeah, I can see that.','You’re good at this.','Hmm. Tell me more.'],bad:['Let me make my own mind up, thanks.','I’m not really bothered about that.','Right. Can we skip the sales talk?','Mm.'],meh:['Okay.','Right.','Fair enough.']};
+function vPitch(v,k){const c=S.stock.find(x=>x.id===v.car);const P=PITCH[k]||PITCH.spec;const m=P.like[v.p]||1;
+ if(!v.whyd&&!v.remote&&chance(.6)){v.whyd=1;v.chat.push(['them',pick(VWHY[v.p]||VWHY.friendly)])}
+ v.chat.push(['me',vFill(P.me,v,c,{svc:c.svc==='None'?'no':c.svc.toLowerCase()})]);vMood(v,m);v.chat.push(['them',pick(PITCHR[m>1.005?'good':m<.995?'bad':'meh'])]);v.pitched=k}
+
+function vGo(v,pk){const c=S.stock.find(x=>x.id===v.car);if(pk&&PITCH[pk])vPitch(v,pk);else{if(!v.whyd&&!v.remote&&chance(.6)){v.whyd=1;v.chat.push(['them',pick(VWHY[v.p]||VWHY.friendly)])}
+ v.chat.push(['me',L('pitch',v,{col:c.col.toLowerCase(),md:c.md,mi:mi(c.miles),svc:c.svc==='None'?'no':c.svc.toLowerCase(),mot:c.motM?`, ${c.motM} ${c.motM===1?'month’s':'months’'} MOT`:''})]);}
  if(v.remote&&!issues(c).length){v.q='hist';v.chat.push(['them',L('askRemote',v)])}
  else if(issues(c).length){v.q='honest';v.chat.push(['them',L('askIssues',v)])}
  else if(chance(.6)){v.q='drive';v.chat.push(['them',L('askDrive',v)])}
@@ -4033,12 +4241,12 @@ function vAns(v,a){const c=S.stock.find(x=>x.id===v.car);
   else{v.mood*=1.03;v.chat.push(['them',L('driveGood',v)])}}
  if(a==='nodrive'){v.mood*=.95;v.chat.push(['me',L('noDriveMe',v)]);v.chat.push(['them',L('noDriveBack',v)])}
  if(a==='hist'){v.chat.push(['me',L('histMe',v)]);v.mood*=c.svc==='Full'?1.03:c.svc==='None'?.96:1;v.chat.push(['them',L(c.svc==='Full'?'histFull':c.svc==='None'?'histNone':'histPart',v)])}
- makeOffer(v,c)}
+ v.tq=vPickTopics(v,c);if(v.tq.length)vTopicAsk(v,c);else makeOffer(v,c)}
 function makeOffer(v,c){const P=PERS[v.p];if(!v.remote&&chance(.35))v.chat.push(['sys',pick(VASIDE)]);
  if(v.p==='enth'&&c.nonOem&&!v.oemSaid){v.oemSaid=1;c.nonOemK=true;v.chat.push(['them',`Those aren’t the factory ${c.nonOem}. Non-original parts knock the value for people like me.`])}
  else if(v.p==='enth'&&!v.oemSaid&&c.svc==='Full'){v.oemSaid=1;v.chat.push(['them','Full history and all original. That’s what I’ve been looking for.'])}
- if((v.p==='cautious'||v.p==='enth')&&advN(c)&&!v.advSaid){v.advSaid=1;v.chat.push(['them',`The last MOT had advisories: ${c.mot[0].notes.filter(x=>ADV.includes(x)).join(', ').toLowerCase()}. That knocks it down a bit for me.`])}v.wtp=vWtp(v,c);
- let o=Math.min(c.ask,v.wtp)*P.open;if(v.p==='impulsive'&&c.ask<=v.wtp)o=c.ask;
+ if((v.p==='cautious'||v.p==='enth')&&advN(c)&&!v.advSaid){v.advSaid=1;v.chat.push(['them',`The last MOT had advisories: ${c.mot[0].notes.filter(x=>ADV.includes(x)).join(', ').toLowerCase()}. That knocks it down a bit for me.`])}v.wtp=vWtp(v,c);if(v.cap)v.wtp=Math.min(v.wtp,v.cap);
+ let o=Math.min(c.ask,v.wtp)*P.open;if(v.p==='impulsive'&&c.ask<=v.wtp)o=c.ask;if(v.cap&&v.cap<=v.wtp)o=v.cap;
  o=Math.min(c.ask,r50(o));v.offer=Math.max(50,o);
  if(c.ask>v.wtp*1.3)v.chat.push(['them',L('offerHigh',v,{ask:gbp(c.ask),offer:gbp(v.offer)})]);
  else if(o===c.ask)v.chat.push(['them',L('offerFull',v,{ask:gbp(c.ask)})]);
@@ -4053,7 +4261,7 @@ function vCtr(v,p){const c=S.stock.find(x=>x.id===v.car);if(!c)return;
  v.pat--;
  if(v.pat<=0){v.chat.push(['them',S.rivalOn&&chance(.3)?L('walkRival',v):L('walk',v)]);v.chat.push(['sys',`${v.name} walked away.`]);v.stage='gone';v.done=true;if(v.p!=='kicker'&&chance(.3))S.returns.push({day:S.day+ri(1,4),v:JSON.parse(JSON.stringify(v))});return}
  let n=r50(v.offer+(Math.min(p,v.wtp)-v.offer)*rnd(.35,.65));if(n<=v.offer)n=Math.min(v.wtp,v.offer+50);
- if(n<=v.offer){v.chat.push(['them',L('limit',v,{offer:gbp(v.offer)})])}else{v.offer=n;v.chat.push(['them',L('stretch',v,{n:gbp(n)})])}}
+ if(n<=v.offer){v.chat.push(['them',L('limit',v,{offer:gbp(v.offer)})])}else{v.offer=n;v.chat.push(['them',L('stretch',v,{n:gbp(n)})])}if(v.stage==='offer'&&!AUTO)vNegEvent(v,c)}
 function nextStage(v){
  if(v.px&&!v.pxDone){v.stage='px';if(!v.pxSaid){v.pxSaid=1;v.chat.push(['them',L('pxAsk',v,{px:nm(v.px)})])}return}
  if(v.wantFin&&!v.finDone){v.stage='fin';v.chat.push(['them',L('finAsk',v)]);return}
@@ -4090,6 +4298,7 @@ function vW(v,m){const c=S.stock.find(x=>x.id===v.car);if(!c)return;
  else if(m>0){const pr=m===3?149:399,cost=m===3?65:170;v.chat.push(['me',`Would you like a ${m}-month warranty for ${gbp(pr)}?`]);
   const pa={cautious:[.7,.5],friendly:[.45,.3],impulsive:[.4,.25],haggler:[.25,.12],kicker:[.2,.1],cash:[.3,.15],enth:[.4,.25]}[v.p][m===3?0:1];
   if(chance(pa)){w={m,p:pr,c:cost};v.chat.push(['them',L('warrYes',v)])}else v.chat.push(['them',L('warrNo',v)])}
+ if(!w&&v.promW){m=3;w={m:3,p:0,c:65,free:1}}
  if(!w&&S.autoW){m=S.autoW;w={m:S.autoW,p:0,c:S.autoW===3?65:170,free:1}}
  const pxa=v.px&&v.pxAllow!=null?v.pxAllow:0;
  if(v.remote&&v.dlv)addCost(c,'Delivery to buyer',v.dlv);
@@ -4098,7 +4307,7 @@ function vW(v,m){const c=S.stock.find(x=>x.id===v.car);if(!c)return;
  if(v.collect){S.cash-=v.dep;S.week.inc-=v.dep}
  if(pxa||(v.px&&v.pxAllow!=null)){S.cash-=pxa;S.week.inc-=pxa;takePX(v.px,pxa)}
  if(!AUTO)celebrate('SOLD',`${r.profit>=0?'+':'−'}${gbp(Math.abs(r.profit))} profit${w&&w.free?`<br><small>after the ${gbp(w.c)} free warranty</small>`:''}`);
- if(v.told)S.st.honest=(S.st.honest||0)+1;if(v.story)S.st.story=1;
+ if(v.told)S.st.honest=(S.st.honest||0)+1;if(v.story)S.st.story=1;if(v.lied&&chance(.45)){S.rep=clamp(S.rep-1.5*v.lied,0,100);setTimeout(()=>{try{log(`${v.name} found out you’d fibbed about the ${nm(c)}. Word gets around.`)}catch(e){}},0)}
  v.stage='sold';v.done=true;v.chat.push(['them',L('bye',v)]);v.chat.push(['sys',`Sold for ${gbp(v.price)}${w?` + ${m}-month warranty${w.free?` (free, cost you ${gbp(w.c)})`:''}`:''}${v.comm?` + ${gbp(v.comm)} finance commission`:''}${pxa?`, with their ${v.px.md} taken in at ${gbp(pxa)}`:''}. ${r.profit>=0?'Profit':'Loss'} on this car: <b>${gbp(r.profit)}</b>.`]);
  checkGoals()}
 
@@ -4187,6 +4396,7 @@ const A={
   const f=reveal(c,c.cond.m<=1?.7:.35,'Viewing');if(c.cond.m<=1)l.msgs.push(['sys',pick(['It starts on the third go and the dash lights up like a Christmas tree.','There’s a knock from the engine at idle and blue smoke on start-up.','The clutch bites right at the top and something clonks over every bump.','It runs, just about. Warning lights, a misfire and a smell of hot oil.'])+' A mechanic’s inspection would be wise.']);if(c.clocked&&chance(.3)){S.st.clockSpot=1;toast('At the viewing: the wear doesn’t match '+mi(c.miles)+'. Something’s off with the mileage.')}
   if(c.cat&&!c.catKnown&&chance(.35)){c.catKnown=true;toast('At the viewing: the seller admits it’s been in an accident: Cat '+c.cat+'.')}after()},
  p_insp:id=>{const l=S.priv.find(x=>x.id===+id);if(!S.staff.mechanic){S.cash-=120;S.week.out+=120}reveal(l.car,inspP(),'Mechanic');l.car.insp=true;after()},
+ p_ask:(id,k)=>{const l=S.priv.find(x=>x.id===+id);if(!l||l.dead||l.won||!PQ[k])return;sellT(l);l.asked=l.asked||{};if(l.asked[k])return;l.asked[k]=1;l.msgs.push(['me',PQ[k]]);l.msgs.push(['them',pAns(l,k)]);after()},
  p_q:(id,v)=>{$('#offin').value=v},
  p_offer:id=>{const l=S.priv.find(x=>x.id===+id);const p=num('#offin');if(!(p>0)||l.pend||l.dead)return;sellT(l);
   l.msgs.push(['me',pick(MYOFFER).replace('{p}',gbp(p)).replace('{md}',l.car.md)]);l.counter=null;
@@ -4203,7 +4413,8 @@ const A={
  t_insp:id=>{const l=S.trade.find(x=>x.id===+id);if(!S.staff.mechanic){S.cash-=120;S.week.out+=120}reveal(l.car,inspP(),'Inspection');after()},
  t_buy:id=>{const l=S.trade.find(x=>x.id===+id);if(buy(l.car,l.price,[{l:'Delivery',a:trDel(l.car)}],'trade, '+l.dealer,1)){S.trade=S.trade.filter(x=>x!==l);toast('Bought. Arrives tomorrow.');closeSheet();render()}},
  o_bid:id=>{const l=S.online.find(x=>x.id===+id);const p=num('#maxin');const cur=onlineCur(l);if(!(p>cur)){toast('Your maximum must be above the current bid.');return}if(!canAfford(p+fee(p)+150)){toast('You couldn’t pay for that if you won.');return}l.my=p;toast(p>l.ai?'You’re the highest bidder.':'Outbid straight away by another proxy bid.');after()},
- v_go:id=>{const v=S.vis.find(x=>x.id===+id);vGo(v);after()},
+ v_go:(id,k)=>{const v=S.vis.find(x=>x.id===+id);vGo(v,k);after()},
+ v_t:(id,o)=>{const v=S.vis.find(x=>x.id===+id);if(v&&v.stage==='talk')vTalk(v,o);after()},
  v_ans:(id,a)=>{const v=S.vis.find(x=>x.id===+id);vAns(v,a);after()},
  v_acc:id=>{const v=S.vis.find(x=>x.id===+id);v.chat.push(['me','Deal.']);agree(v,v.offer);after()},
  v_ctr:id=>{const v=S.vis.find(x=>x.id===+id);vCtr(v,num('#ctr'));after()},
