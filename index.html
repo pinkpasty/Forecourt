@@ -703,7 +703,7 @@ details.more .feed{background:#f1f2f3}details.more .feed div{color:#333}details.
 <nav id="nav"></nav>
 
 <script>
-const BUILD='20261223-1035';
+const BUILD='20261223-1040';
 try{document.fonts&&document.fonts.load('100px CWPlate').then(f=>{if(f&&f.length)document.documentElement.classList.add('cwok')}).catch(()=>{})}catch(e){}
 (function(){if(location.protocol!=='https:')return;let busy=0;const chk=()=>{if(busy)return;busy=1;fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{busy=0;const m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD){try{save()}catch(e){}location.replace(location.pathname+'?v='+m[1])}}).catch(()=>{busy=0})};addEventListener('load',()=>setTimeout(chk,1500));document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();
 
@@ -4443,7 +4443,7 @@ const A={
   if(fair<l.ask){l.ask=fair;l.min=r50(fair*rnd(.85,.95));l.counter=null;l.rej=0;l.dead=false;l.msgs.push(['them',`Fair enough, I didn’t know about that. I’ll drop it to ${gbp(fair)}.`]);toast(`${nm0}: “Fair enough, I didn’t know about that. I’ll drop it to ${gbp(fair)}.” (was ${gbp(was)})`)}else{l.msgs.push(['them','That’s already priced in, I reckon.']);toast(`${nm0}: “That’s already priced in, I reckon.”`)}
   if(c.fin>0&&c.finKnown)l.finNoted=true;after()},
  p_hpi:id=>{const l=S.priv.find(x=>x.id===+id);hpiCheck(l.car);after()},
- p_view:id=>{const l=S.priv.find(x=>x.id===+id);const c=l.car;if(!l.vOk||c.viewed)return;const cost=15+Math.round(l.miles*.4);S.cash-=cost;S.week.out+=cost;c.viewed=true;sellT(l);l.msgs.push(['sys','You go and view it. '+pick(VIEWSCENE)]);if(c.optHid){const before=retail(c);delete c.optHid;const g=retail(c)-before;l.msgs.push(['sys',`The advert undersold it: it has ${optList(c).map(o=>lcf(o.n)).join(', ')}. Worth about ${gbp(g)} more than they think.`]);toast('Under-described! Spec worth about '+gbp(g)+' more.')}
+ p_view:id=>{const l=S.priv.find(x=>x.id===+id);const c=l.car;if(!l.vOk||c.viewed)return;const cost=15+Math.round(l.miles*.4);S.cash-=cost;S.week.out+=cost;c.viewed=true;sellT(l);l.viewDay=S.day;l.away=0;l.msgs.push(['sys','You go and view it. '+pick(VIEWSCENE)]);if(l.qPend&&l.qPend.length){for(const k of l.qPend)l.msgs.push(['them',pAns(l,k)]);l.qPend=[]}if(c.optHid){const before=retail(c);delete c.optHid;const g=retail(c)-before;l.msgs.push(['sys',`The advert undersold it: it has ${optList(c).map(o=>lcf(o.n)).join(', ')}. Worth about ${gbp(g)} more than they think.`]);toast('Under-described! Spec worth about '+gbp(g)+' more.')}
   l.look={left:S.staff.mechanic?5:4,max:S.staff.mechanic?5:4,seen:{},log:[]};if(c.cond.m<=1)l.msgs.push(['sys',pick(['It starts on the third go and the dash lights up like a Christmas tree.','There’s a knock from the engine at idle and blue smoke on start-up.','The clutch bites right at the top and something clonks over every bump.','It runs, just about. Warning lights, a misfire and a smell of hot oil.'])+' A mechanic’s inspection would be wise.']);after();openLook(l.id)},
  lkopen:id=>openLook(+id),
  lk:(id,k)=>{const l=S.priv.find(x=>x.id===+id);if(!l)return;lookAt(l,k);openLook(l.id)},
@@ -4451,15 +4451,15 @@ const A={
  p_insp:id=>{const l=S.priv.find(x=>x.id===+id);if(!S.staff.mechanic){S.cash-=120;S.week.out+=120}reveal(l.car,inspP(),'Mechanic');l.car.insp=true;after()},
  p_qopen:id=>{const sb=$('#sheet .sb'),y=sb?sb.scrollTop:0;S.ui.pq=S.ui.pq===+id?null:+id;SH&&SH();const s2=$('#sheet .sb');if(s2){s2.scrollTop=y;if(S.ui.pq){const b=$('.pqbtn');if(b){const r=b.getBoundingClientRect(),R=s2.getBoundingClientRect();if(r.bottom+220>R.bottom)s2.scrollTop+=r.bottom+220-R.bottom}}}},
  p_ask:(id,k)=>{const _sb=$('#sheet .sb'),_y=_sb?_sb.scrollTop:0;const l=S.priv.find(x=>x.id===+id);if(!l||l.dead||l.won||!PQ[k])return;sellT(l);l.asked=l.asked||{};if(l.asked[k])return;l.asked[k]=1;l.msgs.push(['me',PQ[k]]);
-  const fn=l.seller.split(' ')[0];if((l.away||0)>S.day||(l.qPend&&l.qPend.length)||chance(SELLT[l.sp].slow)){if(!((l.away||0)>S.day))l.away=S.day+(chance(.25)?2:1);(l.qPend=l.qPend||[]).push(k);toast(`Sent. ${fn} hasn’t read it yet.`)}else l.msgs.push(['them',pAns(l,k)]);
+  const fn=l.seller.split(' ')[0];if(l.viewDay!==S.day&&((l.away||0)>S.day||(l.qPend&&l.qPend.length)||chance(SELLT[l.sp].slow))){if(!((l.away||0)>S.day))l.away=S.day+(chance(.25)?2:1);(l.qPend=l.qPend||[]).push(k);toast(`Sent. ${fn} hasn’t read it yet.`)}else l.msgs.push(['them',pAns(l,k)]);
   if(!Object.keys(PQ).some(q=>!l.asked[q]))S.ui.pq=null;after();const s2=$('#sheet .sb');if(s2)s2.scrollTop=_y;requestAnimationFrame(()=>{const s3=$('#sheet .sb');if(s3)s3.scrollTop=_y})},
  p_q:(id,v)=>{$('#offin').value=v},
  p_offer:id=>{const l=S.priv.find(x=>x.id===+id);const p=num('#offin');if(!(p>0)||l.pend||l.dead)return;sellT(l);
   l.msgs.push(['me',pick(MYOFFER).replace('{p}',gbp(p)).replace('{md}',l.car.md)]);l.counter=null;
-  const sl=SELLT[l.sp].slow;if((l.away||0)>S.day||chance(sl)){const dd=(l.away||0)>S.day?l.away-S.day:chance(.2)?2:1;l.away=S.day+dd;l.pend={p,day:S.day+dd};l.exp=Math.max(l.exp,S.day+dd+1);toast(`Offer sent. ${l.seller.split(' ')[0]} hasn’t read it yet.`);after();return}
+  const sl=SELLT[l.sp].slow;if(l.viewDay!==S.day&&((l.away||0)>S.day||chance(sl))){const dd=(l.away||0)>S.day?l.away-S.day:chance(.2)?2:1;l.away=S.day+dd;l.pend={p,day:S.day+dd};l.exp=Math.max(l.exp,S.day+dd+1);toast(`Offer sent. ${l.seller.split(' ')[0]} hasn’t read it yet.`);after();return}
   privApply(l,p,privDecide(l,p),false)||after()},
  p_full:id=>{const l=S.priv.find(x=>x.id===+id);if(!l||l.pend||l.dead)return;sellT(l);l.msgs.push(['me',pick(['I’ll take it at {p}. When can I collect?','Full asking, {p}. Deal?','No haggling from me: {p} and it’s mine.']).replace('{p}',gbp(l.ask))]);l.counter=null;
-  if((l.away||0)>S.day||chance(SELLT[l.sp].slow)){const dd=Math.max(1,(l.away||0)-S.day);l.away=S.day+dd;l.pend={p:l.ask,day:S.day+dd};l.exp=Math.max(l.exp,S.day+2);toast(`Offer sent. ${l.seller.split(' ')[0]} hasn’t read it yet.`);after();return}
+  if(l.viewDay!==S.day&&((l.away||0)>S.day||chance(SELLT[l.sp].slow))){const dd=Math.max(1,(l.away||0)-S.day);l.away=S.day+dd;l.pend={p:l.ask,day:S.day+dd};l.exp=Math.max(l.exp,S.day+2);toast(`Offer sent. ${l.seller.split(' ')[0]} hasn’t read it yet.`);after();return}
   privApply(l,l.ask,'yes',false)||after()},
  p_vask:id=>{const l=S.priv.find(x=>x.id===+id);if(!l||l.dead||l.vAsk||l.vOk)return;sellT(l);l.msgs.push(['me',pick(['Hi, is it ok if I come and have a look at it today?','Hi, could I come and view the {md}? I’m about {mi} miles away.','Morning, still available? Would love to come and see it.','Hiya, any chance of a viewing today?']).replace('{md}',l.car.md).replace('{mi}',l.miles)]);
   if(chance(SELLT[l.sp].slow)){l.vAsk={day:S.day+1};l.away=S.day+1;l.exp=Math.max(l.exp,S.day+2);toast(`Message sent. ${l.seller.split(' ')[0]} hasn’t read it yet.`)}else privViewReply(l,false);after()},
