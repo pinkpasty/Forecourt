@@ -713,6 +713,8 @@ body[data-sv=xmas] header .bunting,body[data-sv=ny] header .bunting{background:l
 .chipz{position:relative;border-radius:14px;overflow:hidden}.chipz .pic{width:100%!important}.chipz canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
 .kod,.kod b{color:#ff5a4a!important}
 .diyc{margin-top:12px;padding-top:10px;border-top:1px solid var(--line)}.diyg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}.diyg .btn{display:flex;flex-direction:column;align-items:center;gap:2px;min-height:64px;font-size:15px}.diyg .btn small{font-size:11px;font-weight:500;opacity:.75}.diyg .btn:disabled{opacity:.45}
+.car{position:relative}.pic{position:relative}.wkb{position:absolute;left:50%;bottom:8px;transform:translateX(-50%);z-index:3;white-space:nowrap;background:rgba(30,31,28,.88);color:#ffd54f;font:700 12px Barlow,sans-serif;padding:4px 9px;border-radius:999px;box-shadow:0 2px 6px rgba(0,0,0,.3);pointer-events:none}
+.pic.hasp .wkb{left:auto;right:6px;transform:none;font-size:11px;padding:3px 7px}
 </style>
 <div class="back" id="back" data-a="close"></div>
 <div class="sheet" id="sheet" role="dialog" aria-modal="true"></div>
@@ -732,7 +734,7 @@ body[data-sv=xmas] header .bunting,body[data-sv=ny] header .bunting{background:l
 <nav id="nav"></nav>
 
 <script>
-const BUILD='20261223-1240';
+const BUILD='20261223-1245';
 try{document.fonts&&document.fonts.load('100px CWPlate').then(f=>{if(f&&f.length)document.documentElement.classList.add('cwok')}).catch(()=>{})}catch(e){}
 (function(){if(location.protocol!=='https:')return;let busy=0;const chk=()=>{if(busy)return;busy=1;fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{busy=0;const m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD){try{save()}catch(e){}location.replace(location.pathname+'?v='+m[1])}}).catch(()=>{busy=0})};addEventListener('load',()=>setTimeout(chk,1500));document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();
 
@@ -2903,9 +2905,10 @@ const shortCol=n=>{let t=String(n).replace(/\s+(Pearlescent|Pearl Effect|Pearl|M
 function paintPanel(c,big){const lt=paintLight(c.hex);const f=paintFinish(c.col);
  return big?`<span class="pside${lt?' lt':''}" style="--pc:${c.hex}"><span class="ball"></span><small>Colour</small><b>${esc(shortCol(c.col))}</b><i class="hx">${String(c.hex).toUpperCase()}</i><em>${f} paint</em></span><span class="ball cdot" style="--pc:${c.hex}"></span>`:`<span class="pmini${lt?' lt':''}${Math.max(...shortCol(c.col).split(' ').map(x=>x.length))>6?' sm':''}" style="--pc:${c.hex}"><span class="ball"></span><small>Colour</small><b>${esc(shortCol(c.col))}</b>${f!=='Solid'?`<em>${f}</em>`:''}</span>`}
 function paintChip(c){if(!c.hex)return `<span class="small mute">${esc(c.col)}</span>`;const lt=paintLight(c.hex);const f=paintFinish(c.col);return `<span class="pchip${lt?' lt':''}" style="--pc:${c.hex}"><span class="ball"></span>${esc(shortCol(c.col))}${f!=='Solid'?' · '+f:''}</span>`}
+function wkBadge(c){if(!c||!S||!(c.wk>S.day)||!S.stock.includes(c))return '';const n=c.wk-S.day;return `<span class="wkb">🔧 ${n===1?'Back tomorrow':`Back in ${n} days`}</span>`}
 function carPic(c,w,big,plain){
- if(plain)return `<span class="pic plainp" data-k="${esc(phKey(c))}" data-mk="${esc(c.mk)}" data-md="${esc(c.md)}" data-y="${c.year}" data-b="${esc(STY[c.md]||'hatch')}" data-cl="${c.cl?1:0}" style="width:${w}px"><span class="frame">${sprite(c,w)}<span class="soon">Photo coming soon</span></span>${c.hex?`<span class="pdot" style="background:${c.hex}" title="${esc(c.col||'')}"></span>`:''}</span>`;
- return `<span class="pic${big?' big':''}${c.hex?' hasp':''}" data-k="${esc(phKey(c))}" data-mk="${esc(c.mk)}" data-md="${esc(c.md)}" data-y="${c.year}" data-b="${esc(STY[c.md]||'hatch')}" data-cl="${c.cl?1:0}" style="${c.hex?`--pc:${c.hex};`:''}${big?'':`width:${w}px`}"><span class="frame">${sprite(c,w)}<span class="soon">Photo coming soon</span></span>${c.hex?paintPanel(c,big):''}${big?'<small class="credit"></small>':''}</span>`;
+ if(plain)return `<span class="pic plainp" data-k="${esc(phKey(c))}" data-mk="${esc(c.mk)}" data-md="${esc(c.md)}" data-y="${c.year}" data-b="${esc(STY[c.md]||'hatch')}" data-cl="${c.cl?1:0}" style="width:${w}px"><span class="frame">${sprite(c,w)}<span class="soon">Photo coming soon</span></span>${c.hex?`<span class="pdot" style="background:${c.hex}" title="${esc(c.col||'')}"></span>`:''}${wkBadge(c)}</span>`;
+ return `<span class="pic${big?' big':''}${c.hex?' hasp':''}" data-k="${esc(phKey(c))}" data-mk="${esc(c.mk)}" data-md="${esc(c.md)}" data-y="${c.year}" data-b="${esc(STY[c.md]||'hatch')}" data-cl="${c.cl?1:0}" style="${c.hex?`--pc:${c.hex};`:''}${big?'':`width:${w}px`}"><span class="frame">${sprite(c,w)}<span class="soon">Photo coming soon</span></span>${c.hex?paintPanel(c,big):''}${big?'<small class="credit"></small>':''}${wkBadge(c)}</span>`;
 }
 function phSave(){try{const ks=Object.keys(PH.cache);if(ks.length>700)for(const k of ks.slice(0,ks.length-700))delete PH.cache[k];localStorage.setItem('forecourt-photos4',JSON.stringify(PH.cache))}catch(e){}}
 function phApply(el,v){
@@ -3375,7 +3378,7 @@ function vHome(){
  const sticker=c=>c.st!=='stock'?'':c.hold?'<span class="stk prep">In Prep</span>':c.days<=1?'<span class="stk new">Just in</span>':c.ask0&&c.ask<c.ask0?'<span class="stk red">Reduced</span>':'';
  const peepsAt=c=>(vby[c.id]||[]).slice(0,2).map((v,i)=>`<span class="atcar${i===0?' br':''}" style="left:${4+i*22}px" data-a="vis" data-id="${v.id}" role="button" aria-label="Serve ${esc(v.name)}">${figure(v)}</span>`).join('');
  const soldToday=S.sold.filter(r=>r.day===S.day&&!r.trade);
- const lamp='<span class="lamp"></span>';const SHOW=true;const carEl=c=>{const q=photoCar(c);return `<span class="car${q.cls}" data-src="${esc(q.src)}"><img class="sr" src="${esc(q.src)}" alt="" decoding="async" onerror="this.parentNode.classList.add('nop')">${sprite(c,118)}</span>`};const arrSet=new Set(ARRIVED);let ak=0;
+ const lamp='<span class="lamp"></span>';const SHOW=true;const carEl=c=>{const q=photoCar(c);return `<span class="car${q.cls}" data-src="${esc(q.src)}"><img class="sr" src="${esc(q.src)}" alt="" decoding="async" onerror="this.parentNode.classList.add('nop')">${sprite(c,118)}${wkBadge(c)}</span>`};const arrSet=new Set(ARRIVED);let ak=0;
  const st=S.staff||{};const valC=st.valeter?(fs.find(c=>c.st==='stock'&&!c.valeted&&!inWk(c))||fs.find(c=>c.st==='stock'&&!inWk(c))):null;const mechC=st.mechanic?fs.find(c=>inWk(c)):null;
  for(let i=0;i<cap();i++){const c=ord[i];const fl=i%2===1;if(!c&&soldToday.length){const r=soldToday.shift();bays.push(`<div class="bay sold${fl?' fl':''}">${lamp}<span class="pr soldb">SOLD</span>${carEl(r.car)}<small>${r.car.year} ${r.car.md}</small></div>`);continue}
   if(!c){bays.push(`<div class="bay e">${lamp}<b class="bn">${i+1}</b><span class="esp"></span><span class="ebl">Empty bay</span>${!SHOW&&(i*7+S.prem)%5===2?`<span style="position:absolute;left:8px;bottom:0">${CONE}</span>`:''}</div>`);continue}
