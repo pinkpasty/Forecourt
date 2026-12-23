@@ -683,6 +683,7 @@ details.more .feed{background:#f1f2f3}details.more .feed div{color:#333}details.
 .pqbtn{display:flex;align-items:center;gap:6px;width:100%;margin:10px 0 0;padding:10px 14px;border-radius:12px;border:1.5px solid var(--line);background:#fff;font:inherit;font-weight:600;font-size:15px;color:var(--ink);text-align:left}
 .pqs{margin-top:6px}
 .pm .chat{max-height:250px;overflow-y:auto;-webkit-overflow-scrolling:touch}
+.mnote{margin-top:8px}.mnote summary{cursor:pointer;list-style:none}.mnote summary::-webkit-details-marker{display:none}
 </style>
 <div class="back" id="back" data-a="close"></div>
 <div class="sheet" id="sheet" role="dialog" aria-modal="true"></div>
@@ -702,7 +703,7 @@ details.more .feed{background:#f1f2f3}details.more .feed div{color:#333}details.
 <nav id="nav"></nav>
 
 <script>
-const BUILD='20261223-1010';
+const BUILD='20261223-1015';
 try{document.fonts&&document.fonts.load('100px CWPlate').then(f=>{if(f&&f.length)document.documentElement.classList.add('cwok')}).catch(()=>{})}catch(e){}
 (function(){if(location.protocol!=='https:')return;let busy=0;const chk=()=>{if(busy)return;busy=1;fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{busy=0;const m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD){try{save()}catch(e){}location.replace(location.pathname+'?v='+m[1])}}).catch(()=>{busy=0})};addEventListener('load',()=>setTimeout(chk,1500));document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();
 
@@ -3486,6 +3487,11 @@ function gain(c,fn){const x=JSON.parse(JSON.stringify(c));fn(x);return retail(x)
 const valetCost=c=>S.staff.valeter?0:Math.round(60*Math.min(2,scale(c))*(S.up.valetbay?.5:1));
 const servCost=c=>r10(170*scale(c)*mechF());
 const restoCost=c=>r50(c.np*.3*mechF());
+// realistic UK used-car dealer margins by price
+function mBand(p){if(p<3000)return[300,700];if(p<6000)return[500,1100];if(p<10000)return[700,1500];if(p<20000)return[1000,2200];if(p<40000)return[1500,3500];return[r50(p*.05),r50(p*.1)]}
+function marginNote(c,profit){const[lo,hi]=mBand(c.ask);const hag=r50(Math.max(100,c.ask*.04));
+ let w='';const g=retail(c);if(profit>hi*1.2&&c.ask>g*1.04)w=`<div class="small" style="margin-top:6px;color:#9a5b00">⚠️ You’re asking more than the ${gbp(g)} guide to chase a big profit. Expect fewer buyers and harder haggling.</div>`;else if(profit>hi*1.2)w=`<div class="small up" style="margin-top:6px">👍 Bigger margin than usual because you bought it well, not because the price is high.</div>`;else if(profit>0&&profit<lo*.5)w=`<div class="small mute" style="margin-top:6px">Thin margin. Fine for a quick sale, but it won’t cover much if something goes wrong.</div>`;
+ return `<details class="mnote"><summary class="small">📊 Typical dealer profit at ${gbp(c.ask)}: <b>${gbp(lo)}–${gbp(hi)}</b></summary><p class="small mute" style="margin:6px 0 0">That’s before your rent, wages and any comebacks. Buyers usually knock around ${gbp(hag)} off the asking price, so leave room to haggle. Big profits come from buying well, not pricing high.</p></details>${w}`}
 function openCar(id){SH=()=>{const c=S.stock.find(x=>x.id===id);if(!c){closeSheet();return}if(!Array.isArray(c.mot))try{genMot(c,gy()-c.year)}catch(e){c.mot=[]}
  const busy=inWk(c);const ready=c.st==='stock'&&!busy;const mech=S.staff.mechanic;const sc=scale(c);
  const acts=[];
@@ -3513,7 +3519,7 @@ function openCar(id){SH=()=>{const c=S.stock.find(x=>x.id===id);if(!c){closeShee
  ${status}
  ${ready?`<div class="card" data-stat style="border-top:4px solid var(--y)"><b>Prepare</b>${saleSt}${!c.listed?`<button class="btn y" style="width:100%;margin-top:8px;min-height:52px" data-a="s_list" data-id="${id}">Photograph & list online${c.hold?' · puts it on sale':''}</button>`:`<div class="lstd">✓ Listed on AutoFind${c.listedDay===S.day?' · buyers see it from tomorrow':''}</div>`}${relBtn}<div class="row" style="margin-top:8px">${acts.join('')||'<span class="small mute">Nothing left to do.</span>'}</div><details style="margin-top:8px"><summary class="small"><b>What does each one do?</b></summary><ul class="small" style="margin:6px 0 0;padding-left:18px"><li><b>Valet:</b> lifts the interior grade and makes buyers pay a bit more. Takes no time.</li><li><b>Photograph & list:</b> puts it online and on sale on the yard. Unlisted cars get far fewer enquiries.</li><li><b>Inspection:</b> finds hidden faults now, so you can fix them before a buyer finds them and complains.</li><li><b>Service:</b> adds a fresh stamp (a car with no history gets a partial one) and about 3% to its value. Buyers ask about history.</li><li><b>MOT:</b> a fresh 12-month MOT adds value, while a short or expired one knocks it down, up to 7% if expired. The test also exposes brake, tyre, suspension and rust faults, which you have to fix for it to pass. Selling with no valid MOT risks a Trading Standards fine.</li><li><b>Repairs:</b> each known fault knocks more than its repair cost off the price, so fixing usually pays.</li></ul></details></div>`:''}${!ready&&c.st==='stock'?`<div class="card"><b>Sale status</b>${saleSt}${relBtn}</div>`:''}
  ${c.st==='stock'?`${busy&&!c.hold?`<div class="sst" style="margin:0 0 10px"><span class="dot"></span><b>In the workshop</b><span class="small mute" style="margin-left:auto">back ${sdate(c.wk)}</span></div>`:''}
- <div class="card"><b>Asking price</b><div class="row" style="margin-top:8px"><span class="price">${gbp(c.ask)}</span><span class="small ${profit>=0?'up':'dn'}">${profit>=0?'margin':'loss'} ${gbp(profit)}</span></div>
+ <div class="card"><b>Asking price</b><div class="row" style="margin-top:8px"><span class="price">${gbp(c.ask)}</span><span class="small ${profit>=0?'up':'dn'}">${profit>=0?'margin':'loss'} ${gbp(profit)}</span></div>${c.mine||c.consign?'':marginNote(c,profit)}
  <div class="cin" style="margin-top:8px"><span>£</span><input class="num" id="askin" inputmode="numeric" value="${(c.ask||0).toLocaleString('en-GB')}" aria-label="Asking price"><button class="btn k" data-a="s_ask" data-id="${id}">Set price</button></div>
  <div class="gch">${[['Guide',retail(c)],['+5%',retail(c)*1.05],['−5%',retail(c)*.95],['−10%',retail(c)*.9]].filter((x,i,a)=>a.findIndex(y=>charm(y[1])===charm(x[1]))===i).map(([n,v])=>`<button data-a="s_askq" data-id="${id}" data-v="${charm(v)}"><small>${n}</small>${gbp(charm(v))}</button>`).join('')}</div></div>
 
