@@ -694,6 +694,14 @@ body.gon #view{padding-bottom:220px}body.gon #sheet .sb{padding-bottom:200px}
 .pic.plainp{position:relative;aspect-ratio:4/3;border-radius:12px;overflow:hidden;background:#eef0f2;flex:none}.pic.plainp .frame{position:absolute;inset:0}.pic.plainp img{width:100%;height:100%;object-fit:cover}
 .pdot{position:absolute;left:6px;bottom:6px;width:16px;height:16px;border-radius:50%;border:2px solid #fff;box-shadow:0 1px 3px rgba(0,0,0,.35)}
 .vrow{grid-template-columns:104px 1fr!important;align-items:start}.vrow .t{line-height:1.15}.vtags{display:flex;flex-wrap:wrap;gap:4px;margin:5px 0 4px}.vtags .tag{font-size:12px;padding:2px 7px}
+body[data-sv=xmas] header .bunting,body[data-sv=ny] header .bunting{background:linear-gradient(#2b2b2b,#2b2b2b) 0 3px/100% 2px no-repeat;height:16px;display:flex;justify-content:space-around;align-items:flex-start;opacity:1}
+.bulb{display:block;width:7px;height:10px;margin-top:4px;border-radius:50% 50% 45% 45%;background:var(--bc);box-shadow:0 0 8px 2px var(--bc);animation:twk 1.6s ease-in-out infinite}
+@keyframes twk{0%,100%{opacity:1;filter:brightness(1.25)}50%{opacity:.35;filter:brightness(.7)}}
+#fwc{position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:90}
+.mystb{display:flex;flex-direction:column;align-items:center;justify-content:center;aspect-ratio:4/3;border-radius:12px;background:repeating-linear-gradient(45deg,#2a2b27 0 10px,#33342f 10px 20px);color:var(--y);flex:none}.mystb b{font:800 40px/1 'Barlow Condensed',Barlow,sans-serif}.mystb small{color:#ccc;font-size:11px}
+.mystc{border:2px dashed var(--y)}
+.wash{position:relative;border-radius:14px;overflow:hidden}.wash .pic{width:100%!important}.wash canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:pointer}
+.chal{border-left:5px solid var(--y)}
 </style>
 <div class="back" id="back" data-a="close"></div>
 <div class="sheet" id="sheet" role="dialog" aria-modal="true"></div>
@@ -713,7 +721,7 @@ body.gon #view{padding-bottom:220px}body.gon #sheet .sb{padding-bottom:200px}
 <nav id="nav"></nav>
 
 <script>
-const BUILD='20261223-1105';
+const BUILD='20261223-1200';
 try{document.fonts&&document.fonts.load('100px CWPlate').then(f=>{if(f&&f.length)document.documentElement.classList.add('cwok')}).catch(()=>{})}catch(e){}
 (function(){if(location.protocol!=='https:')return;let busy=0;const chk=()=>{if(busy)return;busy=1;fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{busy=0;const m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD){try{save()}catch(e){}location.replace(location.pathname+'?v='+m[1])}}).catch(()=>{busy=0})};addEventListener('load',()=>setTimeout(chk,1500));document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();
 
@@ -1878,7 +1886,7 @@ function genMot(c,age){
   h.push(e)});
  c.mot=h.reverse();
 }
-function season(seg){const m=dateOf(S.day).getMonth();if(seg==='sports'||seg==='classic')return 1+.12*Math.sin((m-1.5)/12*2*Math.PI);if(seg==='suv')return 1+.05*Math.cos(m/12*2*Math.PI);return 1}
+function season(seg){const m=dateOf(S.day).getMonth();if(seg==='sports'||seg==='classic')return 1+.12*Math.sin((m-1.5)/12*2*Math.PI);if(seg==='suv')return 1+.05*Math.cos(m/12*2*Math.PI);if((seg==='city'||seg==='supermini')&&m===11)return 1.04;return 1}
 function bodyS(c){if(c.cl)return 1;const m=dateOf(S.day).getMonth();let f=1,st='';try{st=STY[c.md]}catch(e){}
  if(st==='road')f*=1+.08*Math.cos((m-5)/12*2*Math.PI);
  if((c.opts||[]).includes('lth')&&(m>=10||m<=1))f*=1.01;
@@ -2129,7 +2137,7 @@ function schedule(){
    lots.push({id:nid(),car:c,ais,res:pol?0:chance(.15)?0:r50(trade(c)*rnd(.7,.9)),st:'pending',price:0,dk});
   }
   for(const l of lots)if(l.car.prov)log(`Word in the trade: the ${aucName(t)} on ${sdate(d)} has a ${l.car.year} ${l.car.mk} ${l.car.md} billed as “${l.car.prov.n}”.`);
-  S.auc.push({id:nid(),t,day:d,name:aucName(t),lots});
+  if(t==='value'||t==='main'||t==='police')mystify(lots);S.auc.push({id:nid(),t,day:d,name:aucName(t),lots});
  }
  S.auc.sort((a,b)=>a.day-b.day);
 }
@@ -2184,7 +2192,7 @@ const REV={
  club:{ok:()=>S.cash>1500,go(){const fee=r50(rnd(250,600));return{fee,t:`⚽ The local under-12s football club asks if you’ll sponsor their new kit for <b>${gbp(fee)}</b>. Your name on 20 shirts every Saturday.`,o:[['yes',`Sponsor them (${gbp(fee)})`],['no','Not this year']]}},
   do(d,o){if(o!=='yes')return;S.cash-=d.fee;S.week.out+=d.fee;S.rep=clamp(S.rep+repG(2),0,100);S.boost=1;log('Sponsored the local kids’ football team. A few parents have already been in.')}},
  scam:{ok:()=>true,go(){const a=r10(rnd(80,240));return{a,t:`📱 A text says it’s from the DVLA: an “unpaid trade plate fee” of <b>${gbp(a)}</b> must be paid today by link, or your plates will be cancelled.`,o:[['pay','Pay it'],['ignore','Ignore it, it’s a scam'],['report','Report it as a scam']]}},
-  do(d,o){if(o==='pay'){S.cash-=d.a;S.week.out+=d.a;log(`Paid ${gbp(d.a)} to a scam text. The DVLA never sends payment links.`);toast('That was a scam. The DVLA never asks for payment by text.')}else if(o==='report'){S.rep=clamp(S.rep+repG(.5),0,100);log('Reported a scam text. Your local paper mentioned it as a warning to others.')}}},
+  do(d,o){if(o==='pay'){S.cash-=d.a;S.week.out+=d.a;log(`Paid ${gbp(d.a)} to a scam text. The DVLA never sends payment links.`);toast('That was a scam. The DVLA never asks for payment by text.')}if(o!=='pay')S.st.scamNo=(S.st.scamNo||0)+1;if(o==='report'){S.rep=clamp(S.rep+repG(.5),0,100);log('Reported a scam text. Your local paper mentioned it as a warning to others.')}}},
  film:{ok:()=>S.prem>=1,go(){const fee=r50(rnd(400,1200));return{fee,t:`🎬 A TV crew wants to film a scene on your forecourt <b>tomorrow</b> and will pay <b>${gbp(fee)}</b>. You won’t get any customers while they’re filming.`,o:[['yes',`Take the ${gbp(fee)}`],['no','No thanks']]}},
   do(d,o){if(o!=='yes')return;S.cash+=d.fee;S.week.inc+=d.fee;S.boost=-1;log(`A TV crew paid ${gbp(d.fee)} to film on your forecourt.`)}},
  learner:{ok:()=>evStock().length>0,go(){const c=pick(evStock());const comp=r50(rnd(300,700));c.cond.b=Math.max(1,c.cond.b-1);c.faults.push({...FDEF,n:'Dented front wing',c:r10(comp*.8),vis:true,known:true});S.cash+=comp;S.week.inc+=comp;evNote(`A learner driver bumped into your ${nm(c)}. Their insurer paid ${gbp(comp)}, which should cover the repair.`,'🚗')}},
@@ -2202,7 +2210,54 @@ function evTick(){if(S.day<5||(S.evLast&&S.day-S.evLast<3))return;if(!chance((DF
  const ks=Object.keys(REV).filter(k=>{try{return REV[k].ok()}catch(e){return false}}).filter(k=>!(S.evSeen||{})[k]||S.day-(S.evSeen[k])>40);if(!ks.length)return;
  const k=pick(ks);S.evLast=S.day;(S.evSeen=S.evSeen||{})[k]=S.day;const r=REV[k].go();if(r&&r.o){S.dec.push({id:nid(),k,...r,t:'ev',t2:r.t});log(r.t.replace(/<[^>]+>/g,''))}}
 
-function rareTick(){brInit();brTick();tipTick();try{evTick()}catch(e){}fameTick();consignTick();empireTick();
+/* ---------- seasons: lights, fireworks, seasonal trade ---------- */
+function seasonV(){const g=dateOf(S?S.day:0),r=new Date();const gm=g.getMonth(),gd=g.getDate(),rm=r.getMonth(),rd=r.getDate();
+ if((gm===11&&gd===31)||(gm===0&&gd===1)||(rm===11&&rd===31)||(rm===0&&rd===1))return'ny';
+ if(gm===11||(rm===11&&rd<=27))return'xmas';return''}
+let FWDONE=false,LASTSV=null;
+function seasonPaint(){const sv=seasonV();if(sv===LASTSV&&document.body.dataset.sv===sv)return;LASTSV=sv;document.body.dataset.sv=sv;const b=document.querySelector('header .bunting');if(!b)return;
+ if(sv==='xmas'||sv==='ny'){if(!b.querySelector('.bulb')){const cols=['#e53935','#fbc02d','#43a047','#1e88e5','#ff7043','#ab47bc'];b.innerHTML=Array.from({length:40},(_,i)=>`<i class="bulb" style="--bc:${cols[i%cols.length]};animation-delay:${(i*137%1000)/1000*1.6}s"></i>`).join('')}}else b.innerHTML='';
+ if(sv==='ny'&&!FWDONE){FWDONE=true;setTimeout(fireworks,400)}}
+function fireworks(){if(document.getElementById('fwc'))return;const cv=document.createElement('canvas');cv.id='fwc';document.body.appendChild(cv);const dpr=Math.min(2,devicePixelRatio||1);const W=cv.width=innerWidth*dpr,H=cv.height=innerHeight*dpr;const x=cv.getContext('2d');const P=[];const cols=['#ffd54f','#ff5252','#69f0ae','#40c4ff','#e040fb','#ffffff'];let t0=performance.now(),last=0;
+ const burst=()=>{const cx=W*(.15+.7*Math.random()),cy=H*(.12+.35*Math.random()),c=cols[Math.random()*cols.length|0];for(let i=0;i<70;i++){const a=Math.random()*6.283,s=(1.5+Math.random()*3.5)*dpr;P.push({x:cx,y:cy,vx:Math.cos(a)*s,vy:Math.sin(a)*s,l:1,c})}};
+ celebrate('HAPPY NEW YEAR','From everyone at the forecourt 🎆');
+ const step=n=>{const el=n-t0;if(el-last>380&&el<4200){burst();last=el}x.clearRect(0,0,W,H);for(let i=P.length-1;i>=0;i--){const p=P[i];p.x+=p.vx;p.y+=p.vy;p.vy+=.045*dpr;p.vx*=.985;p.vy*=.985;p.l-=.011;if(p.l<=0){P.splice(i,1);continue}x.globalAlpha=p.l;x.fillStyle=p.c;x.beginPath();x.arc(p.x,p.y,2.2*dpr,0,6.283);x.fill()}if(el<6500||P.length)requestAnimationFrame(step);else cv.remove()};requestAnimationFrame(step)}
+const SEASONNEWS={0:'January blues: fewer buyers about while everyone recovers from Christmas.',2:'New plates are out in March. Buyers with older cars start shopping.',3:'Spring’s here: convertibles and sports cars start selling again.',5:'Summer: convertibles are at their peak.',8:'New plates in September, and the back-to-school rush for small cars.',10:'Winter’s coming: 4x4s and SUVs pick up, and so do the batteries on the flat.',11:'December: small, cheap cars sell as Christmas presents, and everyone’s busy till the 20th.'};
+function seasonTick(){const d=dateOf(S.day);if(d.getDate()!==1)return;const t=SEASONNEWS[d.getMonth()];if(t){log('📅 '+t);pin('📅 '+t,'daybook')}}
+function seasonVis(){const d=dateOf(S.day),m=d.getMonth(),dd=d.getDate();if(m===0)return dd<=10?.75:.88;if(m===11)return dd<=20?1.05:dd>=24&&dd<=26?.4:.85;return 1}
+/* ---------- Pat's monthly challenges ---------- */
+const CHALT=[
+ {k:'grp',mk(){const g=pick(['hatchback','estate','SUV','saloon']);const p=r50(300+S.prem*350);return{g,p,t:`Sell a ${g} for at least ${gbp(p)} profit`}},prog:(c,rs)=>rs.some(r=>grp(r.car)===c.g&&r.profit>=c.p)?1:0,need:()=>1},
+ {k:'n',mk(){const last=S.sold.filter(r=>!r.trade&&r.day>=S.day-30).length;const n=Math.max(3,Math.min(40,Math.round(last*1.2)+1));return{n,t:`Sell ${n} cars this month`}},prog:(c,rs)=>rs.length,need:c=>c.n},
+ {k:'fast',mk(){return{t:'Sell a car within 3 days of it arriving'}},prog:(c,rs)=>rs.some(r=>(r.dts||0)<=3)?1:0,need:()=>1},
+ {k:'prof',mk(){const last=S.sold.filter(r=>!r.trade&&r.day>=S.day-30).reduce((a,r)=>a+r.profit,0);const p=r50(Math.max(1000,last*1.15));return{p,t:`Make ${gbp(p)} profit on sales this month`}},prog:(c,rs)=>Math.max(0,rs.reduce((a,r)=>a+r.profit,0)),need:c=>c.p,money:1},
+ {k:'honest',mk(){return{t:'Sell 3 cars this month with every fault disclosed'}},prog:(c,rs)=>rs.filter(r=>r.disc).length,need:()=>3}];
+function monthEnd(d){const x=dateOf(d);let n=d;while(dateOf(n+1).getMonth()===x.getMonth())n++;return n}
+function chalTick(){if(S.day<3)return;const c=S.chal;
+ if(c&&!c.done&&S.day>c.end){log(`Pat’s challenge missed: ${c.t}.`);S.chal=null}
+ if(S.chal&&S.chal.done&&S.day>S.chal.end)S.chal=null;
+ if(!S.chal){const T=pick(CHALT);const o=T.mk();S.chal={k:T.k,...o,start:S.day,end:monthEnd(S.day),reward:r50(250+S.prem*500+Math.min(1500,S.st.sales*5)),done:false};pin(`🧔🏻 Pat’s challenge: ${S.chal.t}. Reward ${gbp(S.chal.reward)}.`,'home')}
+ chalCheck()}
+function chalCheck(){const c=S.chal;if(!c||c.done)return;const T=CHALT.find(x=>x.k===c.k);if(!T)return;const rs=S.sold.filter(r=>!r.trade&&r.day>=c.start&&r.day<=c.end);if(T.prog(c,rs)>=T.need(c)){c.done=true;S.cash+=c.reward;S.week.inc+=c.reward;S.rep=clamp(S.rep+repG(1),0,100);S.st.chal=(S.st.chal||0)+1;log(`🧔🏻 Challenge complete: ${c.t}. Pat sent ${gbp(c.reward)}.`);celebrate('CHALLENGE DONE',`+${gbp(c.reward)} from Pat`)}}
+function chalCard(){const c=S.chal;if(!c)return '';const T=CHALT.find(x=>x.k===c.k);const rs=S.sold.filter(r=>!r.trade&&r.day>=c.start&&r.day<=c.end);const p=Math.min(T.prog(c,rs),T.need(c)),n=T.need(c);const pc=Math.round(p/n*100);
+ return `<div class="card chal"><div class="row"><span style="font-size:26px">🧔🏻</span><div style="flex:1"><div class="small mute">Pat’s challenge · ends ${sdate(c.end)}</div><b>${c.t}</b></div>${c.done?'<span class="tag g">Done ✓</span>':`<span class="tag y">${gbp(c.reward)}</span>`}</div>${n>1?`<div class="lpb" style="margin-top:8px"><i style="width:${pc}%;background:${c.done?'#3aa657':'#e8b923'}"></i></div><div class="small mute" style="margin-top:3px">${T.money?gbp(p):p} of ${T.money?gbp(n):n}</div>`:''}</div>`}
+/* ---------- mystery auction lots ---------- */
+function mystify(lots){const ok=lots.filter(l=>!l.car.cl&&!l.car.prov);if(!ok.length||!chance(.4))return;const l=pick(ok),c=l.car;l.myst=1;const gem=chance(.45);
+ if(gem){c.cond={b:Math.max(4,c.cond.b),i:Math.max(4,c.cond.i),m:Math.max(4,c.cond.m)};c.faults=c.faults.filter(f=>f.vis&&f.known);if(c.svc==='None')c.svc='Partial'}else{for(const n of ['Clutch slipping','Turbo whining','Head gasket weeping','Auto gearbox judder','Corrosion on sills'])if(c.faults.length<4&&chance(.4)){const F=FAULTS.find(x=>x.n===n);if(F&&(!F.g||F.g===c.gear)&&(!F.f||F.f===c.fuel))c.faults.push({...FDEF,...F,known:false,fixed:false})}c.cond.m=Math.min(c.cond.m,2)}
+ l.gem=gem;const tv=trade(c);l.ais=l.ais.map(()=>r50(tv*rnd(.45,.8)));l.res=0;l.hint=`${grp(c)} · ${c.fuel==='D'?'diesel':c.fuel==='P'?'petrol':(FUELN[c.fuel]||'').toLowerCase()} · about ${Math.max(1,Math.round(gy()-c.year))} years old`}
+const mystBox=(l,w)=>`<span class="mystb" style="width:${w}px"><b>?</b><small>Mystery lot</small></span>`;
+/* ---------- wash it yourself ---------- */
+function openWash(id){const c=S.stock.find(x=>x.id===id);if(!c||c.valeted){openCar(id);return}SH=null;
+ openSheet('Wash it yourself',`<p class="small" style="margin:0 0 8px">Rub the dirt off with your finger. Get it all and it counts as a valet, for free.</p><div class="wash" id="washw">${carPic(c,320,false,true)}<canvas id="washc"></canvas></div><div class="lpb" style="margin-top:10px"><i id="washp" style="width:0%;background:#3aa657"></i></div><div class="small mute" id="washt" style="margin-top:4px">0% clean</div><button class="btn" style="width:100%;margin-top:10px" data-a="car" data-id="${id}">Give up and go back</button>`);
+ setTimeout(()=>{const w=document.getElementById('washw'),cv=document.getElementById('washc');if(!w||!cv)return;const r=w.getBoundingClientRect();const dpr=Math.min(2,devicePixelRatio||1);cv.width=r.width*dpr;cv.height=r.height*dpr;const x=cv.getContext('2d');
+  x.fillStyle='rgba(118,92,58,.86)';x.fillRect(0,0,cv.width,cv.height);for(let i=0;i<260;i++){const k=Math.random();x.fillStyle=`rgba(${(85+k*45)|0},${(64+k*32)|0},${(38+k*20)|0},${.25+Math.random()*.45})`;x.beginPath();x.arc(Math.random()*cv.width,Math.random()*cv.height,(4+Math.random()*22)*dpr,0,6.283);x.fill()}
+  x.globalCompositeOperation='destination-out';let n=0,done=false,lp=null;
+  const rub=e=>{if(done)return;const b=cv.getBoundingClientRect();const px=(e.clientX-b.left)*dpr,py=(e.clientY-b.top)*dpr;x.lineWidth=46*dpr;x.lineCap='round';x.beginPath();if(lp){x.moveTo(lp[0],lp[1])}else x.moveTo(px,py);x.lineTo(px,py);x.stroke();lp=[px,py];if(++n%6===0)chk()};
+  const chk=()=>{const d=x.getImageData(0,0,cv.width,cv.height).data;let t=0,cl=0;for(let i=3;i<d.length;i+=4*37){t++;if(d[i]<40)cl++}const f=cl/t;const pc=Math.min(100,Math.round(f/.92*100));const p=document.getElementById('washp'),tt=document.getElementById('washt');if(p)p.style.width=pc+'%';if(tt)tt.textContent=pc+'% clean';
+   if(f>=.92&&!done){done=true;x.clearRect(0,0,cv.width,cv.height);c.valeted=true;c.cond.i=Math.min(5,c.cond.i+1);S.st.wash=(S.st.wash||0)+1;save();celebrate('SPARKLING','Valeted for free');setTimeout(()=>openCar(id),900)}};
+  cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);lp=null;rub(e)});cv.addEventListener('pointermove',e=>{if(e.buttons||e.pointerType==='touch')rub(e)});cv.addEventListener('pointerup',()=>{lp=null;chk()})},60)}
+
+function rareTick(){brInit();brTick();tipTick();try{seasonTick();chalTick()}catch(e){}try{evTick()}catch(e){}fameTick();consignTick();empireTick();
  S.rareIdx=clamp((S.rareIdx||1)*(1+gauss()*.004+.0001),.8,1.35);
  S.leads=(S.leads||[]).filter(l=>l.exp>=S.day);
  if((S.rank||0)>=1&&S.leads.length<3&&chance(.14+.04*(S.rank||0)+.05*jetL())){const l=genLead();if(l){S.leads.push(l);log(`Rare find: a ${l.car.year} ${l.car.mk} ${l.car.md} (${l.story.toLowerCase()}). Have a look in Buy → Rare finds.`)}}
@@ -2288,7 +2343,7 @@ const costOf=c=>c.costs.reduce((s,x)=>s+x.a,0);
 function addCost(c,l,a){c.costs.push({l,a});S.cash-=a;S.week.out+=a;if(/^(Repair|Quick fix|Full restoration|Service|MOT|Valet)/.test(l))(S.tdX=S.tdX||[]).push({n:nm(c),l,a})}
 
 /* ---------- selling ---------- */
-function sell(c,price,cust,o={}){
+function sell(c,price,cust,o={}){setTimeout(()=>{try{chalCheck();if(!o.trade){const d=dateOf(S.day);if(d.getMonth()===11&&d.getDate()===24)S.st.xmasSale=(S.st.xmasSale||0)+1}}catch(e){}},0);
  if(c.shady&&c.shady.t!=='clean')(S.hot=S.hot||[]).push({car:c,price,cust,day:S.day});
  (S.seen=S.seen||{})[c.mk+'|'+c.md]=1;
  if(c.hire)c.hire=false;if(!o.trade&&c.plate){const pl=(S.plates||[]).find(p=>p.id===c.plate);if(pl){const pv=r50(plateVal(pl)*1.1);o.comm=(o.comm||0)+pv;S.plates=S.plates.filter(x=>x!==pl);S.st.plates=(S.st.plates||0)+1;log(`The buyer paid ${gbp(pv)} extra for the ${pl.txt} plate.`)}c.plate=null}
@@ -2349,7 +2404,7 @@ function genVisitors(){prepTick();try{cashHelp()}catch(e){}
  const stockF=Math.min(1.7,.5+.18*(listed*(S.up.studio?1.25:1)+.4*unl));const buzz=S.day<28?1+.5*(1-S.day/28):1;
  const base=(S.prem===0?1.4:.8)+S.prem*1.2+S.rep/35+ADS[S.ads].b+salesV()+(S.branch2?2:0)+(S.up.signage?.5:0)+(S.spons?.6:0)+(S.up.plants?.3:0)+(S.up.led?.6:0)+(S.coll||[]).filter(c=>c.show).length*.45+(S.up.screen?.9:0)+(S.up.cafe?.5:0)+boatL()*.7+fameL()*.4;
  const rf=S.reviews.length>=3?clamp(1+.12*(rating()-3.5),.6,1.25):1;
- const mult=(S.wx?S.wx.mult:1)*dayF*stockF*buzz*(DF().vis||1)*rf*(plateMonth()?1.15:prePlate()?.92:1)*(S.boost===1?1.8:S.boost===-1?.4:1);S.boost=0;
+ const mult=(S.wx?S.wx.mult:1)*dayF*stockF*buzz*(DF().vis||1)*seasonVis()*rf*(plateMonth()?1.15:prePlate()?.92:1)*(S.boost===1?1.8:S.boost===-1?.4:1);S.boost=0;
  S.vis=[];
  for(const c of S.stock)if(c.st==='reserved'&&c.res&&c.res.day<=S.day){const rs=c.res;
   if(rs.ok)S.vis.push({id:nid(),name:rs.name,p:rs.p,budget:rs.price*1.1,seg:c.seg,mood:1,stretch:1,pat:3,stage:'collect',collect:true,car:c.id,price:rs.price,dep:rs.dep,chat:[],pen:0,disc:true,done:false});
@@ -3084,8 +3139,8 @@ const ACH=[['first','First sale',s=>s.st.sales>=1],['s10','10 cars sold',s=>s.st
  ['site','Bought out a rival',s=>(s.sites||[]).length>=1],['empire','3 extra sites',s=>(s.sites||[]).length>=3],['plate','First private plate',s=>!!(s.plates&&s.plates.length)||(s.st.plates||0)>0],['clean','Passed an inspection',s=>(s.st.insp||0)>=1],
  ['crush','Saved from the crusher',s=>(s.st.crush||0)>=1],['snipe','Hammer-time sniper',s=>(s.st.snipe||0)>=1],['jump','Jump-bid intimidation',s=>(s.st.jump||0)>=1],['unseen','Bought unseen, lived to tell',s=>(s.st.unseen||0)>=1],['clock','Mileage detective',s=>(s.st.clockSpot||0)>=1],
  ['honest','Straight shooter',s=>(s.st.honest||0)>=10],['src5','Sourcing ace',s=>(s.st.src||0)>=5],['zero','Zero days on the pitch',s=>(s.st.zero||0)>=1],['deadc','Dead capital revived',s=>(s.st.deadc||0)>=1],['vat','VAT registered',s=>!!s.vat&&s.day-(s.vatDay??s.day)>=7],
- ['home1','Living above the shop no more',s=>!!(s.life&&s.life.home)],['bling','Bling pays the bills',s=>(s.st.bling||0)>=1],['snow','Snow day hustler',s=>(s.st.snowBest||0)>=3],['od','Overdraft survivor',s=>(s.st.odBack||0)>=1],['full','Full house',s=>held()>=cap()&&cap()>=4],['story','Happy ending',s=>(s.st.story||0)>=1]];
-const ACHH={"crush": "Profit on a Cat S or N car", "snipe": "Win a live lot after being outbid", "jump": "Scare off 3 bidders with jump bids", "unseen": "Profit on an auction or private car you never viewed or inspected", "clock": "Catch a clocked car before buying", "honest": "Sell 10 cars after being upfront about faults", "src5": "Complete 5 sourcing jobs", "zero": "Sell a car the day it arrives", "deadc": "Sell a 45-day car without a loss", "vat": "Trade for a week after VAT registration", "home1": "Buy your first home", "bling": "Get full asking price while wearing a luxury piece", "snow": "Sell 3 cars on one snowy day", "od": "Go overdrawn, then get back in the black", "full": "Fill every space you have", "story": "Sell to a customer with a story"};
+ ['home1','Living above the shop no more',s=>!!(s.life&&s.life.home)],['bling','Bling pays the bills',s=>(s.st.bling||0)>=1],['snow','Snow day hustler',s=>(s.st.snowBest||0)>=3],['od','Overdraft survivor',s=>(s.st.odBack||0)>=1],['full','Full house',s=>held()>=cap()&&cap()>=4],['story','Happy ending',s=>(s.st.story||0)>=1],['wash10','Elbow grease',s=>(s.st.wash||0)>=10],['honest25','Honest as the day is long',s=>(s.st.honest||0)>=25],['mystg','Lucky dip',s=>(s.st.mystGem||0)>=1],['mystd','Sold as seen, saw nothing',s=>(s.st.mystDud||0)>=1],['chal1','Teacher’s pet',s=>(s.st.chal||0)>=1],['chal6','Pat’s favourite',s=>(s.st.chal||0)>=6],['scam','Nice try, scammer',s=>(s.st.scamNo||0)>=1],['xmas','Ho ho hold the price',s=>(s.st.xmasSale||0)>=1],['blink','Blink and it’s gone',s=>s.sold.some(r=>!r.trade&&(r.dts||0)<=1)],['kerb','Kerb crawler',s=>s.sold.filter(r=>r.car&&r.car.faults&&r.car.faults.some(f=>/Kerbed/.test(f.n)&&!f.fixed)).length>=10]];
+const ACHH={"wash10": "Wash 10 cars yourself", "honest25": "Own up to faults 25 times", "mystg": "Win a mystery lot that turns out to be a gem", "mystd": "Win a mystery lot that turns out to be a dud", "chal1": "Complete one of Pat’s challenges", "chal6": "Complete six of Pat’s challenges", "scam": "Don’t fall for the scam text", "xmas": "Sell a car on Christmas Eve", "blink": "Sell a car within a day of it arriving", "kerb": "Sell 10 cars with kerbed alloys", "crush": "Profit on a Cat S or N car", "snipe": "Win a live lot after being outbid", "jump": "Scare off 3 bidders with jump bids", "unseen": "Profit on an auction or private car you never viewed or inspected", "clock": "Catch a clocked car before buying", "honest": "Sell 10 cars after being upfront about faults", "src5": "Complete 5 sourcing jobs", "zero": "Sell a car the day it arrives", "deadc": "Sell a 45-day car without a loss", "vat": "Trade for a week after VAT registration", "home1": "Buy your first home", "bling": "Get full asking price while wearing a luxury piece", "snow": "Sell 3 cars on one snowy day", "od": "Go overdrawn, then get back in the black", "full": "Fill every space you have", "story": "Sell to a customer with a story"};
 function checkAch(){S.ach=S.ach||{};for(const [k,n,t] of ACH)if(!S.ach[k]&&t(S)){S.ach[k]=S.day;const fg=r10(40+(S.fame||0)*.02);if(typeof addFame==='function')addFame(fg);S.rep=clamp(S.rep+repG(.5),0,100);log(`🏆 Trophy unlocked: ${n}. The local press picked it up: +${fg} followers.`);toast(`🏆 Trophy: ${n} · +${fg} followers`)}}
 function empireTick(){S.dec=S.dec.filter(d=>!(d.t==='site'&&d.exp<S.day));
  // hire fleet
@@ -3119,7 +3174,7 @@ function empireHTML(){const row=(a,b)=>`<div class="row"><span class="small">${a
 const ICON={home:'M3 11 12 4l9 7v9h-6v-6H9v6H3z',buy:'M4 6h16l-2 9H7L5 3H2M9 20a1 1 0 1 0 0-2 1 1 0 0 0 0 2zm9 0a1 1 0 1 0 0-2 1 1 0 0 0 0 2z',stock:'M3 17h2l2-6h10l2 6h2v3h-3v-1H6v1H3zM7 15h10',show:'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zm-8 9c0-4 4-6 8-6s8 2 8 6',biz:'M4 20V10m6 10V4m6 16v-7m4 7H2',life:'M6 3h12l4 6-10 12L2 9zM2 9h20M12 21 8 9l4-6 4 6'};
 function chipScroll(){for(const b of document.querySelectorAll('.chips')){if(b.scrollWidth<=b.clientWidth+2)continue;const o=b.querySelector('.chip.on');if(o)b.scrollLeft=o.offsetLeft-b.clientWidth/2+o.offsetWidth/2;b.classList.add('scr');let t=b.nextElementSibling;if(!t||!t.classList.contains('chtrk')){t=document.createElement('div');t.className='chtrk';t.innerHTML='<i></i>';b.after(t)}const th=t.firstChild;
  const up=()=>{const max=b.scrollWidth-b.clientWidth,f=max?b.scrollLeft/max:0,w=b.clientWidth/b.scrollWidth;th.style.width=(w*100)+'%';th.style.left=(f*(1-w)*100)+'%';b.classList.toggle('end',f>.97);b.classList.toggle('mid',f>.03&&f<=.97)};up();b.addEventListener('scroll',up,{passive:true})}}
-function render(){try{cleanDec()}catch(e){}setTimeout(()=>{try{guidePaint()}catch(e){}},0);
+function render(){try{cleanDec()}catch(e){}try{seasonPaint()}catch(e){}setTimeout(()=>{try{guidePaint()}catch(e){}},0);
  if(!S)return;
  $('#kpis').innerHTML=`<span><b>${sdate(S.day)}</b></span><span>${S.cash<0?'Overdraft':'Cash'} <b class="${S.cash<0?'dn':''}">${S.cash<0?gbp(-S.cash):gbp(S.cash)}</b></span><span>Rep <b>${Math.round(S.rep)}</b></span>${S.reviews.length?`<span><b>${rating().toFixed(1)}</b>★</span>`:''}<span>Stock <b>${held()}/${cap()}</b></span>`;
  const tabs=[['home','Home'],['buy','Buy'],['stock','Stock'],['show','Showroom'],['biz','Business'],['life','Lifestyle']];
@@ -3300,6 +3355,7 @@ function vHome(){
  </div>
  ${dayRepCard()}
  ${oddCard()}
+ ${chalCard()}
 
  ${privReplies()}<div id="att-dec" style="display:contents">${S.dec.map(decCard).join('')}</div>
  ${S.tut?tutCard():''}
@@ -3583,7 +3639,7 @@ function openCar(id){if(S.guide)S.guide.car=1;SH=()=>{const c=S.stock.find(x=>x.
  if(c.st==='transit'&&c.pull)acts.push(`<div class="small" style="width:100%">${esc(c.pull.who)} is handing it over on ${c.pull.dn}. Changed your mind?</div><button class="btn r" data-a="pullout" data-id="${id}">Pull out of the deal</button>`);
  if(!c.hpi)acts.push(`<button class="btn" data-a="s_hpi" data-id="${id}">History check £20</button>`);if(c.prov&&!c.prov.chk){const g=Math.round(baseVal({...c,prov:{...c.prov,chk:true}},c.miles)-baseVal(c,c.miles));acts.push(`<button class="btn y" data-a="s_prov" data-id="${id}">Verify famous history ${gbp(provCost(c))} <span class="up">up to +${gbp(g)} value</span></button>`)}
  if(ready){
-  if(!c.valeted)acts.push(`<button class="btn" data-a="s_valet" data-id="${id}">Valet ${valetCost(c)?gbp(valetCost(c)):'(free)'}</button>`);
+  if(!c.valeted)acts.push(`<button class="btn" data-a="s_valet" data-id="${id}">Valet ${valetCost(c)?gbp(valetCost(c)):'(free)'}</button><button class="btn" data-a="wash" data-id="${id}">🧽 Wash it yourself (free)</button>`);
   if(!c.insp)acts.push(`<button class="btn" data-a="s_insp" data-id="${id}">Workshop inspection ${mech?'(free)':gbp(120)}</button>`);
   if(!c.serviced){const g=gain(c,x=>{x.serviced=true;if(x.svc==='None')x.svc='Partial'});acts.push(`<button class="btn" data-a="s_serv" data-id="${id}">Service ${gbp(servCost(c))} · 1 day <span class="up">+${gbp(g)} value</span></button>`)}
   if(!c.serviced&&c.motM!=null&&c.motM<12&&!c.motFail){const g=gain(c,x=>{x.serviced=true;if(x.svc==='None')x.svc='Partial';x.motM=12});acts.unshift(`<button class="btn y" data-a="s_motserv" data-id="${id}">MOT & service ${gbp(servCost(c)+(mech?0:55))} <span class="up">+${gbp(g)} value</span></button>`)}
@@ -3807,6 +3863,7 @@ const svcT=c=>c.svc==='None'?'No':c.svc;
 function openAuc(id){SH=()=>{const a=S.auc.find(x=>x.id===id);if(!a){closeSheet();return}const live=a.day===S.day;
  openSheet(a.name,`${cashBar()}${roomBuy()?'':`<div class="howto" style="background:#fde8e6;border-color:#e8a19a">⚠️ <b>Your garage is full.</b> You can't bid until you sell a car, move one to your collection space or free up a bay.</div>`}<div class="small mute">${fdate(a.day)} · ${live?'<b class="dn">Sale running now</b>: tap a lot to go to the rostrum':'Catalogue: come back on sale day to bid'}. Lots usually sell close to trade guide, not the opening bid, and retail guide is before prep costs.</div>
  ${a.lots.map((l,i)=>{const c=l.car;const st=l.st==='pending'?(live?`<button class="btn y" data-a="lot" data-id="${a.id}" data-v="${l.id}">Bid on lot ${i+1}</button>`:''):l.st==='won'?`<span class="tag y">You won: ${gbp(l.price)}</span>`:l.st==='sold'?`<span class="tag">Sold ${gbp(l.price)}</span>`:'<span class="tag">Not sold</span>';
+  if(l.myst&&l.st!=='won')return `<div class="card mystc"><div class="row"><span class="plate w">Lot ${i+1}</span><b>🎁 Mystery lot</b></div><div class="row" style="margin-top:6px">${mystBox(l,120)}<div class="small" style="flex:1">${esc(l.hint||'')}<br>Sold as seen. No viewing, no paperwork, no reserve.<br><span class="mute">Could be a gem, could be a nightmare.</span></div></div>${st?`<div class="lotact">${st}</div>`:''}</div>`;
   return `<div class="card"><div class="row"><span class="plate w">Lot ${i+1}</span><b>${full(c)}</b></div><div class="row" style="margin-top:6px">${carPic(c,120)}<div class="small" style="flex:1">${mi(c.miles)}${c.unw?' <span class="dn">unwarranted</span>':''} · ${FUELN[c.fuel]} · ${c.gear} · ${c.owners} owners · ${svcT(c)} history · MOT ${c.motM==null?'n/a':c.motM+'m'}<br>Condition ${condAvg(c)}% · ${known(c).map(f=>f.n).join(', ')||'no declared faults'}<br><span class="mute">Trade guide ${gbp(trade(c))}${l.res?'':' · <b>No reserve</b>'}</span>${l.dk&&l.st==='pending'?'<br><span class="dn">Danny Kerr, a big trader, is after this one</span>':''}</div></div><div class="row" style="margin-top:6px">${badges(c)}</div>${st?`<div class="lotact">${st}</div>`:''}</div>`}).join('')}`)};SH()}
 
 /* live bidding */
@@ -3877,14 +3934,15 @@ function renderLot(){
  const nxt=LB.done&&nextPend();
  const st=LB.done?'':LB.lead==='you'?'<div class="stat win">✓ You’re winning</div>':LB.lead==='ai'?(LB.mine?'<div class="stat lose">✗ You’ve been outbid</div>':'<div class="stat">Another bidder is leading</div>'):'<div class="stat">No bids yet</div>';
  const call=LB.done?'':LB.going===1?'Going once…':LB.going===2?'Going twice… last chance!':LB.lead?'Bidding is open':'Waiting for an opening bid';
- openSheet(salv?`CrashBid live: ${nm(c)}`:`Lot ${i}: ${nm(c)}`,`${cashBar()}<div class="lbh">${carPic(c,110)}<div class="small"><b style="font-size:16px">${full(c)}</b><br>${mi(c.miles)}${c.unw?' <span class="dn">unwarranted</span>':''}${salv?` · <b>Cat ${c.cat}</b> · ${DMG[l.dmg.p].n} · ${l.dmg.run}${l.dmg.keys?'':' · no keys'}`:` · ${svcT(c)} history · ${known(c).map(f=>f.n).join(', ')||'no declared faults'}`}</div></div>
+ const hid=l.myst&&!(LB.done&&LB.res==='won');if(l.myst&&LB.done&&LB.res==='won'&&!l.revealed){l.revealed=1;if(l.gem)S.st.mystGem=(S.st.mystGem||0)+1;else S.st.mystDud=(S.st.mystDud||0)+1;for(const f of c.faults)if(!l.gem&&chance(.5))f.known=true;LB.msg=(l.gem?'🎉 It’s a gem! Lovely condition. ':'😬 Oh dear. It’s rough. Get it inspected. ')+(LB.msg||'')}
+ openSheet(salv?`CrashBid live: ${nm(c)}`:hid?`Lot ${i}: Mystery lot`:`Lot ${i}: ${nm(c)}`,`${cashBar()}${hid?`<div class="lbh">${mystBox(l,110)}<div class="small"><b style="font-size:16px">🎁 Mystery lot</b><br>${esc(l.hint||'')} · sold as seen</div></div>`:''}<div class="lbh" ${hid?'style="display:none"':''}>${carPic(c,110)}<div class="small"><b style="font-size:16px">${full(c)}</b><br>${mi(c.miles)}${c.unw?' <span class="dn">unwarranted</span>':''}${salv?` · <b>Cat ${c.cat}</b> · ${DMG[l.dmg.p].n} · ${l.dmg.run}${l.dmg.keys?'':' · no keys'}`:` · ${svcT(c)} history · ${known(c).map(f=>f.n).join(', ')||'no declared faults'}`}</div></div>
  ${LB.warn?`<div class="howto" style="background:#fde8e6;border-color:#e8a19a">${LB.msg}</div>`:''}${LB.mine||LB.done||LB.warn?'':`<div class="howto">Tap <b>Bid</b> to raise the price. If nobody bids again after <b>Going twice</b>, the car is yours.</div>`}
  <div class="rost${salv?' cb':''}${LB.lead==='you'?' you':LB.lead==='ai'?' them':''}">
   ${st}
   <div class="small lbl">Current bid <button class="sndb" data-a="snd" aria-label="Sound">${S.snd?'🔊':'🔇'}</button></div>
   <div class="cur${pop?' pop':''}">${gbp(LB.cur)}</div>
   ${LB.done?stamp+`<div class="small" style="color:#c6ccd3">${LB.msg}</div>`:`<div class="callt">${call}</div><div class="tbar"><i style="animation-duration:${LB.next||1200}ms"></i></div>`}
-  ${LB.done?(LB.res==='won'?`<div class="estp2">Est. profit: <b class="${prof>=0?'up':'dn'}">${prof>=0?'':'−'}${gbp(Math.abs(prof))}</b></div>`:''):`<div class="pm ${prof>=0?'g':'r'}">Your profit if you win at ${gbp(atP)}: <b>${prof>=0?'':'−'}${gbp(Math.abs(prof))}</b></div>`}
+  ${LB.done?(LB.res==='won'?`<div class="estp2">Est. profit: <b class="${prof>=0?'up':'dn'}">${prof>=0?'':'−'}${gbp(Math.abs(prof))}</b></div>`:''):`${hid?`<div class="pm g">Your profit if you win: <b>anyone’s guess</b></div>`:`<div class="pm ${prof>=0?'g':'r'}">Your profit if you win at ${gbp(atP)}: <b>${prof>=0?'':'−'}${gbp(Math.abs(prof))}</b></div>`}`}
  </div>
  ${LB.done?`<div class="row">${nxt?`<button class="btn y" style="flex:1;min-height:52px" data-a="lot" data-id="${a.id}" data-v="${nxt.id}">Next lot ›</button>`:''}<button class="btn${nxt?'':' k'}" style="${nxt?'':'flex:1;'}min-height:52px" data-a="aucback" data-id="${a.id}">${salv?'Back to CrashBid':'Back to catalogue'}</button></div>`:
  `<div class="bidrow"><button class="btn y bigbid" data-a="mybid" ${LB.lead==='you'?'disabled':''}>${LB.lead==='you'?'You’re winning, wait…':'Bid '+gbp(nx)}</button></div>
@@ -4700,6 +4758,7 @@ const A={
   ${segs.length?`<div class="card" style="display:grid;gap:8px"><b>Profit by type</b>${segs.map(([k,x])=>`<div class="grade"><span>${k} (${x.n})</span><div class="bar"><i style="width:${Math.abs(x.p)/mx*100}%;background:${x.p>=0?'var(--y)':'var(--red)'}"></i></div><b class="${x.p>=0?'up':'dn'}" style="white-space:nowrap">${gbp(x.p)}</b></div>`).join('')}</div>`:''}
   ${r.best?`<div class="card small"><b>Best deal:</b> ${r.best.n}, <span class="up">${gbp(r.best.p)}</span>${r.worst?`<br><b>Worst deal:</b> ${r.worst.n}, <span class="${r.worst.p>=0?'up':'dn'}">${gbp(r.worst.p)}</span>`:''}</div>`:'<div class="card small mute">No sales this month.</div>'}`);render()},
  tutoff:()=>{S.tut=false;render()},
+ wash:id=>openWash(+id),
  gnext:()=>{const g=S.guide;if(!g)return;const st=GSTEPS[g.i];if(st&&st.fin){g.on=false}else g.i++;save();render();reSheet()},
  gtip:k=>{const g=S.guide;if(!g)return;(g.seen=g.seen||{})[k]=1;save();guidePaint()},
  gskip:()=>{if(!S.guide)return;S.guide.on=false;save();toast('Tutorial off. Pat will still pop up with the odd tip. You can restart the tutorial in Business → Saves.');guidePaint()},
