@@ -724,6 +724,7 @@ body[data-sv=xmas] header .bunting,body[data-sv=ny] header .bunting{background:l
 .bay.road{position:relative}.bay.road::after{content:'';position:absolute;top:0;left:0;right:0;height:6px;background:repeating-linear-gradient(90deg,#e8b923 0 14px,#2a2b27 14px 22px);z-index:5;border-radius:12px 12px 0 0;pointer-events:none}
 .arrbar .small{color:var(--mute)!important}
 .bay.e.road{border-top:4px dashed #e8b923!important}
+.yard .bld{position:relative}canvas.wxc{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:3;border-radius:inherit}
 </style>
 <div class="back" id="back" data-a="close"></div>
 <div class="sheet" id="sheet" role="dialog" aria-modal="true"></div>
@@ -743,7 +744,7 @@ body[data-sv=xmas] header .bunting,body[data-sv=ny] header .bunting{background:l
 <nav id="nav"></nav>
 
 <script>
-const BUILD='20261223-1340';
+const BUILD='20261223-1350';
 try{document.fonts&&document.fonts.load('100px CWPlate').then(f=>{if(f&&f.length)document.documentElement.classList.add('cwok')}).catch(()=>{})}catch(e){}
 (function(){if(location.protocol!=='https:')return;let busy=0;const chk=()=>{if(busy)return;busy=1;fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{busy=0;const m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD){try{save()}catch(e){}location.replace(location.pathname+'?v='+m[1])}}).catch(()=>{busy=0})};addEventListener('load',()=>setTimeout(chk,1500));document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();
 
@@ -2234,6 +2235,28 @@ function evTick(){if(S.day<5||(S.evLast&&S.day-S.evLast<3))return;if(!chance((DF
  const k=pick(ks);S.evLast=S.day;(S.evSeen=S.evSeen||{})[k]=S.day;const r=REV[k].go();if(r&&r.o){S.dec.push({id:nid(),k,...r,t:'ev',t2:r.t});log(r.t.replace(/<[^>]+>/g,''))}}
 
 /* ---------- seasons: lights, fireworks, seasonal trade ---------- */
+/* ---------- animated weather over the forecourt scene ---------- */
+let WXR=null;
+function wxPaint(){const host=document.querySelector('.yard .bld');const t=S&&S.wx?S.wx.t:'';
+ if(!host||!t||(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)){return}
+ let cv=host.querySelector('canvas.wxc');if(cv&&cv.dataset.t===t)return;if(cv)cv.remove();
+ cv=document.createElement('canvas');cv.className='wxc';cv.dataset.t=t;host.appendChild(cv);
+ const dpr=Math.min(2,devicePixelRatio||1);const fit=()=>{const r=host.getBoundingClientRect();cv.width=Math.max(1,r.width*dpr);cv.height=Math.max(1,r.height*dpr)};fit();
+ const x=cv.getContext('2d');const W=()=>cv.width,H=()=>cv.height;const P=[];
+ const N=t==='Rain'?140:t==='Snow'?90:t==='Cloudy'?5:0;
+ for(let i=0;i<N;i++)P.push(t==='Cloudy'?{x:Math.random()*W(),y:Math.random()*H()*.5,r:(60+Math.random()*90)*dpr,v:(.08+Math.random()*.12)*dpr}:{x:Math.random()*W(),y:Math.random()*H(),z:.4+Math.random()*.6,ph:Math.random()*6.28});
+ const spl=[];let last=performance.now();cancelAnimationFrame(WXR);
+ const step=now=>{if(!cv.isConnected)return;const dt=Math.min(.05,(now-last)/1000);last=now;x.clearRect(0,0,W(),H());
+  if(t==='Rain'){x.strokeStyle='rgba(200,220,240,.55)';x.lineWidth=1.2*dpr;x.beginPath();for(const p of P){const sp=(700+500*p.z)*dpr*dt;p.x+=sp*.18;p.y+=sp;if(p.y>H()){if(Math.random()<.35)spl.push({x:p.x,y:H()-Math.random()*H()*.25,a:1});p.y=-10*dpr;p.x=Math.random()*W()}if(p.x>W())p.x-=W();x.moveTo(p.x,p.y);x.lineTo(p.x-3*dpr*p.z,p.y-16*dpr*p.z)}x.stroke();
+   for(let i=spl.length-1;i>=0;i--){const s=spl[i];s.a-=dt*3;if(s.a<=0){spl.splice(i,1);continue}x.strokeStyle=`rgba(220,235,250,${s.a*.6})`;x.beginPath();x.ellipse(s.x,s.y,(1-s.a)*9*dpr,(1-s.a)*3*dpr,0,0,6.283);x.stroke()}
+   x.fillStyle='rgba(40,55,75,.12)';x.fillRect(0,0,W(),H())}
+  else if(t==='Snow'){for(const p of P){p.ph+=dt;p.y+=(25+30*p.z)*dpr*dt;p.x+=Math.sin(p.ph)*10*dpr*dt;if(p.y>H()){p.y=-5;p.x=Math.random()*W()}x.globalAlpha=.55+.4*p.z;x.fillStyle='#fff';x.beginPath();x.arc(p.x,p.y,(1.2+2*p.z)*dpr,0,6.283);x.fill()}x.globalAlpha=1;
+   const g=x.createLinearGradient(0,H()*.82,0,H());g.addColorStop(0,'rgba(255,255,255,0)');g.addColorStop(1,'rgba(255,255,255,.35)');x.fillStyle=g;x.fillRect(0,0,W(),H())}
+  else if(t==='Sunny'){const k=.5+.5*Math.sin(now/1600);const g=x.createRadialGradient(W()*.9,0,0,W()*.9,0,W()*.7);g.addColorStop(0,`rgba(255,220,120,${.35+.15*k})`);g.addColorStop(1,'rgba(255,220,120,0)');x.fillStyle=g;x.fillRect(0,0,W(),H());
+   x.save();x.globalCompositeOperation='lighter';for(let i=0;i<5;i++){const a=-2.3+i*.12+Math.sin(now/2500+i)*.02;x.fillStyle=`rgba(255,235,180,${.05+.03*Math.sin(now/900+i)})`;x.beginPath();x.moveTo(W()*.9,0);x.lineTo(W()*.9+Math.cos(a)*W()*1.2-20*dpr,Math.sin(-a)*W()*1.2);x.lineTo(W()*.9+Math.cos(a)*W()*1.2+20*dpr,Math.sin(-a)*W()*1.2);x.fill()}x.restore()}
+  else if(t==='Cloudy'){for(const p of P){p.x+=p.v*60*dt;if(p.x-p.r>W())p.x=-p.r;const g=x.createRadialGradient(p.x,p.y,0,p.x,p.y,p.r);g.addColorStop(0,'rgba(70,80,90,.22)');g.addColorStop(1,'rgba(70,80,90,0)');x.fillStyle=g;x.fillRect(p.x-p.r,p.y-p.r,p.r*2,p.r*2)}}
+  WXR=requestAnimationFrame(step)};WXR=requestAnimationFrame(step)}
+
 function seasonV(){const g=dateOf(S?S.day:0),r=new Date();const gm=g.getMonth(),gd=g.getDate(),rm=r.getMonth(),rd=r.getDate();
  if((gm===11&&gd===31)||(gm===0&&gd===1)||(rm===11&&rd===31)||(rm===0&&rd===1))return'ny';
  if(gm===11||(rm===11&&rd<=27))return'xmas';return''}
@@ -3242,7 +3265,7 @@ function empireHTML(){const row=(a,b)=>`<div class="row"><span class="small">${a
 const ICON={home:'M3 11 12 4l9 7v9h-6v-6H9v6H3z',buy:'M4 6h16l-2 9H7L5 3H2M9 20a1 1 0 1 0 0-2 1 1 0 0 0 0 2zm9 0a1 1 0 1 0 0-2 1 1 0 0 0 0 2z',stock:'M3 17h2l2-6h10l2 6h2v3h-3v-1H6v1H3zM7 15h10',show:'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zm-8 9c0-4 4-6 8-6s8 2 8 6',biz:'M4 20V10m6 10V4m6 16v-7m4 7H2',life:'M6 3h12l4 6-10 12L2 9zM2 9h20M12 21 8 9l4-6 4 6'};
 function chipScroll(){for(const b of document.querySelectorAll('.chips')){if(b.scrollWidth<=b.clientWidth+2)continue;const o=b.querySelector('.chip.on');if(o)b.scrollLeft=o.offsetLeft-b.clientWidth/2+o.offsetWidth/2;b.classList.add('scr');let t=b.nextElementSibling;if(!t||!t.classList.contains('chtrk')){t=document.createElement('div');t.className='chtrk';t.innerHTML='<i></i>';b.after(t)}const th=t.firstChild;
  const up=()=>{const max=b.scrollWidth-b.clientWidth,f=max?b.scrollLeft/max:0,w=b.clientWidth/b.scrollWidth;th.style.width=(w*100)+'%';th.style.left=(f*(1-w)*100)+'%';b.classList.toggle('end',f>.97);b.classList.toggle('mid',f>.03&&f<=.97)};up();b.addEventListener('scroll',up,{passive:true})}}
-function render(){try{cleanDec()}catch(e){}try{seasonPaint()}catch(e){}setTimeout(()=>{try{guidePaint()}catch(e){}},0);
+function render(){try{cleanDec()}catch(e){}try{seasonPaint()}catch(e){}setTimeout(()=>{try{wxPaint()}catch(e){}},30);setTimeout(()=>{try{guidePaint()}catch(e){}},0);
  if(!S)return;
  $('#kpis').innerHTML=`<span><b>${sdate(S.day)}</b></span><span class="${S.cash<0?'kod':''}">${S.cash<0?'Overdraft':'Cash'} <b class="${S.cash<0?'dn':''}">${S.cash<0?gbp(-S.cash):gbp(S.cash)}</b></span><span>Rep <b>${Math.round(S.rep)}</b></span>${S.reviews.length?`<span><b>${rating().toFixed(1)}</b>★</span>`:''}<span>Stock <b>${held()}/${cap()}</b></span>`;
  const tabs=[['home','Home'],['buy','Buy'],['stock','Stock'],['show','Showroom'],['biz','Business'],['life','Lifestyle']];
