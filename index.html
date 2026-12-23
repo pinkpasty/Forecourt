@@ -713,7 +713,7 @@ body.gon #view{padding-bottom:220px}body.gon #sheet .sb{padding-bottom:200px}
 <nav id="nav"></nav>
 
 <script>
-const BUILD='20261223-1055';
+const BUILD='20261223-1100';
 try{document.fonts&&document.fonts.load('100px CWPlate').then(f=>{if(f&&f.length)document.documentElement.classList.add('cwok')}).catch(()=>{})}catch(e){}
 (function(){if(location.protocol!=='https:')return;let busy=0;const chk=()=>{if(busy)return;busy=1;fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{busy=0;const m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD){try{save()}catch(e){}location.replace(location.pathname+'?v='+m[1])}}).catch(()=>{busy=0})};addEventListener('load',()=>setTimeout(chk,1500));document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();
 
@@ -3355,7 +3355,7 @@ function tutCard(){
  return `<div class="card" style="border:2px solid var(--y)"><div class="row"><h2 class="h2" style="margin:0">Your first week</h2><span class="sp"></span><button class="btn" data-a="tutoff">Hide</button></div><ol style="margin:8px 0 0;padding-left:20px">${steps.map(([t,d])=>`<li style="margin:5px 0">${d?`<s class="mute">${t}</s> <b class="up">✓</b>`:t}</li>`).join('')}</ol><p class="small mute" style="margin-bottom:0">Tips: run a £20 history check before buying privately. Compare MOT mileages to spot clocking. Inspections find hidden faults before your customers do.</p></div>`}
 // reputation: gains slow down as it climbs, so 90+ takes years
 function repG(d){d=+d||0;if(d<=0)return d;const r=S.rep||0;return d*(r<40?1:r<55?.5:r<65?.3:r<75?.15:r<85?.06:r<92?.03:.015)}
-function cleanDec(){if(!S||!Array.isArray(S.dec))return;S.dec=S.dec.filter(d=>{if(!d)return false;if((d.t==='tip'||d.t==='inv'||d.t==='site')&&d.exp!=null&&d.exp<S.day)return false;
+function cleanDec(){if(!S||!Array.isArray(S.dec))return;S.dec=S.dec.filter(d=>{if(!d)return false;if(d.t==='ev'&&d.c&&!S.stock.some(x=>x.id===d.c&&x.st!=='sold')){S.cash-=250;S.week.out+=250;log('The car with the stolen catalytic converter has gone, so the insurance claim went through automatically (£250 excess).');return false}if((d.t==='tip'||d.t==='inv'||d.t==='site')&&d.exp!=null&&d.exp<S.day)return false;
  if(d.t==='fault'){const r=S.sold.find(x=>x.id===d.sid);if(!r||!r.car||!r.car.faults||!r.car.faults[d.fi])return false}
  if((d.t==='mis'||d.t==='finsold')){const r=S.sold.find(x=>x.id===d.sid);if(!r||!r.car)return false}
  if(d.t==='tip'&&!d.car)return false;
