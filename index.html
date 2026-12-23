@@ -689,7 +689,7 @@ details.more .feed{background:#f1f2f3}details.more .feed div{color:#333}details.
 <nav id="nav"></nav>
 
 <script>
-const BUILD='20261223-0130';
+const BUILD='20261223-0945';
 try{document.fonts&&document.fonts.load('100px CWPlate').then(f=>{if(f&&f.length)document.documentElement.classList.add('cwok')}).catch(()=>{})}catch(e){}
 (function(){if(location.protocol!=='https:')return;let busy=0;const chk=()=>{if(busy)return;busy=1;fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{busy=0;const m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD){try{save()}catch(e){}location.replace(location.pathname+'?v='+m[1])}}).catch(()=>{busy=0})};addEventListener('load',()=>setTimeout(chk,1500));document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();
 
@@ -3918,7 +3918,7 @@ function openVis(id){SH=()=>{const v=S.vis.find(x=>x.id===id);if(!v){closeSheet(
  if(v.stage==='collect'&&!v.chat.length){v.chat.push(['sys',`${v.name} is back to collect the ${nm(c)} and pay the balance of ${gbp(v.price-v.dep)}.`]);v.chat.push(['them','Here as promised!'])}
  if(v.stage==='intro'&&!v.chat.length){v.chat.push(['sys',`${v.name} ${L('arrive',v,{car:c?nm(c):'car'})}. ${vHint(v)}`]);v.chat.push(['them',L(v.ret?'back':'open',v,{md:c.md})])}
  let act='';
- if(v.stage==='intro')act=`<p class="small mute" style="width:100%;margin:0">How do you open?</p>${Object.entries(PITCH).map(([k,p],i)=>`<button class="btn ${i===0?'y':''}" data-a="v_go" data-id="${id}" data-v="${k}">${p.l}</button>`).join('')}<button class="btn r" data-a="v_bye" data-id="${id}">Not today</button>`;
+ if(v.stage==='intro')act=`<button class="btn y" data-a="v_go" data-id="${id}">Talk them through it</button><button class="btn r" data-a="v_bye" data-id="${id}">Not today</button>`;
  if(v.stage==='talk'&&c){const T=VT[v.tk]||VEV[v.tk];act=T?T.o.filter(o=>!o.if||o.if(v,c)).map((o,i)=>`<button class="btn ${i===0?'y':''}" data-a="v_t" data-id="${id}" data-v="${o.id}">${esc(typeof o.l==='function'?o.l(c):o.l)}</button>`).join(''):''}
  if(v.stage==='q'){const iss=issues(c);
   if(v.q==='honest')act=`<p class="small mute" style="width:100%;margin:0">You know about: ${iss.join('; ')}.</p><button class="btn y" data-a="v_ans" data-id="${id}" data-v="tell">Be upfront about everything</button><button class="btn" data-a="v_ans" data-id="${id}" data-v="hide">Say nothing</button>`;
@@ -4201,9 +4201,9 @@ const VEV={
    {id:'bank',l:'Prefer a bank transfer',me:'I’d rather a bank transfer, if that’s alright.',fx:v=>{if(v.p==='cash'){vMood(v,.97);return'bad'}return'meh'}}],
   r:{good:['Thought you might say that.','Now we’re talking.'],bad:['Cash is cash. What’s the problem?'],meh:['Fine, I can do that.']}}
 };
-function vPickTopics(v,c){const n=v.remote?1:{friendly:3,cautious:3,enth:3,haggler:2,impulsive:2,kicker:2,cash:1}[v.p]||2;const pool=Object.keys(VT).filter(k=>{try{return VT[k].ok(v,c)}catch(e){return false}});
+function vPickTopics(v,c){if(chance(v.remote?.6:.35))return[];const n=v.remote?1:{friendly:2,cautious:2,enth:2,haggler:1,impulsive:1,kicker:1,cash:1}[v.p]||1;const pool=Object.keys(VT).filter(k=>{try{return VT[k].ok(v,c)}catch(e){return false}});
  if(v.remote){const ok=['owners','fuel','ulez','keys','mot','warranty','why'];for(let i=pool.length-1;i>=0;i--)if(!ok.includes(pool[i]))pool.splice(i,1)}
- const out=[];const want=Math.max(1,Math.min(n,ri(n-1,n)));while(out.length<want&&pool.length){let t=0;const ws=pool.map(k=>{const x=VPW(v,VT[k].w);t+=x;return x});if(t<=0)break;let r=R()*t,i=0;for(;i<pool.length;i++){r-=ws[i];if(r<=0)break}i=Math.min(i,pool.length-1);out.push(pool[i]);pool.splice(i,1)}return out}
+ const out=[];const want=ri(1,n);while(out.length<want&&pool.length){let t=0;const ws=pool.map(k=>{const x=VPW(v,VT[k].w);t+=x;return x});if(t<=0)break;let r=R()*t,i=0;for(;i<pool.length;i++){r-=ws[i];if(r<=0)break}i=Math.min(i,pool.length-1);out.push(pool[i]);pool.splice(i,1)}return out}
 function vTopicAsk(v,c){const k=v.tq[0],T=VT[k]||VEV[k];if(!T)return;
  if(k==='rival')v._cheap=r50(c.ask*rnd(.86,.93));
  if(T.sys)v.chat.push(['sys',vFill(T.sys,v,c)]);if(T.a&&T.a.length)v.chat.push(['them',vFill(T.a,v,c,{cheap:v._cheap?gbp(v._cheap):''})]);v.tk=k;v.stage='talk';if(!(v.usedT||[]).includes(k))(v.usedT=v.usedT||[]).push(k);v.topts=T.o.filter(o=>!o.if||o.if(v,c)).map(o=>o.id)}
