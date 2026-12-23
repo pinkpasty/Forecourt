@@ -721,7 +721,7 @@ body[data-sv=xmas] header .bunting,body[data-sv=ny] header .bunting{background:l
 <nav id="nav"></nav>
 
 <script>
-const BUILD='20261223-1200';
+const BUILD='20261223-1205';
 try{document.fonts&&document.fonts.load('100px CWPlate').then(f=>{if(f&&f.length)document.documentElement.classList.add('cwok')}).catch(()=>{})}catch(e){}
 (function(){if(location.protocol!=='https:')return;let busy=0;const chk=()=>{if(busy)return;busy=1;fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{busy=0;const m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD){try{save()}catch(e){}location.replace(location.pathname+'?v='+m[1])}}).catch(()=>{busy=0})};addEventListener('load',()=>setTimeout(chk,1500));document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();
 
@@ -3482,7 +3482,7 @@ function vBuy(){
  if(t==='imp')body=`<p class="small mute">Classics and Japanese performance cars from abroad. Prices include shipping, duty and VAT, and UK registration. They take weeks to arrive and the odd surprise comes out of the container. Cars over 30 years old pay just 5% import VAT.</p>${S.prem<1?'<div class="empty">Imports open up once you move to a small forecourt.</div>':`<div class="grid">${S.imps.map(l=>carRow(l.car,`<span class="price">${gbp(l.price+l.ship+l.tax+l.reg)}</span><span class="small mute">landed from ${l.origin}</span>`,badges(l.car),'imp',l.id)).join('')}</div>`}`;
  if(t==='fleet')body=`<p class="small mute">Ex-lease and company cars sold in batches: one owner, full history, HPI clear, at a discount to trade. You have to take the whole batch.</p>${S.fleet.length?`<div class="grid">${S.fleet.map(f=>{const c=f.cars[0];const ms=f.cars.map(x=>x.miles);return `<div class="card"><div class="row">${carPic(c,120)}<div style="flex:1"><div style="font:700 20px/1.1 'Barlow Condensed',Barlow,sans-serif">${f.cars.length} × ${c.mk} ${c.md}</div><div class="small mute">${f.seller} · ${Math.min(...f.cars.map(x=>x.year))}–${Math.max(...f.cars.map(x=>x.year))} · ${mi(Math.min(...ms))} to ${mi(Math.max(...ms))}</div></div></div><div class="row" style="margin-top:8px"><span class="price">${gbp(f.price)}</span><span class="small mute">${gbp(f.price/f.cars.length)} each · trade guide ${gbp(f.tv)} · offer ends ${sdate(f.exp)}</span></div><button class="btn y" style="margin-top:8px" data-a="fleet" data-id="${f.id}">Buy all ${f.cars.length}</button></div>`}).join('')}</div>`:'<div class="empty">No fleet batches this week. New ones come up most Mondays.</div>'}`;
  if(!S.cotm||S.day>S.cotm.until)cotmPick();
-  const tip=S.prem===0&&S.st.sales<15&&S.stock.length<=1?`<div class="howto" style="margin-bottom:10px">💡 <b>Tip:</b> two or three cheap cars sell faster than one dear one. More cars on the yard brings more customers, and you’re not stuck waiting on a single sale.</div>`:'';
+  const tip=S.day<5&&S.prem===0&&S.stock.length<=1?`<div class="howto" style="margin-bottom:10px">💡 <b>Tip:</b> two or three cheap cars sell faster than one dear one. More cars on the yard brings more customers, and you’re not stuck waiting on a single sale.</div>`:'';
  return `<h1 class="h2" style="font-size:34px">Buy stock</h1>${brSwitch('buy')}${tip}<div class="chips">${chips}</div>${body}`;
 }
 function onlineCur(l){const span=Math.max(1,l.end-l.start+1);const prog=clamp((S.day-l.start+1)/span,0,1);let c=r50(l.ai*(.45+.45*prog));if(l.my&&l.my<=l.ai)c=Math.max(c,Math.min(l.ai,l.my+inc(l.my)));else if(l.my>l.ai)c=Math.max(c,Math.min(l.my,l.ai));return Math.max(100,c)}
