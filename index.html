@@ -744,7 +744,7 @@ body[data-sv=xmas] header .bunting,body[data-sv=ny] header .bunting{background:l
 <nav id="nav"></nav>
 
 <script>
-const BUILD='20261223-1520';
+const BUILD='20261223-1530';
 try{document.fonts&&document.fonts.load('100px CWPlate').then(f=>{if(f&&f.length)document.documentElement.classList.add('cwok')}).catch(()=>{})}catch(e){}
 (function(){if(location.protocol!=='https:')return;let busy=0;const chk=()=>{if(busy)return;busy=1;fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{busy=0;const m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD){try{save()}catch(e){}location.replace(location.pathname+'?v='+m[1])}}).catch(()=>{busy=0})};addEventListener('load',()=>setTimeout(chk,1500));document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();
 
@@ -3602,7 +3602,7 @@ function vShow(){
   const qs=S.src.filter(q=>q.st==='offer'||q.st==='active');
   body=qs.length?`<div class="grid">${qs.map(q=>{const m=S.stock.filter(c=>c.st==='stock'&&!inWk(c)&&matches(c,q));const ap=q.ok&&!m.some(c=>c.id===q.ok)?findCar(q.ok):null;
    return `<div class="card"><div class="row"><b style="font-size:18px">${q.name}</b>${q.urgent?'<span class="tag r">Urgent</span>':''}<span class="sp"></span><span class="tag ${q.st==='active'?'k':''}">${q.st==='active'?'Active':'Enquiry'}</span></div>
-   <p style="margin:6px 0">Wants <b>${critText(q)}</b>. Will pay <b>${gbp(q.budget)}</b> all-in.</p><p class="small mute" style="margin:-2px 0 6px">That’s the total they’ll hand over: your buying costs, fees, delivery and prep all come out of it.</p>${ap?`<p class="small" style="margin:4px 0">They’ve approved the <b>${full(ap.c)}</b> (${ap.where}). ${ap.where==='in transit'?'Deliver it once it arrives.':'Buy it, then deliver it.'}</p>`:''}
+   <p style="margin:6px 0">Wants <b>${critText(q)}</b>. Will pay <b>${gbp(q.budget)}</b> all-in.</p><p class="small mute" style="margin:-2px 0 6px">That’s the total they’ll hand over: your buying costs, fees, delivery and prep all come out of it.</p>${ap?`<p class="small" style="margin:4px 0">They’ve approved the <b>${full(ap.c)}</b> (${ap.where}). ${ap.where==='in transit'?'Deliver it once it arrives.':'Buy it, then deliver it.'}</p>${ap.where!=='in transit'?`<button class="btn y" style="margin:2px 0 6px" data-a="qgo" data-id="${q.id}">Go to car ›</button>`:''}`:''}
    <div class="small mute">${q.st==='offer'?`Reply by ${sdate(q.exp)} · they’d need it by ${sdate(q.dl)}`:`Deadline ${sdate(q.dl)} · deposit held ${gbp(q.dep)}`}</div>
    <div class="row" style="margin-top:10px">${q.st==='offer'?`<button class="btn y" data-a="qacc" data-id="${q.id}">Take the job (${gbp(q.dep)} deposit)</button><button class="btn" data-a="qdec" data-id="${q.id}">Decline</button>`:
    (m.length?m.map(c=>`<button class="btn y" data-a="qhand" data-id="${q.id}" data-v="${c.id}">Deliver ${c.year} ${c.md} (${c.reg})</button>`).join(''):`<span class="small">No matching car in stock yet.</span>`)+`<button class="btn k" data-a="qfind" data-id="${q.id}">Offer a car I’ve found</button>`}</div></div>`}).join('')}</div>`:`<div class="empty">No sourcing enquiries. They come in as your reputation grows, and from walk-ins who can’t find what they want.</div>`;
@@ -4810,9 +4810,11 @@ const A={
  qoffer:(id,cid)=>{const q=S.src.find(x=>x.id===+id);const f=findCar(+cid);if(!q||!f)return;const fs=fit(f.c,q);q.offers=(q.offers||0)+1;
   if(!qValOk(f.c,q)){toast(`${q.name.split(' ')[0]}: “That’s nowhere near worth ${gbp(q.budget)}. I want something proper for my money.”`);log(`${q.name} turned down the ${full(f.c)}: not worth the money.`);closeSheet();render();return}
   const ok=fs===2||(fs===1&&chance(.6))||(fs===0&&chance(.08));
-  if(ok){q.ok=f.c.id;toast(`${q.name.split(' ')[0]}: “${fs===2?'That’s exactly what I want.':'Yes, that’ll do nicely.'}”${f.where==='your stock'?' Deliver it from the Showroom.':' Buy it and it’s theirs.'}`);log(`${q.name} approved the ${full(f.c)} you offered.`)}
+  if(ok){q.ok=f.c.id;log(`${q.name} approved the ${full(f.c)} you offered.`);const own=f.where==='your stock'||f.where==='in transit';
+   SH=null;openSheet('Approved ✅',`<div class="card"><p style="margin:0 0 6px">${q.name.split(' ')[0]}: “${fs===2?'That’s exactly what I want.':'Yes, that’ll do nicely.'}”</p><p class="small mute" style="margin:0">${full(f.c)} · ${f.where}. ${own?'Deliver it from the Showroom.':'Buy it, then deliver it from the Showroom.'}</p></div>${own?'':`<button class="btn y full" data-a="qgo" data-id="${q.id}">Go to car ›</button>`}<button class="btn full" style="margin-top:8px" data-a="close">Later</button>`);render();return}
   else{toast(`${q.name.split(' ')[0]}: “${fs===1?'Close, but not quite what I’m after.':'No, that’s not what I asked for.'}”`);if(q.offers>=4){S.rep=clamp(S.rep-1,0,100);toast(`${q.name.split(' ')[0]} is getting fed up with the offers.`)}}
   closeSheet();render()},
+ qgo:id=>{const q=S.src.find(x=>x.id===+id);closeSheet();if(q&&q.ok)goCar(q.ok)},
  loan:p=>{p=+p;S.loans.push({p,w:Math.round(p*1.099/52),left:52});S.cash+=p;log(`Took a ${gbp(p)} business loan.`);render()},
  boutique:()=>{if(S.prem===3&&S.boutique)return;const fh=()=>{if(S.freehold!=null&&S.freehold>=0){const back=r50(fhCost(S.freehold)*.95);S.cash+=back;log(`Sold the freehold on your old premises for ${gbp(back)}.`);S.freehold=null}};
   if(S.prem===3){const nc=BOUT.cap+(S.branch2?BRANCH.cap:0)+(S.up.ext?6:0);if(held()>nc){toast(`Too many cars: get down to ${nc} first.`);return}S.cash-=750;S.week.out+=750;fh();S.boutique=true}
@@ -4908,6 +4910,14 @@ const A={
  newgame:()=>{SH=null;openSheet('Start a new game?','<p>This wipes your current dealership.</p><div class="row"><button class="btn r" data-a="restart">Yes, start again</button><button class="btn" data-a="close">Keep playing</button></div>')},
  restart:()=>{closeSheet();fresh();applyLong();render();welcome()},
 };
+function goCar(id){const f=findCar(id);if(!f){toast('That car has gone.');return false}const c=f.c;S.ui.tab='buy';
+ let l;if(S.stock.includes(c)){S.ui.tab='stock';render();openCar(c.id);return true}
+ if((l=S.priv.find(x=>!x.gone&&x.car===c))){S.ui.buy='priv';render();openPriv(l.id);return true}
+ if((l=S.trade.find(x=>x.car===c))){render();openTrade(l.id);return true}
+ if((l=S.online.find(x=>x.car===c))){render();openOnline(l.id);return true}
+ if((l=S.salv.find(x=>x.car===c))){render();openSalv(l.id);return true}
+ const a=S.auc.find(a=>a.lots.some(x=>x.car===c));if(a){S.ui.buy='auc';render();openAuc(a.id);return true}
+ render();return true}
 function findCar(id){
  let c=S.stock.find(x=>x.id===id);if(c)return{c,where:c.st==='transit'?'in transit':'your stock'};
  for(const l of S.priv)if(!l.gone&&l.car.id===id)return{c:l.car,where:'private seller'};
