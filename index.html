@@ -710,7 +710,7 @@ body.gon #view{padding-bottom:220px}body.gon #sheet .sb{padding-bottom:200px}
 <nav id="nav"></nav>
 
 <script>
-const BUILD='20261223-1045';
+const BUILD='20261223-1050';
 try{document.fonts&&document.fonts.load('100px CWPlate').then(f=>{if(f&&f.length)document.documentElement.classList.add('cwok')}).catch(()=>{})}catch(e){}
 (function(){if(location.protocol!=='https:')return;let busy=0;const chk=()=>{if(busy)return;busy=1;fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{busy=0;const m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD){try{save()}catch(e){}location.replace(location.pathname+'?v='+m[1])}}).catch(()=>{busy=0})};addEventListener('load',()=>setTimeout(chk,1500));document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();
 
@@ -4316,17 +4316,17 @@ const VT={
 };
 /* events during haggling */
 const VEV={
- call:{a:[],sys:['{name}’s phone rings. It’s their partner.','{name}’s phone buzzes. “It’s my other half, sorry.”','{name} gets a call from home and steps away.'],
+ call:{a:[],sys:['📞 {name}’s phone rings. It’s their partner.','📞 {name}’s phone buzzes. “It’s my other half, sorry.”','📞 {name} gets a call from home and steps away.'],
   o:[{id:'wait',l:'Let them take it',me:'No problem, take your time.',fx:v=>{if(chance(.5)){vMood(v,1.03);return'good'}vMood(v,.97);return'bad'}},
    {id:'hi',l:'Offer to say hello',me:'Put them on, I’ll say hello.',fx:v=>{if(chance(v.p==='friendly'||v.p==='cautious'?.7:.4)){vMood(v,1.04);return'good'}return'meh'}},
    {id:'rush',l:'Mention another viewing',me:'Just so you know, I’ve got someone else coming to see it at three.',fx:v=>{if(v.p==='impulsive'||chance(.35)){vMood(v,1.03);return'rush'}vMood(v,.95);return'bad'}}],
   r:{good:['They say go for it if it’s the right price.','That was my partner. They love the colour!','Good news, I’m allowed to buy it.'],bad:['They’re not keen. Said it’s too much.','I’ve been told to “not get carried away”.'],meh:['They said hello back. Bit awkward.'],rush:['Oh. Right. Let’s not mess about then.']}},
- scuff:{a:[],sys:['{name} crouches by the rear bumper and points at a scuff.','{name} runs a hand over the door and finds a small dent.','{name} spots a chip in the windscreen.'],
+ scuff:{a:[],sys:['🔍 {name} crouches by the rear bumper and points at a scuff.','🔍 {name} runs a hand over the door and finds a small dent.','🔍 {name} spots a chip in the windscreen.'],
   o:[{id:'fix',l:'Get it fixed (£90)',me:'I’ll have that sorted before you collect.',fx:(v,c)=>{addCost(c,'Smart repair',90);vMood(v,1.03);return'good'}},
    {id:'off',l:'Knock £75 off',me:'I’ll knock £75 off for that.',fx:v=>{v.pen+=75;return'meh'}},
    {id:'age',l:'“It’s a used car”',me:'It’s a used car. That’s normal for the age.',fx:v=>{if(v.p==='cautious'||v.p==='haggler'){vMood(v,.97);return'bad'}return'meh'}}],
   r:{good:['Perfect, thank you.','That’s good of you.'],bad:['Still, it’s there.','That’s not really the point.'],meh:['Fair enough.','Okay.']}},
- cash:{a:[],sys:['{name} pulls out a bundle of notes.','{name} waves an envelope. “It’s all here.”'],
+ cash:{a:[],sys:['💷 {name} pulls out a bundle of notes.','💷 {name} waves an envelope. “It’s all here.”'],
   o:[{id:'take',l:'“Cash talks”',me:'Cash talks. Let’s see if we can meet in the middle.',fx:v=>{vMood(v,1.02);return'good'}},
    {id:'bank',l:'Prefer a bank transfer',me:'I’d rather a bank transfer, if that’s alright.',fx:v=>{if(v.p==='cash'){vMood(v,.97);return'bad'}return'meh'}}],
   r:{good:['Thought you might say that.','Now we’re talking.'],bad:['Cash is cash. What’s the problem?'],meh:['Fine, I can do that.']}}
@@ -4342,8 +4342,10 @@ function vTalk(v,oid){const c=S.stock.find(x=>x.id===v.car);if(!c)return;const k
  const res=o.fx(v,c)||'meh';const rr=(T.r&&(T.r[res]||T.r.meh))||['Okay.'];v.chat.push(['them',vFill(rr,v,c,{f:v._f||'',cheap:v._cheap?gbp(v._cheap):''})]);
  v.tq.shift();v.tk=null;
  if(v.walkNow||v.pat<=0){v.chat.push(['sys',`${v.name} walked away.`]);v.stage='gone';v.done=true;if(v.p!=='kicker'&&chance(.25))S.returns.push({day:S.day+ri(1,4),v:JSON.parse(JSON.stringify(v))});return}
- if(v.inNeg){v.inNeg=false;v.wtp=vWtp(v,c);if(v.cap)v.wtp=Math.min(v.wtp,Math.max(v.offer,v.cap));if(v.offer>v.wtp)v.offer=Math.max(50,r50(v.wtp));v.stage='offer';
-  if(res==='good'||res==='rush'||res==='respect'){const n=Math.min(c.ask,v.wtp,r50(v.offer+(Math.min(c.ask,v.wtp)-v.offer)*rnd(.25,.5)));if(n>v.offer){v.offer=n;v.chat.push(['them',vFill(['Look, I could go to {n}.','Alright. {n}?','Go on then, {n}.'],v,c,{n:gbp(n)})])}}
+ if(v.inNeg){v.inNeg=false;const o0=v.offer;v.wtp=vWtp(v,c);if(v.cap)v.wtp=Math.min(v.wtp,Math.max(v.offer,v.cap));if(v.offer>v.wtp)v.offer=Math.max(50,r50(v.wtp));v.stage='offer';
+  if(res==='good'||res==='rush'||res==='respect'){const n=Math.min(c.ask,v.wtp,r50(v.offer+(Math.min(c.ask,v.wtp)-v.offer)*rnd(.25,.5)));if(n>v.offer)v.offer=n}
+  const O=gbp(v.offer);if(v.offer>o0)v.chat.push(['them',vFill(['Right, back to it. I can go up to {o} now.','Okay. After that, I’ll go to {o}.','Go on then. I’ll come up to {o}.'],v,c,{o:O})]);else if(v.offer<o0)v.chat.push(['them',vFill(['Sorry. After that call, {o} is the most I can do now.','I’ve had to rethink. I can only do {o}.'],v,c,{o:O})]);else v.chat.push(['them',vFill(['Right, where were we? My offer’s still {o}.','Anyway. I’m still at {o}.','Sorry about that. Still {o} from me.'],v,c,{o:O})]);
+  v.chat.push(['sys',`Their offer: ${O}`]);
   return}
  if(v.tq.length)vTopicAsk(v,c);else makeOffer(v,c)}
 function vNegEvent(v,c){if(v.evDone||v.remote||!chance(.28))return false;v.evDone=1;const ks=['call','scuff',...(v.p==='cash'?['cash']:[]),...(!v.usedT||!v.usedT.includes('extras')?['extras']:[]),...(c.ask&&(!v.usedT||!v.usedT.includes('rival'))?['rival']:[])];const k=pick(ks);v.tq=[k];v.inNeg=true;vTopicAsk(v,c);return true}
