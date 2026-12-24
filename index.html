@@ -2295,11 +2295,11 @@ function fireworks(){if(document.getElementById('fwc'))return;const cv=document.
  const step=n=>{const el=n-t0;if(el-last>380&&el<4200){burst();last=el}x.clearRect(0,0,W,H);for(let i=P.length-1;i>=0;i--){const p=P[i];p.x+=p.vx;p.y+=p.vy;p.vy+=.045*dpr;p.vx*=.985;p.vy*=.985;p.l-=.011;if(p.l<=0){P.splice(i,1);continue}x.globalAlpha=p.l;x.fillStyle=p.c;x.beginPath();x.arc(p.x,p.y,2.2*dpr,0,6.283);x.fill()}if(el<6500||P.length)requestAnimationFrame(step);else cv.remove()};requestAnimationFrame(step)}
 const SEASONNEWS={0:'January blues: fewer buyers about while everyone recovers from Christmas.',2:'New plates are out in March. Buyers with older cars start shopping.',3:'Spring’s here: convertibles and sports cars start selling again.',5:'Summer: convertibles are at their peak.',8:'New plates in September, and the back-to-school rush for small cars.',10:'Winter’s coming: 4x4s and SUVs pick up, and so do the batteries on the flat.',11:'December: small, cheap cars sell as Christmas presents, and everyone’s busy till the 20th.'};
 function seasonTick(){try{mktTick()}catch(e){}const d=dateOf(S.day);if(d.getDate()!==1)return;const t=SEASONNEWS[d.getMonth()];if(t){log('📅 '+t);pin('📅 '+t,'daybook')}}
-function mktF(k){const m=S.mkt;if(!m||S.day>m.until)return 1;return k==='w'?m.w:m.v}
-function mktTick(){const sl=DF().sl??.7;if(S.mkt&&S.day>S.mkt.until){const t=`📈 The market’s picking up again. Buyers are back.`;log(t);pin(t,'daybook');S.mkt=null;S.mktNext=S.day+ri(70,130);return}
- if(S.mkt||S.day<120)return;if(S.mktNext==null)S.mktNext=S.day+ri(20,90);if(S.day<S.mktNext)return;
+function mktF(k){const m=S.slump;if(!m||S.day>m.until)return 1;return k==='w'?m.w:m.v}
+function mktTick(){const sl=DF().sl??.7;if(S.slump&&S.day>S.slump.until){const t=`📈 The market’s picking up again. Buyers are back.`;log(t);pin(t,'daybook');S.slump=null;S.slumpNext=S.day+ri(70,130);return}
+ if(S.slump||S.day<120)return;if(S.slumpNext==null)S.slumpNext=S.day+ri(20,90);if(S.day<S.slumpNext)return;
  const K=pick([['Interest rates went up','fewer people want car finance'],['A cost-of-living squeeze','buyers are holding on to their money'],['Used prices are falling nationwide','buyers expect bigger discounts'],['Bad news about the economy','people are putting off big purchases']]);
- const len=ri(14,24);S.mkt={until:S.day+len,v:+(1-.35*sl).toFixed(2),w:+(1-.04*sl).toFixed(3),why:K[0]};S.st.slumps=(S.st.slumps||0)+1;
+ const len=ri(14,24);S.slump={until:S.day+len,v:+(1-.35*sl).toFixed(2),w:+(1-.04*sl).toFixed(3),why:K[0]};S.st.slumps=(S.st.slumps||0)+1;
  const t=`📉 Market slump: ${K[0]}, so ${K[1]}. Expect fewer buyers and lower offers for about ${Math.round(len/7)} weeks.`;log(t);pin(t,'daybook')}
 function seasonVis(){const d=dateOf(S.day),m=d.getMonth(),dd=d.getDate();if(m===0)return dd<=10?.75:.88;if(m===11)return dd<=20?1.05:dd>=24&&dd<=26?.4:.85;return 1}
 /* ---------- Pat's monthly challenges ---------- */
@@ -3888,7 +3888,7 @@ function todayCard(today,waiting){const dis=new Set(S.nDis||[]);ATTK=[];const R=
  if(tl.length&&!dis.has('tl:'+S.day))row('n','⏳',`${tl.length} waiting to collect`,esc(tl.map(c=>c.md).join(', ')),'attnav','stock:','tl:'+S.day);
  for(const p of (S.pins||[]).filter(p=>!dis.has('pin:'+p.id)).slice(0,4)){const m=p.t.match(/^(\p{Extended_Pictographic}\uFE0F?)\s*/u);const ico=m?m[1]:'📣';const t=m?p.t.slice(m[0].length):p.t;const [h,...rest]=t.split(/:\s(.+)/s).filter(Boolean);
   row(/^⚠️/.test(p.t)||/^❌/.test(p.t)?'r':/^💷|^🔨|^✅/.test(p.t)?'g':'n',ico,esc(rest.length?h:t),rest.length?esc(ucf(rest.join(': '))):'','pinopen',p.id,'pin:'+p.id)}
- if(S.mkt&&S.day<=S.mkt.until)row('y','📉','Market slump',`${esc(S.mkt.why)}. Fewer buyers until about ${sdate(S.mkt.until)}`,'tab','biz');
+ if(S.slump&&S.day<=S.slump.until)row('y','📉','Market slump',`${esc(S.slump.why)}. Fewer buyers until about ${sdate(S.slump.until)}`,'tab','biz');
  for(const x of S.shows.filter(x=>!x.done&&x.day>=S.day&&x.day-S.day<=14))R.push(`<div class="trow n"><div class="tgo"><span class="ti">🎪</span><span class="tt"><b>${esc(x.name)}</b><small>${sdate(x.day)}</small></span></div>${x.booked?'<span class="tag y" style="align-self:center;margin-right:8px">Booked</span>':`<button class="btn" style="align-self:center;margin-right:6px;padding:6px 10px;font-size:14px" data-a="show" data-id="${x.id}">Book £250</button>`}</div>`);
  const nx=S.auc.find(a=>a.day>S.day);
  const empty=!R.length;
