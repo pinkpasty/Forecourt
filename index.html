@@ -755,7 +755,7 @@ body[data-sv=xmas] header .bunting,body[data-sv=ny] header .bunting{background:l
 <nav id="nav"></nav>
 
 <script>
-const BUILD='20261224-1100';
+const BUILD='20261224-1015';
 try{document.fonts&&document.fonts.load('100px CWPlate').then(f=>{if(f&&f.length)document.documentElement.classList.add('cwok')}).catch(()=>{})}catch(e){}
 (function(){if(location.protocol!=='https:')return;let busy=0;const chk=()=>{if(busy)return;busy=1;fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{busy=0;const m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD){try{save()}catch(e){}location.replace(location.pathname+'?v='+m[1])}}).catch(()=>{busy=0})};addEventListener('load',()=>setTimeout(chk,1500));document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();
 
@@ -2032,7 +2032,7 @@ function retail(c,honest=true){
  return Math.max(250,r10(v));
 }
 const trade=c=>{const r=retail(c);return Math.max(150,r10(r*(.62+.12*Math.min(1,r/15000)+.1*Math.min(1,Math.max(0,(r-40000)/160000)))-100))};
-const DIFF={easy:{n:'Easy',w:1.05,f:.6,cash:10000,ev:.08,d:'More cash, keener buyers, fewer comebacks.'},normal:{n:'Normal',w:1.02,f:1,cash:6000,ev:.14,d:'A fair, realistic trade.'},hard:{n:'Hard',w:.98,f:1.3,cash:4000,ev:.2,d:'Tight margins and fussy buyers.'},brutal:{n:'Brutal',w:.94,f:1.8,cash:2500,rent:1.3,vis:.8,ev:.3,d:'£2,500 to start, 30% higher rent, fewer and tighter buyers, more comebacks and more things going wrong.'}};
+const DIFF={easy:{n:'Easy',w:1.05,f:.6,cash:10000,ev:.08,run:.4,sl:.4,d:'More cash, keener buyers, fewer comebacks.'},normal:{n:'Normal',w:1.02,f:1,cash:6000,ev:.14,run:.75,sl:.7,d:'A fair, realistic trade.'},hard:{n:'Hard',w:.98,f:1.3,cash:4000,ev:.2,run:1,sl:1,d:'Tight margins and fussy buyers.'},brutal:{n:'Brutal',w:.94,f:1.8,cash:2500,rent:1.3,vis:.8,ev:.3,run:1.3,sl:1.25,d:'£2,500 to start, 30% higher rent, fewer and tighter buyers, more comebacks and more things going wrong.'}};
 const DF=()=>DIFF[S.diff||'normal'];
 const known=c=>c.faults.filter(f=>f.known&&!f.fixed);
 const issues=c=>{const a=known(c).filter(f=>!f.vis).map(f=>f.n);if(c.cat&&c.catKnown)a.push(`Category ${c.cat} insurance write-off`);if(c.clockKnown)a.push('Mileage discrepancy');return a};
@@ -2294,7 +2294,13 @@ function fireworks(){if(document.getElementById('fwc'))return;const cv=document.
  celebrate('HAPPY NEW YEAR','From everyone at the forecourt 🎆');
  const step=n=>{const el=n-t0;if(el-last>380&&el<4200){burst();last=el}x.clearRect(0,0,W,H);for(let i=P.length-1;i>=0;i--){const p=P[i];p.x+=p.vx;p.y+=p.vy;p.vy+=.045*dpr;p.vx*=.985;p.vy*=.985;p.l-=.011;if(p.l<=0){P.splice(i,1);continue}x.globalAlpha=p.l;x.fillStyle=p.c;x.beginPath();x.arc(p.x,p.y,2.2*dpr,0,6.283);x.fill()}if(el<6500||P.length)requestAnimationFrame(step);else cv.remove()};requestAnimationFrame(step)}
 const SEASONNEWS={0:'January blues: fewer buyers about while everyone recovers from Christmas.',2:'New plates are out in March. Buyers with older cars start shopping.',3:'Spring’s here: convertibles and sports cars start selling again.',5:'Summer: convertibles are at their peak.',8:'New plates in September, and the back-to-school rush for small cars.',10:'Winter’s coming: 4x4s and SUVs pick up, and so do the batteries on the flat.',11:'December: small, cheap cars sell as Christmas presents, and everyone’s busy till the 20th.'};
-function seasonTick(){const d=dateOf(S.day);if(d.getDate()!==1)return;const t=SEASONNEWS[d.getMonth()];if(t){log('📅 '+t);pin('📅 '+t,'daybook')}}
+function seasonTick(){try{mktTick()}catch(e){}const d=dateOf(S.day);if(d.getDate()!==1)return;const t=SEASONNEWS[d.getMonth()];if(t){log('📅 '+t);pin('📅 '+t,'daybook')}}
+function mktF(k){const m=S.mkt;if(!m||S.day>m.until)return 1;return k==='w'?m.w:m.v}
+function mktTick(){const sl=DF().sl??.7;if(S.mkt&&S.day>S.mkt.until){const t=`📈 The market’s picking up again. Buyers are back.`;log(t);pin(t,'daybook');S.mkt=null;S.mktNext=S.day+ri(70,130);return}
+ if(S.mkt||S.day<120)return;if(S.mktNext==null)S.mktNext=S.day+ri(20,90);if(S.day<S.mktNext)return;
+ const K=pick([['Interest rates went up','fewer people want car finance'],['A cost-of-living squeeze','buyers are holding on to their money'],['Used prices are falling nationwide','buyers expect bigger discounts'],['Bad news about the economy','people are putting off big purchases']]);
+ const len=ri(14,24);S.mkt={until:S.day+len,v:+(1-.35*sl).toFixed(2),w:+(1-.04*sl).toFixed(3),why:K[0]};S.st.slumps=(S.st.slumps||0)+1;
+ const t=`📉 Market slump: ${K[0]}, so ${K[1]}. Expect fewer buyers and lower offers for about ${Math.round(len/7)} weeks.`;log(t);pin(t,'daybook')}
 function seasonVis(){const d=dateOf(S.day),m=d.getMonth(),dd=d.getDate();if(m===0)return dd<=10?.75:.88;if(m===11)return dd<=20?1.05:dd>=24&&dd<=26?.4:.85;return 1}
 /* ---------- Pat's monthly challenges ---------- */
 const CHALT=[
@@ -2531,7 +2537,7 @@ function genVisitors(){prepTick();try{cashHelp()}catch(e){}
  const stockF=Math.min(1.7,.5+.18*(listed*(S.up.studio?1.25:1)+.4*unl));const buzz=S.day<28?1+.5*(1-S.day/28):1;
  const base=(S.prem===0?1.4:.8)+S.prem*1.2+S.rep/35+ADS[S.ads].b+salesV()+(S.branch2?2:0)+(S.up.signage?.5:0)+(S.spons?.6:0)+(S.up.plants?.3:0)+(S.up.led?.6:0)+(S.coll||[]).filter(c=>c.show).length*.45+(S.up.screen?.9:0)+(S.up.cafe?.5:0)+boatL()*.7+fameL()*.4;
  const rf=S.reviews.length>=3?clamp(1+.12*(rating()-3.5),.6,1.25):1;
- const mult=(S.wx?S.wx.mult:1)*dayF*stockF*buzz*(DF().vis||1)*seasonVis()*rf*(plateMonth()?1.15:prePlate()?.92:1)*(S.boost===1?1.8:S.boost===-1?.4:1);S.boost=0;
+ const mult=(S.wx?S.wx.mult:1)*dayF*stockF*buzz*(DF().vis||1)*seasonVis()*mktF('v')*rf*(plateMonth()?1.15:prePlate()?.92:1)*(S.boost===1?1.8:S.boost===-1?.4:1);S.boost=0;
  S.vis=[];
  for(const c of S.stock)if(c.st==='reserved'&&c.res&&c.res.day<=S.day){const rs=c.res;
   if(rs.ok)S.vis.push({id:nid(),name:rs.name,p:rs.p,budget:rs.price*1.1,seg:c.seg,mood:1,stretch:1,pat:3,stage:'collect',collect:true,car:c.id,price:rs.price,dep:rs.dep,chat:[],pen:0,disc:true,done:false});
@@ -2590,7 +2596,7 @@ function advN(c){if(c.cl||c.motM==null||c.motM>=11||!c.mot||!c.mot[0])return 0;r
 function enthM(v,c){if(v.p!=='enth')return 1;let m={Full:1.05,Partial:1,None:.9}[c.svc]||1;if(c.owners===1)m*=1.02;if(c.nonOem)m*=.93;return m}
 function vWtp(v,c){
  const P=PERS[v.p];
- let w=retail(c,v.disc)*tasteM(v,c)*enthM(v,c)*(c.noV5>S.day?.96:1)*(1-advN(c)*(v.p==='cautious'||v.p==='enth'?.02:.005))*P.w*(c.valeted?1.02:.97)*(c.listed?1:.98)*(c.photoQ?1+.025*c.photoQ:1)*(1+(S.rep-50)/1000)*salesW()*(S.up.lounge?1.01:1)*(S.up.led?1.01:1)*(S.up.turntable&&c.id===S.cotw?1.03:1)*(c.feat?1.04:1)*cotmB(c)*DF().w*(1+wearB()+glowB()+myCarB())*v.mood-v.pen;
+ let w=retail(c,v.disc)*tasteM(v,c)*enthM(v,c)*(c.noV5>S.day?.96:1)*(1-advN(c)*(v.p==='cautious'||v.p==='enth'?.02:.005))*P.w*(c.valeted?1.02:.97)*(c.listed?1:.98)*(c.photoQ?1+.025*c.photoQ:1)*(1+(S.rep-50)/1000)*salesW()*(S.up.lounge?1.01:1)*(S.up.led?1.01:1)*(S.up.turntable&&c.id===S.cotw?1.03:1)*(c.feat?1.04:1)*cotmB(c)*DF().w*mktF('w')*(1+wearB()+glowB()+myCarB())*v.mood-v.pen;
  return Math.round(Math.min(w,v.budget*v.stretch));
 }
 
@@ -2819,7 +2825,11 @@ function weekly(){
  const P=PRM();qtCheck();if(S.rep>50)S.rep=clamp(S.rep-((S.rep-50)*.025+Math.max(0,4.3-(S.reviews.length?rating():4.3))*1.2),0,100);if(!S.cotm||S.day>S.cotm.until)cotmPick();
  {const n=(S.coll||[]).filter(c=>c.show).length;if(n)S.rep=clamp(S.rep+repG(.4*n),0,100)}
  const items=[];if(S.deliv)items.push(['Nationwide delivery network',40]);if(S.spons)items.push(['Football club sponsorship',120]);if(S.acct)items.push(['Accountant',29]);if(S.life&&S.life.home)items.push(['Home upkeep & bills',HOMES[S.life.home.i].u]);lxWeek();fameWeek();empireWeek();if(S.life&&S.life.boat){items.push(['Boat mooring & crew',BOATS[S.life.boat.i].u]);S.rep=clamp(S.rep+repG(.25*boatL()),0,100)}if(S.life&&S.life.jet)items.push(['Jet hangar & crew',JETS[S.life.jet.i].u]);items.unshift(['Rent & rates',rentNow()],['Insurance (trade & premises)',P.ins+(S.branch2?BRANCH.ins:0)],['Utilities & phone',45+S.prem*40]);
- for(const k in STAFF)if(S.staff[k])items.push([STAFF[k].n+' wages',Math.round(S.staff[k].w*(S.branch2?1.5:1))]);items.push(...brCosts());{const rcs=[...S.stock.filter(c=>c.rc&&c.st!=='sold'),...(S.coll||[]).filter(c=>c.rc)];if(rcs.length)items.push([`Race car storage & upkeep (${rcs.length})`,rcs.length*450])}{const sv=allStockVal();if(sv>150000)items.push(['Stock insurance (high-value cars)',Math.round(sv*.001)])}
+ for(const k in STAFF)if(S.staff[k])items.push([STAFF[k].n+' wages',Math.round(S.staff[k].w*(S.branch2?1.5:1))]);items.push(...brCosts());{const rcs=[...S.stock.filter(c=>c.rc&&c.st!=='sold'),...(S.coll||[]).filter(c=>c.rc)];if(rcs.length)items.push([`Race car storage & upkeep (${rcs.length})`,rcs.length*450])}{const sv=allStockVal();const R=DF().run??.75;const yrs=Math.floor(S.day/365);
+  const si=Math.round(sv*(.0005+(sv>150000?.0005:0))*R);if(si>=5)items.push(['Stock insurance',si]);
+  const br=Math.round([0,35,90,180][Math.min(3,S.prem)]*R*(1+.05*yrs));if(br)items.push(['Business rates',br]);
+  const sw=Object.keys(STAFF).filter(k=>S.staff[k]).reduce((a,k)=>a+S.staff[k].w,0);const inf=Math.round(sw*.04*yrs*R);if(inf)items.push([`Pay rises (year ${yrs+1})`,inf]);
+  const vol=S.sold.filter(r=>r.day>S.day-30&&!r.trade).length;const adm=Math.round(Math.max(0,vol-6)*12*R);if(adm)items.push(['Admin, compliance & prep bay',adm])}
  if(S.ads)items.push([ADS[S.ads].n,ADS[S.ads].c]);
  for(const ln of S.loans){if(ln.left>0){items.push(['Loan repayment',ln.w]);ln.left--}}
  S.loans=S.loans.filter(l=>l.left>0);
@@ -2880,7 +2890,7 @@ function complaintsTick(){
   if(r.closed)continue;const age=S.day-r.day;if(age>(r.w?Math.max(30,r.w*30):30)){r.closed=true;continue}
   const c=r.car;
   for(let i=0;i<c.faults.length;i++){const f=c.faults[i];if((f.fixed&&!f.bodge)||f.surf||f.vis)continue;
-   const p=(f.bodge?.015:f.known?(r.disc?0:.03):.007)*DF().f;
+   const p=(f.bodge?.015:f.known?(r.disc?0:.03):.007)*DF().f*(r.price>15000?1+Math.min(1.5,(r.price-15000)/30000):1);
    if(chance(p)){f.surf=true;if(r.w&&age<=r.w*30){f.fixed=true;f.bodge=false;log(`${r.cust}’s ${nm(r.car)} developed a fault (${lcf(f.n)}). Their warranty covered it, so they didn’t need to come back to you.`);break}S.dec.push({id:nid(),t:'fault',sid:r.id,fi:i,day:S.day});break}}
   if(c.cat&&!(c.catKnown&&r.disc)&&!r.catHit&&chance(.025)){r.catHit=true;S.dec.push({id:nid(),t:'mis',sid:r.id,k:'cat'})}
   if(c.clocked&&!(c.clockKnown&&r.disc)&&!r.clockHit&&chance(.025)){r.clockHit=true;S.dec.push({id:nid(),t:'mis',sid:r.id,k:'clock'})}
@@ -3878,6 +3888,7 @@ function todayCard(today,waiting){const dis=new Set(S.nDis||[]);ATTK=[];const R=
  if(tl.length&&!dis.has('tl:'+S.day))row('n','⏳',`${tl.length} waiting to collect`,esc(tl.map(c=>c.md).join(', ')),'attnav','stock:','tl:'+S.day);
  for(const p of (S.pins||[]).filter(p=>!dis.has('pin:'+p.id)).slice(0,4)){const m=p.t.match(/^(\p{Extended_Pictographic}\uFE0F?)\s*/u);const ico=m?m[1]:'📣';const t=m?p.t.slice(m[0].length):p.t;const [h,...rest]=t.split(/:\s(.+)/s).filter(Boolean);
   row(/^⚠️/.test(p.t)||/^❌/.test(p.t)?'r':/^💷|^🔨|^✅/.test(p.t)?'g':'n',ico,esc(rest.length?h:t),rest.length?esc(ucf(rest.join(': '))):'','pinopen',p.id,'pin:'+p.id)}
+ if(S.mkt&&S.day<=S.mkt.until)row('y','📉','Market slump',`${esc(S.mkt.why)}. Fewer buyers until about ${sdate(S.mkt.until)}`,'tab','biz');
  for(const x of S.shows.filter(x=>!x.done&&x.day>=S.day&&x.day-S.day<=14))R.push(`<div class="trow n"><div class="tgo"><span class="ti">🎪</span><span class="tt"><b>${esc(x.name)}</b><small>${sdate(x.day)}</small></span></div>${x.booked?'<span class="tag y" style="align-self:center;margin-right:8px">Booked</span>':`<button class="btn" style="align-self:center;margin-right:6px;padding:6px 10px;font-size:14px" data-a="show" data-id="${x.id}">Book £250</button>`}</div>`);
  const nx=S.auc.find(a=>a.day>S.day);
  const empty=!R.length;
