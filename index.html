@@ -728,6 +728,14 @@ body[data-sv=xmas] header .bunting,body[data-sv=ny] header .bunting{background:l
 .yard .bld{position:relative}canvas.wxc{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:3;border-radius:inherit}
 
 @media (prefers-color-scheme:dark){.tro.on,.lsec i,.yard.showroom.showroom.showroom .bay .pr,.pm .say,.pm .typ,.sent,.lc .cap,.stline,.stc.on,.rost .pm.g,.rost .pm.r,ul.feed.dbk li,.ledger,.lsay.me span,.lsay.me,.lnote,.lstd,.sst,.tdy .pl,.yard.showroom.showroom.showroom.showroom .sign>div>.small:first-child,.yard.showroom.showroom.showroom.showroom .bay,.yard.showroom.showroom.showroom.showroom .bay .pr.n,.yard.showroom.showroom.showroom.showroom .bay.inc .pr.n,.yard.showroom.showroom.showroom.showroom .ssign,.yard.showroom.showroom.showroom.showroom .vtog,.mcode,.cshow,.ssign,.yard.showroom .bay .pr,.yard.showroom .bay .pr.n,.yard.showroom.p0 .bay .pr,.bubble,details.more .feed,.hag,#gbub .btn,.dip,.ty,.ty.ok,[style*="background:#f"],[style*="background:#e"],[style*="background:#F"],[style*="background:#E"]{color-scheme:light;color:var(--ink)}}
+.tdy .tlist{display:flex;flex-direction:column;gap:6px;margin-top:10px}.trow{display:flex;align-items:stretch;border-radius:12px;background:light-dark(#f6f4ef,#23272e);border-left:4px solid #9aa0a6;overflow:hidden}.trow.r{border-left-color:#d8342a}.trow.y{border-left-color:#e8b923}.trow.g{border-left-color:#2fa35a}
+.trow .tgo{flex:1;display:flex;align-items:center;gap:10px;padding:10px 10px 10px 12px;background:none;border:0;color:var(--ink);text-align:left;font:inherit;min-width:0;cursor:pointer}.trow .ti{font-size:22px;width:30px;text-align:center;flex:none}.trow .tt{flex:1;min-width:0;display:flex;flex-direction:column}.trow .tt b{font-size:16px;line-height:1.25}.trow .tt small{font-size:13px;color:var(--mute);line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.trow .tc{color:var(--mute);font-size:22px;flex:none}
+.trow .tx{flex:none;width:40px;background:none;border:0;border-left:1px solid light-dark(#e4e0d6,#33383f);color:var(--mute);font-size:20px;cursor:pointer}
+.tcount{margin-left:8px;background:#1a1d22;color:#fff;border-radius:11px;font-size:13px;font-weight:700;padding:1px 8px}.tclear{margin-top:10px;padding:12px;border-radius:12px;background:light-dark(#eef8f0,rgba(90,209,127,.12));font-weight:600}.tnext{margin-top:10px;padding-top:10px;border-top:1px solid light-dark(#ece8de,#2c3037);font-size:14px;color:var(--mute)}.tnext b{color:var(--ink);font-weight:600}
+.fdbox{width:100%;display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:8px}.fdbox .wl{grid-column:1/-1;font-size:13px;color:var(--mute);font-weight:600}.fdb{display:flex!important;flex-direction:column;align-items:flex-start;text-align:left;gap:1px;padding:8px 10px!important}.fdb span{font-size:20px}.fdb b{font-size:14px;line-height:1.2}.fdb small{font-size:12px;color:var(--mute);font-weight:500}.fdh{grid-column:1/-1}
+.alyz{border-radius:14px;overflow:hidden;background:light-dark(#ece9e1,#23272e);aspect-ratio:1/1;max-width:300px;margin:0 auto}.alyz canvas{width:100%;height:100%;display:block;touch-action:none}.diyg .btn:last-child:nth-child(odd){grid-column:1/-1}
+.pxw{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:6px}.pxt{min-height:74px!important;padding:6px 4px!important}.pxt span{font-size:22px}.pxt small{font-size:12px;line-height:1.15}.pxt em{font-style:normal;font-size:11px;font-weight:600}
+.tsr{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:1px solid var(--line)}.tsr:last-child{border-bottom:0}.tsr>span{font-size:20px}
 </style>
 <div class="back" id="back" data-a="close"></div>
 <div class="sheet" id="sheet" role="dialog" aria-modal="true"></div>
@@ -747,7 +755,7 @@ body[data-sv=xmas] header .bunting,body[data-sv=ny] header .bunting{background:l
 <nav id="nav"></nav>
 
 <script>
-const BUILD='20261224-0945';
+const BUILD='20261224-1100';
 try{document.fonts&&document.fonts.load('100px CWPlate').then(f=>{if(f&&f.length)document.documentElement.classList.add('cwok')}).catch(()=>{})}catch(e){}
 (function(){if(location.protocol!=='https:')return;let busy=0;const chk=()=>{if(busy)return;busy=1;fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{busy=0;const m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD){try{save()}catch(e){}location.replace(location.pathname+'?v='+m[1])}}).catch(()=>{busy=0})};addEventListener('load',()=>setTimeout(chk,1500));document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();
 
@@ -2208,6 +2216,19 @@ function tipTick(){S.dec=S.dec.filter(d=>!(d.t==='tip'&&d.exp<S.day));if(S.dec.s
 /* ---------- random events on the forecourt ---------- */
 const evStock=()=>S.stock.filter(c=>c.st==='stock'&&!c.consign);
 const evNote=(t,icon='📰')=>{log(t);pin(`${icon} ${t}`,'daybook')};
+function tsChecks(){const on=S.stock.filter(c=>c.st==='stock'&&!c.hold&&!c.consign);const rec=x=>(S.tsLog||[]).filter(e=>e.k===x&&e.d>S.day-60).length;
+ const mot=on.filter(c=>c.motM===0||c.motFail||c.faults.some(f=>f.known&&!f.fixed&&f.mot));const clk=on.filter(c=>c.clocked&&(c.hpi||c.clkKnown));
+ return [{k:'mot',n:'Cars on sale are roadworthy with a valid MOT',ok:!mot.length,bad:mot.length?`${nm(mot[0])}${mot.length>1?` and ${mot.length-1} more`:''} on sale with an MOT problem`:''},
+  {k:'clk',n:'Mileages are genuine and declared',ok:!clk.length,bad:clk.length?`${nm(clk[0])} on sale with a known mileage discrepancy`:''},
+  {k:'lie',n:'Honest answers to customers',ok:rec('lie')===0,bad:`${rec('lie')} customer${rec('lie')>1?'s':''} told something untrue about a car`},
+  {k:'hard',n:'No pressure selling at the finance desk',ok:rec('hard')===0,bad:`${rec('hard')} hard sell${rec('hard')>1?'s':''} on add-on products`}]}
+function tsVisit(hide){let ch=tsChecks();let caught=false;
+ if(hide){const hid=ch.filter(x=>!x.ok&&(x.k==='mot'||x.k==='clk'));if(chance(.4)){caught=true}else for(const x of hid){x.ok=true;x.hid=true}}
+ const bad=ch.filter(x=>!x.ok);let fine=0;for(const x of bad)fine+=r50(rnd(300,800));if(caught)fine=r50(fine*1.6+500);
+ if(fine){S.cash-=fine;S.week.out+=fine;S.rep=clamp(S.rep-(2.5*bad.length+(caught?4:0)),0,100)}else S.rep=clamp(S.rep+repG(1.5),0,100);
+ if(!bad.length)S.st.tsClean=(S.st.tsClean||0)+1;S.tsLog=(S.tsLog||[]).filter(e=>e.d>S.day-60);
+ log(bad.length?`Trading Standards inspection: ${bad.length} problem${bad.length>1?'s':''} found${caught?', and they caught you hiding cars':''}. Fined ${gbp(fine)}.`:'Trading Standards inspection: everything above board.');
+ setTimeout(()=>{SH=null;openSheet('Trading Standards report',`<div class="card">${caught?'<p class="dn" style="margin:0 0 8px"><b>They saw you moving cars round the back.</b> Hiding things from an inspector makes it much worse.</p>':''}${ch.map(x=>`<div class="tsr"><span>${x.ok?(x.hid?'🙈':'✅'):'❌'}</span><div><b>${x.n}</b>${!x.ok?`<div class="small dn">${esc(x.bad)}</div>`:x.hid?'<div class="small mute">Hidden this time. Sort it before they come back.</div>':''}</div></div>`).join('')}</div><div class="card" style="text-align:center">${fine?`<b class="dn" style="font-size:20px">Fined ${gbp(fine)}</b><div class="small mute">Reputation took a hit too.</div>`:'<b style="font-size:20px">✅ Clean bill of health</b><div class="small mute">Your reputation’s up. Honest trading pays.</div>'}</div><button class="btn y full" data-a="close">OK</button>`)},80)}
 const REV={
  cat:{ok:()=>evStock().some(c=>c.fuel==='P'||c.fuel==='H'),go(){const c=pick(evStock().filter(c=>c.fuel==='P'||c.fuel==='H'));const cost=r50(c.fuel==='H'?rnd(1200,2200):rnd(500,1100));return{c:c.id,cost,t:`🚨 Overnight, thieves cut the <b>catalytic converter</b> off your ${nm(c)}. A replacement is ${gbp(cost)}.`,o:[['claim','Claim on insurance (£250 excess)'],['pay',`Pay ${gbp(cost)} yourself`]]}},
   do(d,o){const c=S.stock.find(x=>x.id===d.c);if(!c)return;const a=o==='claim'?250:d.cost;addCost(c,'Catalytic converter',a);c.wk=Math.max(c.wk||0,S.day)+1;if(o==='claim'){S.claimN=(S.claimN||0)+1;log(`Insurance claim for a stolen catalytic converter. ${gbp(250)} excess paid.`)}}},
@@ -2215,7 +2236,8 @@ const REV={
  keyed:{ok:()=>evStock().length>0,go(){const c=pick(evStock());c.cond.b=Math.max(1,c.cond.b-1);c.faults.push({...FDEF,n:'Scratched down one side (keyed)',c:r10(rnd(280,520)),vis:true,known:true});evNote(`Someone keyed the ${nm(c)} overnight. It needs a SMART repair before it’ll sell well.`,'😠')}},
  pipe:{ok:()=>true,go(){const a=r10(rnd(180,480));S.cash-=a;S.week.out+=a;evNote(`A pipe burst in the office overnight. The plumber’s bill was ${gbp(a)}.`,'🔧')}},
  key:{ok:()=>evStock().some(c=>c.keys>=2),go(){const c=pick(evStock().filter(c=>c.keys>=2));c.keys=1;evNote(`You’ve lost the spare key for the ${nm(c)}. Buyers will knock a bit off for that.`,'🔑')}},
- ts:{ok:()=>S.day>20,go(){const bad=evStock().filter(c=>!c.hold&&(c.motM===0||c.faults.some(f=>f.known&&!f.fixed&&f.mot)));if(bad.length){const f=r50(rnd(400,900));S.cash-=f;S.week.out+=f;S.rep=clamp(S.rep-3,0,100);evNote(`Trading Standards made a spot check and found the ${nm(bad[0])} on sale with a known MOT fault. Fined ${gbp(f)}.`,'⚖️')}else{S.rep=clamp(S.rep+repG(1),0,100);evNote('Trading Standards made a spot check. Everything on sale was above board.','⚖️')}}},
+ ts:{ok:()=>S.day>20,go(){const ns=tsChecks().filter(x=>!x.ok).length;return{t:`⚖️ A <b>Trading Standards officer</b> has turned up for a spot check. They want to look at the cars on sale, your adverts and how you’ve been selling.`,o:[['open','Show them everything'],...(ns?[['hide','Quickly pull the dodgy cars off sale first']]:[])]}},
+  do(d,o){tsVisit(o==='hide')}},
  club:{ok:()=>S.cash>1500,go(){const fee=r50(rnd(250,600));return{fee,t:`⚽ The local under-12s football club asks if you’ll sponsor their new kit for <b>${gbp(fee)}</b>. Your name on 20 shirts every Saturday.`,o:[['yes',`Sponsor them (${gbp(fee)})`],['no','Not this year']]}},
   do(d,o){if(o!=='yes')return;S.cash-=d.fee;S.week.out+=d.fee;S.rep=clamp(S.rep+repG(2),0,100);S.boost=1;log('Sponsored the local kids’ football team. A few parents have already been in.')}},
  scam:{ok:()=>true,go(){const a=r10(rnd(80,240));return{a,t:`📱 A text says it’s from the DVLA: an “unpaid trade plate fee” of <b>${gbp(a)}</b> must be paid today by link, or your plates will be cancelled.`,o:[['pay','Pay it'],['ignore','Ignore it, it’s a scam'],['report','Report it as a scam']]}},
@@ -2322,6 +2344,27 @@ function openShoot(id){const c=S.stock.find(x=>x.id===id);if(!c){return}SH=null;
  setTimeout(()=>{const sun=document.getElementById('sun'),b=document.getElementById('snap');if(!sun||!b)return;let t0=performance.now(),pos=0,on=true;const sp=.75+Math.random()*.35;const tick=t=>{if(!on||!document.getElementById('sun'))return;const x=((t-t0)/1000*sp)%2;pos=x<1?x:2-x;sun.style.left=pos*100+'%';requestAnimationFrame(tick)};requestAnimationFrame(tick);
   b.addEventListener('click',()=>{if(MG.shots.length>=3)return;const q=Math.max(0,1-Math.abs(pos-.5)/.5*1.6);MG.shots.push(q);const f=document.getElementById('flash');if(f){f.classList.remove('go');void f.offsetWidth;f.classList.add('go')}document.getElementById('shots').innerHTML=MG.shots.map(q=>`<span class="tag ${q>.7?'g':q>.35?'y':''}">${q>.7?'⭐ Great':q>.35?'Good':'Blurry'}</span>`).join('');
    if(MG.shots.length===3){on=false;const avg=MG.shots.reduce((a,b)=>a+b,0)/3;c.photoQ=Math.round(avg*100)/100;if(!c.listed){c.listed=true;c.listedDay=S.day}S.st.shoot=(S.st.shoot||0)+1;save();celebrate(avg>.7?'CRACKING PHOTOS':avg>.35?'DECENT PHOTOS':'BIT BLURRY',avg>.7?'Buyers will love the advert':avg>.35?'The advert looks smart':'Better than nothing');setTimeout(()=>openCar(id),1100)}})},60)}
+function openAlloy(id,fi){const c=S.stock.find(x=>x.id===id);const f=c&&c.faults[fi];if(!f||f.fixed){if(c)openCar(id);return}SH=null;
+ const sc=Array.from({length:ri(4,6)},(_,i)=>({a:i/6*6.283+Math.random()*.6,l:.35+Math.random()*.35,h:1}));MG={id,fi,sc,step:1,coat:0,hold:false};
+ openSheet('Refurb the alloys',`<p class="small" style="margin:0 0 8px" id="alt"><b>Step 1 of 2: sand.</b> Rub your finger over each scuff on the rim until it’s smooth.</p><div class="alyz"><canvas id="alyc"></canvas></div><div id="aly2" style="display:none"><div style="height:16px;border-radius:8px;background:light-dark(#e8e4da,#2c3037);position:relative;overflow:hidden;margin:10px 0 4px"><i style="position:absolute;left:55%;width:25%;top:0;bottom:0;background:rgba(47,163,90,.45)"></i><i id="alyb" style="position:absolute;left:0;top:0;bottom:0;width:0;background:#9aa3ad"></i></div><div class="small mute" style="text-align:center" id="alyp">Hold to spray. Let go in the green.</div><button class="btn y" style="width:100%;margin-top:8px;min-height:56px;touch-action:none;-webkit-user-select:none;user-select:none" id="alys">Hold to spray</button></div><button class="btn" style="width:100%;margin-top:8px" data-a="car" data-id="${id}">Give up and go back</button>`);
+ setTimeout(()=>{const cv=document.getElementById('alyc');if(!cv)return;const r=cv.getBoundingClientRect();const dpr=Math.min(2,devicePixelRatio||1);cv.width=r.width*dpr;cv.height=r.height*dpr;const x=cv.getContext('2d');const W=cv.width,H=cv.height,cx=W/2,cy=H/2,R=Math.min(W,H)*.44;
+  const draw=()=>{x.clearRect(0,0,W,H);x.beginPath();x.arc(cx,cy,R,0,6.283);x.fillStyle='#1b1d21';x.fill();x.beginPath();x.arc(cx,cy,R*.8,0,6.283);const g=x.createRadialGradient(cx-R*.2,cy-R*.2,R*.1,cx,cy,R*.8);g.addColorStop(0,'#eef1f4');g.addColorStop(1,MG.step===2&&MG.coat>=55?'#c3cad2':'#9aa3ad');x.fillStyle=g;x.fill();
+   x.fillStyle='#5d656e';for(let k=0;k<5;k++){x.save();x.translate(cx,cy);x.rotate(k*1.2566);x.beginPath();x.moveTo(-R*.07,R*.15);x.lineTo(R*.07,R*.15);x.lineTo(R*.13,R*.72);x.lineTo(-R*.13,R*.72);x.closePath();x.globalAlpha=.55;x.fill();x.restore()}x.globalAlpha=1;
+   x.beginPath();x.arc(cx,cy,R*.15,0,6.283);x.fillStyle='#7d858e';x.fill();
+   for(const s of MG.sc){if(s.h<=0)continue;x.save();x.translate(cx,cy);x.rotate(s.a);x.strokeStyle=`rgba(60,45,35,${.25+.7*s.h})`;x.lineWidth=R*.07;x.lineCap='round';x.beginPath();x.arc(0,0,R*.86,-s.l/2,s.l/2);x.stroke();x.restore()}
+   if(MG.step===2&&MG.coat>80){x.fillStyle='rgba(215,220,226,.9)';for(let k=0;k<7;k++){const a=k*.9;x.fillRect(cx+Math.cos(a)*R*.6,cy+Math.sin(a)*R*.6,4*dpr,14*dpr)}}};
+  draw();
+  const spray=()=>{const b=document.getElementById('alys');if(!b)return;let t=null;
+   const fin=()=>{if(!MG.hold)return;MG.hold=false;clearInterval(t);const q=MG.coat;const p=document.getElementById('alyp');
+    if(q<55){p.textContent=`Patchy (${Math.round(q)}%). Hold again to add more.`;return}
+    const neat=q<=80;b.disabled=true;addCost(c,'Alloy refurb kit',25);f.fixed=true;f.known=true;if(neat)c.cond.b=Math.min(5,c.cond.b+1);S.st.alloy=(S.st.alloy||0)+1;save();draw();
+    celebrate(neat?'LIKE NEW':'BIT OF A RUN',neat?'Alloys sorted for £25':'Sorted, but there are a few runs in the paint');setTimeout(()=>openCar(id),1100)};
+   b.addEventListener('pointerdown',e=>{e.preventDefault();if(b.disabled||MG.hold)return;MG.hold=true;t=setInterval(()=>{MG.coat=Math.min(100,MG.coat+2.2);const bar=document.getElementById('alyb');if(bar)bar.style.width=MG.coat+'%';const p=document.getElementById('alyp');if(p)p.textContent=`${Math.round(MG.coat)}% coverage`;draw();if(MG.coat>=100)fin()},50)});
+   for(const ev of ['pointerup','pointerleave','pointercancel'])b.addEventListener(ev,fin)};
+  const rub=e=>{if(MG.step!==1)return;const b=cv.getBoundingClientRect();const px=(e.clientX-b.left)*dpr,py=(e.clientY-b.top)*dpr;const d=Math.hypot(px-cx,py-cy);if(Math.abs(d-R*.86)>R*.18)return;const a=Math.atan2(py-cy,px-cx);for(const s of MG.sc){const da=Math.abs(((a-s.a+9.425)%6.283)-3.1416);if(da<s.l/2+.15)s.h-=.06}draw();
+   if(!MG.sc.some(s=>s.h>0)){MG.step=2;document.getElementById('alt').innerHTML='<b>Step 2 of 2: spray.</b> Hold to spray a coat of silver. Too little looks patchy, too much and it runs.';document.getElementById('aly2').style.display='';draw();spray()}};
+  let down=false;cv.addEventListener('pointerdown',e=>{down=true;try{cv.setPointerCapture(e.pointerId)}catch(_){}rub(e)});cv.addEventListener('pointermove',e=>{if(down)rub(e)});cv.addEventListener('pointerup',()=>down=false);cv.addEventListener('pointercancel',()=>down=false);
+ },60)}
 function openChips(id,fi){const c=S.stock.find(x=>x.id===id);const f=c&&c.faults[fi];if(!f||f.fixed){if(c)openCar(id);return}SH=null;const n=ri(6,9);MG={id,fi,chips:Array.from({length:n},()=>({x:.12+Math.random()*.76,y:.35+Math.random()*.4,d:false})),miss:0};
  openSheet('Touch up the chips',`<p class="small" style="margin:0 0 8px">Dab paint on every chip. Try not to splodge it anywhere else.</p><div class="chipz" id="chipz">${carPic(c,320,false,true)}<canvas id="chipc"></canvas></div><div class="small mute" id="cht" style="text-align:center;margin:6px 0">${n} chips to go</div><button class="btn" style="width:100%" data-a="car" data-id="${id}">Give up and go back</button>`);
  setTimeout(()=>{const cv=document.getElementById('chipc');if(!cv)return;const r=cv.getBoundingClientRect();const dpr=Math.min(2,devicePixelRatio||1);cv.width=r.width*dpr;cv.height=r.height*dpr;const x=cv.getContext('2d');const col=c.hex||'#888';
@@ -2340,7 +2383,7 @@ function openWash(id){const c=S.stock.find(x=>x.id===id);if(!c||c.valeted){openC
    if(f>=.92&&!done){done=true;x.clearRect(0,0,cv.width,cv.height);c.valeted=true;c.cond.i=Math.min(5,c.cond.i+1);S.st.wash=(S.st.wash||0)+1;save();celebrate('SPARKLING','Valeted for free');setTimeout(()=>openCar(id),900)}};
   cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);lp=null;rub(e)});cv.addEventListener('pointermove',e=>{if(e.buttons||e.pointerType==='touch')rub(e)});cv.addEventListener('pointerup',()=>{lp=null;chk()})},60)}
 
-function rareTick(){brInit();brTick();tipTick();try{seasonTick();chalTick()}catch(e){}try{evTick()}catch(e){}fameTick();consignTick();empireTick();
+function rareTick(){brInit();brTick();tipTick();try{fdTick()}catch(e){}try{seasonTick();chalTick()}catch(e){}try{evTick()}catch(e){}fameTick();consignTick();empireTick();
  S.rareIdx=clamp((S.rareIdx||1)*(1+gauss()*.004+.0001),.8,1.35);
  S.leads=(S.leads||[]).filter(l=>l.exp>=S.day);
  if((S.rank||0)>=1&&S.leads.length<3&&chance(.14+.04*(S.rank||0)+.05*jetL())){const l=genLead();if(l){S.leads.push(l);log(`Rare find: a ${l.car.year} ${l.car.mk} ${l.car.md} (${l.story.toLowerCase()}). Have a look in Buy → Rare finds.`)}}
@@ -3443,13 +3486,7 @@ function vHome(){
  const ph=dayPhase();const wcl=S.wx?({Rain:' wet',Snow:' snowy',Sunny:ph==='day'?' sunny':''}[S.wx.t]||''):'';
  return `${brSwitch('home')}<section class="yard showroom showroom showroom showroom p${S.prem}${S.up.led?' led':''}${SHOW?' showroom':(ph!=='day'?' '+ph:'')+wcl}">${SHOW?hallScene():scene()}<div class="wx ${wx}"></div><div class="sign"><div><div class="small" style="color:#c6ccd3">${PRM().n} · ${S.wx?S.wx.t+' '+S.wx.temp+'°':''}</div><h1>${esc(S.name||'Your forecourt')}</h1></div><div class="small" style="text-align:right;color:#c6ccd3">Stock at retail<br><b style="color:#fff;font-size:20px">${gbp(fs.reduce((s,c)=>s+retail(c),0))}</b></div></div>${(S.coll||[]).some(c=>c.show)?`<div class="cshow"><div class="small cshh">The collection · not for sale</div><div class="row" style="justify-content:center;gap:4px">${S.coll.filter(c=>c.show).map(c=>`<div class="plinth" role="button" data-a="collview" data-id="${c.id}" style="cursor:pointer">${(q=>`<span class="cph${q.cls}"><img src="${esc(q.src)}" alt="" decoding="async" onerror="this.parentNode.classList.add('nop')">${sprite(c,104)}</span>`)(photoCar(c))}<small>${c.year} ${esc(c.md)}</small></div>`).join('')}</div></div>`:''}${fs.length>1?`<div class="arrbar"><span class="small">${S.ui.arr?(S.ui.sel==null?'Tap a car to move it.':'Now tap where it should go.'):'🛣️ The two bays with the yellow line face the road and catch more buyers.'}</span><button class="btn ${S.ui.arr?'y':''}" data-a="arrange">${S.ui.arr?'Done':'Move cars'}</button></div>`:''}<div class="bays${S.ui.arr?' arranging':''}">${bays.join('')}</div>${pavement()}<div class="peeps">${vs.length?vs.map(v=>`<button class="peep" data-a="vis" data-id="${v.id}">${figure(v)}<small>${esc(v.name.split(' ')[0])}</small></button>`).join('')+'<span class="small" style="color:#c6ccd3;align-self:center">Waiting at the office</span>':(S.vis.some(v=>!v.done)?'<span class="small" style="color:#c6ccd3">Tap a customer by a car to serve them</span>':'<span class="small" style="color:#8d949b">No customers on the forecourt</span>')}</div></section>
  <div class="grid" style="margin-top:14px">
- <div class="card tdy">${(()=>{const h=attBar();return `<div class="row" style="align-items:center"><h2 class="h2" style="margin:0">Today</h2><span class="sp"></span>${ATTK.length?`<button class="btn ghost" style="padding:6px 12px;font-size:14px" data-a="ndis" data-id="${ATTK.join(',')}">Clear all</button>`:''}</div>`+(h?`<div class="tdl">${h}</div>`:'')})()}
-  <div class="row"><b>${waiting}</b> customer${waiting===1?'':'s'} waiting<span class="sp"></span>${waiting?`<button class="btn y" data-a="tab" data-id="show">Go to showroom</button>`:''}</div>
-  ${today.map(a=>`<div class="row" style="margin-top:8px"><span class="tag r">LIVE</span> <b>${a.name}</b><span class="sp"></span><button class="btn k" data-a="auc" data-id="${a.id}">Enter sale</button></div>`).join('')}
-  ${S.shows.filter(x=>!x.done&&x.day>=S.day&&x.day-S.day<=14).map(x=>`<div class="row" style="margin-top:8px"><b>${x.name}</b><span class="small mute">${sdate(x.day)}</span><span class="sp"></span>${x.booked?'<span class="tag y">Stand booked</span>':`<button class="btn" data-a="show" data-id="${x.id}">Book a stand £250</button>`}</div>`).join('')}
-  <div class="row small mute" style="margin-top:8px">Next sale: ${(S.auc.find(a=>a.day>S.day)||{}).name||'none scheduled'} ${S.auc.find(a=>a.day>S.day)?'· '+sdate(S.auc.find(a=>a.day>S.day).day):''}</div>
-  ${S.stock.length===0?`<p class="small">Your yard is empty. Private sellers and the Tuesday value auction are where cheap stock is.</p><button class="btn y" style="width:100%;margin-top:6px" data-a="tab" data-id="buy">Browse stock to buy ›</button>`:''}
- </div>
+ ${todayCard(today,waiting)}
  ${dayRepCard()}
  ${oddCard()}
  ${chalCard()}
@@ -3749,8 +3786,9 @@ function openCar(id){if(S.guide)S.guide.car=1;SH=()=>{const c=S.stock.find(x=>x.
  const profit=c.ask-costOf(c);
  const saleSt=c.st!=='stock'?'':c.hold?`<div class="sst"><span class="dot"></span><b>In prep · not on sale yet</b>${busy?`<span class="small mute" style="flex-basis:100%;padding-left:17px">In the workshop until ${sdate(c.wk)}</span>`:''}</div>`:`<div class="row" style="margin-top:8px;padding:8px 8px 8px 12px;border-radius:8px;background:#e3f4e6;border:1px solid #8fca9a"><b style="flex:1;color:#17692a">✓ On sale</b><button class="btn" style="min-height:36px;padding:6px 10px;font-size:14px" data-a="hold" data-id="${id}">Take off sale</button></div>`;
  const relBtn=c.st==='stock'&&c.hold?`<button class="btn${c.listed?' y':''}" style="width:100%;margin-top:8px;min-height:48px" data-a="release" data-id="${id}">${c.listed?'Put car on sale':'Put car on sale without listing online'}</button>`:'';
+ const alyI=c.faults.findIndex(f=>f.known&&!f.fixed&&/kerb|alloy/i.test(f.n));
  const chipI=c.faults.findIndex(f=>f.known&&!f.fixed&&/chips|scratch/i.test(f.n)&&!/keyed/i.test(f.n));
- const diyB=[!c.valeted?`<button class="btn" data-a="wash" data-id="${id}">🧽 Wash it<small>free · instead of a valet</small></button>`:`<button class="btn" disabled>🧽 Wash it<small>already clean</small></button>`,!c.serviced&&!c.dsv?`<button class="btn" data-a="diysv" data-id="${id}">🔧 Service it<small>£35 parts · <span class="up">+${gbp(gain(c,x=>{x.dsv=true}))} value</span></small></button>`:`<button class="btn" disabled>🔧 Service it<small>${c.serviced?'garage serviced':'done it yourself ✓'}</small></button>`,c.photoQ==null?`<button class="btn" data-a="shoot" data-id="${id}">📸 Photo shoot<small>${c.listed?'better advert':'lists it too'}</small></button>`:`<button class="btn" disabled>📸 Photo shoot<small>done</small></button>`,chipI>=0?`<button class="btn" data-a="chips" data-id="${id}" data-v="${chipI}">🖌️ Touch up chips<small>£15 · instead of a repair</small></button>`:`<button class="btn" disabled>🖌️ Touch up chips<small>no chips on this car</small></button>`];
+ const diyB=[!c.valeted?`<button class="btn" data-a="wash" data-id="${id}">🧽 Wash it<small>free · instead of a valet</small></button>`:`<button class="btn" disabled>🧽 Wash it<small>already clean</small></button>`,!c.serviced&&!c.dsv?`<button class="btn" data-a="diysv" data-id="${id}">🔧 Service it<small>£35 parts · <span class="up">+${gbp(gain(c,x=>{x.dsv=true}))} value</span></small></button>`:`<button class="btn" disabled>🔧 Service it<small>${c.serviced?'garage serviced':'done it yourself ✓'}</small></button>`,c.photoQ==null?`<button class="btn" data-a="shoot" data-id="${id}">📸 Photo shoot<small>${c.listed?'better advert':'lists it too'}</small></button>`:`<button class="btn" disabled>📸 Photo shoot<small>done</small></button>`,chipI>=0?`<button class="btn" data-a="chips" data-id="${id}" data-v="${chipI}">🖌️ Touch up chips<small>£15 · instead of a repair</small></button>`:`<button class="btn" disabled>🖌️ Touch up chips<small>no chips on this car</small></button>`,alyI>=0?`<button class="btn" data-a="alloy" data-id="${id}" data-v="${alyI}">🛞 Refurb the alloys<small>£25 · instead of ~${gbp(c.faults[alyI].c||170)}</small></button>`:`<button class="btn" disabled>🛞 Refurb the alloys<small>${c.faults.some(f=>/kerb|alloy/i.test(f.n)&&f.fixed)?'done ✓':'alloys look fine'}</small></button>`];
  const nextSale=S.auc.find(a=>a.day>S.day&&(a.t==='value'||a.t==='main'));
  const status=c.st==='mate'&&c.mate?mateStatus(c,id):c.st==='auction'?`<div class="card"><b>Entered in auction</b><p class="small" style="margin:4px 0 8px">Going under the hammer on ${sdate(c.aucDay)} ${c.aucRes?`with a ${gbp(c.aucRes)} reserve`:'with no reserve'}.</p><button class="btn" data-a="s_aucout" data-id="${id}">Withdraw it</button></div>`:c.st==='transit'?`<div class="card"><b>In transit</b><p class="small mute" style="margin:4px 0">Arrives ${sdate(c.arr)}.</p>${acts.join('')}</div>`:
   c.st==='reserved'?`<div class="card"><b>Reserved</b><p class="small" style="margin:4px 0">${c.res.name} has paid a ${gbp(c.res.dep)} deposit at ${gbp(c.res.price)} and is collecting on ${sdate(c.res.day)}.</p></div>`:'';
@@ -3822,7 +3860,32 @@ function microStrip(){const dis=new Set(S.nDis||[]);const it=[];const M=(cls,act
  const pn=(S.pins||[]).filter(p=>!dis.has('pin:'+p.id)).length;if(pn)M('g','msgo','tdy',pn+' new');
  const ol=S.online.filter(l=>l.end===S.day&&l.my>0).length;if(ol)M('k','tab','buy','BidLane ends today');
  return it.length?`<div class="mstrip" role="navigation" aria-label="Needs attention">${it.slice(0,3).join('<span class="msd">·</span>')}</div>`:''}
-let ATTK=[];function attBar(){const dis=new Set(S.nDis||[]);const it=[];ATTK=(S.pins||[]).filter(p=>!dis.has('pin:'+p.id)).map(p=>'pin:'+p.id);const P=(cls,act,id,lab,n,keys)=>(keys&&!/^pin:/.test(keys)&&ATTK.push(keys),it.push(`<span class="pl ${cls}"><button data-a="${act}" data-id="${id}">${lab}${n!=null?` <i>${n}</i>`:''}</button>${keys?`<button class="x" data-a="ndis" data-id="${keys}" aria-label="Clear">×</button>`:''}</span>`));
+let ATTK=[];const ucf=t=>t?t[0].toUpperCase()+t.slice(1):t;
+function todayCard(today,waiting){const dis=new Set(S.nDis||[]);ATTK=[];const R=[];
+ // row: tone r=act now, y=to do, g=good news, n=info
+ const row=(tone,ico,t,d,act,id,keys)=>{if(keys)ATTK.push(keys);R.push(`<div class="trow ${tone}"><button class="tgo" data-a="${act}" data-id="${id}"><span class="ti">${ico}</span><span class="tt"><b>${t}</b>${d?`<small>${d}</small>`:''}</span><span class="tc">›</span></button>${keys?`<button class="tx" data-a="ndis" data-id="${keys}" aria-label="Clear">×</button>`:''}</div>`)};
+ const dc=S.dec.length;if(dc)row('r','⚠️',`${dc} decision${dc>1?'s':''} to make`,'Sort these before you end the day','attgo','att-dec');
+ if(waiting){const w=S.vis.filter(v=>!v.done);row('r','🙋',`${waiting} customer${waiting>1?'s':''} waiting`,esc(w.slice(0,3).map(v=>v.name.split(' ')[0]).join(', '))+(w.length>3?' and more':''),'tab','show')}
+ for(const a of today)row('r','🔨',esc(a.name),'Live now · tap to enter the sale','auc',a.id);
+ const ol=S.online.filter(l=>l.end===S.day&&l.my>0&&!dis.has('ol:'+l.id));if(ol.length)row('y','⏱️',`BidLane ends today${ol.length>1?` (${ol.length})`:''}`,esc(ol.map(l=>nm(l.car)).join(', ')),'onl',ol[0].id,ol.map(l=>'ol:'+l.id).join(','));
+ const un=S.priv.filter(l=>l.unread&&!l.gone);if(un.length)row('y','📩',`${un.length} seller${un.length>1?'s':''} replied`,esc(un.slice(0,2).map(l=>l.seller.split(' ')[0]+' · '+l.car.md).join(', ')),'attgo','att-rep','rep');
+ const yes=S.priv.filter(l=>l.yes&&!l.gone&&!dis.has('yes:'+l.id));if(yes.length)row('g','✅',`Offer accepted${yes.length>1?` (${yes.length})`:''}`,esc(yes.map(l=>nm(l.car)).join(', '))+' · go and buy it','prv',yes[0].id,yes.map(l=>'yes:'+l.id).join(','));
+ const ld=(S.leads||[]).filter(l=>!dis.has('lead:'+l.id));if(ld.length)row('y','💎',`${ld.length} rare find${ld.length>1?'s':''}`,'Someone’s offering you something special','attnav','buy:rare',ld.map(l=>'lead:'+l.id).join(','));
+ if(S.staff.buyer&&S.picks&&S.picks.length&&!dis.has('picks:'+S.day))row('y','🧾',`${esc(S.staff.buyer.name.split(' ')[0])} found ${S.picks.length} car${S.picks.length>1?'s':''}`,'Your buyer’s suggestions','gopicks','','picks:'+S.day);
+ const arr=S.stock.filter(c=>ARRIVED.includes(c.id));if(arr.length&&!dis.has('ar:'+S.day))row('g','📦',`${arr.length} car${arr.length>1?'s':''} arrived`,esc(arr.map(c=>c.md).join(', '))+' · prep them to sell','attnav','stock:','ar:'+S.day);
+ const tr=S.stock.filter(c=>c.st==='transit');const tm=tr.filter(c=>c.arr<=S.day+1),tl=tr.filter(c=>c.arr>S.day+1);
+ if(tm.length&&!dis.has('tm:'+S.day))row('n','🚚',`${tm.length} arriving tomorrow`,esc(tm.map(c=>c.md).join(', ')),'attnav','stock:','tm:'+S.day);
+ if(tl.length&&!dis.has('tl:'+S.day))row('n','⏳',`${tl.length} waiting to collect`,esc(tl.map(c=>c.md).join(', ')),'attnav','stock:','tl:'+S.day);
+ for(const p of (S.pins||[]).filter(p=>!dis.has('pin:'+p.id)).slice(0,4)){const m=p.t.match(/^(\p{Extended_Pictographic}\uFE0F?)\s*/u);const ico=m?m[1]:'📣';const t=m?p.t.slice(m[0].length):p.t;const [h,...rest]=t.split(/:\s(.+)/s).filter(Boolean);
+  row(/^⚠️/.test(p.t)||/^❌/.test(p.t)?'r':/^💷|^🔨|^✅/.test(p.t)?'g':'n',ico,esc(rest.length?h:t),rest.length?esc(ucf(rest.join(': '))):'','pinopen',p.id,'pin:'+p.id)}
+ for(const x of S.shows.filter(x=>!x.done&&x.day>=S.day&&x.day-S.day<=14))R.push(`<div class="trow n"><div class="tgo"><span class="ti">🎪</span><span class="tt"><b>${esc(x.name)}</b><small>${sdate(x.day)}</small></span></div>${x.booked?'<span class="tag y" style="align-self:center;margin-right:8px">Booked</span>':`<button class="btn" style="align-self:center;margin-right:6px;padding:6px 10px;font-size:14px" data-a="show" data-id="${x.id}">Book £250</button>`}</div>`);
+ const nx=S.auc.find(a=>a.day>S.day);
+ const empty=!R.length;
+ return `<div class="card tdy"><div class="row" style="align-items:center"><h2 class="h2" style="margin:0">Today</h2>${R.length?`<span class="tcount">${R.length}</span>`:''}<span class="sp"></span>${ATTK.length>1?`<button class="btn ghost" style="padding:6px 12px;font-size:14px" data-a="ndis" data-id="${ATTK.join(',')}">Clear all</button>`:''}</div>
+ ${empty?`<div class="tclear">☕ All quiet. Nothing needs you right now.</div>`:`<div class="tlist">${R.join('')}</div>`}
+ ${S.stock.length===0?`<div class="trow y" style="margin-top:8px"><button class="tgo" data-a="tab" data-id="buy"><span class="ti">🛒</span><span class="tt"><b>Your yard is empty</b><small>Private sellers and the Tuesday value auction are where cheap stock is</small></span><span class="tc">›</span></button></div>`:''}
+ <div class="tnext">📅 Next sale: <b>${nx?esc(nx.name):'none scheduled'}</b>${nx?' · '+sdate(nx.day):''}</div></div>`}
+function attBar(){const dis=new Set(S.nDis||[]);const it=[];ATTK=(S.pins||[]).filter(p=>!dis.has('pin:'+p.id)).map(p=>'pin:'+p.id);const P=(cls,act,id,lab,n,keys)=>(keys&&!/^pin:/.test(keys)&&ATTK.push(keys),it.push(`<span class="pl ${cls}"><button data-a="${act}" data-id="${id}">${lab}${n!=null?` <i>${n}</i>`:''}</button>${keys?`<button class="x" data-a="ndis" data-id="${keys}" aria-label="Clear">×</button>`:''}</span>`));
  for(const p of (S.pins||[]).filter(p=>!dis.has('pin:'+p.id)).slice(0,4))P(/^⚠️/.test(p.t)?'r':/^💷/.test(p.t)?'':'g','pinopen',p.id,esc(p.t.length>52?p.t.slice(0,50)+'…':p.t),null,'pin:'+p.id);
  const dc=S.dec.length;if(dc)P('r','attgo','att-dec','⚠️ Decision'+(dc>1?'s':''),dc,null);
  const un=S.priv.filter(l=>l.unread&&!l.gone);if(un.length)P('','attgo','att-rep','📩 Seller replies',un.length,'rep');
@@ -4125,7 +4188,7 @@ function autoLot(l){
 
 /* customer negotiation */
 function pxIssues(v){const px=v.px;if(!px)return[];const r=v.pxRaised||{};const t=trade(px);const o=[];
- known(px).forEach((f,i)=>o.push({k:'f'+i,n:f.n,cut:r50(Math.max(50,f.c*.85)),say:`The ${lcf(f.n)} needs sorting, that’s money I’ll have to spend.`}));
+ known(px).forEach((f,i)=>o.push({k:'f:'+f.n,n:f.n,cut:r50(Math.max(50,f.c*.85)),say:`The ${lcf(f.n)} needs sorting, that’s money I’ll have to spend.`}));
  if(px.hpi&&px.cat)o.push({k:'cat',n:'Cat '+px.cat+' write-off',cut:r50(t*.22),say:`It’s a Cat ${px.cat} write-off. That knocks a lot off what I can sell it for.`});
  if(px.hpi&&px.clocked)o.push({k:'clk',n:'Mileage discrepancy',cut:r50(t*.2),say:'The history check shows a mileage discrepancy. I can’t sell it as warranted.'});
  if(px.motM!=null&&px.motM<3)o.push({k:'mot',n:px.motM<=0?'No MOT':'MOT nearly out',cut:150,say:'The MOT’s almost out, so it’ll need doing before I can sell it.'});
@@ -4141,10 +4204,17 @@ function vPxIssue(v,k){const it=pxIssues(v).find(x=>x.k===k);if(!it)return;(v.px
  if(n>=4&&chance(.3)){v.mood=(v.mood||1)*.97;v.chat.push(['them','Alright, alright, I get it. It’s not perfect.'])}
  else v.chat.push(['them',pick(['Fair enough, I hadn’t thought about that.','Hmm. OK, I can see that.','I suppose that’s true.','Yeah, I knew you’d spot that.'])]);
  v.chat.push(['sys',`They’ve lowered what they want for it by about ${gbp(cut)}.`])}
+function pxWalk(v){const px=v.px;if(!v.pxW)v.pxW={left:['haggler','kicker','impulsive'].includes(v.p)?2:3,done:{}};const W=v.pxW;
+ return `<div style="margin-top:10px"><div class="row" style="align-items:center"><b class="small">Walk round it</b><span class="sp"></span><span class="small mute">${W.left?`${W.left} check${W.left>1?'s':''} before they get impatient`:'They want an answer now'}</span></div><div class="pxw">${LOOKZ.map(z=>{const d=W.done[z.k];return `<button class="lookt pxt ${d?'done '+(d==='ok'?'ok':'bad'):''}" ${d||!W.left?'disabled':''} data-a="v_pxchk" data-id="${v.id}" data-v="${z.k}"><span>${z.i}</span><small>${z.n}</small>${d&&d!=='ok'?'<em>⚠️ found</em>':d==='ok'?'<em>✓ fine</em>':''}</button>`}).join('')}</div></div>`}
+function vPxChk(v,k){const W=v.pxW;const z=LOOKZ.find(x=>x.k===k);if(!W||!z||W.done[k]||!W.left)return;W.left--;
+ const hit=v.px.faults.filter(f=>!f.known&&z.re.test(f.n)&&chance({tyres:1,body:1,cabin:.95,drive:.9}[k]||.8));for(const f of hit)f.known=true;
+ W.done[k]=hit.length?'bad':'ok';v.px.insp=v.px.insp||Object.keys(W.done).length>=3;
+ v.chat.push(['sys',`${z.i} ${z.n}: ${hit.length?'found '+hit.map(f=>lcf(f.n)).join(', ')+'. You can point it out now.':pick(z.ok)}`]);
+ if(!W.left)v.chat.push(['them',pick(['Are we doing a deal or what?','Seen enough? I haven’t got all day.','Right, what are you offering me for it?'])])}
 function pxPanel(v){const px=v.px;const g=(n,x,k)=>`${n} ${condPct(px,k)}%`;
  return `<div class="card"><b>Their part-exchange</b><div class="row" style="margin-top:6px">${carPic(px,120)}<div class="small" style="flex:1"><b>${full(px)}</b> <span class="plate" style="font-size:12px">${px.reg}</span><br>${mi(px.miles)} · ${FUELN[px.fuel]} · ${svcT(px)} history · ${g('body',0,'b')}, ${g('interior',0,'i')}<br>${known(px).map(f=>f.n).join(', ')||'No faults you can see'}${px.hpi?`<br>History check: ${px.fin>0?'<span class="dn">finance '+gbp(px.fin)+'</span>':'no finance'}, ${px.cat?'<span class="dn">Cat '+px.cat+'</span>':'no write-off'}${px.clocked?', <span class="dn">mileage discrepancy</span>':''}`:''}</div></div>
  <div class="small mute" style="margin-top:6px">Trade guide ${gbp(trade(px))} · retail guide ${gbp(retail(px))}</div>
- ${v.stage==='px'&&pxIssues(v).length?`<div style="margin-top:10px"><b class="small">Point out a problem</b><div class="pxis">${pxIssues(v).map(x=>`<button class="chip" data-a="v_pxiss" data-id="${v.id}" data-v="${x.k}">${esc(x.n)}</button>`).join('')}</div></div>`:''}<div class="bgrid" style="margin-top:8px">${!v.pxLook?`<button class="btn" data-a="v_pxlook" data-id="${v.id}">Look it over</button>`:''}${!px.hpi?`<button class="btn" data-a="v_pxhpi" data-id="${v.id}">History check £20</button>`:''}</div></div>`}
+ ${v.stage==='px'?pxWalk(v):''}${v.stage==='px'&&pxIssues(v).length?`<div style="margin-top:10px"><b class="small">Point out a problem</b><div class="pxis">${pxIssues(v).map(x=>`<button class="chip" data-a="v_pxiss" data-id="${v.id}" data-v="${x.k}">${esc(x.n)}</button>`).join('')}</div></div>`:''}<div class="bgrid" style="margin-top:8px">${!px.hpi?`<button class="btn" data-a="v_pxhpi" data-id="${v.id}">History check £20</button>`:''}</div></div>`}
 function cashBar(){return `<div class="cashbar"><span class="${S.cash<0?'kod':''}">${S.cash<0?'Overdraft':'Cash'} <b class="${S.cash<0?'dn':''}">${S.cash<0?gbp(-S.cash):gbp(S.cash)}</b></span><span class="small" style="opacity:.75">Can spend ${gbp(Math.max(0,S.cash+od()))}</span></div>`}
 function costBox(c,off){const all=costOf(c);const p=c.costs.find(x=>x.l==='Purchase'||x.l==='Part-exchange allowance'||x.l.startsWith('Bought'));const paid=p?p.a:all;const extra=all-paid;const pr=off!=null?off-all:null;
  return `<div class="cbox" data-all="${all}"><div><small>You paid</small><b>${gbp(paid)}</b></div><div><small>All-in cost</small><b>${gbp(all)}</b>${extra>0?`<i>+${gbp(extra)} prep & fees</i>`:''}</div>${pr!=null?`<div><small>Profit at ${gbp(off)}</small><b class="${pr>=0?'up':'dn'}">${pr>=0?'':'−'}${gbp(Math.abs(pr))}</b></div>`:`<div><small>Asking</small><b>${gbp(c.ask)}</b></div>`}</div>${off!=null?`<div class="small" id="cbctr" data-all="${all}" style="margin:-4px 0 8px"></div>`:''}`}
@@ -4208,7 +4278,7 @@ function openStory(v){const st=v.story;const id=v.id;
 function vTrans(v){if(v.remote)return `<div class="pm vis"><div class="small mute" style="text-align:center;margin-bottom:6px">📱 Online enquiry · they’re buying remotely</div><div class="chat">${v.chat.map(([w,t])=>`<div class="say ${w==='me'?'me':w==='sys'?'sys':''}">${t}</div>`).join('')}</div></div>`;
  const fn=esc(String(v.name).split(' ')[0]);const wx=S.wx?`${S.wx.t} ${S.wx.temp}°`:'';const bay=(()=>{const i=S.stock.findIndex(c=>c.id===v.car);return i>=0?`Bay ${i+1}`:'Forecourt'})();
  return `<div class="ledger"><div class="lhd"><span>🅿️ ${bay} · ${v.story?'Walk-in with a story':v.loyal||v.ret?'Returning customer':v.refBy?'Recommended':'Walk-in'}</span><span>${wx}</span></div>${v.chat.map(([w,t])=>w==='sys'?`<div class="lnote">${t}</div>`:`<div class="lsay${w==='me'?' me':''}"><b>${w==='me'?'You':fn}</b><span>${t}</span></div>`).join('')}</div>`}
-function openVis(id){SH=()=>{const v=S.vis.find(x=>x.id===id);if(!v){closeSheet();return}v.seen=true;if(v.stage==='story'||(v.story&&!v.story.done&&v.done)){openStory(v);return}const c=S.stock.find(x=>x.id===v.car&&(x.st==='stock'||v.collect||v.stage==='px'||v.stage==='fin'||v.stage==='warr'));
+function openVis(id){SH=()=>{const v=S.vis.find(x=>x.id===id);if(!v){closeSheet();return}v.seen=true;if(v.stage==='story'||(v.story&&!v.story.done&&v.done)){openStory(v);return}const c=S.stock.find(x=>x.id===v.car&&(x.st==='stock'||v.collect||v.stage==='px'||v.stage==='fin'||v.stage==='warr'||v.stage==='fd'));
  if(!c&&v.stage!=='sold'&&v.stage!=='gone'){v.stage='gone';v.done=true;v.chat.push(['sys','The car they came to see has gone. They leave.'])}
  const P=PERS[v.p];
  if(v.stage==='collect'&&!v.chat.length){v.chat.push(['sys',`${v.name} is back to collect the ${nm(c)} and pay the balance of ${gbp(v.price-v.dep)}.`]);v.chat.push(['them','Here as promised!'])}
@@ -4226,6 +4296,8 @@ function openVis(id){SH=()=>{const v=S.vis.find(x=>x.id===id);if(!v){closeSheet(
  if(v.stage==='res')act=`<button class="btn y" data-a="v_res" data-id="${id}" data-v="take">Take a ${gbp(v.price>20000?500:200)} deposit and hold it</button><button class="btn" data-a="v_res" data-id="${id}" data-v="now">I need payment today</button>`;
  if(v.stage==='px'){const tg=trade(v.px);act=`${pxPanel(v)}${v.pxCounter?`<button class="btn y" data-a="v_pxok" data-id="${id}">Agree ${gbp(v.pxCounter)} for it</button>`:''}<div class="cin"><span>£</span><input class="num" id="pxin" inputmode="numeric" value="${(r50(tg*.9)).toLocaleString('en-GB')}" aria-label="Part-exchange allowance"><button class="btn k" data-a="v_px" data-id="${id}">Offer</button></div><div class="row">${[...new Set([.8,.9,1,1.1].map(k=>r50(tg*k)))].map(x=>`<button class="chip" data-a="v_pxq" data-id="${id}" data-v="${x}">${gbp(x)}</button>`).join('')}</div><button class="btn r" data-a="v_pxno" data-id="${id}">I don’t want it: cash deal only</button>`}
  if(v.stage==='fin')act=`<button class="btn y" data-a="v_fin" data-id="${id}" data-v="check">Run a credit check</button><button class="btn" data-a="v_fin" data-id="${id}" data-v="cash">Cash or transfer only, sorry</button>`;
+ if(v.stage==='fd'){const L2=fdList(v).filter(k=>!v.fdo.includes(k));const tot=v.fdx.reduce((a,k)=>a+FDX[k].p-FDX[k].c,0);
+  act=`<div class="fdbox"><div class="wl">Finance desk${v.fdx.length?` · extras so far: <b>+${gbp(tot)}</b> to you`:''}</div>${L2.map(k=>`<button class="btn fdb" data-a="v_fd" data-id="${id}" data-v="${k}"><span>${FDX[k].i}</span><b>${FDX[k].n}</b><small>£${FDX[k].p} · you keep £${FDX[k].p-FDX[k].c}</small></button>`).join('')}${L2.length&&v.fdo.length-v.fdx.length>=1?`<button class="btn r fdh" data-a="v_fd" data-id="${id}" data-v="hard">Hard sell the rest</button>`:''}</div><button class="btn y" style="width:100%" data-a="v_fd" data-id="${id}" data-v="done">${v.fdx.length?'Finish the paperwork':'No extras, finish the paperwork'}</button>`}
  if(v.stage==='warr')act=`<div class="wgrid"><div class="wl">Sell a warranty</div><button class="btn y" data-a="v_w" data-id="${id}" data-v="3"><b>3 months</b><small>£149</small></button><button class="btn y" data-a="v_w" data-id="${id}" data-v="12"><b>12 months</b><small>£399</small></button>${S.autoW?'':`<div class="wl">Or give one free</div><button class="btn" data-a="v_w" data-id="${id}" data-v="f3"><b>3 months free</b><small>costs you £65</small></button><button class="btn" data-a="v_w" data-id="${id}" data-v="f12"><b>12 months free</b><small>costs you £170</small></button>`}</div><button class="btn k" data-a="v_w" data-id="${id}" data-v="0">${S.autoW?`Do the paperwork (free ${S.autoW}-month warranty included)`:'No warranty, do the paperwork'}</button>`;
  if(v.stage==='sold'||v.stage==='gone')act=`<button class="btn k" data-a="close">Done</button>`;
  openSheet(v.name,`${c?`<div class="card lc" style="cursor:default">${carPic(c,120)}<div><div class="t">${full(c)}</div><div class="m">Asking ${gbp(c.ask)} · cost to you ${gbp(costOf(c))}</div></div></div>`:''}
@@ -4591,6 +4663,7 @@ function confetti(){const box=document.createElement('div');box.className='confe
  for(let i=0;i<46;i++){const p=document.createElement('i');p.style.left=rnd(0,100)+'%';p.style.background=pick(cols);p.style.animationDelay=rnd(0,.5)+'s';p.style.animationDuration=rnd(1.1,1.7)+'s';p.style.transform=`rotate(${ri(0,360)}deg)`;box.appendChild(p)}
  document.body.appendChild(box);setTimeout(()=>box.remove(),2300)}
 function vW(v,m){const c=S.stock.find(x=>x.id===v.car);if(!c)return;
+ if(v.stage==='fd'){vClose(v,c,v.pw.w,v.pw.m);return}
  let w=null;const fr=typeof m==='string'&&m[0]==='f';if(fr)m=+m.slice(1);else m=+m;
  if(fr){const cost=m===3?65:170;w={m,p:0,c:cost,free:1};v.chat.push(['me',`I’ll include a ${m}-month warranty free of charge.`]);v.chat.push(['them',L('warrFree',v)])}
  else if(m>0){const pr=m===3?149:399,cost=m===3?65:170;v.chat.push(['me',`Would you like a ${m}-month warranty for ${gbp(pr)}?`]);
@@ -4598,15 +4671,43 @@ function vW(v,m){const c=S.stock.find(x=>x.id===v.car);if(!c)return;
   if(chance(pa)){w={m,p:pr,c:cost};v.chat.push(['them',L('warrYes',v)])}else v.chat.push(['them',L('warrNo',v)])}
  if(!w&&v.promW){m=3;w={m:3,p:0,c:65,free:1}}
  if(!w&&S.autoW){m=S.autoW;w={m:S.autoW,p:0,c:S.autoW===3?65:170,free:1}}
+ if(!AUTO&&!v.remote){v.pw={w,m};v.stage='fd';v.fdo=[];v.fdx=[];v.fdp=0;v.chat.push(['sys','🖊️ Before they sign, you’re at the finance desk. Offer an extra or two, or just finish the paperwork.']);return}
+ vClose(v,c,w,m)}
+const FDX={pp:{n:'Paint & interior protection',i:'✨',p:299,c:60,pitch:'It keeps the paint and seats like new. £299.'},
+ gap:{n:'GAP insurance',i:'🛡️',p:249,c:90,pitch:'If it’s written off, GAP covers the gap between the insurance payout and what you paid. £249.',fin:1},
+ tyre:{n:'Tyre & alloy cover',i:'🛞',p:199,c:50,pitch:'Covers punctures and kerbed alloys for three years. £199.'},
+ svc:{n:'Service plan',i:'🔧',p:349,c:210,pitch:'Two years of servicing at today’s price, spread out. £349.'}};
+const fdN=k=>k==='gap'?'GAP insurance':FDX[k].n.toLowerCase();
+const FDP={cautious:.45,friendly:.4,impulsive:.5,haggler:.12,kicker:.12,cash:.18,enth:.35};
+function fdList(v){return Object.keys(FDX).filter(k=>FDX[k].fin?(v.comm>0):k!=='gap')}
+function vFd(v,k){if(!v||v.stage!=='fd')return;const c=S.stock.find(x=>x.id===v.car);if(!c)return;
+ if(k==='done'){const n=v.fdx.length;v.chat.push(['me',n?'Lovely, let’s get that all signed.':'Right, just sign here and here.']);vClose(v,c,v.pw.w,v.pw.m);return}
+ if(k==='hard'){const left=fdList(v).filter(x=>!v.fdo.includes(x));v.chat.push(['me','Honestly, most people take the lot. It’d be silly not to.']);v.fdp++;
+  if(chance(.35+.1*v.fdp)){v.chat.push(['them',pick(['Right, that’s it. I came to buy a car, not be sold to.','Are you serious? I’ve said no. I’m off.'])]);v.chat.push(['sys','They walked out. Pushing too hard cost you the sale.']);v.stage='gone';v.done=true;S.rep=clamp(S.rep-2,0,100);log(`${v.name} walked out at the finance desk after a hard sell.`);return}
+  const got=left.filter(()=>chance(.55));v.fdh=(v.fdh||[]).concat(got);(S.tsLog=S.tsLog||[]).push({k:'hard',d:S.day});for(const x of left)v.fdo.push(x);
+  if(got.length){v.fdx.push(...got);v.chat.push(['them',`Fine… go on then, ${got.map(x=>fdN(x)).join(' and ')}.`]);v.chat.push(['sys','⚠️ Pressure selling. They may regret it and complain later.'])}else v.chat.push(['them','No. None of it. Can we just finish?']);return}
+ if(!FDX[k]||v.fdo.includes(k))return;const X=FDX[k];v.fdo.push(k);v.chat.push(['me',X.pitch]);
+ const said=v.fdo.length-1-v.fdx.length;// how many no's already
+ let pa=(FDP[v.p]??.3)*(said>=2?.5:1);if(k==='gap'&&v.comm>0)pa+=.15;if(carAge(c)>8&&k==="pp")pa-=.15;if(k==="svc"&&carAge(c)<4)pa+=.1;
+ if(chance(pa)){v.fdx.push(k);v.chat.push(['them',pick(['Go on then, that sounds sensible.','Yeah, I’ll have that.','OK, add it on.'])])}
+ else{v.chat.push(['them',pick(['No thanks.','I’ll pass on that one.','Not for me, thanks.','I don’t think I need that.'])]);if(said>=2){v.fdp++;v.chat.push(['sys','They’re getting fed up. Maybe stop there.'])}}}
+function fdTick(){if(!S.fdc||!S.fdc.length)return;const keep=[];for(const f of S.fdc){if(f.day>S.day){keep.push(f);continue}
+ if(chance(.5)){const amt=f.ks.reduce((a,k)=>a+FDX[k].p,0);S.cash-=amt;S.week.out+=amt;S.rep=clamp(S.rep-3,0,100);const r=S.sold.find(x=>x.id===f.sid);if(r)r.profit-=amt;S.st.profit-=amt;
+  log(`${f.who} complained they were pressured into ${f.ks.map(k=>fdN(k)).join(' and ')} on the ${f.md}. You refunded ${gbp(amt)} in full.`);pin(`⚠️ Mis-selling complaint: refunded ${gbp(amt)} to ${f.who.split(' ')[0]}`,'daybook')}}
+ S.fdc=keep}
+function vClose(v,c,w,m){
  const pxa=v.px&&v.pxAllow!=null?v.pxAllow:0;
  if(v.remote&&v.dlv)addCost(c,'Delivery to buyer',v.dlv);
- const r=sell(c,v.price,v.name,{w,disc:v.disc,comm:v.comm||0,px:pxa});
+ const xn=(v.fdx||[]).reduce((a,k)=>a+FDX[k].p-FDX[k].c,0);
+ const r=sell(c,v.price,v.name,{w,disc:v.disc,comm:(v.comm||0)+xn,px:pxa});
+ if(v.fdx&&v.fdx.length){r.fdx=v.fdx.slice();r.fdP=v.fdp;S.st.fdx=(S.st.fdx||0)+v.fdx.length;
+  const risky=v.fdx.filter(k=>v.fdh&&v.fdh.includes(k));if(risky.length)(S.fdc=S.fdc||[]).push({day:S.day+ri(6,20),sid:r.id,ks:risky,who:v.name,md:c.md})}
  {const cc=JSON.parse(JSON.stringify(c));delete cc.mot;S.clients.push({n:v.name,p:v.p,car:cc,day:S.day,price:v.price,happy:true});if(S.clients.length>80)S.clients.shift();if(chance(.15+S.rep/400))S.refs.push({day:S.day+ri(3,12),from:v.name})}
  if(v.collect){S.cash-=v.dep;S.week.inc-=v.dep}
  if(pxa||(v.px&&v.pxAllow!=null)){S.cash-=pxa;S.week.inc-=pxa;takePX(v.px,pxa)}
  if(!AUTO)celebrate('SOLD',`${r.profit>=0?'+':'−'}${gbp(Math.abs(r.profit))} profit${w&&w.free?`<br><small>after the ${gbp(w.c)} free warranty</small>`:''}`);
- if(v.told)S.st.honest=(S.st.honest||0)+1;if(v.story)S.st.story=1;if(v.lied&&chance(.45)){S.rep=clamp(S.rep-1.5*v.lied,0,100);setTimeout(()=>{try{log(`${v.name} found out you’d fibbed about the ${nm(c)}. Word gets around.`)}catch(e){}},0)}
- v.stage='sold';v.done=true;v.chat.push(['them',L('bye',v)]);v.chat.push(['sys',`Sold for ${gbp(v.price)}${w?` + ${m}-month warranty${w.free?` (free, cost you ${gbp(w.c)})`:''}`:''}${v.comm?` + ${gbp(v.comm)} finance commission`:''}${pxa?`, with their ${v.px.md} taken in at ${gbp(pxa)}`:''}. ${r.profit>=0?'Profit':'Loss'} on this car: <b>${gbp(r.profit)}</b>.`]);
+ if(v.told)S.st.honest=(S.st.honest||0)+1;if(v.story)S.st.story=1;if(v.lied)(S.tsLog=S.tsLog||[]).push({k:'lie',d:S.day});if(v.lied&&chance(.45)){S.rep=clamp(S.rep-1.5*v.lied,0,100);setTimeout(()=>{try{log(`${v.name} found out you’d fibbed about the ${nm(c)}. Word gets around.`)}catch(e){}},0)}
+ v.stage='sold';v.done=true;v.chat.push(['them',L('bye',v)]);v.chat.push(['sys',`Sold for ${gbp(v.price)}${w?` + ${m}-month warranty${w.free?` (free, cost you ${gbp(w.c)})`:''}`:''}${v.comm?` + ${gbp(v.comm)} finance commission`:''}${v.fdx&&v.fdx.length?` + ${v.fdx.map(k=>fdN(k)).join(' & ')} (${gbp(v.fdx.reduce((a,k)=>a+FDX[k].p-FDX[k].c,0))} to you)`:''}${pxa?`, with their ${v.px.md} taken in at ${gbp(pxa)}`:''}. ${r.profit>=0?'Profit':'Loss'} on this car: <b>${gbp(r.profit)}</b>.`]);
  checkGoals()}
 
 /* decisions */
@@ -4725,6 +4826,7 @@ const A={
  v_ctr:id=>{const v=S.vis.find(x=>x.id===+id);vCtr(v,num('#ctr'));after()},
  v_ctrq:(id,p)=>{const v=S.vis.find(x=>x.id===+id);vCtr(v,+p);after()},
  v_bye:id=>{const v=S.vis.find(x=>x.id===+id);v.chat.push(['me','Sorry, I can’t help you today.']);v.chat.push(['sys',`${v.name} leaves.`]);v.stage='gone';v.done=true;if(chance(.15))S.returns.push({day:S.day+ri(1,4),v:JSON.parse(JSON.stringify(v))});after()},
+ v_fd:(id,k)=>{const v=S.vis.find(x=>x.id===+id);vFd(v,k);after()},
  v_w:(id,m)=>{const v=S.vis.find(x=>x.id===+id);vW(v,m);after()},
  qacc:id=>{const q=S.src.find(x=>x.id===+id);q.st='active';S.cash+=q.dep;log(`Took on ${q.name}’s sourcing job: ${critText(q)}, up to ${gbp(q.budget)}.`);render()},
  qdec:id=>{const q=S.src.find(x=>x.id===+id);q.st='gone';render()},
@@ -4874,7 +4976,7 @@ const A={
  tutoff:()=>{S.tut=false;render()},
  arrange:()=>{S.ui.arr=!S.ui.arr;S.ui.sel=null;render()},
  bsel:i=>{i=+i;const ord=S.cotw?[...S.stock].sort((a,b)=>(b.id===S.cotw)-(a.id===S.cotw)):S.stock;if(S.ui.sel==null){if(ord[i])S.ui.sel=i;render();return}const a=ord[S.ui.sel],b=ord[i];S.ui.sel=null;if(!a||a===b){render();return}const ia=S.stock.indexOf(a);if(b){const ib=S.stock.indexOf(b);S.stock[ia]=b;S.stock[ib]=a}else{S.stock.splice(ia,1);S.stock.push(a)}if(S.cotw&&(a.id===S.cotw||(b&&b.id===S.cotw)))toast('Car of the Week always takes bay 1.');save();render()},
- wash:id=>openWash(+id),diysv:id=>openDiy(+id),shoot:id=>openShoot(+id),chips:(id,i)=>openChips(+id,+i),
+ wash:id=>openWash(+id),diysv:id=>openDiy(+id),shoot:id=>openShoot(+id),chips:(id,i)=>openChips(+id,+i),alloy:(id,i)=>openAlloy(+id,+i),
  diylet:()=>{if(!MG||MG.psi==null)return;MG.psi[MG.tyre]=Math.max(15,MG.psi[MG.tyre]-1);MG.msg='';const ok=p=>p>=32&&p<=35;if(ok(MG.psi[MG.tyre]))diyNext();else diyDraw()},
  gnext:()=>{const g=S.guide;if(!g)return;const st=GSTEPS[g.i];if(st&&st.fin){g.on=false}else g.i++;save();render();reSheet()},
  gtip:k=>{const g=S.guide;if(!g)return;(g.seen=g.seen||{})[k]=1;save();guidePaint()},
@@ -4908,6 +5010,7 @@ const A={
  v_pxq:(id,p)=>{const v=S.vis.find(x=>x.id===+id);vPx(v,+p);after()},
  v_pxok:id=>{const v=S.vis.find(x=>x.id===+id);vPx(v,v.pxCounter);after()},
  v_pxno:id=>{const v=S.vis.find(x=>x.id===+id);v.chat.push(['me','I’d rather not take a part-exchange.']);pxDrop(v,false);after()},
+ v_pxchk:(id,k)=>{const v=S.vis.find(x=>x.id===+id);vPxChk(v,k);after()},
  v_pxiss:(id,k)=>{const v=S.vis.find(x=>x.id===+id);vPxIssue(v,k);after()},
  v_pxlook:id=>{const v=S.vis.find(x=>x.id===+id);v.pxLook=1;reveal(v.px,.4,'Quick look over');after()},
  v_pxhpi:id=>{const v=S.vis.find(x=>x.id===+id);hpiCheck(v.px);if(v.px.fin>0)v.chat.push(['sys',`It has ${gbp(v.px.fin)} outstanding finance. You’d have to settle it out of the allowance.`]);if(v.px.fin>0){v.px.finKnown=true}after()},
