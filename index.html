@@ -755,7 +755,7 @@ body[data-sv=xmas] header .bunting,body[data-sv=ny] header .bunting{background:l
 <nav id="nav"></nav>
 
 <script>
-const BUILD='20261224-1015';
+const BUILD='20261224-1020';
 try{document.fonts&&document.fonts.load('100px CWPlate').then(f=>{if(f&&f.length)document.documentElement.classList.add('cwok')}).catch(()=>{})}catch(e){}
 (function(){if(location.protocol!=='https:')return;let busy=0;const chk=()=>{if(busy)return;busy=1;fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{busy=0;const m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD){try{save()}catch(e){}location.replace(location.pathname+'?v='+m[1])}}).catch(()=>{busy=0})};addEventListener('load',()=>setTimeout(chk,1500));document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();
 
@@ -2295,7 +2295,7 @@ function fireworks(){if(document.getElementById('fwc'))return;const cv=document.
  const step=n=>{const el=n-t0;if(el-last>380&&el<4200){burst();last=el}x.clearRect(0,0,W,H);for(let i=P.length-1;i>=0;i--){const p=P[i];p.x+=p.vx;p.y+=p.vy;p.vy+=.045*dpr;p.vx*=.985;p.vy*=.985;p.l-=.011;if(p.l<=0){P.splice(i,1);continue}x.globalAlpha=p.l;x.fillStyle=p.c;x.beginPath();x.arc(p.x,p.y,2.2*dpr,0,6.283);x.fill()}if(el<6500||P.length)requestAnimationFrame(step);else cv.remove()};requestAnimationFrame(step)}
 const SEASONNEWS={0:'January blues: fewer buyers about while everyone recovers from Christmas.',2:'New plates are out in March. Buyers with older cars start shopping.',3:'Spring’s here: convertibles and sports cars start selling again.',5:'Summer: convertibles are at their peak.',8:'New plates in September, and the back-to-school rush for small cars.',10:'Winter’s coming: 4x4s and SUVs pick up, and so do the batteries on the flat.',11:'December: small, cheap cars sell as Christmas presents, and everyone’s busy till the 20th.'};
 function seasonTick(){try{mktTick()}catch(e){}const d=dateOf(S.day);if(d.getDate()!==1)return;const t=SEASONNEWS[d.getMonth()];if(t){log('📅 '+t);pin('📅 '+t,'daybook')}}
-function mktF(k){const m=S.slump;if(!m||S.day>m.until)return 1;return k==='w'?m.w:m.v}
+function mktF(k){const m=S.slump;if(!m||typeof m.until!=='number'||S.day>m.until)return 1;const r=k==='w'?m.w:m.v;return isFinite(r)?r:1}
 function mktTick(){const sl=DF().sl??.7;if(S.slump&&S.day>S.slump.until){const t=`📈 The market’s picking up again. Buyers are back.`;log(t);pin(t,'daybook');S.slump=null;S.slumpNext=S.day+ri(70,130);return}
  if(S.slump||S.day<120)return;if(S.slumpNext==null)S.slumpNext=S.day+ri(20,90);if(S.day<S.slumpNext)return;
  const K=pick([['Interest rates went up','fewer people want car finance'],['A cost-of-living squeeze','buyers are holding on to their money'],['Used prices are falling nationwide','buyers expect bigger discounts'],['Bad news about the economy','people are putting off big purchases']]);
@@ -3324,7 +3324,17 @@ function empireHTML(){const row=(a,b)=>`<div class="row"><span class="small">${a
 const ICON={home:'M3 11 12 4l9 7v9h-6v-6H9v6H3z',buy:'M4 6h16l-2 9H7L5 3H2M9 20a1 1 0 1 0 0-2 1 1 0 0 0 0 2zm9 0a1 1 0 1 0 0-2 1 1 0 0 0 0 2z',stock:'M3 17h2l2-6h10l2 6h2v3h-3v-1H6v1H3zM7 15h10',show:'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zm-8 9c0-4 4-6 8-6s8 2 8 6',biz:'M4 20V10m6 10V4m6 16v-7m4 7H2',life:'M6 3h12l4 6-10 12L2 9zM2 9h20M12 21 8 9l4-6 4 6'};
 function chipScroll(){for(const b of document.querySelectorAll('.chips')){if(b.scrollWidth<=b.clientWidth+2)continue;const o=b.querySelector('.chip.on');if(o)b.scrollLeft=o.offsetLeft-b.clientWidth/2+o.offsetWidth/2;b.classList.add('scr');let t=b.nextElementSibling;if(!t||!t.classList.contains('chtrk')){t=document.createElement('div');t.className='chtrk';t.innerHTML='<i></i>';b.after(t)}const th=t.firstChild;
  const up=()=>{const max=b.scrollWidth-b.clientWidth,f=max?b.scrollLeft/max:0,w=b.clientWidth/b.scrollWidth;th.style.width=(w*100)+'%';th.style.left=(f*(1-w)*100)+'%';b.classList.toggle('end',f>.97);b.classList.toggle('mid',f>.03&&f<=.97)};up();b.addEventListener('scroll',up,{passive:true})}}
-function render(){try{cleanDec()}catch(e){}try{seasonPaint()}catch(e){}setTimeout(()=>{try{wxPaint()}catch(e){}},30);setTimeout(()=>{try{guidePaint()}catch(e){}},0);
+function fixNaN(){if(!S)return;const bad=x=>typeof x==='number'&&!isFinite(x);
+ for(const v of S.vis||[]){if(v.done)continue;const ks=Object.keys(v).filter(k=>bad(v[k]));if(!ks.length)continue;const c=S.stock.find(x=>x.id===v.car);
+  if(!c){v.done=true;v.stage='gone';continue}let w;try{w=vWtp(v,c)}catch(e){w=NaN}if(!isFinite(w))w=c.ask||retail(c);
+  for(const k of ks)v[k]=k==='wtp'?w:r50(w*(k==='cap'?1:.93));
+  for(const m of v.chat||[])if(typeof m[1]==='string'&&m[1].includes('£NaN'))m[1]=m[1].replace(/£NaN/g,gbp(v.offer||r50(w*.93)))}
+ for(const r of S.sold||[])if(bad(r.price)||bad(r.profit)){r.price=bad(r.price)?0:r.price;r.profit=bad(r.profit)?0:r.profit}
+ if(bad(S.cash))S.cash=isFinite(S.tdCash)?S.tdCash:0;
+ for(const k of ['profit','turn'])if(S.st&&bad(S.st[k]))S.st[k]=(S.sold||[]).reduce((a,r)=>a+(k==='profit'?r.profit:r.price||0),0);
+ if(S.week)for(const k of ['inc','out'])if(bad(S.week[k]))S.week[k]=0;
+ if(S.turn)S.turn=S.turn.filter(t=>!bad(t.a))}
+function render(){try{fixNaN()}catch(e){}try{cleanDec()}catch(e){}try{seasonPaint()}catch(e){}setTimeout(()=>{try{wxPaint()}catch(e){}},30);setTimeout(()=>{try{guidePaint()}catch(e){}},0);
  if(!S)return;
  $('#kpis').innerHTML=`<span><b>${sdate(S.day)}</b></span><span class="${S.cash<0?'kod':''}">${S.cash<0?'Overdraft':'Cash'} <b class="${S.cash<0?'dn':''}">${S.cash<0?gbp(-S.cash):gbp(S.cash)}</b></span><span>Rep <b>${Math.round(S.rep)}</b></span>${S.reviews.length?`<span><b>${rating().toFixed(1)}</b>★</span>`:''}<span>Stock <b>${held()}/${cap()}</b></span>`;
  const tabs=[['home','Home'],['buy','Buy'],['stock','Stock'],['show','Showroom'],['biz','Business'],['life','Lifestyle']];
