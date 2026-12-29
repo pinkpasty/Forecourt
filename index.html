@@ -769,7 +769,7 @@ body[data-sv=xmas] header .bunting,body[data-sv=ny] header .bunting{background:l
 <nav id="nav"></nav>
 
 <script>
-const BUILD='20261229-1320';
+const BUILD='20261229-1325';
 try{document.fonts&&document.fonts.load('100px CWPlate').then(f=>{if(f&&f.length)document.documentElement.classList.add('cwok')}).catch(()=>{})}catch(e){}
 (function(){if(location.protocol!=='https:')return;let busy=0;const chk=()=>{if(busy)return;busy=1;fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{busy=0;const m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD){try{save()}catch(e){}location.replace(location.pathname+'?v='+m[1])}}).catch(()=>{busy=0})};addEventListener('load',()=>setTimeout(chk,1500));document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();
 
@@ -2297,14 +2297,14 @@ function doBreak(id){const c=S.stock.find(x=>x.id===id);if(!c||(S.parts||[]).fil
 function partsTick(){for(const b of S.parts||[]){if(!b.left)continue;const old=S.day-b.day>40;for(const p of b.items){if(p.sold)continue;if(old||chance(.2)){const got=r10(p.v*(old?.4:rnd(.85,1.1)));p.sold=got;b.got+=got;b.left--;S.cash+=got;S.week.inc+=got;S.st.profit+=got;
    if(!old&&chance(.5))log(`Sold the ${p.n.toLowerCase()} off the ${b.nm} for ${gbp(got)}.`)}}
   if(old&&!b.left)log(`A breaker took the last parts off the ${b.nm}. In total it made ${gbp(b.got)} against ${gbp(b.cost)}.`);
-  else if(!b.left){const t=`🔩 All the parts from the ${b.nm} have sold: ${gbp(b.got)} against ${gbp(b.cost)} spent.`;log(t);pin(t,'stock:')}}}
+  else if(!b.left){log(`All the parts from the ${b.nm} have sold: ${gbp(b.got)} against ${gbp(b.cost)} spent.`);pin(`🔩 Parts all sold: ${b.nm} made ${gbp(b.got)} (cost ${gbp(b.cost)})`,'stock:')}}}
 function partsCard(){const ps=(S.parts||[]).filter(b=>b.left>0||S.day-b.day<10).slice(0,4);if(!ps.length)return'';return `<div class="card" style="margin-top:12px"><b>🔩 Parts bin</b>${ps.map(b=>`<div class="tsr"><span>${b.left?'📦':'✅'}</span><div style="flex:1"><b>${esc(b.nm)}</b><div class="small mute">${b.left?`${b.left} part${b.left>1?'s':''} still listed · `:'All sold · '}taken ${gbp(b.got)} of ${gbp(b.cost)}</div></div></div>`).join('')}</div>`}
 /* rental enquiries */
 const RENTN=[{w:'needs an estate to move house',b:['estate','suv'],d:[3,5]},{w:'needs a small car while theirs is in for repair',b:['hatch','city'],d:[5,10]},{w:'wants something posh for a wedding weekend',b:['saloon','coupe','conv','suv'],d:[2,3],seg:['exec','lux','sports','perf']},{w:'needs a family car for a week’s holiday',b:['suv','estate','hatch'],d:[7,8]},{w:'is a contractor who needs a runaround for a fortnight',b:['hatch','saloon','estate'],d:[14,14]}];
 function rentTick(){for(const c of S.stock){if(!c.out||S.day<c.out.till)continue;const o=c.out;c.out=null;c.hold=!!o.was;const d=o.days;const m=r10(d*rnd(40,110));c.miles+=m;c.real=(c.real||c.miles)+m;const ev=[];
   if(chance(.18)){c.cond.b=Math.max(1,c.cond.b-1);ev.push('a fresh scrape on the bumper')}if(chance(.08)){c.cond.i=Math.max(1,c.cond.i-1);ev.push('the interior smells of smoke')}if(chance(.1)){ev.push('a parking ticket arrived, which they paid')}
   if(!ev.length&&chance(.35)){const tip=r10(rnd(20,60));S.cash+=tip;ev.push(`they left a ${gbp(tip)} tip`)}c.valeted=false;
-  const t=`🚗 ${o.who} brought the ${nm(c)} back after ${d} days: ${m.toLocaleString('en-GB')} miles added${ev.length?', '+ev.join(', '):''}.`;log(t);pin(t,'car:'+c.id)}
+  log(`${o.who} brought the ${nm(c)} back after ${d} days: ${m.toLocaleString('en-GB')} miles added${ev.length?', '+ev.join(', '):''}.`);pin(`🚐 Back from hire: ${nm(c)} · ${m.toLocaleString('en-GB')} miles added${ev.length?', '+ev.join(', '):''}`,'car:'+c.id)}
  if(!S.rentQ&&S.day>8&&chance(.22)){const R=pick(RENTN);const days=ri(R.d[0],R.d[1]);S.rentQ={id:nid(),who:person().split(' ')[0],R,days,exp:S.day+2}}else if(S.rentQ&&S.day>S.rentQ.exp)S.rentQ=null}
 function rentFits(q,c){return c.st==='stock'&&!c.out&&!c.rally&&q.R.b.includes(c.body==='conv'?'conv':c.body)&&(!q.R.seg||q.R.seg.includes(c.seg))}
 const rentPrice=(q,c)=>r10(Math.max(30,retail(c)*.007)*q.days*(q.days>=7?.85:1));
@@ -2352,8 +2352,8 @@ function wevFinish(){const W=S.wevC;const c=S.stock.find(x=>x.id===W.id);if(!c)r
  openSheet('Track day results',`<div class="card" style="text-align:center"><div style="font-size:44px">${res==='top'?'⏱️🔥':res==='good'?'⏱️':'🐢'}</div><b style="font-size:20px">${res==='top'?'Fastest lap of the day!':res==='good'?'A solid set of laps':'Steady but slow'}</b><div class="small" style="margin-top:6px">${res!=='slow'?'Word gets round: sports and hot hatch buyers will be calling for the next week, and this car gets a “track proven” tag.':'Nobody’s talking about it, but the car’s in one piece.'}${dmg?`<br><b class="dn">Your off cost ${gbp(dmg)} in tyres and brakes.</b>`:''}</div></div><button class="btn y full" data-a="close">Brilliant</button>`);
  log(`Track day in the ${full(c)}: ${res==='top'?'fastest of the day':res==='good'?'solid laps':'slow and steady'}${dmg?`, ${gbp(dmg)} of damage`:''}.`);save();render()}
 function rallyTick(){for(const c of S.stock){if(!c.rally||typeof c.rally!=='object'||S.day<c.rally.till)continue;const was=c.rally.was;const fin=chance(clamp(.5+.1*c.cond.m,.5,.95));c.hold=was;c.miles+=1500;c.real=(c.real||c.miles)+1500;c.valeted=false;c.cond.b=Math.max(1,c.cond.b-1);
-  if(fin){c.rally=1;S.rep=clamp(S.rep+repG(2),0,100);S.st.rally=(S.st.rally||0)+1;const t=`🚙 The ${nm(c)} finished the charity rally! It’s now a rally veteran, covered in stickers, and enthusiasts will pay extra.`;log(t);pin(t,'car:'+c.id)}
-  else{c.rally=null;const k=r10(rnd(300,700)*Math.sqrt(scale(c)));c.faults.push({n:'Rally casualty: overheated and blew a hose',c:k,known:true});const t=`🚙 The ${nm(c)} broke down on the rally and came home on a trailer. Repair: about ${gbp(k)}. You still raised money for charity.`;log(t);pin(t,'car:'+c.id)}}}
+  if(fin){c.rally=1;S.rep=clamp(S.rep+repG(2),0,100);S.st.rally=(S.st.rally||0)+1;log(`The ${nm(c)} finished the charity rally! It’s now a rally veteran, covered in stickers, and enthusiasts will pay extra.`);pin(`🚙 Rally finished: ${nm(c)} is now a rally veteran, worth £400 more`,'car:'+c.id)}
+  else{c.rally=null;const k=r10(rnd(300,700)*Math.sqrt(scale(c)));c.faults.push({n:'Rally casualty: overheated and blew a hose',c:k,known:true});log(`The ${nm(c)} broke down on the rally and came home on a trailer. Repair: about ${gbp(k)}. You still raised money for charity.`);pin(`🚙 Rally breakdown: ${nm(c)} came home on a trailer, about ${gbp(k)} to fix`,'car:'+c.id)}}}
 const evF=c=>S.evB&&S.day<=S.evB.until&&c&&S.evB.seg.includes(c.seg)?S.evB.f:1;
 /* barn find restoration */
 const RSTG=[{n:'Strip and assess',d:2,o:[{k:'go',t:'Strip it down',c:0,txt:'Pull it apart and see what you’re dealing with.'}]},
@@ -2361,11 +2361,11 @@ const RSTG=[{n:'Strip and assess',d:2,o:[{k:'go',t:'Strip it down',c:0,txt:'Pull
  {n:'Engine and mechanicals',d:5,o:[{k:'rebuild',t:'Rebuild the original engine',c:1500,txt:'Matching numbers. Collectors love that.'},{k:'swap',t:'Fit a used replacement engine',c:700,txt:'Runs well, but it’s not the original.',orig:-.25}]},
  {n:'Paint and trim',d:4,o:[{k:'orig',t:'Original colour, original-style trim',c:1600,txt:'Exactly as it left the factory.'},{k:'trend',t:'A trendy modern colour',c:1300,txt:'Eye-catching, but purists will grumble.',orig:-.15}]},
  {n:'Final fettle and photos',d:1,o:[{k:'go',t:'Finish it',c:0,txt:'Detail it, take the photos, bring it round the front.'}]}];
-function barnTick(){if(S.proj&&S.proj.busy&&S.day>=S.proj.until){const P=S.proj;P.busy=false;P.stage++;if(P.stage>=RSTG.length){barnDone();return}const t=`🏚️ ${RSTG[P.stage-1].n} done on the ${P.nm}. Next: ${RSTG[P.stage].n.toLowerCase()}.`;log(t);pin(t,'proj')}
+function barnTick(){if(S.proj&&S.proj.busy&&S.day>=S.proj.until){const P=S.proj;P.busy=false;P.stage++;if(P.stage>=RSTG.length){barnDone();return}log(`${RSTG[P.stage-1].n} done on the ${P.nm}. Next: ${RSTG[P.stage].n.toLowerCase()}.`)}
  if(!S.barn&&!S.proj&&S.day>30&&(S.barnNext==null?(S.barnNext=S.day+ri(5,30)):0,S.day>=S.barnNext)){const cap=[11000,18000,30000,55000][Math.min(3,S.prem)];let c=null;for(let t=0;t<25;t++){const x=genCar({pool:CLASSIC,any:true});if(!x)continue;const v=retail({...x,cond:{b:5,i:5,m:5},faults:[]});if(v<=cap&&v>=4000){c=x;break}}if(!c){S.barnNext=S.day+10;return}c.cond={b:1,i:ri(1,2),m:1};c.faults=[{n:'Seized engine',c:0,known:false},{n:'Rot in floor pans',c:0,known:false},{n:'Perished tyres and seals',c:0,known:true}];c.svc='None';
   const full5=(()=>{const k={...c,cond:{b:5,i:5,m:5},faults:[]};try{return retail(k)}catch(e){return 8000}})();const price=r50(Math.max(400,full5*.22));
   S.barn={c,price,val:full5,exp:S.day+5,story:pick(['A farmer’s clearing out his late dad’s barn','An old boy’s moving into a care home and his garage has to be emptied','It’s been under a tarpaulin in a back garden since 1998','Probate sale: the family want it gone this week'])};S.barnNext=S.day+ri(60,110);
-  const t=`🏚️ Barn find: ${S.barn.story}. A ${full(c)}, £${S.barn.price.toLocaleString('en-GB')}.`;log(t);pin(t,'barn')}
+  log(`Barn find: ${S.barn.story}. A ${full(c)}, £${S.barn.price.toLocaleString('en-GB')}.`)}
  if(S.barn&&S.day>S.barn.exp){log(`Someone else bought the barn find ${nm(S.barn.c)}.`);S.barn=null}}
 function openBarn(){const B=S.barn;if(!B){if(S.proj){openProj();return}return}SH=null;
  openSheet('Barn find',`<div class="card"><div class="wbc">${carPic(B.c,130)}<div><b>${esc(full(B.c))}</b><div class="small mute">${esc(B.story)}.</div></div></div><div class="small" style="margin-top:8px">Hasn’t run in years. Flat tyres, moss on the roof, and who knows what underneath. Restored properly, one of these is worth about <b>${gbp(B.val)}</b>.</div><div class="small mute" style="margin-top:4px">Expect to spend about ${gbp(r50(4300*Math.max(.8,Math.sqrt(B.val/12000))))} and three weeks on it. It lives in the back unit, so it doesn’t take a bay.</div></div>
@@ -2384,7 +2384,7 @@ function projGo(k){const P=S.proj;if(!P||P.busy)return;const G=RSTG[P.stage];con
  if(P.stage===0)note='Stripped it down: the engine’s seized solid and the floor pans are like lace. As expected.';
  P.log.push(note);P.busy=true;P.until=S.day+G.d;save();openProj();render()}
 function barnDone(){const P=S.proj;const c=P.c;c.cond={b:P.bodge?4:5,i:5,m:5};c.faults=P.bodge?[{n:'Filler hiding rot in the floor pans',c:900,known:false,bodge:1}]:[];c.resto={orig:+P.orig.toFixed(2)};c.miles=c.real||c.miles;c.valeted=true;c.serviced=true;c.motM=12;c.svc='Partial';c.st='stock';c.costs=[{l:'Barn find & restoration',a:P.spent}];c.hold=true;c.days=0;
- S.stock.push(c);S.proj=null;S.st.resto=(S.st.resto||0)+1;const t=`🏚️✨ The ${full(c)} is finished! Spent ${gbp(P.spent)}, and it’s worth about ${gbp(retail(c))}. It’s in your stock, ready to price.`;log(t);pin(t,'car:'+c.id);celebrate('RESTORED','The barn find is finished')}
+ S.stock.push(c);S.proj=null;S.st.resto=(S.st.resto||0)+1;log(`The ${full(c)} is finished! Spent ${gbp(P.spent)}, and it’s worth about ${gbp(retail(c))}. It’s in your stock, ready to price.`);pin(`✨ Restoration finished: ${nm(c)} · spent ${gbp(P.spent)}, worth about ${gbp(retail(c))}`,'car:'+c.id);celebrate('RESTORED','The barn find is finished')}
 function spinTick(){try{partsTick()}catch(e){}try{rentTick()}catch(e){}try{rallyTick()}catch(e){}try{barnTick()}catch(e){}}
 function tsChecks(){const on=S.stock.filter(c=>c.st==='stock'&&!c.hold&&!c.consign);const rec=x=>(S.tsLog||[]).filter(e=>e.k===x&&e.d>S.day-60).length;
  const mot=on.filter(c=>c.motM===0||c.motFail||c.faults.some(f=>f.known&&!f.fixed&&f.mot));const clk=on.filter(c=>c.clocked&&(c.hpi||c.clkKnown));
@@ -4080,10 +4080,10 @@ function todayCard(today,waiting){const dis=new Set(S.nDis||[]);ATTK=[];const R=
  const tr=S.stock.filter(c=>c.st==='transit');const tm=tr.filter(c=>c.arr<=S.day+1),tl=tr.filter(c=>c.arr>S.day+1);
  if(tm.length&&!dis.has('tm:'+S.day))row('n','🚚',`${tm.length} arriving tomorrow`,esc(tm.map(c=>c.md).join(', ')),'attnav','stock:','tm:'+S.day);
  if(tl.length&&!dis.has('tl:'+S.day))row('n','⏳',`${tl.length} waiting to collect`,esc(tl.map(c=>c.md).join(', ')),'attnav','stock:','tl:'+S.day);
- for(const p of (S.pins||[]).filter(p=>!dis.has('pin:'+p.id)).slice(0,4)){const m=p.t.match(/^(\p{Extended_Pictographic}\uFE0F?)\s*/u);const ico=m?m[1]:'📣';const t=m?p.t.slice(m[0].length):p.t;const [h,...rest]=t.split(/:\s(.+)/s).filter(Boolean);
+ for(const p of (S.pins||[]).filter(p=>!dis.has('pin:'+p.id)&&(p.d==null||p.d>=S.day-3)).slice(0,4)){const m=p.t.match(/^(\p{Extended_Pictographic}\uFE0F?)\s*/u);const ico=m?m[1]:'📣';const t=m?p.t.slice(m[0].length):p.t;const [h,...rest]=t.split(/:\s(.+)/s).filter(Boolean);
   row(/^⚠️/.test(p.t)||/^❌/.test(p.t)?'r':/^💷|^🔨|^✅/.test(p.t)?'g':'n',ico,esc(rest.length?h:t),rest.length?esc(ucf(rest.join(': '))):'','pinopen',p.id,'pin:'+p.id)}
- if(S.proj&&!S.proj.busy)row('y','🏚️','Restoration: your move',`${esc(S.proj.nm)} · next: ${RSTG[S.proj.stage].n.toLowerCase()}`,'proj','');
- if(S.barn&&!dis.has('barn:'+S.barn.exp))row('g','🏚️','Barn find',`${esc(nm(S.barn.c))} for ${gbp(S.barn.price)} · gone ${sdate(S.barn.exp)}`,'barn','','barn:'+S.barn.exp);
+ if(S.proj&&!S.proj.busy)row('y','🏚️',`Restoration: ${RSTG[S.proj.stage].n.toLowerCase()}`,`${esc(S.proj.nm)} · stage ${S.proj.stage+1} of ${RSTG.length}, choose how to do it`,'proj','');
+ if(S.barn&&!dis.has('barn:'+S.barn.exp))row('g','🏚️',`Barn find: ${esc(nm(S.barn.c))}`,`${gbp(S.barn.price)} · restored worth about ${gbp(S.barn.val)} · until ${sdate(S.barn.exp)}`,'barn','','barn:'+S.barn.exp);
  if(S.rentQ&&!dis.has('rent:'+S.rentQ.id))row('y','🚐','Rental enquiry',`${esc(S.rentQ.who)} ${S.rentQ.R.w} · ${S.rentQ.days} days`,'rentopen','','rent:'+S.rentQ.id);
  if(wevOn()){const E=WEV[wevK(S.day)];row('y',E.i,`${E.n} today`,'Enter a car from your stock · '+gbp(E.fee),'wev','')}else{const dd=dow(S.day);if(dd===4||dd===5){const E=WEV[wevK(S.day+(6-dd))];if(!dis.has('wevp:'+S.day))row('n',E.i,`${E.n} on Saturday`,E.d,'wev','','wevp:'+S.day)}}
  {const L=(S.trade||[]).find(l=>l.cotd===dKey());if(L&&!dis.has('cotd:'+L.cotd))row('g','🌟','Car of the day',esc(nm(L.car))+' · '+gbp(L.price)+' · gone at midnight','cotdgo','','cotd:'+L.cotd)}
